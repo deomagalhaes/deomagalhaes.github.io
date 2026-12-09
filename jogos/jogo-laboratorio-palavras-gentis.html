@@ -1,0 +1,2036 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <!-- Google Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-9X4VW4FNZZ"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-9X4VW4FNZZ');
+    </script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratório das Palavras Gentis (Perdão ao Erro) – Deo Magalhães</title>
+    <meta name="description" content="Jogo terapêutico infantil (5 a 11 anos) para trabalhar perfeccionismo, mentalidade de crescimento, autocompaixão e perdão ao erro em sessão clínica e em família.">
+
+    <link rel="icon" href="../assets/favicon2.png" type="image/png">
+    <link rel="stylesheet" href="../assets/style.css">
+
+    <style>
+        :root {
+            --primary: #005f73;
+            --primary-hover: #0a9396;
+            --accent: #ee9b00;
+            --mint: #94d2bd;
+            --surface: #ffffff;
+            --bg-soft: #f8fafc;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --success: #15803d;
+            --warm-bg: #fffbeb;
+        }
+
+        .game-shell {
+            background: var(--surface);
+            border-radius: 20px;
+            padding: 28px;
+            margin: 24px 0 36px 0;
+            box-shadow: 0 12px 35px rgba(0, 95, 115, 0.10);
+            border: 2px solid #e2e8f0;
+        }
+
+        .top-badges-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 12px;
+        }
+
+        .pill-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            background: #e6f6f4;
+            color: #005f73;
+            border: 1px solid #94d2bd;
+        }
+
+        .pill-badge.amber {
+            background: #fef3c7;
+            color: #92400e;
+            border-color: #fde68a;
+        }
+
+        .pill-badge.indigo {
+            background: #e0f2fe;
+            color: #0369a1;
+            border-color: #bae6fd;
+        }
+
+        .mode-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 22px;
+        }
+
+        .mode-tab-btn {
+            padding: 11px 18px;
+            border-radius: 14px;
+            border: 2px solid #cbd5e1;
+            background: #f8fafc;
+            color: #334155;
+            font-weight: 700;
+            font-size: 0.92rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-height: 46px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .mode-tab-btn:hover {
+            border-color: #0a9396;
+            background: #f0fdfa;
+        }
+
+        .mode-tab-btn.active {
+            background: #005f73;
+            color: #ffffff;
+            border-color: #005f73;
+            box-shadow: 0 4px 14px rgba(0, 95, 115, 0.25);
+        }
+
+        .hud-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            background: #001219;
+            color: #ffffff;
+            padding: 14px 22px;
+            border-radius: 16px;
+            margin-bottom: 24px;
+        }
+
+        .hud-stat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .hud-label {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #94d2bd;
+            font-weight: 700;
+        }
+
+        .hud-value {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .hud-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .hud-btn {
+            background: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            min-height: 40px;
+            transition: all 0.2s ease;
+        }
+
+        .hud-btn:hover {
+            background: rgba(255, 255, 255, 0.22);
+        }
+
+        .hud-btn.pause-quick {
+            background: rgba(238, 155, 0, 0.22);
+            border-color: #ee9b00;
+            color: #fde68a;
+        }
+
+        .hud-btn.pause-quick:hover {
+            background: rgba(238, 155, 0, 0.38);
+        }
+
+        /* Palco SVG do Laboratório */
+        .lab-stage {
+            background: linear-gradient(180deg, #002834 0%, #005f73 60%, #0a9396 100%);
+            border: 2px solid #94d2bd;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 22px;
+            color: #ffffff;
+        }
+
+        .lab-svg-wrap {
+            width: 100%;
+            max-width: 720px;
+            margin: 0 auto;
+        }
+
+        .lab-status-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-top: 14px;
+            background: rgba(255, 255, 255, 0.96);
+            color: #001219;
+            border-radius: 14px;
+            padding: 13px 18px;
+        }
+
+        .lab-status-title {
+            font-weight: 800;
+            color: #005f73;
+            font-size: 1rem;
+        }
+
+        .lab-status-sub {
+            font-size: 0.86rem;
+            color: #475569;
+            margin-top: 2px;
+        }
+
+        .round-dots {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .round-dot {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.78rem;
+            font-weight: 800;
+            background: #e2e8f0;
+            color: #475569;
+            border: 2px solid #cbd5e1;
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+
+        .round-dot:hover {
+            transform: scale(1.08);
+        }
+
+        .round-dot.active {
+            background: #fef3c7;
+            color: #92400e;
+            border-color: #ee9b00;
+        }
+
+        .round-dot.done {
+            background: #dcfce7;
+            color: #166534;
+            border-color: #22c55e;
+        }
+
+        .challenge-card {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 18px;
+            padding: 22px;
+        }
+
+        .scenario-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        .scenario-icon-orb {
+            width: 54px;
+            height: 54px;
+            border-radius: 16px;
+            background: #e6f6f4;
+            border: 2px solid #94d2bd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            flex-shrink: 0;
+        }
+
+        .scenario-title {
+            margin: 0 0 4px 0;
+            color: #001219;
+            font-size: 1.18rem;
+        }
+
+        .scenario-story {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-left: 5px solid #ee9b00;
+            border-radius: 12px;
+            padding: 15px 18px;
+            color: #334155;
+            font-size: 0.98rem;
+            line-height: 1.6;
+            margin-bottom: 16px;
+        }
+
+        .thorn-bubble {
+            background: #fdf2f8;
+            border: 2px dashed #db2777;
+            border-radius: 14px;
+            padding: 14px 18px;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #831843;
+        }
+
+        .thorn-bubble.healed {
+            background: #ecfdf5;
+            border-color: #10b981;
+            border-style: solid;
+            color: #065f46;
+        }
+
+        .flask-options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .flask-btn {
+            background: #ffffff;
+            border: 2px solid #cbd5e1;
+            border-radius: 16px;
+            padding: 16px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-height: 112px;
+        }
+
+        .flask-btn:hover:not(:disabled) {
+            border-color: #0a9396;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 95, 115, 0.10);
+        }
+
+        .flask-btn:disabled {
+            opacity: 0.72;
+            cursor: default;
+        }
+
+        .flask-btn.selected-gentle {
+            background: #ecfdf5;
+            border-color: #10b981;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.18);
+        }
+
+        .flask-btn.selected-calibrate {
+            background: #fff7ed;
+            border-color: #f59e0b;
+        }
+
+        .flask-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.76rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: #005f73;
+        }
+
+        .flask-quote {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #0f172a;
+            line-height: 1.45;
+        }
+
+        .kintsugi-box {
+            display: none;
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+            border: 2px solid #ee9b00;
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .kintsugi-box.active {
+            display: block;
+        }
+
+        .kintsugi-sparks-row {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .spark-btn {
+            background: #ffffff;
+            border: 2px solid #d97706;
+            color: #92400e;
+            border-radius: 999px;
+            padding: 10px 18px;
+            font-weight: 800;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-height: 44px;
+        }
+
+        .spark-btn:hover:not(:disabled) {
+            background: #fde68a;
+            transform: scale(1.04);
+        }
+
+        .spark-btn.done {
+            background: #10b981;
+            border-color: #059669;
+            color: #ffffff;
+        }
+
+        .feedback-banner {
+            display: none;
+            border-radius: 14px;
+            padding: 16px 18px;
+            margin-top: 14px;
+            font-size: 0.95rem;
+            line-height: 1.55;
+        }
+
+        .feedback-banner.good {
+            background: #ecfdf5;
+            border: 2px solid #10b981;
+            color: #065f46;
+        }
+
+        .feedback-banner.calibrate {
+            background: #fffbeb;
+            border: 2px solid #f59e0b;
+            color: #78350f;
+        }
+
+        /* Painel 2: Erro Criativo & Poder do Ainda */
+        .creative-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 20px;
+        }
+
+        .studio-card {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 18px;
+            padding: 20px;
+        }
+
+        .canvas-wrap {
+            background: #ffffff;
+            border: 2px dashed #94d2bd;
+            border-radius: 14px;
+            overflow: hidden;
+            margin: 12px 0;
+            touch-action: none;
+        }
+
+        #creativeCanvas {
+            width: 100%;
+            height: 250px;
+            display: block;
+            cursor: crosshair;
+        }
+
+        .color-palette {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .color-swatch {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 3px solid #ffffff;
+            box-shadow: 0 0 0 2px #cbd5e1;
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+
+        .color-swatch.active {
+            transform: scale(1.16);
+            box-shadow: 0 0 0 3px #005f73;
+        }
+
+        .yet-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 12px 0;
+        }
+
+        .yet-chip {
+            background: #ffffff;
+            border: 1px solid #94d2bd;
+            color: #005f73;
+            border-radius: 20px;
+            padding: 7px 12px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .yet-chip:hover {
+            background: #e6f6f4;
+        }
+
+        .yet-input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 11px 14px;
+            border-radius: 12px;
+            border: 2px solid #cbd5e1;
+            font-size: 0.95rem;
+            margin-bottom: 12px;
+        }
+
+        .yet-input:focus {
+            outline: none;
+            border-color: #0a9396;
+        }
+
+        .yet-poster {
+            background: linear-gradient(135deg, #005f73 0%, #0a9396 100%);
+            color: #ffffff;
+            border-radius: 14px;
+            padding: 18px;
+            margin-top: 14px;
+            text-align: center;
+        }
+
+        .yet-wall-list {
+            margin: 12px 0 0 0;
+            padding: 0;
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .yet-wall-item {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-left: 4px solid #10b981;
+            border-radius: 10px;
+            padding: 9px 12px;
+            font-size: 0.88rem;
+            color: #1e293b;
+        }
+
+        /* Painel 3: Respiração */
+        .breath-shell {
+            background: linear-gradient(180deg, #f0fdfa 0%, #e0f2fe 100%);
+            border: 2px solid #94d2bd;
+            border-radius: 20px;
+            padding: 28px 20px;
+            text-align: center;
+        }
+
+        .breath-orb {
+            width: 136px;
+            height: 136px;
+            margin: 22px auto;
+            border-radius: 50%;
+            background: radial-gradient(circle, #fef3c7 0%, #94d2bd 70%, #0a9396 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            box-shadow: 0 0 28px rgba(10, 147, 150, 0.28);
+            transition: transform 3.8s ease-in-out, box-shadow 1.5s ease;
+        }
+
+        .breath-orb.inhale {
+            transform: scale(1.28);
+            box-shadow: 0 0 42px rgba(238, 155, 0, 0.45);
+        }
+
+        .breath-orb.hold {
+            transform: scale(1.28);
+            box-shadow: 0 0 48px rgba(16, 185, 129, 0.55);
+        }
+
+        .breath-orb.exhale {
+            transform: scale(0.94);
+            box-shadow: 0 0 18px rgba(10, 147, 150, 0.22);
+        }
+
+        .toolbar-bottom {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .btn-utility {
+            background: #005f73;
+            color: #ffffff;
+            border: 2px solid #005f73;
+            border-radius: 12px;
+            padding: 11px 18px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            min-height: 44px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-utility:hover {
+            background: #0a9396;
+            border-color: #0a9396;
+        }
+
+        .btn-utility.outline {
+            background: #ffffff;
+            color: #005f73;
+        }
+
+        .btn-utility.outline:hover {
+            background: #f0fdfa;
+        }
+
+        .btn-utility.whatsapp {
+            background: #16a34a;
+            border-color: #16a34a;
+            color: #ffffff;
+        }
+
+        .btn-utility.whatsapp:hover {
+            background: #15803d;
+            border-color: #15803d;
+        }
+
+        .print-certificate {
+            display: none;
+            background: #ffffff;
+            border: 4px double #005f73;
+            border-radius: 18px;
+            padding: 28px;
+            margin-top: 24px;
+            text-align: center;
+        }
+
+        .mediation-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 32px;
+        }
+
+        .mediation-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-top: 4px solid #0a9396;
+            border-radius: 14px;
+            padding: 22px;
+        }
+
+        .mediation-card.parents {
+            border-top-color: #ee9b00;
+            background: #fffbeb;
+        }
+
+        .mediation-card h3 {
+            margin-top: 0;
+            color: #001219;
+            font-size: 1.15rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .mediation-card ul {
+            padding-left: 18px;
+            margin-bottom: 0;
+            color: #334155;
+            font-size: 0.92rem;
+            line-height: 1.55;
+        }
+
+        .mediation-card li {
+            margin-bottom: 8px;
+        }
+
+        @media print {
+            .top-bar, #main-header, footer.main-footer, .no-print {
+                display: none !important;
+            }
+            .game-shell {
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+            }
+            .print-certificate {
+                display: block !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Bar Padrão -->
+    <div class="top-bar no-print">
+        <div class="container top-bar-content">
+            <div class="top-bar-left">
+                <a href="https://wa.me/5535933003807" target="_blank" title="WhatsApp"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg></a>
+                <a href="mailto:contato@deomagalhaes.com.br" title="E-mail"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg></a>
+            </div>
+            <div class="top-bar-right">
+                <a href="https://instagram.com/deomagalhaesneuro" target="_blank" title="Instagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg></a>
+                <a href="https://maps.app.goo.gl/RzFpdi8WWzzNNHM96" target="_blank" title="Localização"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header Canônico -->
+    <header id="main-header" class="no-print">
+        <div class="header-content container">
+            <a href="../index.html" class="logo-container">
+                <img src="../assets/logo-deo.png" alt="Logotipo Deo Magalhães">
+                <div class="logo-text">
+                    <span class="name">Deo Magalhães</span>
+                    <span class="subtitle">Neurociência e Comportamento</span>
+                </div>
+            </a>
+            <button class="mobile-menu-btn" aria-label="Abrir menu">☰</button>
+            <nav id="main-nav">
+                <a href="../index.html">Home</a>
+                <a href="../sobre.html">Sobre</a>
+                <a href="../servicos.html">Serviços</a>
+                <a href="../agendamento.html">Agendamento</a>
+                <a href="../artigos.html">Artigos</a>
+                <a href="../testes.html">Testes</a>
+                <a href="../jogos.html" class="active">Jogos</a>
+                <a href="../recursos.html">Recursos</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="container article-container">
+            <header class="article-header no-print">
+                <div class="top-badges-row">
+                    <span class="pill-badge">🧸 Infantil • 5 a 11 anos</span>
+                    <span class="pill-badge indigo">💛 Autoestima &amp; Perfeccionismo</span>
+                    <span class="pill-badge amber">🌟 Sessão &amp; Família</span>
+                </div>
+                <h1>Laboratório das Palavras Gentis (Perdão ao Erro)</h1>
+                <p class="article-author-date">Por Deo Magalhães - Neuropsicólogo e Neurocientista (CRP 04/42784)</p>
+            </header>
+
+            <!-- Container Interativo do Jogo -->
+            <div class="game-shell">
+                <!-- Abas de Modos -->
+                <div class="mode-tabs no-print">
+                    <button class="mode-tab-btn active" id="tabAlquimia" onclick="switchMode('alquimia')">
+                        🧪 Oficina das Palavras Gentis
+                    </button>
+                    <button class="mode-tab-btn" id="tabCriativo" onclick="switchMode('criativo')">
+                        🎨 Rabisco Surpresa &amp; Poder do "Ainda"
+                    </button>
+                    <button class="mode-tab-btn" id="tabBreath" onclick="switchMode('breath')">
+                        🐢 Pausa de Regulação (4s)
+                    </button>
+                </div>
+
+                <!-- HUD -->
+                <div class="hud-bar no-print">
+                    <div class="hud-stat">
+                        <span class="hud-label">Estrelas Gentis</span>
+                        <span class="hud-value" id="hudStars">0 ⭐</span>
+                    </div>
+                    <div class="hud-stat">
+                        <span class="hud-label">Obras Restauradas</span>
+                        <span class="hud-value" id="hudRestored">0 ✨</span>
+                    </div>
+                    <div class="hud-stat">
+                        <span class="hud-label">Frases do "Ainda"</span>
+                        <span class="hud-value" id="hudYet">0 🌱</span>
+                    </div>
+                    <div class="hud-actions">
+                        <button class="hud-btn pause-quick" onclick="openQuickPause()" title="Abrir respiração guiada de 4 segundos">
+                            🐢 Pausa de Regulação (4s)
+                        </button>
+                        <button class="hud-btn" id="soundToggleBtn" onclick="toggleAudio()" title="Alternar som suave">
+                            🔊 Som Ativo
+                        </button>
+                    </div>
+                </div>
+
+                <!-- PAINEL 1: OFICINA DAS PALAVRAS GENTIS -->
+                <div id="panelAlquimia" class="no-print">
+                    <div class="lab-stage">
+                        <div class="lab-svg-wrap">
+                            <svg viewBox="0 0 720 220" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" aria-label="Bancada do Laboratório das Palavras Gentis com a Cientista Luma e objeto em restauração dourada">
+                                <defs>
+                                    <linearGradient id="labBgGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" stop-color="#022c38" />
+                                        <stop offset="50%" stop-color="#005f73" />
+                                        <stop offset="100%" stop-color="#0a9396" />
+                                    </linearGradient>
+                                </defs>
+                                <rect x="0" y="0" width="720" height="220" rx="14" fill="url(#labBgGrad)" />
+
+                                <!-- Luzes suaves de fundo -->
+                                <circle cx="95" cy="40" r="3" fill="#fde68a" opacity="0.8" />
+                                <circle cx="230" cy="28" r="2.5" fill="#94d2bd" opacity="0.7" />
+                                <circle cx="495" cy="30" r="3" fill="#fde68a" opacity="0.8" />
+                                <circle cx="645" cy="45" r="2.5" fill="#94d2bd" opacity="0.7" />
+
+                                <!-- Bancada de madeira do laboratório -->
+                                <rect x="30" y="168" width="660" height="32" rx="8" fill="#78350f" stroke="#d97706" stroke-width="2" />
+                                <rect x="45" y="172" width="630" height="6" rx="3" fill="#b45309" opacity="0.6" />
+
+                                <!-- Cientista Luma (Panda-Vermelho com Óculos de Laboratório) à esquerda -->
+                                <g id="lumaGroup" transform="translate(120, 118)">
+                                    <!-- Orelhas -->
+                                    <circle cx="-20" cy="-28" r="10" fill="#ea580c" stroke="#431407" stroke-width="2" />
+                                    <circle cx="20" cy="-28" r="10" fill="#ea580c" stroke="#431407" stroke-width="2" />
+                                    <circle cx="-20" cy="-28" r="5" fill="#fef3c7" />
+                                    <circle cx="20" cy="-28" r="5" fill="#fef3c7" />
+                                    <!-- Jaleco -->
+                                    <path d="M -26 12 Q 0 2 26 12 L 32 50 L -32 50 Z" fill="#f8fafc" stroke="#0a9396" stroke-width="2" />
+                                    <rect x="-12" y="24" width="24" height="16" rx="4" fill="#94d2bd" opacity="0.55" />
+                                    <!-- Cabeça -->
+                                    <ellipse cx="0" cy="-8" rx="26" ry="22" fill="#ea580c" stroke="#431407" stroke-width="2" />
+                                    <ellipse cx="0" cy="-2" rx="18" ry="13" fill="#fef3c7" />
+                                    <!-- Óculos de Cientista -->
+                                    <circle cx="-9" cy="-10" r="8" fill="#e0f2fe" stroke="#ee9b00" stroke-width="2.5" />
+                                    <circle cx="9" cy="-10" r="8" fill="#e0f2fe" stroke="#ee9b00" stroke-width="2.5" />
+                                    <line x1="-1" y1="-10" x2="1" y2="-10" stroke="#ee9b00" stroke-width="2.5" />
+                                    <circle cx="-9" cy="-10" r="2.8" fill="#0f172a" />
+                                    <circle cx="9" cy="-10" r="2.8" fill="#0f172a" />
+                                    <!-- Nariz e Sorriso -->
+                                    <ellipse cx="0" cy="-2" rx="3.2" ry="2.2" fill="#431407" />
+                                    <path d="M -5 3 Q 0 7 5 3" fill="none" stroke="#431407" stroke-width="2" stroke-linecap="round" />
+                                </g>
+
+                                <!-- Obra / Experimento Central na Bancada -->
+                                <g id="artifactStage" transform="translate(360, 102)">
+                                    <!-- Aura de estado -->
+                                    <circle id="artifactAura" cx="0" cy="0" r="56" fill="#fda4af" opacity="0.22" />
+                                    <!-- Moldura / Pergaminho da Obra -->
+                                    <rect x="-54" y="-44" width="108" height="92" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="3" />
+                                    <!-- Estrela / Desenho que muda conforme o reparo -->
+                                    <polygon id="artifactShape" points="0,-30 9,-10 31,-8 14,6 19,28 0,17 -19,28 -14,6 -31,-8 -9,-10" fill="#fde68a" stroke="#b45309" stroke-width="2" />
+                                    <!-- Rachadura (visível antes do reparo, vira ouro depois!) -->
+                                    <path id="artifactCrack" d="M -22 -24 L -4 -6 L 12 4 L 24 24" fill="none" stroke="#be123c" stroke-width="3.5" stroke-linecap="round" />
+                                    <path id="artifactCrack2" d="M 16 -22 L 2 -4 L -16 18" fill="none" stroke="#be123c" stroke-width="2.5" stroke-linecap="round" />
+                                    <!-- Ícone do cenário -->
+                                    <text id="svgScenarioIcon" x="0" y="64" text-anchor="middle" font-size="11" font-weight="bold" fill="#fef3c7">PRECISA DE PALAVRAS GENTIS</text>
+                                </g>
+
+                                <!-- Frasco Mágico da Poção Gentil à direita -->
+                                <g id="potionFlaskGroup" transform="translate(595, 118)">
+                                    <circle id="potionGlow" cx="0" cy="6" r="40" fill="#94d2bd" opacity="0.18" />
+                                    <rect x="-10" y="-44" width="20" height="16" rx="3" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5" />
+                                    <path d="M -10 -28 L -28 16 Q -32 36 -12 42 L 12 42 Q 32 36 28 16 L 10 -28 Z" fill="#0a9396" stroke="#fde68a" stroke-width="2.5" />
+                                    <path id="potionLiquid" d="M -21 12 Q 0 6 21 12 L 25 22 Q 26 36 10 38 L -10 38 Q -26 36 -25 22 Z" fill="#94d2bd" opacity="0.9" />
+                                    <text id="potionHeart" x="0" y="25" text-anchor="middle" font-size="18">💛</text>
+                                </g>
+                            </svg>
+                        </div>
+
+                        <div class="lab-status-bar">
+                            <div>
+                                <div class="lab-status-title" id="labStatusTitle">Experimento 1 de 6 — O Desenho com Um Risco Torto</div>
+                                <div class="lab-status-sub" id="labStatusSub">Passo 1: Escolha o Frasco da Palavra Gentil para acalmar o coração e ajudar o cérebro a aprender!</div>
+                            </div>
+                            <div class="round-dots" id="roundDots"></div>
+                        </div>
+                    </div>
+
+                    <div class="challenge-card">
+                        <div class="scenario-header">
+                            <div class="scenario-icon-orb" id="sceneIcon">🖍️</div>
+                            <div>
+                                <h3 class="scenario-title" id="sceneTitle">Experimento 1: O Desenho Que Saiu da Linha</h3>
+                                <span style="font-size: 0.82rem; color: #64748b; font-weight: 700;" id="sceneMeta">Prêmio do Reparo Dourado: +3 ⭐ e +1 ✨ Obra Restaurada</span>
+                            </div>
+                        </div>
+
+                        <div class="scenario-story" id="sceneStory">
+                            Você estava caprichando no desenho de um foguete, mas o lápis escorregou e fez um risco bem no meio da folha.
+                        </div>
+
+                        <div class="thorn-bubble" id="thornBubble">
+                            <span style="font-size: 1.7rem;" id="thornEmoji">🌵</span>
+                            <div>
+                                <div style="font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px;" id="thornLabel">Pensamento Espinho apareceu:</div>
+                                <div style="font-size: 1rem; font-weight: 800;" id="thornText">"Ficou horrível! Eu não sei desenhar nada mesmo, vou amassar tudo!"</div>
+                            </div>
+                        </div>
+
+                        <h4 style="margin: 0 0 10px 0; color: #005f73; font-size: 0.98rem;" id="flaskPromptLabel">
+                            🧪 Passo 1 — Qual frasco transforma esse espinho em uma Palavra Gentil de Crescimento?
+                        </h4>
+                        <div class="flask-options-grid" id="flaskOptionsGrid"></div>
+
+                        <!-- Passo 2: Reparo Kintsugi Dourado -->
+                        <div class="kintsugi-box" id="kintsugiBox">
+                            <div style="font-weight: 800; color: #92400e; font-size: 1.05rem;">
+                                ✨ Passo 2 — Mágica Dourada (Kintsugi)!
+                            </div>
+                            <p style="margin: 6px 0 0 0; font-size: 0.9rem; color: #78350f;">
+                                No Japão existe uma arte chamada <em>Kintsugi</em>: quando algo racha, eles consertam com ouro para ficar ainda mais especial! Clique nas <strong>3 faíscas douradas</strong> abaixo para restaurar a obra:
+                            </p>
+                            <div class="kintsugi-sparks-row" id="kintsugiSparksRow"></div>
+                        </div>
+
+                        <div class="feedback-banner" id="labFeedback"></div>
+
+                        <div style="margin-top: 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                            <button class="btn-utility outline" id="btnPrevRound" onclick="prevRound()" style="display: none;">
+                                ⬅️ Experimento Anterior
+                            </button>
+                            <button class="btn-utility" id="btnNextRound" onclick="nextRound()" style="display: none; margin-left: auto;">
+                                Próximo Experimento ➔
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PAINEL 2: RABISCO SURPRESA & PODER DO AINDA -->
+                <div id="panelCriativo" style="display: none;" class="no-print">
+                    <div class="creative-grid">
+                        <!-- Bloco Esquerdo: Oficina do Erro Criativo -->
+                        <div class="studio-card">
+                            <span class="pill-badge">🎨 Erro Criativo</span>
+                            <h3 style="margin: 10px 0 6px 0; color: #001219;">Transforme o "Rabisco Torto" em Arte!</h3>
+                            <p style="font-size: 0.9rem; color: #475569; margin: 0 0 10px 0;">
+                                Sorteie um "erro inesperado" na folha e use o dedo ou o mouse para transformar esse risco em um bichinho, nave, flor ou o que sua imaginação inventar!
+                            </p>
+
+                            <div class="color-palette" id="colorPalette">
+                                <button class="color-swatch active" style="background: #005f73;" onclick="setBrushColor('#005f73', this)" aria-label="Cor azul petróleo"></button>
+                                <button class="color-swatch" style="background: #ee9b00;" onclick="setBrushColor('#ee9b00', this)" aria-label="Cor âmbar"></button>
+                                <button class="color-swatch" style="background: #e11d48;" onclick="setBrushColor('#e11d48', this)" aria-label="Cor rosa avermelhado"></button>
+                                <button class="color-swatch" style="background: #16a34a;" onclick="setBrushColor('#16a34a', this)" aria-label="Cor verde"></button>
+                                <button class="color-swatch" style="background: #7c3aed;" onclick="setBrushColor('#7c3aed', this)" aria-label="Cor roxa"></button>
+                            </div>
+
+                            <div class="canvas-wrap">
+                                <canvas id="creativeCanvas" width="460" height="250"></canvas>
+                            </div>
+
+                            <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between;">
+                                <button class="btn-utility outline" onclick="spawnSurpriseScribble()">🎲 Novo Rabisco Surpresa</button>
+                                <button class="btn-utility" onclick="celebrateCreativeArt()">🌟 Transformei o Erro! (+2 ⭐)</button>
+                            </div>
+                            <div class="feedback-banner" id="creativeFeedback"></div>
+                        </div>
+
+                        <!-- Bloco Direito: Construtor do Poder do "Ainda" -->
+                        <div class="studio-card">
+                            <span class="pill-badge amber">🌱 Palavra Mágica: AINDA</span>
+                            <h3 style="margin: 10px 0 6px 0; color: #001219;">Construtor da Frase com "AINDA"</h3>
+                            <p style="font-size: 0.9rem; color: #475569; margin: 0 0 10px 0;">
+                                Escolha algo que hoje parece difícil para você (ou escreva o seu próprio) e transforme em uma frase de cérebro em crescimento:
+                            </p>
+
+                            <div class="yet-chips">
+                                <button class="yet-chip" onclick="fillYetSkill('fazer contas de multiplicar')">🔢 Contas de multiplicar</button>
+                                <button class="yet-chip" onclick="fillYetSkill('ler palavras grandes sem tropeçar')">📖 Ler palavras grandes</button>
+                                <button class="yet-chip" onclick="fillYetSkill('perder no jogo sem chorar')">🎲 Perder sem brigar</button>
+                                <button class="yet-chip" onclick="fillYetSkill('amarrar o cadarço sozinho')">👟 Amarrar o cadarço</button>
+                                <button class="yet-chip" onclick="fillYetSkill('desenhar igual eu imaginei')">✏️ Desenhar como imaginei</button>
+                            </div>
+
+                            <input type="text" id="yetSkillInput" class="yet-input" placeholder="Ex.: andar de bicicleta sem rodinha..." maxlength="80">
+
+                            <button class="btn-utility" style="width: 100%; justify-content: center;" onclick="saveYetPhrase()">
+                                🌱 Criar Minha Frase do "AINDA" (+2 ⭐)
+                            </button>
+
+                            <div class="yet-poster" id="yetPosterBox">
+                                <div style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.6px; color: #fde68a; font-weight: 800;">Escudo de Crescimento</div>
+                                <div style="font-size: 1.05rem; font-weight: 800; margin-top: 6px; line-height: 1.45;" id="yetPosterText">
+                                    "Eu não consigo fazer isso AINDA, mas meu cérebro fica mais forte a cada tentativa!"
+                                </div>
+                            </div>
+
+                            <ul class="yet-wall-list" id="yetWallList"></ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PAINEL 3: PAUSA DE REGULAÇÃO (4S) -->
+                <div id="panelBreath" style="display: none;" class="no-print">
+                    <div class="breath-shell">
+                        <span class="pill-badge" style="background: #ffffff;">🐢 Ferramenta de Autorregulação</span>
+                        <h3 style="font-size: 1.45rem; color: #001219; margin: 12px 0 6px 0;">Respiração do Frasco Brilhante (4 segundos)</h3>
+                        <p style="color: #334155; font-size: 0.95rem; max-width: 560px; margin: 0 auto;">
+                            Quando um erro dá vontade de chorar, jogar o lápis ou desistir, respirar devagar esfria o alarme do cérebro para a gentileza voltar!
+                        </p>
+
+                        <div class="breath-orb" id="breathOrb">💛</div>
+
+                        <div style="font-size: 1.2rem; font-weight: 800; color: #001219; margin-bottom: 6px;" id="breathActionText">
+                            Pronto para acolher o coração depois de um erro?
+                        </div>
+                        <div style="font-size: 1.05rem; font-weight: 700; color: #005f73; margin-bottom: 20px;" id="breathCountdown">
+                            Faça 4 ciclos suaves junto com a Cientista Luma
+                        </div>
+
+                        <div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;">
+                            <button class="btn-utility" id="breathStartBtn" onclick="toggleBreathExercise()">
+                                ▶️ Iniciar 4 Ciclos de Respiração
+                            </button>
+                            <button class="btn-utility outline" onclick="resetBreathExercise()">
+                                🔄 Reiniciar
+                            </button>
+                            <button class="btn-utility outline" onclick="switchMode('alquimia')">
+                                🧪 Voltar para o Laboratório
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BARRA INFERIOR DE UTILIDADES -->
+                <div class="toolbar-bottom no-print">
+                    <button class="btn-utility outline" onclick="printCertificate()">
+                        🖨️ Imprimir Certificado de Gentileza
+                    </button>
+                    <a href="#" class="btn-utility whatsapp" id="btnShareWhatsApp" target="_blank" onclick="shareOnWhatsApp(event)">
+                        📲 Enviar Conquista para os Pais (WhatsApp)
+                    </a>
+                    <button class="btn-utility outline" onclick="resetProgress()">
+                        🔄 Reiniciar Pontos
+                    </button>
+                </div>
+
+                <!-- CERTIFICADO IMPRIMÍVEL -->
+                <div class="print-certificate" id="printCertificateArea">
+                    <h2>🧪 Certificado do Laboratório das Palavras Gentis</h2>
+                    <p style="font-size: 1.02rem; color: #475569; margin-bottom: 18px;">
+                        Certificamos que este(a) pequeno(a) cientista aprendeu a trocar palavras duras de autocrítica por Palavras Gentis de Crescimento, restaurando erros com brilho dourado!
+                    </p>
+                    <div style="background: #f8fafc; border: 2px dashed #94d2bd; border-radius: 14px; padding: 16px; margin-bottom: 18px; text-align: left;">
+                        <p style="margin: 6px 0;"><strong>Nome da Criança:</strong> ____________________________________________________</p>
+                        <p style="margin: 6px 0;"><strong>Data da Sessão / Brincadeira:</strong> _________________________________________</p>
+                        <p style="margin: 6px 0;">
+                            <strong>Estrelas Gentis:</strong> <span id="certStars">0 ⭐</span> |
+                            <strong>Obras Restauradas:</strong> <span id="certRestored">0 ✨</span> |
+                            <strong>Frases do "Ainda":</strong> <span id="certYet">0 🌱</span>
+                        </p>
+                        <p style="margin: 8px 0 0 0;"><strong>Minha Palavra Gentil favorita quando eu errar:</strong> _________________________</p>
+                    </div>
+                    <div style="display: flex; justify-content: space-around; margin-top: 34px;">
+                        <div style="border-top: 1px solid #1e293b; width: 220px; padding-top: 8px; font-size: 0.9rem;">
+                            Assinatura da Criança
+                        </div>
+                        <div style="border-top: 1px solid #1e293b; width: 220px; padding-top: 8px; font-size: 0.9rem;">
+                            Deo Magalhães / Terapeuta / Pais
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SEÇÃO OBRIGATÓRIA DE MEDIAÇÃO (TERAPEUTA & PAIS) -->
+            <div class="mediation-grid no-print">
+                <div class="mediation-card">
+                    <h3>🩺 Como Usar na Sessão de Terapia (Guia Clínico)</h3>
+                    <p style="font-size: 0.93rem; color: #334155; line-height: 1.55;">
+                        <strong>Base Neuropsicológica:</strong> Integra a <em>Mentalidade de Crescimento</em> (Carol Dweck), a <em>Autocompaixão Clínica</em> (Kristin Neff) e a reestruturação cognitiva infantil da TCC. Em crianças perfeccionistas ou com TDAH/TEA, o erro dispara hiperativação amigdaliana (vergonha, rasgar a folha, esquiva de tarefa); o diálogo interno gentil recruta o córtex pré-frontal medial para sustentar a neuroplasticidade pela tentativa.
+                    </p>
+                    <ul>
+                        <li><strong>O que observar:</strong> Repare se a criança hesita com medo de errar mesmo nos frascos, ou se escolhe a resposta "desistir" rapidamente para evitar frustração. Observe também a reação motora ao "Rabisco Surpresa" na aba criativa.</li>
+                        <li><strong>Andaime Cognitivo (Scaffolding):</strong> Se a criança clicar em uma frase autocrítica ou de desistência, aproveite o feedback acolhedor e pergunte: <em>"Se o seu melhor amigo errasse esse desenho, você diria que ele é burro ou o que você falaria para ajudar?"</em> (técnica de distanciamento autocompassivo).</li>
+                        <li><strong>Perguntas Socráticas:</strong> <em>"Qual parte do seu corpo aperta quando a Voz Espinho aparece?"</em> e <em>"O que muda quando colocamos a palavrinha 'AINDA' no final da frase?"</em>.</li>
+                    </ul>
+                </div>
+
+                <div class="mediation-card parents">
+                    <h3>👨‍👩‍👧 Como Usar em Casa com os Filhos (Guia para Pais)</h3>
+                    <p style="font-size: 0.93rem; color: #334155; line-height: 1.55;">
+                        <strong>Troque o Elogio de Rótulo pelo Elogio do Processo:</strong> Quando elogiamos apenas o resultado perfeito (<em>"Você é um gênio!"</em>), a criança passa a ter medo de errar e perder o título. Elogiar o esforço e a coragem de tentar de novo libera espaço seguro para aprender.
+                    </p>
+                    <ul>
+                        <li><strong>Brincadeira de 10 minutos sem cobrança:</strong> Joguem 2 experimentos da Oficina e façam juntos um "Rabisco Surpresa" na segunda aba — deixe o adulto também transformar um risco torto em algo engraçado!</li>
+                        <li><strong>Modele o perdão ao erro na frente deles:</strong> Quando você adulto derrubar algo, errar uma receita ou esquecer um compromisso, verbalize em voz alta: <em>"Ops, errei! Não sou um desastre por isso — vou respirar e tentar de outro jeito"</em>.</li>
+                        <li><strong>Adote a palavra mágica "AINDA":</strong> Sempre que seu filho disser <em>"Eu não consigo fazer isso!"</em>, responda com um sorriso acolhedor: <em>"Você não consegue fazer isso AINDA! Qual é o próximo passinho que podemos treinar?"</em>.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Referências Bibliográficas (ABNT) -->
+            <div style="margin-top: 38px; padding-top: 22px; border-top: 1px solid #e2e8f0;" class="no-print">
+                <h4 style="color: #005f73; font-size: 1.05rem; margin-bottom: 12px;">Referências Bibliográficas Selecionadas</h4>
+                <ol class="references-list" style="font-size: 0.85rem; color: #64748b; line-height: 1.6; padding-left: 20px;">
+                    <li>BECK, Judith S. <strong>Terapia Cognitivo-Comportamental: Teoria e Prática</strong>. 3. ed. Porto Alegre: Artmed, 2022.</li>
+                    <li>DWECK, Carol S. <strong>Mindset: A Nova Psicologia do Sucesso</strong>. São Paulo: Objetiva, 2017.</li>
+                    <li>NEFF, Kristin. <strong>Autocompaixão: Pare de se torturar e deixe a insegurança para trás</strong>. Rio de Janeiro: Lúcida Letra, 2017.</li>
+                    <li>SIEGEL, Daniel J.; BRYSON, Tina Payne. <strong>O Cérebro da Criança: 12 Estratégias Revolucionárias para Nutrir a Mente em Desenvolvimento do seu Filho</strong>. São Paulo: nVersos, 2015.</li>
+                </ol>
+                <hr class="article-divider" style="margin: 20px 0; border: none; border-top: 1px solid #e2e8f0;">
+                <p style="font-size: 0.82rem; color: #94a3b8; font-style: italic;">
+                    Este jogo tem caráter reflexivo, neuroeducacional e de treino cognitivo lúdico. Para orientações específicas sobre diagnóstico e tratamento, consulte sempre um neuropsicólogo ou profissional de saúde qualificado.
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Rodapé Canônico -->
+    <footer class="main-footer no-print">
+        <div class="container footer-grid">
+            <div class="footer-column">
+                <h4>Contato</h4>
+                <ul>
+                    <li><a href="https://wa.me/5535933003807" target="_blank">(35) 9 3300-3807</a></li>
+                    <li><a href="mailto:contato@deomagalhaes.com.br">contato@deomagalhaes.com.br</a></li>
+                    <li><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg> Guaranésia, MG</li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h4>Informações Profissionais</h4>
+                <ul>
+                    <li>CRP 04/42784</li>
+                    <li>Neuropsicólogo Clínico</li>
+                    <li>Especialista em Neurociências</li>
+                    <li>Membro da SBNp</li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h4>Redes Sociais</h4>
+                <ul>
+                    <li><a href="https://instagram.com/deomagalhaesneuro" target="_blank"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg> @deomagalhaesneuro</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="container">
+                <p>&copy; 2026 Deo Magalhães - Neuropsicólogo CRP 04/42784. Todos os direitos reservados.</p>
+                <p>Desenvolvido com tecnologia moderna para melhor experiência do usuário.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../assets/script.js"></script>
+    <script>
+        /* -------------------------------------------------------------
+           DADOS DO JOGO: LABORATÓRIO DAS PALAVRAS GENTIS (IJ-12)
+        ------------------------------------------------------------- */
+        const experiments = [
+            {
+                id: 1,
+                icon: "🖍️",
+                title: "Experimento 1: O Desenho Que Saiu da Linha",
+                shortLabel: "DESENHO COM RISCO TORTO",
+                story: "Você estava caprichando no desenho de um foguete, mas o lápis escorregou bem na hora de pintar e fez um risco torto no meio da folha.",
+                thornText: "\"Ficou horrível! Eu não sei desenhar nada mesmo, vou amassar tudo!\"",
+                options: [
+                    {
+                        label: "Frasco Espinho",
+                        emoji: "🌵",
+                        quote: "\"Sou um desastre! Quem erra um traço nunca aprende a desenhar.\"",
+                        isGentle: false,
+                        feedback: "Calibração gentil: essa fala machuca o coração e faz a mão querer jogar o papel fora! Um risco torto não apaga seu talento. Que tal experimentar o frasco de crescimento?"
+                    },
+                    {
+                        label: "Frasco Gentil",
+                        emoji: "💛",
+                        quote: "\"Ops, o lápis escorregou! Posso transformar esse risco em fumaça do foguete ou tentar de novo.\"",
+                        isGentle: true,
+                        feedback: "Fórmula perfeita! Você olhou para o erro como um cientista criativo e manteve a calma para continuar."
+                    },
+                    {
+                        label: "Frasco da Desistência",
+                        emoji: "🌧️",
+                        quote: "\"Melhor guardar os lápis para sempre e nunca mais tentar desenhar nada.\"",
+                        isGentle: false,
+                        feedback: "Calibração gentil: desistir evita a frustração só por um segundinho, mas impede seu cérebro de descobrir o quanto você pode melhorar!"
+                    }
+                ],
+                sparks: ["✨ Contornar o risco", "🌟 Pintar fumaça dourada", "💛 Sorrir para a tentativa"],
+                gentleBanner: "Incrível! Você reparou o desenho com brilho dourado e mostrou para o seu cérebro que errar faz parte de criar!"
+            },
+            {
+                id: 2,
+                icon: "🧱",
+                title: "Experimento 2: A Torre de Blocos Que Desabou",
+                shortLabel: "TORRE DE BLOCOS CAÍDA",
+                story: "Você empilhou 12 blocos bem alto e, quando foi colocar a última peça lá em cima, a torre inteira balançou e caiu no chão.",
+                thornText: "\"Que raiva! Eu estraguei tudo! Não sirvo para construir coisas difíceis!\"",
+                options: [
+                    {
+                        label: "Frasco Gentil",
+                        emoji: "💛",
+                        quote: "\"A base ficou estreita dessa vez! Vou respirar fundo e construir uma base mais forte.\"",
+                        isGentle: true,
+                        feedback: "Brilhante! Você descobriu a pista científica da queda (a base) sem precisar xingar a si mesmo."
+                    },
+                    {
+                        label: "Frasco Espinho",
+                        emoji: "🌵",
+                        quote: "\"Eu sou muito desastrado, tudo o que eu toco cai e quebra!\"",
+                        isGentle: false,
+                        feedback: "Calibração gentil: até grandes engenheiros veem pontes e torres caírem em testes! Chamar a si mesmo de 'desastrado' não ajuda a reconstruir."
+                    },
+                    {
+                        label: "Frasco da Culpa",
+                        emoji: "⚡",
+                        quote: "\"Foi culpa desse bloco chato! Vou chutar as peças para bem longe!\"",
+                        isGentle: false,
+                        feedback: "Calibração gentil: sentir raiva é normal, mas chutar as peças machuca o jogo e não sobe a torre. Vamos testar uma palavra que dá coragem?"
+                    }
+                ],
+                sparks: ["🧱 Reforçar a base", "🌬️ Soltar o ar devagar", "🌟 Reerguer com ouro"],
+                gentleBanner: "Fantástico! A torre voltou ainda mais firme porque você aprendeu com o primeiro teste!"
+            },
+            {
+                id: 3,
+                icon: "📖",
+                title: "Experimento 3: Tropeçar em Uma Palavra na Leitura",
+                shortLabel: "LEITURA EM VOZ ALTA",
+                story: "Na escola ou em casa, você estava lendo um texto em voz alta e acabou trocando uma palavra difícil. Um colega deu uma risadinha.",
+                thornText: "\"Todo mundo percebeu que sou burro! Quero sumir debaixo da mesa!\"",
+                options: [
+                    {
+                        label: "Frasco da Vergonha",
+                        emoji: "🐢",
+                        quote: "\"Eu nunca mais vou abrir a boca na frente de ninguém.\"",
+                        isGentle: false,
+                        feedback: "Calibração gentil: tropeçar em uma sílaba não significa ser burro — significa que seus olhos e sua voz estão treinando palavras novas!"
+                    },
+                    {
+                        label: "Frasco Espinho",
+                        emoji: "🌵",
+                        quote: "\"Se eu não ler perfeito de primeira, não adianta nada tentar.\"",
+                        isGentle: false,
+                        feedback: "Calibração gentil: ninguém nasce lendo todas as palavras do mundo perfeitamente! Que tal ouvir o que a Cientista Luma diz?"
+                    },
+                    {
+                        label: "Frasco Gentil",
+                        emoji: "💛",
+                        quote: "\"Essa palavra é comprida! Eu ainda estou treinando, posso ler devagar sílaba por sílaba.\"",
+                        isGentle: true,
+                        feedback: "Maravilha! Você usou respeito próprio e lembrou que aprender a ler é como treinar um músculo."
+                    }
+                ],
+                sparks: ["📖 Olhar cada sílaba", "💛 Falar com calma", "✨ Brilho da coragem"],
+                gentleBanner: "Coragem pura! Você acalmou a vergonha e deu tempo para sua leitura ficar mais forte!"
+            },
+            {
+                id: 4,
+                icon: "🎲",
+                title: "Experimento 4: Perder Uma Partida de Tabuleiro em Família",
+                shortLabel: "DERROTA NO TABULEIRO",
+                story: "Você queria muito ganhar o jogo de tabuleiro com seus pais, mas o dado caiu em um número pequeno e outra pessoa cruzou a linha de chegada primeiro.",
+                thornText: "\"Esse jogo é roubado! Eu sou um perdedor e não quero mais brincar com ninguém!\"",
+                options: [
+                    {
+                        label: "Frasco Gentil",
+                        emoji: "💛",
+                        quote: "\"Fiquei triste de não ganhar agora, mas aprendi jogadas legais para a próxima rodada!\"",
+                        isGentle: true,
+                        feedback: "Sensacional! Reconhecer a tristeza sem brigar mostra maturidade emocional e verdadeiro espírito esportivo."
+                    },
+                    {
+                        label: "Frasco Espinho",
+                        emoji: "🌵",
+                        quote: "\"Eu nunca ganho nada, sou péssimo em todos os jogos.\"",
+                        isGentle: false,
+                        feedback: "Calibração gentil: perder uma partida não transforma ninguém em 'perdedor'! Jogos têm sorte no dado e prática."
+                    },
+                    {
+                        label: "Frasco da Desistência",
+                        emoji: "🌧️",
+                        quote: "\"Só jogo se prometerem que eu vou ganhar todas as vezes.\"",
+                        isGentle: false,
+                        feedback: "Calibração gentil: a graça do jogo é justamente não saber quem vai vencer! Vamos testar uma fala gentil que deixa o jogo gostoso?"
+                    }
+                ],
+                sparks: ["🤝 Dar parabéns ao amigo", "💛 Acolher a tristeza", "🌟 Preparar nova jogada"],
+                gentleBanner: "Fair Play Dourado! Você cuidou dos seus sentimentos e manteve a alegria da família!"
+            },
+            {
+                id: 5,
+                icon: "➕",
+                title: "Experimento 5: Errar Uma Conta na Tarefa de Casa",
+                shortLabel: "CONTA NA TAREFA",
+                story: "Você fez a lição de matemática rapidinho e, quando conferiu com seus pais, descobriu que 3 contas estavam erradas e precisa apagar para refazer.",
+                thornText: "\"Ai que saco! Minha cabeça não funciona para matemática, eu odeio estudar!\"",
+                options: [
+                    {
+                        label: "Frasco Espinho",
+                        emoji: "🌵",
+                        quote: "\"Meu cérebro é estragado para números, não adianta explicar.\"",
+                        isGentle: false,
+                        feedback: "Calibração gentil: quando erramos uma conta e descobrimos o porquê, os neurônios criam caminhos novos! Seu cérebro não está estragado — está em construção."
+                    },
+                    {
+                        label: "Frasco Gentil",
+                        emoji: "💛",
+                        quote: "\"Cada conta corrigida é uma pista! Vou fazer mais devagar usando os dedos ou um rascunho.\"",
+                        isGentle: true,
+                        feedback: "Isso aí! Tratar o erro como pista de detetive transforma a lição de casa em treino tranquilo."
+                    },
+                    {
+                        label: "Frasco da Pressa",
+                        emoji: "⚡",
+                        quote: "\"Vou chutar qualquer número rápido só para fechar o caderno logo.\"",
+                        isGentle: false,
+                        feedback: "Calibração gentil: chutar rápido faz a mesma dúvida voltar na prova. Respirar 4 segundos ajuda a enxergar os números com clareza!"
+                    }
+                ],
+                sparks: ["✏️ Usar o rascunho", "🔍 Conferir o sinal", "✨ Neurônio mais forte"],
+                gentleBanner: "Cérebro Cientista ativado! Você usou a correção como ferramenta de crescimento!"
+            },
+            {
+                id: 6,
+                icon: "🥛",
+                title: "Experimento 6: Derramar o Suco Sem Querer na Mesa",
+                shortLabel: "COPO DERRAMADO",
+                story: "Você foi alcançar o pão no lanche, esbarrou o cotovelo no copo e o suco se espalhou pela toalha da mesa.",
+                thornText: "\"Ai não! Vão brigar comigo! Eu só faço besteira o tempo todo!\"",
+                options: [
+                    {
+                        label: "Frasco do Medo",
+                        emoji: "🌵",
+                        quote: "\"Sou um atrapalhado que sempre estraga o lanche de todo mundo!\"",
+                        isGentle: false,
+                        feedback: "Calibração gentil: derramar um copo é um acidente pequeno, não um defeito em você! Até adultos derramam café às vezes."
+                    },
+                    {
+                        label: "Frasco da Fuga",
+                        emoji: "🙈",
+                        quote: "\"Vou sair correndo e fingir que não fui eu que esbarrei.\"",
+                        isGentle: false,
+                        feedback: "Calibração gentil: fugir aumenta a preocupação por dentro. Assumir um acidente pequeno com calma resolve tudo em 1 minuto!"
+                    },
+                    {
+                        label: "Frasco Gentil",
+                        emoji: "💛",
+                        quote: "\"Foi um acidente! Eu não fiz por mal — vou pegar um pano para ajudar a limpar.\"",
+                        isGentle: true,
+                        feedback: "Perfeito! Você separou quem você é (uma criança legal) do que aconteceu (um acidente pequeno com solução)."
+                    }
+                ],
+                sparks: ["🧽 Pegar o paninho", "💛 Perdoar o acidente", "🌟 Voltar ao lanche em paz"],
+                gentleBanner: "Mestre da Autocompaixão! Você resolveu o acidente com responsabilidade e zero crueldade consigo mesmo!"
+            }
+        ];
+
+        const yetDefaults = [
+            "Eu ainda não sei fazer isso perfeito, mas estou treinando passo a passo!",
+            "Meu cérebro ainda está construindo esse caminho — cada tentativa conta!"
+        ];
+
+        /* -------------------------------------------------------------
+           ESTADO & PERSISTÊNCIA
+        ------------------------------------------------------------- */
+        const STORAGE_KEY = "deo_jogo_palavras_gentis_v1";
+        let state = {
+            stars: 0,
+            restored: 0,
+            yetCount: 0,
+            soundEnabled: true,
+            currentRoundIdx: 0,
+            completedIds: {},
+            yetPhrases: [],
+            flaskSolved: false,
+            sparksClicked: [false, false, false],
+            isBreathing: false,
+            breathTimer: null,
+            breathInterval: null,
+            breathCycle: 0
+        };
+
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) audioCtx = new AudioContextClass();
+            }
+            if (audioCtx && audioCtx.state === "suspended") {
+                audioCtx.resume();
+            }
+        }
+
+        function playTone(freq, type = "sine", dur = 0.2, vol = 0.055) {
+            if (!state.soundEnabled) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(vol, audioCtx.currentTime + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + dur);
+            } catch (e) {}
+        }
+
+        function playGentleChime() {
+            [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => {
+                setTimeout(() => playTone(n, "sine", 0.3, 0.055), i * 85);
+            });
+        }
+
+        function toggleAudio() {
+            state.soundEnabled = !state.soundEnabled;
+            document.getElementById("soundToggleBtn").textContent = state.soundEnabled ? "🔊 Som Ativo" : "🔇 Modo Silencioso";
+            saveProgress();
+            if (state.soundEnabled) playTone(523.25, "sine", 0.14, 0.05);
+        }
+
+        function loadProgress() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const p = JSON.parse(raw);
+                    state.stars = p.stars || 0;
+                    state.restored = p.restored || 0;
+                    state.yetCount = p.yetCount || 0;
+                    state.soundEnabled = p.soundEnabled !== undefined ? p.soundEnabled : true;
+                    state.completedIds = p.completedIds || {};
+                    state.yetPhrases = Array.isArray(p.yetPhrases) ? p.yetPhrases : [];
+                }
+            } catch (e) {}
+        }
+
+        function saveProgress() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    stars: state.stars,
+                    restored: state.restored,
+                    yetCount: state.yetCount,
+                    soundEnabled: state.soundEnabled,
+                    completedIds: state.completedIds,
+                    yetPhrases: state.yetPhrases
+                }));
+            } catch (e) {}
+        }
+
+        function updateHud() {
+            document.getElementById("hudStars").textContent = `${state.stars} ⭐`;
+            document.getElementById("hudRestored").textContent = `${state.restored} ✨`;
+            document.getElementById("hudYet").textContent = `${state.yetCount} 🌱`;
+            document.getElementById("certStars").textContent = `${state.stars} ⭐`;
+            document.getElementById("certRestored").textContent = `${state.restored} ✨`;
+            document.getElementById("certYet").textContent = `${state.yetCount} 🌱`;
+            document.getElementById("soundToggleBtn").textContent = state.soundEnabled ? "🔊 Som Ativo" : "🔇 Modo Silencioso";
+        }
+
+        /* -------------------------------------------------------------
+           NAVEGAÇÃO DE MODOS
+        ------------------------------------------------------------- */
+        function switchMode(mode) {
+            document.querySelectorAll(".mode-tab-btn").forEach(b => b.classList.remove("active"));
+            document.getElementById("panelAlquimia").style.display = "none";
+            document.getElementById("panelCriativo").style.display = "none";
+            document.getElementById("panelBreath").style.display = "none";
+
+            if (mode === "alquimia") {
+                document.getElementById("tabAlquimia").classList.add("active");
+                document.getElementById("panelAlquimia").style.display = "block";
+            } else if (mode === "criativo") {
+                document.getElementById("tabCriativo").classList.add("active");
+                document.getElementById("panelCriativo").style.display = "block";
+            } else if (mode === "breath") {
+                document.getElementById("tabBreath").classList.add("active");
+                document.getElementById("panelBreath").style.display = "block";
+            }
+            playTone(493.88, "sine", 0.14, 0.045);
+        }
+
+        function openQuickPause() {
+            switchMode("breath");
+            window.scrollTo({ top: 240, behavior: "smooth" });
+            setTimeout(() => {
+                if (!state.isBreathing) startBreathExercise();
+            }, 250);
+        }
+
+        /* -------------------------------------------------------------
+           MODO 1: OFICINA DAS PALAVRAS GENTIS & KINTSUGI
+        ------------------------------------------------------------- */
+        function renderRoundDots() {
+            const box = document.getElementById("roundDots");
+            box.innerHTML = "";
+            experiments.forEach((exp, idx) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "round-dot";
+                if (idx === state.currentRoundIdx) btn.classList.add("active");
+                if (state.completedIds[exp.id]) btn.classList.add("done");
+                btn.textContent = exp.id;
+                btn.title = exp.title;
+                btn.onclick = () => {
+                    state.currentRoundIdx = idx;
+                    renderExperiment(idx);
+                };
+                box.appendChild(btn);
+            });
+        }
+
+        function updateStageVisual(stageMode, shortLabel) {
+            const aura = document.getElementById("artifactAura");
+            const crack1 = document.getElementById("artifactCrack");
+            const crack2 = document.getElementById("artifactCrack2");
+            const shape = document.getElementById("artifactShape");
+            const label = document.getElementById("svgScenarioIcon");
+            const potionGlow = document.getElementById("potionGlow");
+            const potionLiquid = document.getElementById("potionLiquid");
+
+            if (stageMode === "cracked") {
+                aura.setAttribute("fill", "#fda4af");
+                aura.setAttribute("opacity", "0.22");
+                crack1.setAttribute("stroke", "#be123c");
+                crack2.setAttribute("stroke", "#be123c");
+                shape.setAttribute("fill", "#fde68a");
+                label.textContent = shortLabel + " • COM ESPINHO";
+                label.setAttribute("fill", "#fecdd3");
+                potionGlow.setAttribute("fill", "#94d2bd");
+                potionLiquid.setAttribute("fill", "#94d2bd");
+            } else if (stageMode === "calmed") {
+                aura.setAttribute("fill", "#94d2bd");
+                aura.setAttribute("opacity", "0.35");
+                crack1.setAttribute("stroke", "#f59e0b");
+                crack2.setAttribute("stroke", "#f59e0b");
+                shape.setAttribute("fill", "#fef08a");
+                label.textContent = shortLabel + " • PRONTO PARA OURO!";
+                label.setAttribute("fill", "#fde68a");
+                potionGlow.setAttribute("fill", "#ee9b00");
+                potionLiquid.setAttribute("fill", "#ffd166");
+            } else if (stageMode === "healed") {
+                aura.setAttribute("fill", "#ffd166");
+                aura.setAttribute("opacity", "0.48");
+                crack1.setAttribute("stroke", "#d97706");
+                crack2.setAttribute("stroke", "#f59e0b");
+                shape.setAttribute("fill", "#fbbf24");
+                label.textContent = "✨ OBRA RESTAURADA COM OURO!";
+                label.setAttribute("fill", "#ffffff");
+                potionGlow.setAttribute("fill", "#ffd166");
+                potionLiquid.setAttribute("fill", "#ee9b00");
+            }
+        }
+
+        function renderExperiment(idx) {
+            const exp = experiments[idx];
+            state.flaskSolved = false;
+            state.sparksClicked = [false, false, false];
+
+            document.getElementById("sceneIcon").textContent = exp.icon;
+            document.getElementById("sceneTitle").textContent = exp.title;
+            document.getElementById("sceneStory").textContent = exp.story;
+
+            const thornBubble = document.getElementById("thornBubble");
+            thornBubble.classList.remove("healed");
+            document.getElementById("thornEmoji").textContent = "🌵";
+            document.getElementById("thornLabel").textContent = "Pensamento Espinho apareceu:";
+            document.getElementById("thornText").textContent = exp.thornText;
+
+            document.getElementById("labStatusTitle").textContent = `Experimento ${exp.id} de ${experiments.length} — ${exp.title.replace(/^Experimento \d+:\s*/, "")}`;
+            document.getElementById("labStatusSub").textContent = "Passo 1: Escolha o Frasco da Palavra Gentil para acalmar o coração e abrir o reparo dourado!";
+
+            updateStageVisual("cracked", exp.shortLabel);
+
+            const grid = document.getElementById("flaskOptionsGrid");
+            grid.innerHTML = "";
+            exp.options.forEach(opt => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "flask-btn";
+                btn.onclick = () => selectFlaskOption(opt, btn);
+                btn.innerHTML = `
+                    <span class="flask-badge">${opt.emoji} ${opt.label}</span>
+                    <span class="flask-quote">${opt.quote}</span>
+                `;
+                grid.appendChild(btn);
+            });
+
+            document.getElementById("kintsugiBox").classList.remove("active");
+            document.getElementById("kintsugiSparksRow").innerHTML = "";
+
+            const fb = document.getElementById("labFeedback");
+            fb.style.display = "none";
+            fb.className = "feedback-banner";
+
+            document.getElementById("btnPrevRound").style.display = idx > 0 ? "inline-flex" : "none";
+            document.getElementById("btnNextRound").style.display = "none";
+
+            renderRoundDots();
+        }
+
+        function selectFlaskOption(opt, btn) {
+            if (state.flaskSolved) return;
+            const exp = experiments[state.currentRoundIdx];
+            const fb = document.getElementById("labFeedback");
+
+            document.querySelectorAll("#flaskOptionsGrid .flask-btn").forEach(b => {
+                b.classList.remove("selected-calibrate");
+            });
+
+            if (opt.isGentle) {
+                state.flaskSolved = true;
+                btn.classList.add("selected-gentle");
+                document.querySelectorAll("#flaskOptionsGrid .flask-btn").forEach(b => { b.disabled = true; });
+
+                const thornBubble = document.getElementById("thornBubble");
+                thornBubble.classList.add("healed");
+                document.getElementById("thornEmoji").textContent = "💛";
+                document.getElementById("thornLabel").textContent = "Palavra Gentil ativada!";
+                document.getElementById("thornText").textContent = opt.quote;
+
+                updateStageVisual("calmed", exp.shortLabel);
+
+                document.getElementById("labStatusTitle").textContent = "💛 Boa! Agora faça o Passo 2: Mágica Dourada (Kintsugi)!";
+                document.getElementById("labStatusSub").textContent = "Clique nas 3 faíscas douradas para transformar as rachaduras em brilho especial.";
+
+                fb.className = "feedback-banner good";
+                fb.innerHTML = `<strong>🧪 Alquimia Gentil:</strong> ${opt.feedback}`;
+                fb.style.display = "block";
+
+                renderKintsugiSparks(exp);
+                playTone(587.33, "sine", 0.22, 0.055);
+            } else {
+                btn.classList.add("selected-calibrate");
+                fb.className = "feedback-banner calibrate";
+                fb.innerHTML = `<strong>🐢 Pausa de Calibração:</strong> ${opt.feedback}`;
+                fb.style.display = "block";
+                playTone(329.63, "triangle", 0.22, 0.045);
+            }
+        }
+
+        function renderKintsugiSparks(exp) {
+            const box = document.getElementById("kintsugiBox");
+            const row = document.getElementById("kintsugiSparksRow");
+            row.innerHTML = "";
+            exp.sparks.forEach((label, idx) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "spark-btn";
+                btn.textContent = label;
+                btn.onclick = () => clickKintsugiSpark(idx, btn);
+                row.appendChild(btn);
+            });
+            box.classList.add("active");
+        }
+
+        function clickKintsugiSpark(idx, btn) {
+            if (state.sparksClicked[idx]) return;
+            state.sparksClicked[idx] = true;
+            btn.classList.add("done");
+            btn.disabled = true;
+            btn.textContent = "✅ " + btn.textContent;
+            playTone(659.25 + idx * 90, "sine", 0.18, 0.055);
+
+            if (state.sparksClicked.every(Boolean)) {
+                completeExperiment();
+            }
+        }
+
+        function completeExperiment() {
+            const exp = experiments[state.currentRoundIdx];
+            updateStageVisual("healed", exp.shortLabel);
+
+            state.stars += 3;
+            state.restored += 1;
+            state.completedIds[exp.id] = true;
+            saveProgress();
+            updateHud();
+            renderRoundDots();
+
+            document.getElementById("labStatusTitle").textContent = `✨ Obra Restaurada com Ouro! (+3 ⭐)`;
+            document.getElementById("labStatusSub").textContent = "O erro virou aprendizado e deixou seu coração tranquilo para continuar!";
+
+            const fb = document.getElementById("labFeedback");
+            fb.className = "feedback-banner good";
+            fb.innerHTML = `<strong>🌟 Vitória da Gentileza (+3 ⭐ | +1 ✨):</strong> ${exp.gentleBanner}`;
+            fb.style.display = "block";
+
+            const nextBtn = document.getElementById("btnNextRound");
+            nextBtn.textContent = state.currentRoundIdx < experiments.length - 1 ? "Próximo Experimento ➔" : "🏆 Concluir Série de Experimentos";
+            nextBtn.style.display = "inline-flex";
+
+            playGentleChime();
+        }
+
+        function prevRound() {
+            if (state.currentRoundIdx > 0) {
+                state.currentRoundIdx--;
+                renderExperiment(state.currentRoundIdx);
+            }
+        }
+
+        function nextRound() {
+            if (state.currentRoundIdx < experiments.length - 1) {
+                state.currentRoundIdx++;
+                renderExperiment(state.currentRoundIdx);
+            } else {
+                alert(`🏆 Parabéns, Cientista Gentil! Você concluiu todos os experimentos e já soma ${state.stars} estrelas e ${state.restored} obras restauradas com ouro!`);
+                state.currentRoundIdx = 0;
+                renderExperiment(0);
+            }
+            window.scrollTo({ top: 240, behavior: "smooth" });
+        }
+
+        /* -------------------------------------------------------------
+           MODO 2: RABISCO SURPRESA & PODER DO AINDA
+        ------------------------------------------------------------- */
+        let brushColor = "#005f73";
+        let isDrawing = false;
+        let canvasCtx = null;
+        let lastPos = null;
+        let hasDrawnOnCanvas = false;
+
+        function initCreativeCanvas() {
+            const canvas = document.getElementById("creativeCanvas");
+            if (!canvas) return;
+            canvasCtx = canvas.getContext("2d");
+
+            const getPos = (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                return {
+                    x: ((clientX - rect.left) / rect.width) * canvas.width,
+                    y: ((clientY - rect.top) / rect.height) * canvas.height
+                };
+            };
+
+            const startDraw = (e) => {
+                isDrawing = true;
+                hasDrawnOnCanvas = true;
+                lastPos = getPos(e);
+            };
+
+            const moveDraw = (e) => {
+                if (!isDrawing) return;
+                if (e.cancelable) e.preventDefault();
+                const pos = getPos(e);
+                canvasCtx.strokeStyle = brushColor;
+                canvasCtx.lineWidth = 5;
+                canvasCtx.lineCap = "round";
+                canvasCtx.lineJoin = "round";
+                canvasCtx.beginPath();
+                canvasCtx.moveTo(lastPos.x, lastPos.y);
+                canvasCtx.lineTo(pos.x, pos.y);
+                canvasCtx.stroke();
+                lastPos = pos;
+            };
+
+            const endDraw = () => {
+                isDrawing = false;
+                lastPos = null;
+            };
+
+            canvas.addEventListener("mousedown", startDraw);
+            canvas.addEventListener("mousemove", moveDraw);
+            window.addEventListener("mouseup", endDraw);
+            canvas.addEventListener("touchstart", startDraw, { passive: true });
+            canvas.addEventListener("touchmove", moveDraw, { passive: false });
+            canvas.addEventListener("touchend", endDraw);
+
+            spawnSurpriseScribble();
+        }
+
+        function setBrushColor(color, btn) {
+            brushColor = color;
+            document.querySelectorAll("#colorPalette .color-swatch").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            playTone(587.33, "sine", 0.1, 0.035);
+        }
+
+        function spawnSurpriseScribble() {
+            const canvas = document.getElementById("creativeCanvas");
+            if (!canvas || !canvasCtx) return;
+            hasDrawnOnCanvas = false;
+            canvasCtx.fillStyle = "#ffffff";
+            canvasCtx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Desenha um "erro surpresa" aleatório para ser transformado
+            const kind = Math.floor(Math.random() * 4);
+            canvasCtx.strokeStyle = "#dc2626";
+            canvasCtx.lineWidth = 4.5;
+            canvasCtx.lineCap = "round";
+            canvasCtx.beginPath();
+
+            if (kind === 0) {
+                canvasCtx.moveTo(140, 150);
+                canvasCtx.bezierCurveTo(180, 60, 260, 210, 320, 100);
+            } else if (kind === 1) {
+                canvasCtx.arc(230, 125, 48, 0.3, Math.PI * 1.55);
+                canvasCtx.lineTo(295, 165);
+            } else if (kind === 2) {
+                canvasCtx.moveTo(160, 95);
+                canvasCtx.lineTo(235, 175);
+                canvasCtx.lineTo(285, 85);
+            } else {
+                canvasCtx.ellipse(230, 125, 58, 34, -0.35, 0, Math.PI * 1.7);
+            }
+            canvasCtx.stroke();
+
+            const fb = document.getElementById("creativeFeedback");
+            fb.style.display = "none";
+            playTone(440, "sine", 0.14, 0.04);
+        }
+
+        function celebrateCreativeArt() {
+            const fb = document.getElementById("creativeFeedback");
+            if (!hasDrawnOnCanvas) {
+                fb.className = "feedback-banner calibrate";
+                fb.innerHTML = "<strong>🎨 Pista Gentil:</strong> Faça alguns traços com o mouse ou dedo em cima do risco vermelho para transformá-lo em uma arte surpresa!";
+                fb.style.display = "block";
+                playTone(349.23, "triangle", 0.18, 0.04);
+                return;
+            }
+            state.stars += 2;
+            state.restored += 1;
+            saveProgress();
+            updateHud();
+
+            fb.className = "feedback-banner good";
+            fb.innerHTML = "<strong>🌟 Obra Prima Criada (+2 ⭐)!</strong> Você pegou um risco fora do lugar e inventou algo único. Erros podem virar novas ideias!";
+            fb.style.display = "block";
+            playGentleChime();
+            hasDrawnOnCanvas = false;
+        }
+
+        function fillYetSkill(skill) {
+            document.getElementById("yetSkillInput").value = skill;
+            playTone(523.25, "sine", 0.1, 0.035);
+        }
+
+        function saveYetPhrase() {
+            const input = document.getElementById("yetSkillInput");
+            const skill = input.value.trim();
+            if (!skill) {
+                document.getElementById("yetPosterText").textContent = "\"Escolha ou escreva algo que parece difícil hoje para colocarmos a palavra mágica AINDA!\"";
+                playTone(349.23, "triangle", 0.18, 0.04);
+                return;
+            }
+
+            const phrase = `Eu não consigo ${skill} AINDA, mas meu cérebro fica mais forte a cada tentativa!`;
+            document.getElementById("yetPosterText").textContent = `"${phrase}"`;
+
+            state.stars += 2;
+            state.yetCount += 1;
+            state.yetPhrases.unshift(phrase);
+            state.yetPhrases = state.yetPhrases.slice(0, 5);
+            saveProgress();
+            updateHud();
+            renderYetWall();
+
+            input.value = "";
+            playGentleChime();
+        }
+
+        function renderYetWall() {
+            const list = document.getElementById("yetWallList");
+            list.innerHTML = "";
+            const items = state.yetPhrases.length > 0 ? state.yetPhrases : yetDefaults;
+            items.forEach(txt => {
+                const li = document.createElement("li");
+                li.className = "yet-wall-item";
+                li.textContent = "🌱 " + txt;
+                list.appendChild(li);
+            });
+        }
+
+        /* -------------------------------------------------------------
+           MODO 3: RESPIRAÇÃO DO FRASCO BRILHANTE (4-2-4)
+        ------------------------------------------------------------- */
+        function toggleBreathExercise() {
+            if (state.isBreathing) resetBreathExercise();
+            else startBreathExercise();
+        }
+
+        function startBreathExercise() {
+            state.isBreathing = true;
+            state.breathCycle = 0;
+            document.getElementById("breathStartBtn").textContent = "⏸️ Pausar Respiração";
+            runBreathCycle();
+        }
+
+        function runBreathCycle() {
+            if (!state.isBreathing) return;
+            state.breathCycle++;
+
+            if (state.breathCycle > 4) {
+                state.isBreathing = false;
+                document.getElementById("breathStartBtn").textContent = "▶️ Fazer 4 Ciclos Novamente";
+                document.getElementById("breathActionText").textContent = "🎉 Coração Acalmado com Gentileza!";
+                document.getElementById("breathCountdown").textContent = "+4 ⭐ de Calma conquistadas pela sua respiração!";
+                const orbDone = document.getElementById("breathOrb");
+                orbDone.className = "breath-orb";
+                orbDone.textContent = "🌟";
+
+                state.stars += 4;
+                saveProgress();
+                updateHud();
+                playGentleChime();
+                return;
+            }
+
+            const orb = document.getElementById("breathOrb");
+            const actionText = document.getElementById("breathActionText");
+            const countText = document.getElementById("breathCountdown");
+
+            orb.className = "breath-orb inhale";
+            orb.textContent = "🌬️";
+            actionText.textContent = `Ciclo ${state.breathCycle} de 4: Puxe o ar bem devagar pelo nariz...`;
+            playTone(440, "sine", 3.5, 0.045);
+
+            let sec = 4;
+            countText.textContent = `Inspire com calma: ${sec}s`;
+            clearInterval(state.breathInterval);
+            state.breathInterval = setInterval(() => {
+                sec--;
+                if (sec > 0) countText.textContent = `Inspire com calma: ${sec}s`;
+                else clearInterval(state.breathInterval);
+            }, 1000);
+
+            state.breathTimer = setTimeout(() => {
+                if (!state.isBreathing) return;
+                orb.className = "breath-orb hold";
+                orb.textContent = "💛";
+                actionText.textContent = "Segure a luz gentil no coração...";
+                countText.textContent = "Segure suave: 2s";
+
+                state.breathTimer = setTimeout(() => {
+                    if (!state.isBreathing) return;
+                    orb.className = "breath-orb exhale";
+                    orb.textContent = "✨";
+                    actionText.textContent = "Sopre a nuvem cinza para longe pela boca...";
+                    playTone(349.23, "sine", 3.5, 0.04);
+
+                    let exSec = 4;
+                    countText.textContent = `Sopre devagar: ${exSec}s`;
+                    clearInterval(state.breathInterval);
+                    state.breathInterval = setInterval(() => {
+                        exSec--;
+                        if (exSec > 0) countText.textContent = `Sopre devagar: ${exSec}s`;
+                        else clearInterval(state.breathInterval);
+                    }, 1000);
+
+                    state.breathTimer = setTimeout(() => {
+                        if (state.isBreathing) runBreathCycle();
+                    }, 4000);
+                }, 2000);
+            }, 4000);
+        }
+
+        function resetBreathExercise() {
+            state.isBreathing = false;
+            clearTimeout(state.breathTimer);
+            clearInterval(state.breathInterval);
+            document.getElementById("breathStartBtn").textContent = "▶️ Iniciar 4 Ciclos de Respiração";
+            document.getElementById("breathActionText").textContent = "Pronto para acolher o coração depois de um erro?";
+            document.getElementById("breathCountdown").textContent = "Faça 4 ciclos suaves junto com a Cientista Luma";
+            const orb = document.getElementById("breathOrb");
+            orb.className = "breath-orb";
+            orb.textContent = "💛";
+        }
+
+        /* -------------------------------------------------------------
+           UTILIDADES: IMPRESSÃO, WHATSAPP E RESET
+        ------------------------------------------------------------- */
+        function printCertificate() {
+            updateHud();
+            window.print();
+        }
+
+        function shareOnWhatsApp(e) {
+            e.preventDefault();
+            const msg = encodeURIComponent(
+                `🧪✨ Conquista no *Laboratório das Palavras Gentis* (Site Deo Magalhães)!\n` +
+                `⭐ Estrelas Gentis: ${state.stars}\n` +
+                `✨ Obras Restauradas com Ouro: ${state.restored}\n` +
+                `🌱 Frases do "Ainda": ${state.yetCount}\n\n` +
+                `Praticando o perdão ao erro e a mentalidade de crescimento em família! 💛`
+            );
+            window.open(`https://wa.me/?text=${msg}`, "_blank");
+        }
+
+        function resetProgress() {
+            if (!confirm("Deseja zerar as estrelas e obras restauradas para iniciar uma nova sessão?")) return;
+            state.stars = 0;
+            state.restored = 0;
+            state.yetCount = 0;
+            state.completedIds = {};
+            state.yetPhrases = [];
+            state.currentRoundIdx = 0;
+            saveProgress();
+            updateHud();
+            renderExperiment(0);
+            renderYetWall();
+            spawnSurpriseScribble();
+        }
+
+        /* -------------------------------------------------------------
+           INICIALIZAÇÃO
+        ------------------------------------------------------------- */
+        document.addEventListener("DOMContentLoaded", () => {
+            loadProgress();
+            updateHud();
+            renderExperiment(0);
+            renderYetWall();
+            initCreativeCanvas();
+        });
+    </script>
+</body>
+</html>
