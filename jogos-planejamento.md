@@ -69,6 +69,7 @@ Este arquivo serve como fila de produção e controle para a criação automatiz
 | **Dia 60** | **Matriz de Tolerância ao Silêncio e Atenção Contemplativa** | Comutação Ínsula Anterior (CEN–DMN), Desmame de Hipernovidade (Estriado/Wilson), Tédio Fértil e Vita Contemplativa (Pascal, Heidegger, Han) | `jogos/jogo-tolerancia-silencio-atencao-contemplativa.html` | ✅ **Publicado** |
 | **Dia 61** | **Matriz de Encerramento Pós-Evento e Esquecimento Ativo** | Perspectiva de Campo vs. Observador (Clark & Wells), Reconsolidação Mnêmica (Nader), Regulação Contrafactual (OFC/dACC) e Esquecimento Ativo (Nietzsche/Sartre) | `jogos/jogo-encerramento-pos-evento-esquecimento-ativo.html` | ✅ **Publicado** |
 | **Dia 62** | **Matriz de Descongelamento Somático e Agência Titulada** | Co-Ativação Polivagal (Porges/Dana), Cascata Defensiva (vlPAG/Kozlowska), Piloto Automático Estriatal (Yin & Knowlton), Titulação Somática (Levine) e Conatus (Spinoza) | `jogos/jogo-descongelamento-somatico-agencia-titulada.html` | ✅ **Publicado** |
+| **Dia 63** | **Matriz de Desarme do Cinismo e Calibração da Esperança Lúcida** | Erro de Predição Positivo (Schultz/LHb), Correção de Previsão Afetiva (Gilbert & Wilson), Desarme do Esquema de Desconfiança (Young) e Docta Spes (Bloch/Marcel/Snyder) | `jogos/jogo-desarme-cinismo-esperanca-lucida.html` | ✅ **Publicado** |
 
 ---
 

@@ -70,6 +70,7 @@ Este arquivo gerencia a esteira de desenvolvimento de **Escalas Psicométricas e
 | **T-61** | **Escala Multidimensional de Intolerância ao Tédio, Fome de Estímulos e Desconexão Contemplativa (EMIT-FE)** | Fome de Estímulos (Estriado/Hipernovidade), Aversão ao Silêncio (Wilson/DMN), Falha Atencional (Eastwood/Ínsula–CEN) e Erosão Contemplativa (Pascal/Han) | `testes/teste-tedio-cronico-fome-estimulos.html` | ✅ Concluído |
 | **T-62** | **Escala Multidimensional de Ruminação Pós-Evento e Autópsia Social (EMRP-AS)** | Reencenação Episódica (DMN/Hipocampo), Leitura Mental e Vergonha (Clark & Wells/dACC), Autópsia Contrafactual (OFC) e Bloqueio do Esquecimento Ativo (Nietzsche/Nader) | `testes/teste-ruminacao-pos-evento-autopsia-social.html` | ✅ Concluído |
 | **T-63** | **Escala Multidimensional de Congelamento Funcional e Exaustão Mascarada (EMCF-EM)** | Co-Ativação Polivagal (Porges/Dana), Piloto Automático Estriatal (Yin & Knowlton), Anestesia Interoceptiva (vlPAG/Ínsula) e Clausura Silenciosa (Kierkegaard/Levine/Spinoza) | `testes/teste-congelamento-funcional-exaustao-mascarada.html` | ✅ Concluído |
+| **T-64** | **Escala Multidimensional de Cinismo Defensivo, Previsão Afetiva Negativa e Esperança Bloqueada (EMCD-EB)** | Desvalorização Antecipatória (Habênula Lateral/Schultz), Armadura de Desconfiança (Young), Previsão Afetiva Negativa (Gilbert & Wilson) e Esperança Lúcida (Marcel/Bloch/Snyder) | `testes/teste-cinismo-defensivo-esperanca-bloqueada.html` | ✅ Concluído |
 
 ---
 

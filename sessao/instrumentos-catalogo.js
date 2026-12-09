@@ -20,6 +20,110 @@
 
 window.SESSAO_CATALOGO_EXTRA = [
     {
+        id: "EMCD_EB",
+        code: "T-64",
+        shortTitle: "EMCD-EB (Cinismo Defensivo)",
+        fullTitle: "Escala Multidimensional de Cinismo Defensivo, Previsão Afetiva Negativa e Esperança Bloqueada (EMCD-EB / T-64)",
+        cardDescription: "20 itens (4 dimensões). Desvalorização antecipatória (Habênula Lateral/Schultz), armadura de desconfiança (Young), previsão afetiva negativa (Gilbert & Wilson) e bloqueio da esperança lúcida.",
+        category: "Regulação & Estresse",
+        icon: "shield-alert",
+        accentColor: "teal",
+        protocolPrefix: "DM-CDE-",
+        instruction: "Leia cada afirmação abaixo e assinale o quanto ela reflete seu funcionamento nos <strong>últimos meses</strong>.",
+        options: [
+            { value: 1, label: "Discordo Totalmente", desc: "Não reflete" },
+            { value: 2, label: "Discordo Parcialmente", desc: "Pouco frequente" },
+            { value: 3, label: "Concordo Parcialmente", desc: "Frequente" },
+            { value: 4, label: "Concordo Totalmente", desc: "Reflete muito" }
+        ],
+        subscales: [
+            {
+                id: "desvalorizacao_antecipatoria",
+                label: "Desvalorização Antecipatória e Supressão Dopaminérgica (Habênula Lateral / VTA)",
+                desc: "Rebaixamento preventivo de expectativas e apagamento do entusiasmo antes de investir para evitar o erro negativo.",
+                color: "bg-teal-600"
+            },
+            {
+                id: "armadura_desconfianca",
+                label: "Armadura de Desconfiança Relacional e Vigilância à Traição (Ínsula / Young)",
+                desc: "Atribuição automática de intenções ocultas, medo de vulnerabilidade afetiva e fechamento preventivo nos vínculos.",
+                color: "bg-indigo-600"
+            },
+            {
+                id: "ceticismo_reativo",
+                label: "Cinismo Verbal, Sarcasmo Defensivo e Previsão Afetiva Negativa (OFC / Gilbert & Wilson)",
+                desc: "Uso da ironia como vidro blindado e superestimação do impacto doloroso de frustrações futuras.",
+                color: "bg-amber-600"
+            },
+            {
+                id: "esperanca_bloqueada",
+                label: "Fechamento Ontológico e Bloqueio da Esperança Lúcida (Marcel / Bloch / Snyder)",
+                desc: "Erosão da capacidade de imaginar rotas alternativas, perda de disponibilidade existencial e estagnação protetora.",
+                color: "bg-rose-600"
+            }
+        ],
+        items: [
+            { id: 1, text: "Quando surge um projeto, convite ou oportunidade promissora, meu primeiro reflexo é diminuir meu próprio entusiasmo para não me machucar caso dê errado.", domain: "desvalorizacao_antecipatoria", domainLabel: "Desvalorização / LHb", reverse: false },
+            { id: 2, text: "Repito para mim mesmo(a) que 'quem não espera nada nunca se decepciona', usando essa regra para evitar me animar com qualquer novidade.", domain: "desvalorizacao_antecipatoria", domainLabel: "Desvalorização / LHb", reverse: false },
+            { id: 3, text: "Mesmo antes de tentar algo importante, meu cérebro já encontra defeitos no resultado futuro para justificar por que não vale a pena me dedicar de verdade.", domain: "desvalorizacao_antecipatoria", domainLabel: "Desvalorização / LHb", reverse: false },
+            { id: 4, text: "Sinto certo constrangimento ou vergonha ao me ver empolgado(a) com alguma possibilidade boa, como se estar animado(a) fosse sinal de ingenuidade.", domain: "desvalorizacao_antecipatoria", domainLabel: "Desvalorização / LHb", reverse: false },
+            { id: 5, text: "Tenho dificuldade de celebrar pequenas vitórias porque uma voz interna insiste que 'logo algo ruim virá equilibrar a conta'.", domain: "desvalorizacao_antecipatoria", domainLabel: "Desvalorização / LHb", reverse: false },
+
+            { id: 6, text: "Quando alguém se mostra genuinamente gentil ou disponível comigo, desconfio automaticamente de que há um interesse escondido por trás.", domain: "armadura_desconfianca", domainLabel: "Desconfiança / Young", reverse: false },
+            { id: 7, text: "Mantenho distância emocional calculada mesmo em relações próximas porque acredito que, cedo ou tarde, as pessoas decepcionam ou traem a confiança.", domain: "armadura_desconfianca", domainLabel: "Desconfiança / Young", reverse: false },
+            { id: 8, text: "Evito pedir ajuda ou demonstrar que algo realmente me importa, pois sinto que mostrar necessidade entrega armas ao outro.", domain: "armadura_desconfianca", domainLabel: "Desconfiança / Young", reverse: false },
+            { id: 9, text: "Quando alguém erra comigo e tenta reparar o vínculo, custa-me acreditar que a mudança seja sincera — interpreto quase tudo como teatro temporário.", domain: "armadura_desconfianca", domainLabel: "Desconfiança / Young", reverse: false },
+            { id: 10, text: "Percebo que minha frieza ou ceticismo precoce acaba afastando pessoas bem-intencionadas, o que depois reforça minha crença de que 'no fim estamos sempre sós'.", domain: "armadura_desconfianca", domainLabel: "Desconfiança / Young", reverse: false },
+
+            { id: 11, text: "Uso humor ácido, sarcasmo ou comentários desencantados em conversas sérias para evitar revelar o que realmente sinto ou desejo.", domain: "ceticismo_reativo", domainLabel: "Sarcasmo / Previsão", reverse: false },
+            { id: 12, text: "Ao imaginar uma possível tentativa que dê errado, sinto que a vergonha e a dor da decepção seriam quase insuportáveis — por isso prefiro nem tentar.", domain: "ceticismo_reativo", domainLabel: "Sarcasmo / Previsão", reverse: false },
+            { id: 13, text: "Sinto uma irritação sutil diante de pessoas entusiasmadas ou idealistas, com vontade de 'trazê-las para a realidade dura' antes que se frustrem.", domain: "ceticismo_reativo", domainLabel: "Sarcasmo / Previsão", reverse: false },
+            { id: 14, text: "Frequentemente confundo amargura ou pessimismo crônico com 'lucidez realista', sentindo que acreditar no melhor seria burrice.", domain: "ceticismo_reativo", domainLabel: "Sarcasmo / Previsão", reverse: false },
+            { id: 15, text: "Prefiro antecipar que tudo vai falhar para ter o conforto estranho de pensar 'eu já sabia', em vez de lidar com a vulnerabilidade da dúvida.", domain: "ceticismo_reativo", domainLabel: "Sarcasmo / Previsão", reverse: false },
+
+            { id: 16, text: "Sinto que já me decepcionei tantas vezes no passado que perdi a capacidade genuína de acreditar que meu futuro possa ser diferente do meu histórico.", domain: "esperanca_bloqueada", domainLabel: "Esperança Bloqueada", reverse: false },
+            { id: 17, text: "Quando um plano encontra obstáculos, concluo rapidamente que 'nada funciona mesmo' em vez de buscar rotas alternativas possíveis.", domain: "esperanca_bloqueada", domainLabel: "Esperança Bloqueada", reverse: false },
+            { id: 18, text: "Olho para metas pessoais ou sonhos antigos como se pertencessem a outra pessoa mais ingênua que deixei para trás para sobreviver.", domain: "esperanca_bloqueada", domainLabel: "Esperança Bloqueada", reverse: false },
+            { id: 19, text: "Sinto que minha armadura me protegeu de novas feridas, mas deixou minha vida cinzenta, previsível e sem encantamento real.", domain: "esperanca_bloqueada", domainLabel: "Esperança Bloqueada", reverse: false },
+            { id: 20, text: "Tenho dificuldade de sustentar esforço em direção ao que valorizo sem exigir antes uma garantia absoluta de que não vou me frustrar.", domain: "esperanca_bloqueada", domainLabel: "Esperança Bloqueada", reverse: false }
+        ],
+        cutoffs: [
+            {
+                max: 35,
+                label: "Discernimento Aberto / Esperança Lúcida Preservada",
+                badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-300",
+                summary: "Equilibra senso crítico e disponibilidade afetiva sem recorrer à blindagem do cinismo defensivo nem apagar a motivação antecipatória."
+            },
+            {
+                max: 52,
+                label: "Blindagem Cínica Inicial / Desvalorização Antecipatória Pontual",
+                badgeClass: "bg-yellow-100 text-yellow-800 border-yellow-300",
+                summary: "Diante de metas incertas ou situações vulneráveis, surge o impulso de rebaixar expectativas e usar ironia protetora, mantendo acesso à esperança lúcida."
+            },
+            {
+                max: 68,
+                label: "Cinismo Defensivo Elevado / Armadura de Desencanto e Desconfiança",
+                badgeClass: "bg-orange-100 text-orange-800 border-orange-300",
+                summary: "A Habênula Lateral freia o entusiasmo antecipatório, o Esquema de Desconfiança filtra vínculos com suspeita e o sarcasmo substitui a exposição afetiva."
+            },
+            {
+                max: 80,
+                label: "Cinismo Defensivo Crônico / Fechamento Ontológico e Bloqueio da Esperança",
+                badgeClass: "bg-red-100 text-red-800 border-red-300",
+                summary: "A armadura contra decepções tornou-se basal: há supressão severa do prazer antecipatório e superestimação da dor futura. Recomenda-se Terapia do Esquema e ACT."
+            }
+        ],
+        references: [
+            "Bloch, E. (2005). <em>O Princípio Esperança</em> (v. 1). Contraponto / EdUERJ.",
+            "Gilbert, D. T., & Wilson, T. D. (2007). Prospection: experiencing the future. <em>Science</em>, 317(5843), 1351-1354.",
+            "Marcel, G. (1944). <em>Homo Viator: Prolégomènes à une métaphysique de l'espérance</em>. Aubier.",
+            "Matsumoto, M., & Hikosaka, O. (2007). Lateral habenula as a source of negative reward signals in dopamine neurons. <em>Nature</em>, 447, 1111-1115.",
+            "Schultz, W. (2016). Dopamine reward prediction error coding. <em>Dialogues in Clinical Neuroscience</em>, 18(1), 23-32.",
+            "Snyder, C. R. (2002). Hope theory: rainbows in the mind. <em>Psychological Inquiry</em>, 13(4), 249-275.",
+            "Young, J. E., Klosko, J. S., & Weishaar, M. E. (2008). <em>Terapia do Esquema: Guia de Técnicas Cognitivo-Comportamentais Inovadoras</em>. Artmed."
+        ]
+    },
+    {
         id: "EMCF_EM",
         code: "T-63",
         shortTitle: "EMCF-EM (Congelamento Funcional)",

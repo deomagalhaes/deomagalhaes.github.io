@@ -24,6 +24,7 @@ Acesse a aplicação visual interativa diretamente no navegador:
 
 | Data | Artigo / Tema Base | Arquivo | Status |
 |---|---|---|---|
+| **08/12/2026** | **A Neurobiologia do Cinismo Defensivo e da Esperança Bloqueada** | [social/2026-12-08-cinismo-defensivo-esperanca-bloqueada.md](2026-12-08-cinismo-defensivo-esperanca-bloqueada.md) | ✅ Pronto para postar |
 | **22/11/2026** | **A Neurobiologia do Congelamento Funcional e da Exaustão Mascarada** | [social/2026-11-22-congelamento-funcional-exaustao-mascarada.md](2026-11-22-congelamento-funcional-exaustao-mascarada.md) | ✅ Pronto para postar |
 | **21/11/2026** | **A Neurobiologia da Ruminação Pós-Evento e da Autópsia Social** | [social/2026-11-21-ruminacao-pos-evento-autopsia-social.md](2026-11-21-ruminacao-pos-evento-autopsia-social.md) | ✅ Pronto para postar |
 | **20/11/2026** | **A Neurobiologia do Tédio Crônico e da Intolerância ao Silêncio Interior** | [social/2026-11-20-tedio-cronico-intolerancia-ao-silencio.md](2026-11-20-tedio-cronico-intolerancia-ao-silencio.md) | ✅ Pronto para postar |
