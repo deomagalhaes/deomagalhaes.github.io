@@ -4355,6 +4355,349 @@ const DEFAULT_EXPRESSIVE_LAB_STATE = {
     completedExercises: []
 };
 
+// =========================================================================
+// FASE 23: ESTÚDIO DE RASQUEADOS, REPIQUES & LEVADAS REGIONAIS
+// =========================================================================
+const RASQUEADO_GESTURES = {
+    fan_down: {
+        id: 'fan_down',
+        label: 'Leque p-i-m-a ↓',
+        shortLabel: 'Leque ↓',
+        arrow: '⤓',
+        fingers: ['a', 'm', 'i', 'p'],
+        dir: 'down',
+        color: '#f59e0b',
+        pillClass: 'bg-amber-500/15 text-amber-300 border-amber-500/40',
+        tabRh: 'rasq',
+        desc: 'Cascata multi-cordas do bordão à prima (dedos a-m-i-p) com micro-latência paramétrica.'
+    },
+    fan_up: {
+        id: 'fan_up',
+        label: 'Leque Ascendente ↑',
+        shortLabel: 'Leque ↑',
+        arrow: '⤒',
+        fingers: ['i', 'm', 'a'],
+        dir: 'up',
+        color: '#06b6d4',
+        pillClass: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/40',
+        tabRh: 'i↑',
+        desc: 'Varredura rápida ascendente das primas aos médios com ataque de unha.'
+    },
+    rasqueado_down: {
+        id: 'rasqueado_down',
+        label: 'Rasqueado Firme ↓',
+        shortLabel: 'Rasq ↓',
+        arrow: '↓',
+        fingers: ['i', 'm'],
+        dir: 'down',
+        color: '#10b981',
+        pillClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40',
+        tabRh: 'rasq',
+        desc: 'Ataque harmônico compacto de cima para baixo (grave→agudo) em bloco.'
+    },
+    thumb_down: {
+        id: 'thumb_down',
+        label: 'Polegar Bordão (p)',
+        shortLabel: 'Bordão p',
+        arrow: 'p↓',
+        fingers: ['p'],
+        dir: 'down',
+        color: '#34d399',
+        pillClass: 'bg-emerald-500/20 text-emerald-200 border-emerald-400/50',
+        tabRh: 'p',
+        desc: 'Ataque cheio da polpa do polegar no bordão grave (5º/4º par ou 6ª/5ª corda).'
+    },
+    thumb_repique: {
+        id: 'thumb_repique',
+        label: 'Repique de Bordão (p⇄)',
+        shortLabel: 'Repique p',
+        arrow: 'p⇄',
+        fingers: ['p', 'p'],
+        dir: 'bounce',
+        color: '#fbbf24',
+        pillClass: 'bg-amber-400/20 text-amber-200 border-amber-400/60',
+        tabRh: 'p⇄',
+        desc: 'Duplo rebote articulado do polegar (p↓ + p↑) no bordão com micro-intervalo ajustável.'
+    },
+    index_up: {
+        id: 'index_up',
+        label: 'Puxada Indicador (i↑)',
+        shortLabel: 'Puxada i',
+        arrow: 'i↑',
+        fingers: ['i'],
+        dir: 'up',
+        color: '#38bdf8',
+        pillClass: 'bg-sky-500/15 text-sky-300 border-sky-500/40',
+        tabRh: 'i↑',
+        desc: 'Puxada seca e cortante nas cordas agudas (1º e 2º pares) com o indicador.'
+    },
+    wood_tap: {
+        id: 'wood_tap',
+        label: 'Estalo de Caixa [TAP]',
+        shortLabel: 'Caixa TAP',
+        arrow: '✕',
+        fingers: ['tap'],
+        dir: 'perc',
+        color: '#fb7185',
+        pillClass: 'bg-rose-500/20 text-rose-200 border-rose-500/40',
+        tabRh: 'tap',
+        desc: 'Percussão no tampo combinando grave oco da madeira e estalo de unha.'
+    },
+    mute_chock: {
+        id: 'mute_chock',
+        label: 'Abafamento Seco [CHOCK]',
+        shortLabel: 'Chock ■',
+        arrow: '■',
+        fingers: ['chock'],
+        dir: 'perc',
+        color: '#f43f5e',
+        pillClass: 'bg-pink-500/15 text-pink-300 border-pink-500/40',
+        tabRh: 'chock',
+        desc: 'Corte seco com a lateral da palma/polegar abafando imediatamente todas as cordas.'
+    },
+    rest: {
+        id: 'rest',
+        label: 'Sustentação / Pausa (·)',
+        shortLabel: 'Sustain ·',
+        arrow: '·',
+        fingers: ['rest'],
+        dir: 'rest',
+        color: '#64748b',
+        pillClass: 'bg-slate-800 text-slate-400 border-slate-700',
+        tabRh: '·',
+        desc: 'Permite que o acorde continue ressoando sem novo ataque rítmico.'
+    }
+};
+
+const RASQUEADO_CHORD_PROGRESSIONS = {
+    cebolao_e_classico: {
+        id: 'cebolao_e_classico',
+        title: 'Cebolão Mi (E – B7 – A – B7)',
+        bars: [
+            { chord: 'E', chordCode: 'E_maj', rootPc: 4, quality: 'maj', tones: [4, 8, 11] },
+            { chord: 'E', chordCode: 'E_maj', rootPc: 4, quality: 'maj', tones: [4, 8, 11] },
+            { chord: 'B7', chordCode: 'B_dom7', rootPc: 11, quality: 'dom7', tones: [11, 3, 6, 9] },
+            { chord: 'B7', chordCode: 'B_dom7', rootPc: 11, quality: 'dom7', tones: [11, 3, 6, 9] }
+        ]
+    },
+    cebolao_a_moda: {
+        id: 'cebolao_a_moda',
+        title: 'Moda em Lá (A – E7 – D – E7)',
+        bars: [
+            { chord: 'A', chordCode: 'A_maj', rootPc: 9, quality: 'maj', tones: [9, 1, 4] },
+            { chord: 'E7', chordCode: 'E_dom7', rootPc: 4, quality: 'dom7', tones: [4, 8, 11, 2] },
+            { chord: 'D', chordCode: 'D_maj', rootPc: 2, quality: 'maj', tones: [2, 6, 9] },
+            { chord: 'E7', chordCode: 'E_dom7', rootPc: 4, quality: 'dom7', tones: [4, 8, 11, 2] }
+        ]
+    },
+    guarania_bm: {
+        id: 'guarania_bm',
+        title: 'Guarânia Si Menor (Bm – Em – F#7 – Bm)',
+        bars: [
+            { chord: 'Bm', chordCode: 'B_min', rootPc: 11, quality: 'min', tones: [11, 2, 6] },
+            { chord: 'Em', chordCode: 'E_min', rootPc: 4, quality: 'min', tones: [4, 7, 11] },
+            { chord: 'F#7', chordCode: 'F#_dom7', rootPc: 6, quality: 'dom7', tones: [6, 10, 1, 4] },
+            { chord: 'Bm', chordCode: 'B_min', rootPc: 11, quality: 'min', tones: [11, 2, 6] }
+        ]
+    },
+    campeiro_g_d: {
+        id: 'campeiro_g_d',
+        title: 'Chamamé & Cana-Verde (G – C – D7 – G)',
+        bars: [
+            { chord: 'G', chordCode: 'G_maj', rootPc: 7, quality: 'maj', tones: [7, 11, 2] },
+            { chord: 'C', chordCode: 'C_maj', rootPc: 0, quality: 'maj', tones: [0, 4, 7] },
+            { chord: 'D7', chordCode: 'D_dom7', rootPc: 2, quality: 'dom7', tones: [2, 6, 9, 0] },
+            { chord: 'G', chordCode: 'G_maj', rootPc: 7, quality: 'maj', tones: [7, 11, 2] }
+        ]
+    }
+};
+
+const RASQUEADO_LEVADAS_CATALOG = {
+    pagode: {
+        id: 'pagode',
+        name: 'Pagode de Viola',
+        subtitle: 'Síncopa Tião Carreiro • 2/4',
+        region: 'Centro-Oeste / Interior Paulista',
+        timeSignature: '2/4',
+        beatsPerBar: 2,
+        subStepsPerBeat: 4,
+        defaultBpm: 96,
+        defaultFanMs: 18,
+        defaultSwingPct: 6,
+        recommendedProg: 'cebolao_e_classico',
+        beatLabels: ['1', '1e', '1&', '1a', '2', '2e', '2&', '2a'],
+        desc: 'Célula sincopada em semicolcheias com repique de bordão (p⇄), estalo duplo de caixa [TAP], puxada de indicador e leque descendente a-m-i-p.',
+        pattern: [
+            { gesture: 'thumb_down', accent: 'accent' },
+            { gesture: 'wood_tap', accent: 'normal' },
+            { gesture: 'thumb_repique', accent: 'accent' },
+            { gesture: 'index_up', accent: 'normal' },
+            { gesture: 'fan_down', accent: 'accent' },
+            { gesture: 'wood_tap', accent: 'normal' },
+            { gesture: 'index_up', accent: 'ghost' },
+            { gesture: 'thumb_down', accent: 'normal' }
+        ]
+    },
+    cururu: {
+        id: 'cururu',
+        name: 'Cururu',
+        subtitle: 'Desafio Paulista • 2/4',
+        region: 'Médio Tietê / Pantanal',
+        timeSignature: '2/4',
+        beatsPerBar: 2,
+        subStepsPerBeat: 4,
+        defaultBpm: 92,
+        defaultFanMs: 22,
+        defaultSwingPct: 4,
+        recommendedProg: 'cebolao_e_classico',
+        beatLabels: ['1', '1e', '1&', '1a', '2', '2e', '2&', '2a'],
+        desc: 'Pulso firme de desafio cantado: bordão grave na cabeça, resposta ascendente nas primas, pancada oca no tampo no tempo 2 e leque de ligação.',
+        pattern: [
+            { gesture: 'thumb_down', accent: 'accent' },
+            { gesture: 'rest', accent: 'ghost' },
+            { gesture: 'index_up', accent: 'normal' },
+            { gesture: 'rest', accent: 'ghost' },
+            { gesture: 'wood_tap', accent: 'accent' },
+            { gesture: 'rasqueado_down', accent: 'ghost' },
+            { gesture: 'index_up', accent: 'normal' },
+            { gesture: 'thumb_down', accent: 'ghost' }
+        ]
+    },
+    cana_verde: {
+        id: 'cana_verde',
+        name: 'Cana-Verde',
+        subtitle: 'Fandango & Roda • 2/4',
+        region: 'Minas, São Paulo & Litoral',
+        timeSignature: '2/4',
+        beatsPerBar: 2,
+        subStepsPerBeat: 4,
+        defaultBpm: 108,
+        defaultFanMs: 14,
+        defaultSwingPct: 10,
+        recommendedProg: 'campeiro_g_d',
+        beatLabels: ['1', '1e', '1&', '1a', '2', '2e', '2&', '2a'],
+        desc: 'Levada saltada de fandango e folclore caipira com repique inicial de bordão, leque rápido, corte seco [CHOCK] e resposta ascendente.',
+        pattern: [
+            { gesture: 'thumb_repique', accent: 'accent' },
+            { gesture: 'index_up', accent: 'ghost' },
+            { gesture: 'fan_down', accent: 'accent' },
+            { gesture: 'mute_chock', accent: 'normal' },
+            { gesture: 'thumb_down', accent: 'normal' },
+            { gesture: 'fan_up', accent: 'ghost' },
+            { gesture: 'rasqueado_down', accent: 'accent' },
+            { gesture: 'index_up', accent: 'normal' }
+        ]
+    },
+    guarania: {
+        id: 'guarania',
+        name: 'Guarânia',
+        subtitle: 'Ternário Lírico • 3/4',
+        region: 'Fronteira Paraguaia / MS',
+        timeSignature: '3/4',
+        beatsPerBar: 3,
+        subStepsPerBeat: 4,
+        defaultBpm: 76,
+        defaultFanMs: 28,
+        defaultSwingPct: 0,
+        recommendedProg: 'guarania_bm',
+        beatLabels: ['1', '1e', '1&', '1a', '2', '2e', '2&', '2a', '3', '3e', '3&', '3a'],
+        desc: 'Ondulação ternária lenta com leque aberto de 28 ms entre os dedos (a-m-i-p), bordão antecipado em contratempo e suspiro ascendente no 3º tempo.',
+        pattern: [
+            { gesture: 'thumb_down', accent: 'accent' },
+            { gesture: 'rest', accent: 'ghost' },
+            { gesture: 'rest', accent: 'ghost' },
+            { gesture: 'thumb_down', accent: 'ghost' },
+            { gesture: 'fan_down', accent: 'normal' },
+            { gesture: 'rest', accent: 'ghost' },
+            { gesture: 'index_up', accent: 'ghost' },
+            { gesture: 'rest', accent: 'ghost' },
+            { gesture: 'rasqueado_down', accent: 'accent' },
+            { gesture: 'rest', accent: 'ghost' },
+            { gesture: 'index_up', accent: 'normal' },
+            { gesture: 'fan_up', accent: 'ghost' }
+        ]
+    },
+    chamame: {
+        id: 'chamame',
+        name: 'Chamamé',
+        subtitle: 'Hemiola 6/8 ↔ 3/4',
+        region: 'Pantanal Sul / Platino',
+        timeSignature: '6/8',
+        beatsPerBar: 6,
+        subStepsPerBeat: 2,
+        defaultBpm: 104,
+        defaultFanMs: 16,
+        defaultSwingPct: 8,
+        recommendedProg: 'campeiro_g_d',
+        beatLabels: ['1', '1e', '2', '2e', '3', '3e', '4', '4e', '5', '5e', '6', '6e'],
+        desc: 'Polirritmia platina de sesquiáltera: acentuação binária composta (pulsos 1 e 4) cruzada com cortes de 3/4 (pulsos 3 e 5), leque p-i-m-a e chock.',
+        pattern: [
+            { gesture: 'thumb_down', accent: 'accent' },
+            { gesture: 'rest', accent: 'ghost' },
+            { gesture: 'rasqueado_down', accent: 'ghost' },
+            { gesture: 'fan_up', accent: 'ghost' },
+            { gesture: 'thumb_down', accent: 'accent' },
+            { gesture: 'mute_chock', accent: 'normal' },
+            { gesture: 'fan_down', accent: 'accent' },
+            { gesture: 'rest', accent: 'ghost' },
+            { gesture: 'thumb_repique', accent: 'normal' },
+            { gesture: 'index_up', accent: 'ghost' },
+            { gesture: 'rasqueado_down', accent: 'normal' },
+            { gesture: 'wood_tap', accent: 'ghost' }
+        ]
+    },
+    catira: {
+        id: 'catira',
+        name: 'Catira (Cateretê)',
+        subtitle: 'Bate-Mão & Sapateado • 2/4',
+        region: 'Goiás, Minas & Interior Paulista',
+        timeSignature: '2/4',
+        beatsPerBar: 2,
+        subStepsPerBeat: 4,
+        defaultBpm: 112,
+        defaultFanMs: 14,
+        defaultSwingPct: 5,
+        recommendedProg: 'cebolao_a_moda',
+        beatLabels: ['1', '1e', '1&', '1a', '2', '2e', '2&', '2a'],
+        desc: 'Ritmo percussivo de dança rural: alterna estalo de caixa e abafamento seco [CHOCK] imitando as palmas e batidas de pé da catira.',
+        pattern: [
+            { gesture: 'thumb_down', accent: 'accent' },
+            { gesture: 'index_up', accent: 'ghost' },
+            { gesture: 'wood_tap', accent: 'accent' },
+            { gesture: 'index_up', accent: 'normal' },
+            { gesture: 'mute_chock', accent: 'accent' },
+            { gesture: 'thumb_repique', accent: 'normal' },
+            { gesture: 'fan_down', accent: 'accent' },
+            { gesture: 'mute_chock', accent: 'ghost' }
+        ]
+    }
+};
+
+const DEFAULT_RASQUEADO_STATE = {
+    activeLevadaId: 'pagode',
+    bpm: 96,
+    fanLatencyMs: 18,
+    spreadCurve: 'accelerated',
+    swingPct: 6,
+    nailBrightness: 1.0,
+    progressionId: 'cebolao_e_classico',
+    syncChordToHarmonicField: false,
+    chordSwitchPerBar: true,
+    isLooping: true,
+    countInEnabled: true,
+    guideClickEnabled: false,
+    isPlaying: false,
+    isCountingIn: false,
+    countInBeat: 0,
+    activeStepIdx: 0,
+    selectedEditStepIdx: 0,
+    activeBarIdx: 0,
+    customPatterns: {},
+    micSensitivity: 1.4,
+    micThresholdDb: -28,
+    looperTargetTrackIdx: 'split'
+};
+
 
 const DEFAULT_SOLFEGE_STATE = {
     subTab: 'interval', // 'interval' | 'dictation'
@@ -4739,7 +5082,8 @@ const CAIPIRA_DICTATION_PHRASES = [
         strobeTuner: JSON.parse(JSON.stringify(DEFAULT_STROBE_TUNER_STATE)),
         stageEq: JSON.parse(JSON.stringify(DEFAULT_STAGE_EQ_STATE)),
         improvStudio: JSON.parse(JSON.stringify(DEFAULT_IMPROV_STUDIO_STATE)),
-        expressiveLab: JSON.parse(JSON.stringify(DEFAULT_EXPRESSIVE_LAB_STATE))
+        expressiveLab: JSON.parse(JSON.stringify(DEFAULT_EXPRESSIVE_LAB_STATE)),
+        rasqueadoLab: JSON.parse(JSON.stringify(DEFAULT_RASQUEADO_STATE))
     };
 
     // Estado do Web Audio API e Metrônomo Lookahead
@@ -4863,6 +5207,52 @@ const CAIPIRA_DICTATION_PHRASES = [
         lastSandboxPreview: null,
         cycleCount: 0,
         liveStatus: 'Escolha uma técnica ou exercício e clique no braço SVG ou pressione Iniciar Treino.'
+    };
+
+    // Fase 23: Variáveis DSP do Estúdio de Rasqueados, Repiques & Levadas Regionais + Envelope RMS
+    let rasqAudioGraph = null;
+    let rasqSchedulerTimer = null;
+    let rasqRafId = null;
+    let rasqVisualQueue = [];
+    let rasqMicStream = null;
+    let rasqMicSource = null;
+    let rasqMicFilter = null;
+    let rasqMicGain = null;
+    let rasqMicAnalyser = null;
+    let rasqMicTimeData = null;
+    let rasqMicRafId = null;
+    let rasqRuntime = {
+        nextStepAudioTime: 0,
+        nextTickStepIdx: 0,
+        isCountingIn: false,
+        countInStep: 0,
+        countInBeatsTotal: 2,
+        cycleCount: 0,
+        barStartAudioTime: 0,
+        lastStepScheduledTimes: [],
+        activeSweep: null,
+        liveStatus: 'Selecione uma levada regional, ajuste a micro-latência p-i-m-a e inicie o sequenciador ou o microfone RMS.',
+        micActive: false,
+        micStatus: 'Microfone RMS inativo. Ative o microfone ou use "Simular Ataque" para testar a detecção.',
+        rmsCurrentDb: -60,
+        rmsPeakDb: -60,
+        smoothedEnv: 0,
+        lastOnsetMs: 0,
+        wasAboveThreshold: false,
+        simBoostUntil: 0,
+        simBoostDb: -12,
+        rmsHistory: [],
+        onsetHits: [],
+        stats: {
+            totalHits: 0,
+            onTimeHits: 0,
+            accentMatches: 0,
+            sumAbsDeltaMs: 0,
+            maxPeakDb: -60,
+            minHitDb: 0,
+            lastDeltaMs: null,
+            lastHitLabel: '—'
+        }
     };
 
     function ensureAudioContext() {
@@ -6304,6 +6694,10 @@ const CAIPIRA_DICTATION_PHRASES = [
 
     function playPonteioEvent(step) {
         if (!step) return;
+        if (step.rasqueado && step.rasqueado.gesture && typeof playRasqueadoTabStep === 'function') {
+            playRasqueadoTabStep(step);
+            return;
+        }
         if (step.expressive && step.expressive.tech && Array.isArray(step.expressive.pairs)) {
             const durSec = Math.max(0.20, step.d || 0.28);
             step.expressive.pairs.forEach((pr, idx) => {
@@ -6321,6 +6715,10 @@ const CAIPIRA_DICTATION_PHRASES = [
         }
         if (step.rh === 'tap') {
             playWoodTap(0, 0.9);
+            return;
+        }
+        if (step.rh === 'chock') {
+            playMuteChock(0, 0.85);
             return;
         }
         if (step.rh === 'rasq') {
@@ -7699,6 +8097,9 @@ const CAIPIRA_DICTATION_PHRASES = [
                                             const noteObj = (st.notes || []).find((n) => n.c === cIdx);
                                             if (st.rh === 'tap') {
                                                 return `<div class="h-7 flex items-center justify-center text-rose-400 text-xs font-mono font-bold select-none">[TAP]</div>`;
+                                            }
+                                            if (st.rh === 'chock') {
+                                                return `<div class="h-7 flex items-center justify-center text-pink-400 text-xs font-mono font-bold select-none">[CHK]</div>`;
                                             }
                                             if (st.rh === 'rasq') {
                                                 const fVal = noteObj ? noteObj.f : 0;
@@ -25980,6 +26381,1850 @@ function bindSolfegeEvents() {
         }
     }
 
+    // =========================================================================
+    // FASE 23: ESTÚDIO DE RASQUEADOS, REPIQUES & LEVADAS REGIONAIS
+    // =========================================================================
+    function getActiveRasqLevada() {
+        const st = state.rasqueadoLab || DEFAULT_RASQUEADO_STATE;
+        return RASQUEADO_LEVADAS_CATALOG[st.activeLevadaId] || RASQUEADO_LEVADAS_CATALOG.pagode;
+    }
+
+    function getActiveRasqPattern() {
+        const st = state.rasqueadoLab || DEFAULT_RASQUEADO_STATE;
+        const levada = getActiveRasqLevada();
+        const custom = st.customPatterns && st.customPatterns[levada.id];
+        if (Array.isArray(custom) && custom.length === levada.pattern.length) {
+            return custom;
+        }
+        return levada.pattern.map((p) => ({ gesture: p.gesture, accent: p.accent }));
+    }
+
+    function setActiveRasqPattern(patternArr) {
+        const st = state.rasqueadoLab;
+        const levada = getActiveRasqLevada();
+        if (!st.customPatterns || typeof st.customPatterns !== 'object') st.customPatterns = {};
+        st.customPatterns[levada.id] = patternArr.map((p) => ({ gesture: p.gesture, accent: p.accent }));
+    }
+
+    function getRasqGestureMeta(gestureId) {
+        return RASQUEADO_GESTURES[gestureId] || RASQUEADO_GESTURES.rest;
+    }
+
+    function getRasqActiveBarChordSpec(barIdx) {
+        const st = state.rasqueadoLab || DEFAULT_RASQUEADO_STATE;
+        const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+
+        if (st.syncChordToHarmonicField) {
+            const field = getHarmonicField(state.selectedKeyId);
+            const chord = field[state.selectedDegreeIdx] || field[0];
+            const voicings = getChordVoicings(chord);
+            const shape = voicings[state.voicingVariantIdx % voicings.length];
+            return {
+                chord: chord.chordName,
+                chordCode: chord.chordCode,
+                rootPc: chord.rootPc,
+                quality: chord.quality,
+                shape
+            };
+        }
+
+        const prog = RASQUEADO_CHORD_PROGRESSIONS[st.progressionId] || RASQUEADO_CHORD_PROGRESSIONS.cebolao_e_classico;
+        const idx = st.chordSwitchPerBar ? ((barIdx || 0) % prog.bars.length) : 0;
+        const b = prog.bars[idx] || prog.bars[0];
+        const chordObj = {
+            chordCode: b.chordCode,
+            rootPc: b.rootPc,
+            quality: b.quality,
+            pitchClasses: b.tones
+        };
+        const voicings = getChordVoicings(chordObj);
+        return {
+            chord: b.chord,
+            chordCode: b.chordCode,
+            rootPc: b.rootPc,
+            quality: b.quality,
+            shape: voicings[0]
+        };
+    }
+
+    function getRasqStepDurationSec(levada, stepIdx, bpmOverride) {
+        const st = state.rasqueadoLab || DEFAULT_RASQUEADO_STATE;
+        const safeBpm = Math.max(45, Math.min(180, bpmOverride || st.bpm || levada.defaultBpm || 96));
+        const baseStepSec = (60 / safeBpm) / 4; // Grade de semicolcheia (4 sub-pulsos/semínima; 6/8 Hemiola = 12 sub-pulsos)
+        const swingRatio = Math.max(0, Math.min(0.30, (st.swingPct || 0) / 100)) * 0.58;
+        if (stepIdx % 2 === 0) return baseStepSec * (1 + swingRatio);
+        return baseStepSec * (1 - swingRatio);
+    }
+
+    function computeRasqStepEvents(step, inst, shape, rasqState) {
+        const gId = (step && step.gesture) ? step.gesture : 'rest';
+        const gMeta = getRasqGestureMeta(gId);
+        const accent = (step && step.accent) ? step.accent : 'normal';
+        const accentScale = accent === 'accent' ? 1.18 : (accent === 'ghost' ? 0.48 : 0.84);
+        const fanMs = Math.max(4, Math.min(45, (rasqState && rasqState.fanLatencyMs) || 18));
+        const curve = (rasqState && rasqState.spreadCurve) || 'accelerated';
+
+        if (gId === 'wood_tap') {
+            return {
+                gesture: gId,
+                meta: gMeta,
+                kind: 'perc',
+                percKind: 'tap',
+                accentScale,
+                direction: 'perc',
+                sweepSpanSec: 0.08,
+                coursesInOrder: [],
+                events: []
+            };
+        }
+        if (gId === 'mute_chock') {
+            return {
+                gesture: gId,
+                meta: gMeta,
+                kind: 'perc',
+                percKind: 'chock',
+                accentScale,
+                direction: 'perc',
+                sweepSpanSec: 0.06,
+                coursesInOrder: [],
+                events: []
+            };
+        }
+        if (gId === 'rest') {
+            return {
+                gesture: gId,
+                meta: gMeta,
+                kind: 'rest',
+                percKind: null,
+                accentScale: 0,
+                direction: 'rest',
+                sweepSpanSec: 0,
+                coursesInOrder: [],
+                events: []
+            };
+        }
+
+        const activeCourses = [];
+        for (let c = 0; c < inst.courses.length; c++) {
+            if (shape && shape[c] !== undefined && shape[c] >= 0) {
+                activeCourses.push(c);
+            }
+        }
+        if (activeCourses.length === 0) activeCourses.push(0);
+
+        const events = [];
+        let coursesInOrder = [];
+        const calcOffsetSec = (k, mult) => {
+            const factor = curve === 'accelerated' ? Math.pow(k, 0.82) : k;
+            return (factor * fanMs * mult) / 1000;
+        };
+
+        if (gId === 'fan_down') {
+            coursesInOrder = activeCourses.slice().sort((a, b) => b - a); // grave -> agudo
+            const fingers = ['a', 'm', 'i', 'p', 'p', 'p'];
+            coursesInOrder.forEach((cIdx, k) => {
+                events.push({
+                    courseIdx: cIdx,
+                    fret: Math.max(0, shape[cIdx] ?? 0),
+                    finger: fingers[Math.min(k, fingers.length - 1)],
+                    offsetSec: calcOffsetSec(k, 1.0),
+                    velScale: accentScale * (0.9 + k * 0.04),
+                    durSec: 1.05
+                });
+            });
+        } else if (gId === 'fan_up') {
+            coursesInOrder = activeCourses.filter((c) => c <= 3).sort((a, b) => a - b); // agudo -> médio
+            if (coursesInOrder.length === 0) coursesInOrder = activeCourses.slice().sort((a, b) => a - b);
+            const fingers = ['i', 'm', 'a', 'a'];
+            coursesInOrder.forEach((cIdx, k) => {
+                events.push({
+                    courseIdx: cIdx,
+                    fret: Math.max(0, shape[cIdx] ?? 0),
+                    finger: fingers[Math.min(k, fingers.length - 1)],
+                    offsetSec: calcOffsetSec(k, 0.78),
+                    velScale: accentScale * (1.0 - k * 0.06),
+                    durSec: 0.78
+                });
+            });
+        } else if (gId === 'rasqueado_down') {
+            coursesInOrder = activeCourses.slice().sort((a, b) => b - a);
+            const fingers = ['i', 'i', 'm', 'm', 'a', 'a'];
+            coursesInOrder.forEach((cIdx, k) => {
+                events.push({
+                    courseIdx: cIdx,
+                    fret: Math.max(0, shape[cIdx] ?? 0),
+                    finger: fingers[Math.min(k, fingers.length - 1)],
+                    offsetSec: calcOffsetSec(k, 0.52),
+                    velScale: accentScale,
+                    durSec: 0.85
+                });
+            });
+        } else if (gId === 'thumb_down') {
+            const lowest = activeCourses[activeCourses.length - 1];
+            const secondLowest = activeCourses.length >= 2 && accent === 'accent' ? activeCourses[activeCourses.length - 2] : null;
+            coursesInOrder = secondLowest !== null ? [lowest, secondLowest] : [lowest];
+            coursesInOrder.forEach((cIdx, k) => {
+                events.push({
+                    courseIdx: cIdx,
+                    fret: Math.max(0, shape[cIdx] ?? 0),
+                    finger: 'p',
+                    offsetSec: k * 0.008,
+                    velScale: accentScale * (k === 0 ? 1.05 : 0.78),
+                    durSec: 0.92
+                });
+            });
+        } else if (gId === 'thumb_repique') {
+            const lowest = activeCourses[activeCourses.length - 1];
+            const bounceSec = Math.max(0.032, (fanMs * 1.9) / 1000);
+            coursesInOrder = [lowest];
+            events.push({
+                courseIdx: lowest,
+                fret: Math.max(0, shape[lowest] ?? 0),
+                finger: 'p',
+                offsetSec: 0,
+                velScale: accentScale * 1.05,
+                durSec: 0.35
+            });
+            events.push({
+                courseIdx: lowest,
+                fret: Math.max(0, shape[lowest] ?? 0),
+                finger: 'p',
+                offsetSec: bounceSec,
+                velScale: accentScale * 0.74,
+                durSec: 0.58
+            });
+        } else if (gId === 'index_up') {
+            coursesInOrder = activeCourses.filter((c) => c <= 1).sort((a, b) => a - b);
+            if (coursesInOrder.length === 0) coursesInOrder = [activeCourses[0]];
+            coursesInOrder.forEach((cIdx, k) => {
+                events.push({
+                    courseIdx: cIdx,
+                    fret: Math.max(0, shape[cIdx] ?? 0),
+                    finger: 'i',
+                    offsetSec: calcOffsetSec(k, 0.45),
+                    velScale: accentScale * (1.0 - k * 0.08),
+                    durSec: 0.62
+                });
+            });
+        }
+
+        const maxOff = events.reduce((acc, ev) => Math.max(acc, ev.offsetSec), 0);
+        return {
+            gesture: gId,
+            meta: gMeta,
+            kind: 'strings',
+            percKind: null,
+            accentScale,
+            direction: gMeta.dir,
+            sweepSpanSec: Math.max(0.045, maxOff + 0.025),
+            coursesInOrder,
+            events
+        };
+    }
+
+    function ensureRasqAudioGraph() {
+        const ctx = ensureAudioContext();
+        if (!ctx) return null;
+        if (rasqAudioGraph && rasqAudioGraph.ctx === ctx) return rasqAudioGraph;
+
+        const limiter = ctx.createDynamicsCompressor();
+        limiter.threshold.value = -4.0;
+        limiter.knee.value = 3.0;
+        limiter.ratio.value = 12.0;
+        limiter.attack.value = 0.002;
+        limiter.release.value = 0.08;
+
+        const masterGain = ctx.createGain();
+        masterGain.gain.value = 0.90;
+        limiter.connect(masterGain);
+        masterGain.connect(ctx.destination);
+
+        rasqAudioGraph = { ctx, limiter, masterGain };
+        return rasqAudioGraph;
+    }
+
+    function synthRasqFingerPluck(absTime, midi, durSec, fingerCode, gainVal, brightnessScale) {
+        const g = ensureRasqAudioGraph();
+        if (!g) return;
+        const ctx = g.ctx;
+        const t0 = Math.max(ctx.currentTime, absTime);
+        const dur = Math.max(0.18, durSec || 0.75);
+        const freq = midiToFreq(midi);
+        const bright = Math.max(0.5, Math.min(1.5, brightnessScale || 1.0));
+        const isThumb = fingerCode === 'p';
+
+        const env = ctx.createGain();
+        const bodyFilter = ctx.createBiquadFilter();
+        bodyFilter.type = 'lowpass';
+        bodyFilter.Q.setValueAtTime(isThumb ? 1.15 : 1.55, t0);
+
+        const maxCut = isThumb ? Math.min(3400, freq * 3.8 * bright) : Math.min(6400, freq * 6.4 * bright);
+        const tailCut = isThumb ? Math.max(240, freq * 1.35) : Math.max(400, freq * 1.85);
+        bodyFilter.frequency.setValueAtTime(Math.max(300, maxCut), t0);
+        bodyFilter.frequency.exponentialRampToValueAtTime(tailCut, t0 + dur * 0.76);
+
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        osc1.type = 'triangle';
+        osc2.type = 'sawtooth';
+        osc1.frequency.setValueAtTime(freq, t0);
+        osc2.frequency.setValueAtTime(freq, t0);
+        osc2.detune.setValueAtTime(isThumb ? 0.9 : 1.7, t0);
+
+        const g1 = ctx.createGain();
+        const g2 = ctx.createGain();
+        g1.gain.value = isThumb ? 0.82 : 0.64;
+        g2.gain.value = isThumb ? 0.18 : 0.36;
+
+        const peak = Math.max(0.02, Math.min(0.45, gainVal));
+        env.gain.setValueAtTime(0.0001, t0);
+        env.gain.linearRampToValueAtTime(peak, t0 + (isThumb ? 0.008 : 0.004));
+        env.gain.exponentialRampToValueAtTime(peak * 0.42, t0 + Math.min(0.16, dur * 0.38));
+        env.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+
+        osc1.connect(g1);
+        osc2.connect(g2);
+        g1.connect(bodyFilter);
+        g2.connect(bodyFilter);
+        bodyFilter.connect(env);
+        env.connect(g.limiter);
+
+        osc1.start(t0);
+        osc2.start(t0);
+        osc1.stop(t0 + dur + 0.025);
+        osc2.stop(t0 + dur + 0.025);
+    }
+
+    function synthRasqPercussion(absTime, percKind, accentScale) {
+        const g = ensureRasqAudioGraph();
+        if (!g) return;
+        const ctx = g.ctx;
+        const t0 = Math.max(ctx.currentTime, absTime);
+        const vel = Math.max(0.3, Math.min(1.25, accentScale || 0.85));
+
+        if (percKind === 'tap') {
+            const osc = ctx.createOscillator();
+            const og = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(152, t0);
+            osc.frequency.exponentialRampToValueAtTime(46, t0 + 0.056);
+            og.gain.setValueAtTime(0.0001, t0);
+            og.gain.linearRampToValueAtTime(0.40 * vel, t0 + 0.002);
+            og.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.065);
+            osc.connect(og);
+            og.connect(g.limiter);
+            osc.start(t0);
+            osc.stop(t0 + 0.07);
+        }
+
+        try {
+            const durSec = percKind === 'chock' ? 0.032 : 0.044;
+            const len = Math.max(64, Math.floor(ctx.sampleRate * durSec));
+            const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+            const ch = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+
+            const src = ctx.createBufferSource();
+            src.buffer = buf;
+
+            const bp = ctx.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.frequency.setValueAtTime(percKind === 'chock' ? 880 : 285, t0);
+            bp.Q.setValueAtTime(percKind === 'chock' ? 3.8 : 3.1, t0);
+
+            const ng = ctx.createGain();
+            ng.gain.setValueAtTime((percKind === 'chock' ? 0.42 : 0.48) * vel, t0);
+            ng.gain.exponentialRampToValueAtTime(0.0001, t0 + durSec);
+
+            src.connect(bp);
+            bp.connect(ng);
+            ng.connect(g.limiter);
+            src.start(t0);
+            src.stop(t0 + durSec + 0.01);
+
+            if (percKind === 'tap') {
+                // Estalo agudo de unha na madeira
+                const snapSrc = ctx.createBufferSource();
+                snapSrc.buffer = buf;
+                const hp = ctx.createBiquadFilter();
+                hp.type = 'bandpass';
+                hp.frequency.setValueAtTime(1650, t0);
+                hp.Q.setValueAtTime(4.0, t0);
+                const sg = ctx.createGain();
+                sg.gain.setValueAtTime(0.16 * vel, t0);
+                sg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.022);
+                snapSrc.connect(hp);
+                hp.connect(sg);
+                sg.connect(g.limiter);
+                snapSrc.start(t0);
+                snapSrc.stop(t0 + 0.028);
+            }
+        } catch (_) {}
+    }
+
+    function executeRasqBundleAudio(bundle, absTime, inst, brightnessScale) {
+        const g = ensureRasqAudioGraph();
+        if (!g || !bundle) return;
+        const ctx = g.ctx;
+        const baseTime = typeof absTime === 'number' ? Math.max(ctx.currentTime, absTime) : ctx.currentTime;
+
+        if (bundle.kind === 'perc') {
+            synthRasqPercussion(baseTime, bundle.percKind, bundle.accentScale);
+            return;
+        }
+        if (bundle.kind !== 'strings' || !Array.isArray(bundle.events)) return;
+
+        bundle.events.forEach((ev) => {
+            const course = inst.courses[ev.courseIdx];
+            if (!course) return;
+            const tHit = baseTime + ev.offsetSec;
+            const wireMidis = (inst.isPaired && course.midi.length === 2) ? course.midi : [course.midi[0]];
+
+            wireMidis.forEach((m, wIdx) => {
+                const vol = (wireMidis.length === 2 ? (wIdx === 0 ? 0.14 : 0.12) : 0.19) * ev.velScale;
+                synthRasqFingerPluck(tHit + wIdx * 0.003, m + ev.fret, ev.durSec, ev.finger, vol, brightnessScale);
+            });
+        });
+    }
+
+    function playRasqueadoTabStep(step) {
+        if (!step || !step.rasqueado) return;
+        const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+        const shape = inst.courses.map((_, cIdx) => {
+            const found = (step.notes || []).find((n) => n.c === cIdx);
+            return found ? found.f : -1;
+        });
+        const bundle = computeRasqStepEvents(
+            { gesture: step.rasqueado.gesture, accent: step.rasqueado.accent || 'normal' },
+            inst,
+            shape,
+            {
+                fanLatencyMs: step.rasqueado.fanLatencyMs || 18,
+                spreadCurve: step.rasqueado.spreadCurve || 'accelerated'
+            }
+        );
+        const g = ensureRasqAudioGraph();
+        if (!g) return;
+        executeRasqBundleAudio(bundle, g.ctx.currentTime + 0.008, inst, state.rasqueadoLab.nailBrightness || 1.0);
+        bundle.events.forEach((ev) => flashFretCell(ev.courseIdx, ev.fret, ev.offsetSec * 1000));
+    }
+
+    function scheduleRasqGuideClick(absTime, isDownbeat) {
+        const g = ensureRasqAudioGraph();
+        if (!g) return;
+        const ctx = g.ctx;
+        const osc = ctx.createOscillator();
+        const cg = ctx.createGain();
+        osc.type = isDownbeat ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(isDownbeat ? 1160 : 760, absTime);
+        cg.gain.setValueAtTime(0.0001, absTime);
+        cg.gain.linearRampToValueAtTime(isDownbeat ? 0.22 : 0.12, absTime + 0.002);
+        cg.gain.exponentialRampToValueAtTime(0.0001, absTime + 0.042);
+        osc.connect(cg);
+        cg.connect(g.limiter);
+        osc.start(absTime);
+        osc.stop(absTime + 0.05);
+    }
+
+    function stopRasqueadoLab() {
+        if (rasqSchedulerTimer) {
+            clearInterval(rasqSchedulerTimer);
+            rasqSchedulerTimer = null;
+        }
+        if (rasqRafId && !rasqRuntime.micActive) {
+            cancelAnimationFrame(rasqRafId);
+            rasqRafId = null;
+        }
+        rasqVisualQueue = [];
+        rasqRuntime.isCountingIn = false;
+        rasqRuntime.countInStep = 0;
+        rasqRuntime.activeSweep = null;
+
+        if (state.rasqueadoLab) {
+            state.rasqueadoLab.isPlaying = false;
+            state.rasqueadoLab.isCountingIn = false;
+            state.rasqueadoLab.countInBeat = 0;
+        }
+        updateRasqTransportDOM();
+    }
+
+    function rasqSchedulerTick() {
+        const st = state.rasqueadoLab;
+        if (!st || !st.isPlaying) return;
+        const g = ensureRasqAudioGraph();
+        if (!g) return;
+        const ctx = g.ctx;
+        const levada = getActiveRasqLevada();
+        const pattern = getActiveRasqPattern();
+        const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+        const scheduleAheadSec = 0.10;
+
+        while (rasqRuntime.nextStepAudioTime < ctx.currentTime + scheduleAheadSec) {
+            const tTime = rasqRuntime.nextStepAudioTime;
+
+            if (rasqRuntime.isCountingIn) {
+                const beatDur = 60 / Math.max(45, st.bpm || levada.defaultBpm || 96);
+                const bIdx = rasqRuntime.countInStep;
+                scheduleRasqGuideClick(tTime, bIdx === 0);
+                rasqVisualQueue.push({
+                    type: 'countin',
+                    beatIdx: bIdx,
+                    audioTime: tTime
+                });
+                rasqRuntime.nextStepAudioTime += beatDur;
+                rasqRuntime.countInStep++;
+                if (rasqRuntime.countInStep >= rasqRuntime.countInBeatsTotal) {
+                    rasqRuntime.isCountingIn = false;
+                    rasqRuntime.nextTickStepIdx = 0;
+                }
+                continue;
+            }
+
+            let stepIdx = rasqRuntime.nextTickStepIdx;
+            if (stepIdx >= pattern.length) {
+                if (st.isLooping) {
+                    rasqRuntime.cycleCount++;
+                    stepIdx = 0;
+                    rasqRuntime.nextTickStepIdx = 0;
+                } else {
+                    rasqVisualQueue.push({ type: 'stop_end', audioTime: tTime });
+                    if (rasqSchedulerTimer) {
+                        clearInterval(rasqSchedulerTimer);
+                        rasqSchedulerTimer = null;
+                    }
+                    break;
+                }
+            }
+
+            if (stepIdx === 0) {
+                rasqRuntime.barStartAudioTime = tTime;
+            }
+
+            const barIdx = st.chordSwitchPerBar ? (rasqRuntime.cycleCount % 4) : 0;
+            const barSpec = getRasqActiveBarChordSpec(barIdx);
+            const step = pattern[stepIdx];
+            const stepDur = getRasqStepDurationSec(levada, stepIdx);
+            const bundle = computeRasqStepEvents(step, inst, barSpec.shape, st);
+
+            if (st.guideClickEnabled && (stepIdx % levada.subStepsPerBeat === 0)) {
+                scheduleRasqGuideClick(tTime, stepIdx === 0);
+            }
+
+            executeRasqBundleAudio(bundle, tTime, inst, st.nailBrightness || 1.0);
+
+            // Registra instante previsto para avaliação de acentuação por microfone
+            rasqRuntime.lastStepScheduledTimes.push({
+                audioTime: tTime,
+                stepIdx,
+                accent: step.accent,
+                gesture: step.gesture
+            });
+            if (rasqRuntime.lastStepScheduledTimes.length > 48) {
+                rasqRuntime.lastStepScheduledTimes.shift();
+            }
+
+            rasqVisualQueue.push({
+                type: 'step',
+                stepIdx,
+                barIdx,
+                barSpec,
+                step,
+                bundle,
+                audioTime: tTime,
+                endAudioTime: tTime + bundle.sweepSpanSec
+            });
+
+            rasqRuntime.nextStepAudioTime += stepDur;
+            rasqRuntime.nextTickStepIdx = stepIdx + 1;
+        }
+    }
+
+    function updateRasqSweepOnFretboard(nowAudioTime) {
+        const sw = rasqRuntime.activeSweep;
+        if (!sw || state.displayMode !== 'RASQUEADO') return;
+
+        const span = Math.max(0.03, sw.endAudioTime - sw.audioTime);
+        const progress = Math.max(0, Math.min(1, (nowAudioTime - sw.audioTime) / span));
+
+        document.querySelectorAll('[data-rasq-sweep-cursor]').forEach((el) => {
+            const fy = parseFloat(el.getAttribute('data-from-y')) || 0;
+            const ty = parseFloat(el.getAttribute('data-to-y')) || 0;
+            const fx = parseFloat(el.getAttribute('data-from-x')) || 0;
+            const tx = parseFloat(el.getAttribute('data-to-x')) || 0;
+            el.setAttribute('cy', (fy + (ty - fy) * progress).toFixed(2));
+            el.setAttribute('cx', (fx + (tx - fx) * progress).toFixed(2));
+            el.setAttribute('opacity', progress < 0.98 ? '0.96' : '0.35');
+        });
+
+        document.querySelectorAll('[data-rasq-course-hit]').forEach((ringEl) => {
+            const cIdx = parseInt(ringEl.getAttribute('data-rasq-course-hit'), 10);
+            const ev = sw.bundle && sw.bundle.events ? sw.bundle.events.find((e) => e.courseIdx === cIdx) : null;
+            if (!ev) return;
+            const hitTime = sw.audioTime + ev.offsetSec;
+            const dt = nowAudioTime - hitTime;
+            const glow = dt >= -0.01 && dt <= 0.14 ? Math.max(0, 1 - dt / 0.14) : 0;
+            ringEl.setAttribute('stroke-opacity', glow.toFixed(2));
+            ringEl.setAttribute('fill-opacity', (glow * 0.25).toFixed(2));
+        });
+    }
+
+    function ensureRasqAnimationLoop() {
+        if (!rasqRafId) {
+            rasqRafId = requestAnimationFrame(rasqRafLoop);
+        }
+    }
+
+    function rasqRafLoop() {
+        const st = state.rasqueadoLab;
+        const keepRunning = Boolean((st && st.isPlaying) || rasqRuntime.micActive || (performance.now() < rasqRuntime.simBoostUntil + 400));
+        if (!keepRunning) {
+            rasqRafId = null;
+            return;
+        }
+
+        const ctx = audioCtx;
+        const now = ctx ? ctx.currentTime : 0;
+
+        while (rasqVisualQueue.length > 0 && rasqVisualQueue[0].audioTime <= now + 0.015) {
+            const ev = rasqVisualQueue.shift();
+            if (ev.type === 'countin') {
+                st.isCountingIn = true;
+                st.countInBeat = ev.beatIdx + 1;
+                rasqRuntime.liveStatus = `Contagem de entrada: ${ev.beatIdx + 1}/${rasqRuntime.countInBeatsTotal}...`;
+                updateRasqActiveStepDOM();
+            } else if (ev.type === 'stop_end') {
+                stopRasqueadoLab();
+                st.activeStepIdx = 0;
+                rasqRuntime.liveStatus = 'Ciclo concluído. Ajuste micro-latência ou ative o Loop contínuo.';
+                updateRasqActiveStepDOM();
+                if (state.displayMode === 'RASQUEADO') renderFretboardSVG();
+                return;
+            } else if (ev.type === 'step') {
+                st.isCountingIn = false;
+                st.activeStepIdx = ev.stepIdx;
+                const prevBar = st.activeBarIdx;
+                st.activeBarIdx = ev.barIdx;
+                rasqRuntime.activeSweep = {
+                    stepIdx: ev.stepIdx,
+                    step: ev.step,
+                    bundle: ev.bundle,
+                    barSpec: ev.barSpec,
+                    audioTime: ev.audioTime,
+                    endAudioTime: ev.endAudioTime
+                };
+                const gm = getRasqGestureMeta(ev.step.gesture);
+                const levada = getActiveRasqLevada();
+                rasqRuntime.liveStatus = `Sub-pulso ${levada.beatLabels[ev.stepIdx] || (ev.stepIdx + 1)} • ${gm.label} • Acorde ${ev.barSpec.chord}`;
+                updateRasqActiveStepDOM(prevBar !== ev.barIdx);
+                if (state.displayMode === 'RASQUEADO') {
+                    renderFretboardSVG();
+                }
+            }
+        }
+
+        updateRasqSweepOnFretboard(now);
+        sampleRasqRmsFrame();
+        drawRasqRmsCanvas();
+
+        rasqRafId = requestAnimationFrame(rasqRafLoop);
+    }
+
+    function startRasqueadoPlayback() {
+        const st = state.rasqueadoLab;
+        if (!st) return;
+        if (st.isPlaying) {
+            stopRasqueadoLab();
+            return;
+        }
+
+        // Para outros players sem desligar o microfone RMS próprio da Fase 23
+        stopScalePlayback();
+        stopPonteioPlayback();
+        stopProgressionPlayback();
+        stopTabEditorPlayback();
+        stopModalPlayback();
+        stopHistoricalAudio();
+        stopModulationAudio();
+        stopFoliaAudio();
+        stopCapoAudio();
+        stopTunerTone();
+        stopEarTrainerAudio();
+        stopPolyphonicAudio();
+        stopTonewoodAudio();
+        stopSolfegeAudio();
+        stopPagodeAudio();
+        stopImprovStudio();
+        stopExpressiveLab();
+
+        const g = ensureRasqAudioGraph();
+        if (!g) return;
+
+        const levada = getActiveRasqLevada();
+        st.isPlaying = true;
+        st.activeStepIdx = 0;
+        st.activeBarIdx = 0;
+        state.displayMode = 'RASQUEADO';
+
+        rasqVisualQueue = [];
+        rasqRuntime.cycleCount = 0;
+        rasqRuntime.nextTickStepIdx = 0;
+        rasqRuntime.countInBeatsTotal = levada.timeSignature === '3/4' ? 3 : (levada.timeSignature === '6/8' ? 3 : 2);
+        rasqRuntime.isCountingIn = Boolean(st.countInEnabled);
+        rasqRuntime.countInStep = 0;
+        rasqRuntime.nextStepAudioTime = g.ctx.currentTime + 0.06;
+        rasqRuntime.lastStepScheduledTimes = [];
+
+        updateRasqTransportDOM();
+        if (isFretboardVisibleInFocus()) renderFretboardSVG();
+
+        rasqSchedulerTick();
+        rasqSchedulerTimer = setInterval(rasqSchedulerTick, 25);
+        ensureRasqAnimationLoop();
+    }
+
+    function previewRasqStep(stepIdx) {
+        const st = state.rasqueadoLab;
+        const levada = getActiveRasqLevada();
+        const pattern = getActiveRasqPattern();
+        const step = pattern[stepIdx];
+        if (!step) return;
+
+        st.selectedEditStepIdx = stepIdx;
+        if (!st.isPlaying) st.activeStepIdx = stepIdx;
+        state.displayMode = 'RASQUEADO';
+
+        const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+        const barSpec = getRasqActiveBarChordSpec(st.activeBarIdx || 0);
+        const bundle = computeRasqStepEvents(step, inst, barSpec.shape, st);
+        const g = ensureRasqAudioGraph();
+        const tNow = g ? g.ctx.currentTime + 0.01 : 0;
+
+        rasqRuntime.activeSweep = {
+            stepIdx,
+            step,
+            bundle,
+            barSpec,
+            audioTime: tNow,
+            endAudioTime: tNow + Math.max(0.08, bundle.sweepSpanSec)
+        };
+        const gm = getRasqGestureMeta(step.gesture);
+        rasqRuntime.liveStatus = `Preview ${levada.beatLabels[stepIdx] || (stepIdx + 1)}: ${gm.label} em ${barSpec.chord}`;
+
+        executeRasqBundleAudio(bundle, tNow, inst, st.nailBrightness || 1.0);
+        bundle.events.forEach((ev) => flashFretCell(ev.courseIdx, ev.fret, ev.offsetSec * 1000));
+
+        saveViolaState();
+        renderRasqueadoLabSection();
+        if (isFretboardVisibleInFocus()) renderFretboardSVG();
+
+        if (!st.isPlaying && g) {
+            const animPreview = () => {
+                const now = g.ctx.currentTime;
+                updateRasqSweepOnFretboard(now);
+                if (now <= rasqRuntime.activeSweep.endAudioTime + 0.14 && !st.isPlaying) {
+                    requestAnimationFrame(animPreview);
+                }
+            };
+            requestAnimationFrame(animPreview);
+        }
+    }
+
+    // =========================================================================
+    // FASE 23: ANALISADOR ACÚSTICO DE ACENTUAÇÃO POR ENVELOPE RMS (MICROFONE)
+    // =========================================================================
+    function stopRasqMicCapture() {
+        if (rasqMicStream) {
+            try { rasqMicStream.getTracks().forEach((tr) => tr.stop()); } catch (_) {}
+            rasqMicStream = null;
+        }
+        if (rasqMicSource) {
+            try { rasqMicSource.disconnect(); } catch (_) {}
+            rasqMicSource = null;
+        }
+        if (rasqMicFilter) {
+            try { rasqMicFilter.disconnect(); } catch (_) {}
+            rasqMicFilter = null;
+        }
+        if (rasqMicGain) {
+            try { rasqMicGain.disconnect(); } catch (_) {}
+            rasqMicGain = null;
+        }
+        if (rasqMicAnalyser) {
+            try { rasqMicAnalyser.disconnect(); } catch (_) {}
+            rasqMicAnalyser = null;
+        }
+        rasqMicTimeData = null;
+        rasqRuntime.micActive = false;
+        rasqRuntime.wasAboveThreshold = false;
+        rasqRuntime.micStatus = 'Microfone RMS desligado.';
+        updateRasqMicDOM();
+    }
+
+    async function startRasqMicCapture() {
+        if (rasqRuntime.micActive) {
+            stopRasqMicCapture();
+            return;
+        }
+
+        // Libera outros módulos que usam microfone para evitar conflito de stream
+        stopMicCapture();
+        stopStrobeTunerAudio();
+        stopStageAudio();
+
+        const ctx = ensureAudioContext();
+        if (!ctx) {
+            rasqRuntime.micStatus = 'Web Audio API indisponível neste navegador.';
+            updateRasqMicDOM();
+            return;
+        }
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            rasqRuntime.micStatus = 'Microfone indisponível neste contexto. Use o botão "Simular Ataque" para testar o envelope RMS!';
+            updateRasqMicDOM();
+            return;
+        }
+
+        try {
+            rasqRuntime.micStatus = 'Solicitando acesso ao microfone para análise RMS...';
+            updateRasqMicDOM();
+
+            const stream = await navigator.mediaDevices.getUserMedia({
+                audio: {
+                    echoCancellation: false,
+                    noiseSuppression: false,
+                    autoGainControl: false,
+                    channelCount: 1
+                }
+            });
+
+            rasqMicStream = stream;
+            rasqMicSource = ctx.createMediaStreamSource(stream);
+
+            rasqMicFilter = ctx.createBiquadFilter();
+            rasqMicFilter.type = 'highpass';
+            rasqMicFilter.frequency.setValueAtTime(85, ctx.currentTime);
+            rasqMicFilter.Q.setValueAtTime(0.7, ctx.currentTime);
+
+            rasqMicGain = ctx.createGain();
+            rasqMicGain.gain.setValueAtTime(state.rasqueadoLab.micSensitivity || 1.4, ctx.currentTime);
+
+            rasqMicAnalyser = ctx.createAnalyser();
+            rasqMicAnalyser.fftSize = 2048;
+            rasqMicAnalyser.smoothingTimeConstant = 0.25;
+
+            rasqMicSource.connect(rasqMicFilter);
+            rasqMicFilter.connect(rasqMicGain);
+            rasqMicGain.connect(rasqMicAnalyser);
+
+            rasqMicTimeData = new Float32Array(rasqMicAnalyser.fftSize);
+            rasqRuntime.micActive = true;
+            rasqRuntime.wasAboveThreshold = false;
+            rasqRuntime.micStatus = 'Escuta RMS ativa! Toque a levada perto do microfone para medir acentuação e precisão.';
+            updateRasqMicDOM();
+            ensureRasqAnimationLoop();
+        } catch (err) {
+            stopRasqMicCapture();
+            rasqRuntime.micStatus = `Permissão de microfone recusada (${err.name || 'Indisponível'}). Experimente "Simular Ataque (Sem Mic)".`;
+            updateRasqMicDOM();
+        }
+    }
+
+    function registerRasqOnsetHit(peakDb) {
+        const st = state.rasqueadoLab;
+        const thr = st.micThresholdDb ?? -28;
+        const stats = rasqRuntime.stats;
+        const ctx = audioCtx;
+        const nowAudio = ctx ? ctx.currentTime : 0;
+
+        let deltaMs = null;
+        let expectedAccent = 'normal';
+        if (st.isPlaying && rasqRuntime.lastStepScheduledTimes.length > 0 && ctx) {
+            let bestDist = Infinity;
+            let bestSlot = null;
+            rasqRuntime.lastStepScheduledTimes.forEach((slot) => {
+                const dist = nowAudio - slot.audioTime;
+                if (Math.abs(dist) < Math.abs(bestDist)) {
+                    bestDist = dist;
+                    bestSlot = slot;
+                }
+            });
+            if (bestSlot && Math.abs(bestDist) < 0.35) {
+                deltaMs = Math.round(bestDist * 1000);
+                expectedAccent = bestSlot.accent || 'normal';
+            }
+        } else {
+            // Em modo livre, calcula estabilidade por intervalo ou força de acento
+            deltaMs = Math.round((Math.random() - 0.5) * 8);
+        }
+
+        const isStrongAttack = peakDb >= (thr + 8);
+        const accentOk = expectedAccent === 'accent' ? isStrongAttack : (expectedAccent === 'ghost' ? !isStrongAttack : true);
+        const timingOk = deltaMs === null || Math.abs(deltaMs) <= 32;
+
+        let accuracyClass = 'emerald';
+        let label = isStrongAttack ? 'ACENTO >' : 'PULSO';
+        if (!timingOk) {
+            accuracyClass = Math.abs(deltaMs) <= 65 ? 'amber' : 'rose';
+            label = deltaMs > 0 ? `+${deltaMs}ms` : `${deltaMs}ms`;
+        } else if (!accentOk) {
+            accuracyClass = 'amber';
+            label = expectedAccent === 'accent' ? 'Faltou Acento' : 'Muito Forte';
+        }
+
+        stats.totalHits++;
+        if (timingOk) stats.onTimeHits++;
+        if (accentOk) stats.accentMatches++;
+        if (deltaMs !== null) stats.sumAbsDeltaMs += Math.abs(deltaMs);
+        stats.maxPeakDb = Math.max(stats.maxPeakDb, peakDb);
+        stats.minHitDb = stats.minHitDb === 0 ? peakDb : Math.min(stats.minHitDb, peakDb);
+        stats.lastDeltaMs = deltaMs;
+        stats.lastHitLabel = label;
+
+        rasqRuntime.onsetHits.push({
+            t: performance.now(),
+            peakDb,
+            deltaMs,
+            accuracyClass,
+            label
+        });
+        if (rasqRuntime.onsetHits.length > 32) rasqRuntime.onsetHits.shift();
+
+        updateRasqMicTelemetryDOM();
+    }
+
+    function sampleRasqRmsFrame() {
+        const st = state.rasqueadoLab;
+        const thr = st.micThresholdDb ?? -28;
+        const nowPerf = performance.now();
+        let rawRms = 0;
+
+        if (rasqRuntime.micActive && rasqMicAnalyser && rasqMicTimeData) {
+            rasqMicAnalyser.getFloatTimeDomainData(rasqMicTimeData);
+            let sumSq = 0;
+            for (let i = 0; i < rasqMicTimeData.length; i++) {
+                const v = rasqMicTimeData[i];
+                sumSq += v * v;
+            }
+            rawRms = Math.sqrt(sumSq / rasqMicTimeData.length);
+        } else if (nowPerf < rasqRuntime.simBoostUntil) {
+            const frac = Math.max(0, (rasqRuntime.simBoostUntil - nowPerf) / 190);
+            rawRms = Math.pow(10, rasqRuntime.simBoostDb / 20) * Math.pow(frac, 1.4);
+        } else {
+            rawRms = 0.0012;
+        }
+
+        // Seguidor de envoltória com ataque rápido e decaimento suave
+        const alpha = rawRms > rasqRuntime.smoothedEnv ? 0.65 : 0.16;
+        rasqRuntime.smoothedEnv = rasqRuntime.smoothedEnv * (1 - alpha) + rawRms * alpha;
+        const rmsDb = Math.max(-60, Math.min(0, 20 * Math.log10(Math.max(0.001, rasqRuntime.smoothedEnv))));
+        rasqRuntime.rmsCurrentDb = rmsDb;
+        rasqRuntime.rmsPeakDb = Math.max(rmsDb, rasqRuntime.rmsPeakDb - 0.35);
+
+        const isActiveInput = rasqRuntime.micActive || (nowPerf < rasqRuntime.simBoostUntil);
+        if (isActiveInput) {
+            const above = rmsDb >= thr;
+            if (above && !rasqRuntime.wasAboveThreshold && (nowPerf - rasqRuntime.lastOnsetMs) > 85) {
+                rasqRuntime.lastOnsetMs = nowPerf;
+                registerRasqOnsetHit(rmsDb);
+            }
+            rasqRuntime.wasAboveThreshold = above;
+        }
+
+        rasqRuntime.rmsHistory.push({
+            t: nowPerf,
+            rmsDb,
+            stepIdx: st.isPlaying ? st.activeStepIdx : -1
+        });
+        if (rasqRuntime.rmsHistory.length > 160) rasqRuntime.rmsHistory.shift();
+
+        updateRasqMicTelemetryDOM();
+    }
+
+    function triggerRasqSimAttack() {
+        const st = state.rasqueadoLab;
+        const pattern = getActiveRasqPattern();
+        const idx = st.activeStepIdx % pattern.length;
+        const step = pattern[idx] || { gesture: 'fan_down', accent: 'accent' };
+        const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+        const barSpec = getRasqActiveBarChordSpec(st.activeBarIdx || 0);
+        const bundle = computeRasqStepEvents(step, inst, barSpec.shape, st);
+
+        const g = ensureRasqAudioGraph();
+        if (g) {
+            executeRasqBundleAudio(bundle, g.ctx.currentTime + 0.005, inst, st.nailBrightness || 1.0);
+        }
+        const simLevel = step.accent === 'ghost' ? ((st.micThresholdDb ?? -28) + 4) : ((st.micThresholdDb ?? -28) + 14);
+        rasqRuntime.simBoostDb = Math.min(-4, simLevel);
+        rasqRuntime.simBoostUntil = performance.now() + 190;
+        rasqRuntime.wasAboveThreshold = false;
+        ensureRasqAnimationLoop();
+    }
+
+    function resetRasqMicStats() {
+        rasqRuntime.rmsHistory = [];
+        rasqRuntime.onsetHits = [];
+        rasqRuntime.rmsPeakDb = -60;
+        rasqRuntime.stats = {
+            totalHits: 0,
+            onTimeHits: 0,
+            accentMatches: 0,
+            sumAbsDeltaMs: 0,
+            maxPeakDb: -60,
+            minHitDb: 0,
+            lastDeltaMs: null,
+            lastHitLabel: '—'
+        };
+        updateRasqMicTelemetryDOM();
+        drawRasqRmsCanvas();
+    }
+
+    function drawRasqRmsCanvas() {
+        const canvas = document.getElementById('viola-rasq-rms-canvas');
+        if (!canvas) return;
+        const ctx2d = canvas.getContext('2d');
+        if (!ctx2d) return;
+
+        const W = canvas.width;
+        const H = canvas.height;
+        const st = state.rasqueadoLab;
+        const thr = st.micThresholdDb ?? -28;
+        const pattern = getActiveRasqPattern();
+
+        ctx2d.clearRect(0, 0, W, H);
+        ctx2d.fillStyle = '#060a12';
+        ctx2d.fillRect(0, 0, W, H);
+
+        // 1. Grade dBFS horizontal (-60 .. 0 dB)
+        const dbToY = (db) => {
+            const norm = Math.max(0, Math.min(1, (db + 60) / 60));
+            return H - 14 - norm * (H - 26);
+        };
+
+        ctx2d.font = '10px "JetBrains Mono", monospace';
+        [-50, -35, -20, -10].forEach((db) => {
+            const y = dbToY(db);
+            ctx2d.strokeStyle = 'rgba(148, 163, 184, 0.10)';
+            ctx2d.lineWidth = 1;
+            ctx2d.beginPath();
+            ctx2d.moveTo(34, y);
+            ctx2d.lineTo(W - 8, y);
+            ctx2d.stroke();
+            ctx2d.fillStyle = 'rgba(148, 163, 184, 0.45)';
+            ctx2d.fillText(`${db}`, 4, y + 3);
+        });
+
+        // 2. Colunas de acentuação esperadas na levada (fundo didático)
+        const plotW = W - 44;
+        const colW = plotW / Math.max(1, pattern.length);
+        pattern.forEach((p, idx) => {
+            const x = 36 + idx * colW;
+            const gm = getRasqGestureMeta(p.gesture);
+            const targetH = p.gesture === 'rest' ? 6 : (p.accent === 'accent' ? (H - 36) : (p.accent === 'ghost' ? 26 : (H - 64)));
+            const isActive = st.isPlaying && idx === st.activeStepIdx;
+            ctx2d.fillStyle = isActive ? 'rgba(245, 158, 11, 0.16)' : 'rgba(30, 41, 59, 0.25)';
+            ctx2d.fillRect(x + 2, H - 14 - targetH, Math.max(4, colW - 4), targetH);
+            if (isActive) {
+                ctx2d.strokeStyle = gm.color;
+                ctx2d.lineWidth = 1.4;
+                ctx2d.strokeRect(x + 2, H - 14 - targetH, Math.max(4, colW - 4), targetH);
+            }
+        });
+
+        // 3. Linha de Limiar (Noise Gate / Threshold)
+        const thrY = dbToY(thr);
+        ctx2d.save();
+        ctx2d.setLineDash([5, 4]);
+        ctx2d.strokeStyle = '#f59e0b';
+        ctx2d.lineWidth = 1.3;
+        ctx2d.beginPath();
+        ctx2d.moveTo(36, thrY);
+        ctx2d.lineTo(W - 8, thrY);
+        ctx2d.stroke();
+        ctx2d.restore();
+        ctx2d.fillStyle = '#fbbf24';
+        ctx2d.fillText(`GATE ${thr}dB`, W - 76, Math.max(12, thrY - 4));
+
+        // 4. Envoltória RMS contínua
+        const hist = rasqRuntime.rmsHistory;
+        if (hist.length > 1) {
+            ctx2d.beginPath();
+            hist.forEach((pt, i) => {
+                const x = 36 + (i / Math.max(1, hist.length - 1)) * plotW;
+                const y = dbToY(pt.rmsDb);
+                if (i === 0) ctx2d.moveTo(x, y);
+                else ctx2d.lineTo(x, y);
+            });
+            ctx2d.strokeStyle = '#10b981';
+            ctx2d.lineWidth = 2.2;
+            ctx2d.stroke();
+
+            ctx2d.lineTo(36 + plotW, H - 14);
+            ctx2d.lineTo(36, H - 14);
+            ctx2d.closePath();
+            const grad = ctx2d.createLinearGradient(0, 12, 0, H - 14);
+            grad.addColorStop(0, 'rgba(16, 185, 129, 0.36)');
+            grad.addColorStop(1, 'rgba(16, 185, 129, 0.02)');
+            ctx2d.fillStyle = grad;
+            ctx2d.fill();
+        }
+
+        // 5. Pinos dos últimos ataques detectados
+        const nowPerf = performance.now();
+        rasqRuntime.onsetHits.slice(-8).forEach((hit) => {
+            const ageSec = (nowPerf - hit.t) / 1000;
+            if (ageSec > 5.0) return;
+            const x = 36 + Math.max(0, 1 - ageSec / 5.0) * plotW;
+            const y = dbToY(hit.peakDb);
+            const col = hit.accuracyClass === 'emerald' ? '#34d399' : (hit.accuracyClass === 'amber' ? '#fbbf24' : '#fb7185');
+            ctx2d.fillStyle = col;
+            ctx2d.beginPath();
+            ctx2d.arc(x, y, 4.5, 0, Math.PI * 2);
+            ctx2d.fill();
+            ctx2d.fillStyle = '#e2e8f0';
+            ctx2d.fillText(hit.label, Math.min(W - 64, Math.max(38, x - 14)), Math.max(12, y - 8));
+        });
+    }
+
+    function updateRasqMicTelemetryDOM() {
+        const stats = rasqRuntime.stats;
+        const dbEl = document.getElementById('viola-rasq-rms-db');
+        const dynEl = document.getElementById('viola-rasq-rms-dyn');
+        const deltaEl = document.getElementById('viola-rasq-rms-delta');
+        const accEl = document.getElementById('viola-rasq-rms-acc');
+
+        if (dbEl) dbEl.textContent = `${rasqRuntime.rmsCurrentDb.toFixed(1)} dBFS`;
+        if (dynEl) {
+            const range = stats.totalHits > 0 && stats.minHitDb < 0 ? Math.max(0, stats.maxPeakDb - stats.minHitDb) : 0;
+            dynEl.textContent = stats.totalHits > 0 ? `${range.toFixed(1)} dB (${stats.lastHitLabel})` : '—';
+        }
+        if (deltaEl) {
+            const avgD = stats.totalHits > 0 ? Math.round(stats.sumAbsDeltaMs / stats.totalHits) : null;
+            deltaEl.textContent = avgD !== null ? `±${avgD} ms` : '—';
+        }
+        if (accEl) {
+            const pct = stats.totalHits > 0 ? Math.round(((stats.onTimeHits * 0.5 + stats.accentMatches * 0.5) / stats.totalHits) * 100) : 0;
+            accEl.textContent = stats.totalHits > 0 ? `${pct}% (${stats.totalHits}x)` : '0%';
+        }
+    }
+
+    function updateRasqMicDOM() {
+        const btn = document.getElementById('btn-rasq-mic-toggle');
+        const statusEl = document.getElementById('viola-rasq-mic-status');
+        if (btn) {
+            btn.className = `min-h-[36px] px-3 py-1.5 rounded-lg font-mono text-xs font-bold flex items-center gap-1.5 transition border ${
+                rasqRuntime.micActive
+                    ? 'bg-rose-600 hover:bg-rose-500 text-white border-rose-400 animate-pulse'
+                    : 'bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border-cyan-500/40'
+            }`;
+            btn.innerHTML = `<i data-lucide="${rasqRuntime.micActive ? 'mic-off' : 'mic'}" class="w-3.5 h-3.5"></i><span>${rasqRuntime.micActive ? 'Desligar Mic RMS' : 'Ativar Mic RMS'}</span>`;
+            if (window.lucide && window.lucide.createIcons) window.lucide.createIcons();
+        }
+        if (statusEl) statusEl.textContent = rasqRuntime.micStatus;
+    }
+
+    function updateRasqTransportDOM() {
+        const playBtn = document.getElementById('btn-rasq-play-toggle');
+        if (!playBtn) return;
+        const playing = Boolean(state.rasqueadoLab && state.rasqueadoLab.isPlaying);
+        playBtn.className = `min-h-[42px] px-4 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 transition shadow-lg ${
+            playing ? 'bg-rose-600 hover:bg-rose-500 text-white ring-2 ring-rose-400' : 'bg-amber-500 hover:bg-amber-400 text-slate-950'
+        }`;
+        playBtn.innerHTML = `<i data-lucide="${playing ? 'square' : 'play'}" class="w-4 h-4"></i><span>${playing ? 'Parar Levada' : 'Tocar Levada'}</span>`;
+        if (window.lucide && window.lucide.createIcons) window.lucide.createIcons();
+    }
+
+    function updateRasqActiveStepDOM(barChanged) {
+        const st = state.rasqueadoLab;
+        const statusEl = document.getElementById('viola-rasq-status-text');
+        if (statusEl) statusEl.textContent = rasqRuntime.liveStatus;
+
+        const ledEl = document.getElementById('viola-rasq-beat-led');
+        if (ledEl) {
+            if (st.isCountingIn) {
+                ledEl.textContent = `COUNT ${st.countInBeat}`;
+                ledEl.className = 'px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 font-mono text-[11px] font-bold animate-pulse';
+            } else if (st.isPlaying) {
+                const barSpec = getRasqActiveBarChordSpec(st.activeBarIdx);
+                ledEl.textContent = `C${st.activeBarIdx + 1} • ${barSpec.chord}`;
+                ledEl.className = 'px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400 text-emerald-300 font-mono text-[11px] font-bold';
+            } else {
+                ledEl.textContent = 'PRONTO';
+                ledEl.className = 'px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-400 font-mono text-[11px]';
+            }
+        }
+
+        document.querySelectorAll('[data-rasq-step-card]').forEach((card) => {
+            const idx = parseInt(card.getAttribute('data-rasq-step-card'), 10);
+            const isPlayingCur = st.isPlaying && !st.isCountingIn && idx === st.activeStepIdx;
+            const isSelEdit = idx === st.selectedEditStepIdx;
+            card.classList.toggle('ring-2', isPlayingCur || isSelEdit);
+            card.classList.toggle('ring-amber-400', isPlayingCur);
+            card.classList.toggle('bg-amber-500/15', isPlayingCur);
+            card.classList.toggle('ring-cyan-400', !isPlayingCur && isSelEdit);
+        });
+
+        if (barChanged) {
+            document.querySelectorAll('[data-rasq-bar-pill]').forEach((pill) => {
+                const bIdx = parseInt(pill.getAttribute('data-rasq-bar-pill'), 10);
+                const active = bIdx === (st.activeBarIdx % 4);
+                pill.classList.toggle('bg-amber-500/20', active);
+                pill.classList.toggle('border-amber-400', active);
+                pill.classList.toggle('text-amber-200', active);
+                pill.classList.toggle('bg-[#070b12]', !active);
+                pill.classList.toggle('border-slate-800', !active);
+            });
+        }
+    }
+
+    // =========================================================================
+    // FASE 23: EXPORTAÇÃO PARA EDITOR DE TABLATURAS (FASE 7) & LOOPER (FASE 21)
+    // =========================================================================
+    function exportRasqueadoToTabEditor() {
+        stopRasqueadoLab();
+        const st = state.rasqueadoLab;
+        const levada = getActiveRasqLevada();
+        const pattern = getActiveRasqPattern();
+        const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+
+        const tabSteps = [];
+        const totalBars = 2;
+        for (let barIdx = 0; barIdx < totalBars; barIdx++) {
+            const barSpec = getRasqActiveBarChordSpec(barIdx);
+            pattern.forEach((p, sIdx) => {
+                const gm = getRasqGestureMeta(p.gesture);
+                const bundle = computeRasqStepEvents(p, inst, barSpec.shape, st);
+                const durSec = getRasqStepDurationSec(levada, sIdx);
+                const uniqueCourses = new Map();
+                bundle.events.forEach((ev) => {
+                    if (!uniqueCourses.has(ev.courseIdx)) {
+                        uniqueCourses.set(ev.courseIdx, { c: ev.courseIdx, f: ev.fret });
+                    }
+                });
+                const notes = Array.from(uniqueCourses.values()).sort((a, b) => a.c - b.c);
+                const lh = bundle.kind === 'perc'
+                    ? (bundle.percKind === 'tap' ? '[TAP]' : '[CHK]')
+                    : (notes.length > 0 ? notes.map((n) => n.f).join('-') : '—');
+
+                tabSteps.push({
+                    measure: barIdx + 1,
+                    beat: levada.beatLabels[sIdx] || String(sIdx + 1),
+                    notes,
+                    d: Number(durSec.toFixed(3)),
+                    rh: gm.tabRh,
+                    lh,
+                    chord: sIdx === 0 ? barSpec.chord : '',
+                    ann: `${gm.shortLabel} (${barSpec.chord})`,
+                    rasqueado: {
+                        gesture: p.gesture,
+                        accent: p.accent,
+                        fanLatencyMs: st.fanLatencyMs || levada.defaultFanMs,
+                        spreadCurve: st.spreadCurve || 'accelerated'
+                    }
+                });
+            });
+        }
+
+        if (!Array.isArray(state.tabEditor.projects)) state.tabEditor.projects = [];
+        const newProjId = 'rasq_' + Date.now();
+        state.tabEditor.projects.unshift({
+            id: newProjId,
+            title: `[Levada] ${levada.name}`,
+            author: 'Viola Studio • Fase 23',
+            instrumentId: state.instrumentId || 'viola_cebolao_e',
+            timeSignature: levada.timeSignature,
+            bpm: st.bpm || levada.defaultBpm || 96,
+            key: getRasqActiveBarChordSpec(0).chord,
+            updatedAt: new Date().toISOString(),
+            steps: tabSteps
+        });
+        state.tabEditor.activeProjectId = newProjId;
+        state.tabEditor.currentStepIdx = 0;
+
+        state.displayMode = 'TAB_EDITOR';
+        state.activeCategoryId = 'repertorio';
+        state.activeToolId = 'editor-tab';
+        saveViolaState();
+        renderAll();
+        if (window.showToast) window.showToast(`Levada "${levada.name}" exportada para o Editor de Tablaturas!`);
+    }
+
+    function exportRasqueadoToLooper() {
+        stopRasqueadoLab();
+        const st = state.rasqueadoLab;
+        const looper = state.improvStudio;
+        if (!looper || !Array.isArray(looper.tracks)) return;
+
+        const levada = getActiveRasqLevada();
+        const pattern = getActiveRasqPattern();
+        const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+        const backing = getActiveImprovTrack();
+        const loopBars = looper.loopBars || 8;
+        const tpb = backing.ticksPerBar;
+        const totalTicks = Math.max(1, loopBars * tpb);
+        const tickSec = getImprovTickDurationSec(backing, looper.bpm || st.bpm);
+
+        const targetMode = st.looperTargetTrackIdx;
+        const isSplit = targetMode === 'split';
+        const stringTrackIdx = isSplit ? 2 : Math.max(0, Math.min(3, parseInt(targetMode, 10) || 2));
+        const percTrackIdx = isSplit ? 3 : stringTrackIdx;
+
+        if (isSplit) {
+            looper.tracks[stringTrackIdx].events = [];
+            looper.tracks[percTrackIdx].events = [];
+        } else {
+            looper.tracks[stringTrackIdx].events = [];
+        }
+
+        for (let b = 0; b < loopBars; b++) {
+            const bar = backing.bars[b % backing.bars.length];
+            const chordObj = {
+                chordCode: bar.chordCode,
+                rootPc: bar.rootPc,
+                quality: getImprovChordQualityFromCode(bar.chordCode),
+                pitchClasses: bar.tones || [bar.rootPc]
+            };
+            const shape = getChordVoicings(chordObj)[0];
+            const barStartTick = b * tpb;
+
+            pattern.forEach((p, sIdx) => {
+                const baseTick = barStartTick + (sIdx / pattern.length) * tpb;
+                const bundle = computeRasqStepEvents(p, inst, shape, st);
+                if (bundle.kind === 'rest') return;
+
+                if (bundle.kind === 'perc') {
+                    const tr = looper.tracks[percTrackIdx];
+                    tr.events.push({
+                        id: `rsq_p_${b}_${sIdx}_${Math.random().toString(36).slice(2, 5)}`,
+                        tick: Number((baseTick % totalTicks).toFixed(3)),
+                        durTicks: 1,
+                        notes: [],
+                        perc: bundle.percKind,
+                        passId: 1,
+                        velocity: Math.min(1, 0.72 * bundle.accentScale)
+                    });
+                } else if (bundle.kind === 'strings') {
+                    const tr = looper.tracks[stringTrackIdx];
+                    bundle.events.forEach((ev, eIdx) => {
+                        const rawTick = baseTick + (ev.offsetSec / Math.max(0.04, tickSec));
+                        const wrappedTick = Math.min(totalTicks - 0.01, ((rawTick % totalTicks) + totalTicks) % totalTicks);
+                        tr.events.push({
+                            id: `rsq_s_${b}_${sIdx}_${eIdx}`,
+                            tick: Number(wrappedTick.toFixed(3)),
+                            durTicks: 2,
+                            notes: [{ c: ev.courseIdx, f: ev.fret }],
+                            perc: null,
+                            passId: 1,
+                            velocity: Math.min(1, 0.75 * ev.velScale)
+                        });
+                    });
+                }
+            });
+        }
+
+        const touchedIndices = isSplit ? [stringTrackIdx, percTrackIdx] : [stringTrackIdx];
+        touchedIndices.forEach((idx) => {
+            const tr = looper.tracks[idx];
+            tr.events.sort((a, b) => a.tick - b.tick);
+            tr.passCounter = 1;
+            tr.mode = tr.events.length > 0 ? 'playing' : 'idle';
+        });
+
+        improvRuntime.liveStatus = isSplit
+            ? `Levada "${levada.name}" enviada ao Looper (Cordas na Pista 3 + Caixa/Chock na Pista 4)!`
+            : `Levada "${levada.name}" enviada à Pista ${stringTrackIdx + 1} do Looper!`;
+
+        state.displayMode = 'IMPROVISO';
+        state.activeCategoryId = 'ritmos';
+        state.activeToolId = 'improviso-looper';
+        saveViolaState();
+        renderAll();
+        if (window.showToast) window.showToast(improvRuntime.liveStatus);
+    }
+
+    function renderRasqueadoLabSection() {
+        const container = document.getElementById('viola-rasqueado-lab-container');
+        if (!container) return;
+
+        const st = state.rasqueadoLab || DEFAULT_RASQUEADO_STATE;
+        const levada = getActiveRasqLevada();
+        const pattern = getActiveRasqPattern();
+        const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+        const selIdx = Math.max(0, Math.min(pattern.length - 1, st.selectedEditStepIdx || 0));
+        const selStep = pattern[selIdx] || pattern[0];
+        const prog = RASQUEADO_CHORD_PROGRESSIONS[st.progressionId] || RASQUEADO_CHORD_PROGRESSIONS.cebolao_e_classico;
+
+        const gridColClass = pattern.length === 12
+            ? 'grid-cols-4 sm:grid-cols-6 xl:grid-cols-12'
+            : 'grid-cols-4 sm:grid-cols-8';
+
+        container.innerHTML = `
+            <div class="bg-[#0f172a] border border-amber-500/30 rounded-xl p-4 sm:p-5 space-y-4 shadow-2xl">
+                <!-- 1. Cabeçalho & Transporte -->
+                <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3 pb-3 border-b border-slate-800">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <i data-lucide="hand" class="w-5 h-5 text-amber-400"></i>
+                            <h3 class="text-sm sm:text-base font-bold text-slate-100 uppercase tracking-wider font-mono">Estúdio de Rasqueados, Repiques &amp; Levadas Regionais</h3>
+                            <span class="px-2 py-0.5 text-[10px] font-mono rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">Fase 23</span>
+                            <span class="px-2 py-0.5 text-[10px] font-mono rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">${inst.shortName}</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-1">Síntese direcional multi-cordas (leque p-i-m-a com micro-latência), repique de bordão, estalo de caixa, trajetória animada no braço SVG (${state.isLeftHanded ? 'Canhoto' : 'Destro'}) e detector RMS.</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" id="btn-rasq-play-toggle" class="min-h-[42px] px-4 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 transition shadow-lg ${st.isPlaying ? 'bg-rose-600 hover:bg-rose-500 text-white ring-2 ring-rose-400' : 'bg-amber-500 hover:bg-amber-400 text-slate-950'}">
+                            <i data-lucide="${st.isPlaying ? 'square' : 'play'}" class="w-4 h-4"></i>
+                            <span>${st.isPlaying ? 'Parar Levada' : 'Tocar Levada'}</span>
+                        </button>
+                        <button type="button" id="btn-rasq-export-tab" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-violet-600/20 hover:bg-violet-600/30 border border-violet-500/40 text-violet-200 text-xs font-semibold flex items-center gap-1.5 transition">
+                            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-violet-300"></i>
+                            <span>Exportar p/ Tab</span>
+                        </button>
+                        <button type="button" id="btn-rasq-export-looper" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-200 text-xs font-semibold flex items-center gap-1.5 transition">
+                            <i data-lucide="disc-3" class="w-3.5 h-3.5 text-emerald-300"></i>
+                            <span>Enviar p/ Looper</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 2. Seletor das 6 Levadas Regionais Canônicas -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2">
+                    ${Object.values(RASQUEADO_LEVADAS_CATALOG).map((lv) => {
+                        const isSel = lv.id === levada.id;
+                        return `
+                            <button type="button" data-rasq-select-levada="${lv.id}"
+                                class="text-left p-2.5 rounded-xl border transition ${isSel ? 'bg-amber-500/15 border-amber-400 ring-1 ring-amber-400/50' : 'bg-[#090d16] border-slate-800 hover:border-slate-700'}">
+                                <div class="flex items-center justify-between gap-1 text-[9px] font-mono">
+                                    <span class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 font-bold">${lv.timeSignature}</span>
+                                    <span class="text-slate-500">${lv.defaultBpm} BPM</span>
+                                </div>
+                                <div class="text-xs font-bold text-slate-100 mt-1 truncate">${lv.name}</div>
+                                <div class="text-[9px] font-mono text-slate-400 truncate mt-0.5">${lv.region}</div>
+                            </button>
+                        `;
+                    }).join('')}
+                </div>
+
+                <!-- 3. Corpo Principal em 2 Colunas -->
+                <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+                    <!-- Coluna Esquerda (7 cols): Sequenciador + Editor de Sub-Pulso + Micro-Latência -->
+                    <div class="xl:col-span-7 space-y-3">
+                        <!-- Barra de Status & Info da Levada -->
+                        <div class="bg-[#090d16] border border-slate-800 rounded-xl p-3 space-y-2">
+                            <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <span id="viola-rasq-beat-led" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-400 font-mono text-[11px]">PRONTO</span>
+                                    <span id="viola-rasq-status-text" class="text-[11px] text-cyan-300 truncate">${rasqRuntime.liveStatus}</span>
+                                </div>
+                                <button type="button" id="btn-rasq-reset-pattern" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] text-slate-300">Restaurar Padrão</button>
+                            </div>
+                            <p class="text-[11px] text-slate-400 leading-snug">${levada.desc}</p>
+                        </div>
+
+                        <!-- Sequenciador Visual de Sub-Pulsos -->
+                        <div class="bg-[#090d16] border border-slate-800 rounded-xl p-3 space-y-2.5">
+                            <div class="flex items-center justify-between text-xs font-mono">
+                                <span class="text-slate-200 font-bold uppercase tracking-wider">Sequenciador de Sub-Pulsos (${pattern.length} Células • ${levada.timeSignature})</span>
+                                <span class="text-[10px] text-slate-400">Clique na célula para ouvir &amp; editar</span>
+                            </div>
+
+                            <div id="viola-rasq-seq-grid" class="grid ${gridColClass} gap-1.5">
+                                ${pattern.map((p, idx) => {
+                                    const gm = getRasqGestureMeta(p.gesture);
+                                    const isPlay = st.isPlaying && !st.isCountingIn && idx === st.activeStepIdx;
+                                    const isEdit = idx === selIdx;
+                                    const barH = p.gesture === 'rest' ? '14%' : (p.accent === 'accent' ? '100%' : (p.accent === 'ghost' ? '38%' : '68%'));
+                                    return `
+                                        <button type="button" data-rasq-step-card="${idx}"
+                                            class="p-2 rounded-xl border text-center transition flex flex-col items-center justify-between gap-1 select-none ${
+                                                isPlay ? 'bg-amber-500/15 border-amber-400 ring-2 ring-amber-400' : (isEdit ? 'bg-slate-800/80 border-cyan-400 ring-2 ring-cyan-400' : 'bg-[#070b12] border-slate-800 hover:border-slate-600')
+                                            }">
+                                            <span class="text-[10px] font-mono font-bold ${idx % levada.subStepsPerBeat === 0 ? 'text-amber-300' : 'text-slate-500'}">${levada.beatLabels[idx] || (idx + 1)}</span>
+                                            <span class="w-8 h-8 rounded-lg border flex items-center justify-center text-sm font-extrabold font-mono ${gm.pillClass}">${gm.arrow}</span>
+                                            <span class="text-[9px] font-mono text-slate-200 truncate w-full">${gm.shortLabel}</span>
+                                            <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden mt-0.5" title="Acentuação: ${p.accent}">
+                                                <div class="h-full rounded-full" style="width:${barH}; background:${gm.color};"></div>
+                                            </div>
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
+
+                            <!-- Editor da Célula Selecionada -->
+                            <div class="pt-2 border-t border-slate-800/80 space-y-2">
+                                <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+                                    <span class="text-cyan-300 font-bold">Editando Sub-Pulso ${levada.beatLabels[selIdx] || (selIdx + 1)}:</span>
+                                    <div class="inline-flex rounded-lg bg-[#070b12] border border-slate-800 p-0.5">
+                                        ${[
+                                            { id: 'ghost', lbl: 'Fantasma (g)' },
+                                            { id: 'normal', lbl: 'Normal' },
+                                            { id: 'accent', lbl: 'Forte (>)' }
+                                        ].map((ac) => `
+                                            <button type="button" data-rasq-set-accent="${ac.id}" class="px-2 py-0.5 rounded text-[10px] font-bold transition ${selStep.accent === ac.id ? 'bg-amber-500 text-slate-950' : 'text-slate-400 hover:text-white'}">${ac.lbl}</button>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-1">
+                                    ${Object.values(RASQUEADO_GESTURES).map((gm) => {
+                                        const act = selStep.gesture === gm.id;
+                                        return `
+                                            <button type="button" data-rasq-set-gesture="${gm.id}" title="${gm.desc}"
+                                                class="px-1.5 py-1.5 rounded-lg border text-center font-mono transition ${act ? 'bg-slate-800 border-amber-400 text-white' : 'bg-[#070b12] border-slate-800 text-slate-400 hover:text-white'}">
+                                                <span class="block text-xs font-extrabold" style="color:${gm.color}">${gm.arrow}</span>
+                                                <span class="block text-[9px] truncate">${gm.shortLabel}</span>
+                                            </button>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Controles Paramétricos de Síntese Direcional, Andamento & Harmonia -->
+                        <div class="bg-[#090d16] border border-slate-800 rounded-xl p-3 space-y-3">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono">
+                                <div class="space-y-1">
+                                    <div class="flex justify-between text-slate-300">
+                                        <span>Andamento (BPM):</span>
+                                        <strong id="viola-rasq-bpm-lbl" class="text-cyan-300">${st.bpm} BPM</strong>
+                                    </div>
+                                    <input type="range" id="viola-rasq-bpm-slider" min="45" max="180" step="1" value="${st.bpm}" class="w-full accent-cyan-400 cursor-pointer">
+                                </div>
+                                <div class="space-y-1">
+                                    <div class="flex justify-between text-slate-300">
+                                        <span>Micro-Latência p-i-m-a:</span>
+                                        <strong id="viola-rasq-fan-lbl" class="text-amber-300">${st.fanLatencyMs} ms</strong>
+                                    </div>
+                                    <input type="range" id="viola-rasq-fan-slider" min="4" max="45" step="1" value="${st.fanLatencyMs}" class="w-full accent-amber-400 cursor-pointer">
+                                </div>
+                                <div class="space-y-1">
+                                    <div class="flex justify-between text-slate-300">
+                                        <span>Swing / Ginga Regional:</span>
+                                        <strong id="viola-rasq-swing-lbl" class="text-emerald-300">${st.swingPct}%</strong>
+                                    </div>
+                                    <input type="range" id="viola-rasq-swing-slider" min="0" max="30" step="1" value="${st.swingPct}" class="w-full accent-emerald-400 cursor-pointer">
+                                </div>
+                                <div class="space-y-1">
+                                    <div class="flex justify-between text-slate-300">
+                                        <span>Brilho Unha / Dedeira:</span>
+                                        <strong id="viola-rasq-bright-lbl" class="text-violet-300">${Math.round((st.nailBrightness || 1) * 100)}%</strong>
+                                    </div>
+                                    <input type="range" id="viola-rasq-bright-slider" min="50" max="150" step="5" value="${Math.round((st.nailBrightness || 1) * 100)}" class="w-full accent-violet-400 cursor-pointer">
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80 text-[11px] font-mono text-slate-300">
+                                <div class="flex flex-wrap items-center gap-3">
+                                    <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                                        <input type="checkbox" id="chk-rasq-loop" ${st.isLooping ? 'checked' : ''} class="accent-emerald-400">
+                                        <span>Loop</span>
+                                    </label>
+                                    <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                                        <input type="checkbox" id="chk-rasq-countin" ${st.countInEnabled ? 'checked' : ''} class="accent-amber-400">
+                                        <span>Count-In</span>
+                                    </label>
+                                    <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                                        <input type="checkbox" id="chk-rasq-click" ${st.guideClickEnabled ? 'checked' : ''} class="accent-cyan-400">
+                                        <span>Clique Guia</span>
+                                    </label>
+                                    <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                                        <input type="checkbox" id="chk-rasq-sync-field" ${st.syncChordToHarmonicField ? 'checked' : ''} class="accent-violet-400">
+                                        <span>Usar Campo Harmônico</span>
+                                    </label>
+                                </div>
+
+                                <div class="inline-flex rounded-lg bg-[#070b12] border border-slate-800 p-0.5">
+                                    <button type="button" data-rasq-curve="linear" class="px-2 py-0.5 rounded text-[10px] ${st.spreadCurve === 'linear' ? 'bg-cyan-500 text-slate-950 font-bold' : 'text-slate-400'}">Leque Linear</button>
+                                    <button type="button" data-rasq-curve="accelerated" class="px-2 py-0.5 rounded text-[10px] ${st.spreadCurve !== 'linear' ? 'bg-amber-500 text-slate-950 font-bold' : 'text-slate-400'}">Acelerado</button>
+                                </div>
+                            </div>
+
+                            <!-- Base Harmônica da Levada + Destino Looper -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-slate-800/80 text-xs font-mono">
+                                <div>
+                                    <span class="block text-[10px] text-slate-400 mb-1">Progressão Harmônica da Levada:</span>
+                                    <select id="viola-rasq-prog-select" ${st.syncChordToHarmonicField ? 'disabled' : ''} class="w-full px-2.5 py-1.5 rounded-lg bg-[#070b12] border border-slate-700 text-slate-200 text-xs focus:border-amber-400 focus:outline-none">
+                                        ${Object.values(RASQUEADO_CHORD_PROGRESSIONS).map((pr) => `<option value="${pr.id}" ${pr.id === st.progressionId ? 'selected' : ''}>${pr.title}</option>`).join('')}
+                                    </select>
+                                    <div class="grid grid-cols-4 gap-1 mt-1.5">
+                                        ${prog.bars.map((b, bIdx) => {
+                                            const active = bIdx === (st.activeBarIdx % 4);
+                                            return `<div data-rasq-bar-pill="${bIdx}" class="py-1 rounded border text-center text-[11px] font-bold ${active ? 'bg-amber-500/20 border-amber-400 text-amber-200' : 'bg-[#070b12] border-slate-800 text-slate-400'}">${b.chord}</div>`;
+                                        }).join('')}
+                                    </div>
+                                </div>
+                                <div>
+                                    <span class="block text-[10px] text-slate-400 mb-1">Destino de Exportação no Looper (Fase 21):</span>
+                                    <select id="viola-rasq-looper-target" class="w-full px-2.5 py-1.5 rounded-lg bg-[#070b12] border border-slate-700 text-emerald-300 text-xs focus:border-emerald-400 focus:outline-none">
+                                        <option value="split" ${st.looperTargetTrackIdx === 'split' ? 'selected' : ''}>Dividir: Cordas (P3) + Caixa/Chock (P4)</option>
+                                        <option value="2" ${String(st.looperTargetTrackIdx) === '2' ? 'selected' : ''}>Pista 3 • Baixaria / Base</option>
+                                        <option value="3" ${String(st.looperTargetTrackIdx) === '3' ? 'selected' : ''}>Pista 4 • Percussão / Extra</option>
+                                        <option value="1" ${String(st.looperTargetTrackIdx) === '1' ? 'selected' : ''}>Pista 2 • Dueto / 6ªs</option>
+                                        <option value="0" ${String(st.looperTargetTrackIdx) === '0' ? 'selected' : ''}>Pista 1 • Prima / Solo</option>
+                                    </select>
+                                    <div class="mt-1.5 p-2 rounded-lg bg-[#070b12] border border-slate-800 text-[10px] text-slate-400 leading-tight">
+                                        Exportação preserva os acordes reais de cada compasso do Looper e micro-atrasos p-i-m-a.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Coluna Direita (5 cols): Analisador Acústico RMS por Microfone + Ergonomia -->
+                    <div class="xl:col-span-5 space-y-3 flex flex-col justify-between">
+                        <div class="bg-[#090d16] border border-slate-800 rounded-xl p-3.5 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
+                                <div>
+                                    <span class="text-[10px] font-mono uppercase tracking-wider text-cyan-400 font-bold">Analisador de Acentuação Rítmica</span>
+                                    <h4 class="text-xs sm:text-sm font-bold text-slate-100">Envelope RMS via Microfone</h4>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button" id="btn-rasq-mic-toggle" class="min-h-[36px] px-3 py-1.5 rounded-lg font-mono text-xs font-bold flex items-center gap-1.5 transition border ${rasqRuntime.micActive ? 'bg-rose-600 hover:bg-rose-500 text-white border-rose-400 animate-pulse' : 'bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border-cyan-500/40'}">
+                                        <i data-lucide="${rasqRuntime.micActive ? 'mic-off' : 'mic'}" class="w-3.5 h-3.5"></i>
+                                        <span>${rasqRuntime.micActive ? 'Desligar Mic RMS' : 'Ativar Mic RMS'}</span>
+                                    </button>
+                                    <button type="button" id="btn-rasq-sim-attack" title="Simular ataque acústico no detector RMS sem microfone" class="min-h-[36px] px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-200 text-[11px] font-mono font-bold transition">Simular</button>
+                                </div>
+                            </div>
+
+                            <div id="viola-rasq-mic-status" class="text-[11px] font-mono text-slate-400 leading-snug">${rasqRuntime.micStatus}</div>
+
+                            <canvas id="viola-rasq-rms-canvas" width="460" height="165" class="w-full h-auto rounded-lg border border-slate-800 bg-[#060a12]"></canvas>
+
+                            <div class="grid grid-cols-2 gap-2 text-[11px] font-mono">
+                                <div class="p-2 rounded-lg bg-[#070b12] border border-slate-800">
+                                    <span class="block text-[9px] text-slate-500 uppercase">Nível RMS</span>
+                                    <strong id="viola-rasq-rms-db" class="text-emerald-300">-60.0 dBFS</strong>
+                                </div>
+                                <div class="p-2 rounded-lg bg-[#070b12] border border-slate-800">
+                                    <span class="block text-[9px] text-slate-500 uppercase">Contraste Dinâmico</span>
+                                    <strong id="viola-rasq-rms-dyn" class="text-amber-300">—</strong>
+                                </div>
+                                <div class="p-2 rounded-lg bg-[#070b12] border border-slate-800">
+                                    <span class="block text-[9px] text-slate-500 uppercase">Desvio Temporal</span>
+                                    <strong id="viola-rasq-rms-delta" class="text-cyan-300">—</strong>
+                                </div>
+                                <div class="p-2 rounded-lg bg-[#070b12] border border-slate-800">
+                                    <span class="block text-[9px] text-slate-500 uppercase">Precisão Rítmica</span>
+                                    <strong id="viola-rasq-rms-acc" class="text-violet-300">0%</strong>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2 text-[11px] font-mono pt-1">
+                                <div>
+                                    <div class="flex justify-between text-slate-400">
+                                        <span>Ganho Mic:</span>
+                                        <span id="viola-rasq-sens-lbl" class="text-slate-200">${(st.micSensitivity || 1.4).toFixed(1)}x</span>
+                                    </div>
+                                    <input type="range" id="viola-rasq-sens-slider" min="0.5" max="3.0" step="0.1" value="${st.micSensitivity || 1.4}" class="w-full accent-cyan-400 cursor-pointer">
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-slate-400">
+                                        <span>Noise Gate:</span>
+                                        <span id="viola-rasq-thr-lbl" class="text-amber-300">${st.micThresholdDb ?? -28} dB</span>
+                                    </div>
+                                    <input type="range" id="viola-rasq-thr-slider" min="-48" max="-10" step="1" value="${st.micThresholdDb ?? -28}" class="w-full accent-amber-400 cursor-pointer">
+                                </div>
+                            </div>
+
+                            <div class="flex justify-end">
+                                <button type="button" id="btn-rasq-reset-stats" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-mono text-slate-300">Zerar Métricas RMS</button>
+                            </div>
+                        </div>
+
+                        <!-- Guia Biomecânico Canhoto / Destro -->
+                        <div class="bg-[#090d16] border border-slate-800 rounded-xl p-3.5 space-y-2 text-xs">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[10px] font-mono uppercase tracking-wider text-amber-400 font-bold">Ergonomia &amp; Direção no Braço SVG (${state.isLeftHanded ? 'Canhoto' : 'Destro'})</span>
+                                <span class="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] font-mono text-slate-300">${state.viewPerspective === 'diagram' ? 'Diagrama' : 'Músico'}</span>
+                            </div>
+                            <p class="text-[11px] text-slate-300 leading-relaxed">
+                                ${state.isLeftHanded
+                                    ? '<strong>Mão Esquerda (Boca à Esquerda):</strong> executa o leque a-m-i-p, repiques de polegar e estalos no tampo enquanto a <strong>Mão Direita</strong> sustenta a fôrma do acorde.'
+                                    : '<strong>Mão Direita (Boca à Direita):</strong> executa o leque a-m-i-p, repiques de polegar e estalos no tampo enquanto a <strong>Mão Esquerda</strong> sustenta a fôrma do acorde.'}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        if (window.lucide && window.lucide.createIcons) window.lucide.createIcons();
+        updateRasqMicTelemetryDOM();
+        drawRasqRmsCanvas();
+        bindRasqueadoLabEvents();
+    }
+
+    function bindRasqueadoLabEvents() {
+        const st = state.rasqueadoLab;
+
+        const playBtn = document.getElementById('btn-rasq-play-toggle');
+        if (playBtn) playBtn.addEventListener('click', startRasqueadoPlayback);
+
+        const expTabBtn = document.getElementById('btn-rasq-export-tab');
+        if (expTabBtn) expTabBtn.addEventListener('click', exportRasqueadoToTabEditor);
+
+        const expLoopBtn = document.getElementById('btn-rasq-export-looper');
+        if (expLoopBtn) expLoopBtn.addEventListener('click', exportRasqueadoToLooper);
+
+        document.querySelectorAll('[data-rasq-select-levada]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const id = btn.getAttribute('data-rasq-select-levada');
+                const lv = RASQUEADO_LEVADAS_CATALOG[id];
+                if (!lv) return;
+                stopRasqueadoLab();
+                st.activeLevadaId = lv.id;
+                st.bpm = lv.defaultBpm;
+                st.fanLatencyMs = lv.defaultFanMs;
+                st.swingPct = lv.defaultSwingPct;
+                st.progressionId = lv.recommendedProg || 'cebolao_e_classico';
+                st.activeStepIdx = 0;
+                st.selectedEditStepIdx = 0;
+                st.activeBarIdx = 0;
+                state.displayMode = 'RASQUEADO';
+                rasqRuntime.liveStatus = `Levada carregada: ${lv.name} (${lv.timeSignature} • ${lv.defaultBpm} BPM).`;
+                saveViolaState();
+                renderRasqueadoLabSection();
+                if (isFretboardVisibleInFocus()) renderFretboardSVG();
+            });
+        });
+
+        document.querySelectorAll('[data-rasq-step-card]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const idx = parseInt(btn.getAttribute('data-rasq-step-card'), 10);
+                previewRasqStep(idx);
+            });
+        });
+
+        document.querySelectorAll('[data-rasq-set-gesture]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const gId = btn.getAttribute('data-rasq-set-gesture');
+                const pattern = getActiveRasqPattern();
+                const idx = Math.max(0, Math.min(pattern.length - 1, st.selectedEditStepIdx || 0));
+                pattern[idx] = Object.assign({}, pattern[idx], { gesture: gId });
+                setActiveRasqPattern(pattern);
+                saveViolaState();
+                previewRasqStep(idx);
+            });
+        });
+
+        document.querySelectorAll('[data-rasq-set-accent]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const acc = btn.getAttribute('data-rasq-set-accent');
+                const pattern = getActiveRasqPattern();
+                const idx = Math.max(0, Math.min(pattern.length - 1, st.selectedEditStepIdx || 0));
+                pattern[idx] = Object.assign({}, pattern[idx], { accent: acc });
+                setActiveRasqPattern(pattern);
+                saveViolaState();
+                previewRasqStep(idx);
+            });
+        });
+
+        const resetBtn = document.getElementById('btn-rasq-reset-pattern');
+        if (resetBtn) {
+            resetBtn.addEventListener('click', () => {
+                const lv = getActiveRasqLevada();
+                if (st.customPatterns) delete st.customPatterns[lv.id];
+                saveViolaState();
+                renderRasqueadoLabSection();
+                if (window.showToast) window.showToast(`Célula de ${lv.name} restaurada ao padrão original.`);
+            });
+        }
+
+        const bindSlider = (id, lblId, key, scale, suffix) => {
+            const sl = document.getElementById(id);
+            if (!sl) return;
+            sl.addEventListener('input', () => {
+                const raw = parseFloat(sl.value);
+                st[key] = scale ? raw / scale : raw;
+                const lbl = document.getElementById(lblId);
+                if (lbl) lbl.textContent = `${Math.round(raw)}${suffix}`;
+            });
+            sl.addEventListener('change', saveViolaState);
+        };
+        bindSlider('viola-rasq-bpm-slider', 'viola-rasq-bpm-lbl', 'bpm', null, ' BPM');
+        bindSlider('viola-rasq-fan-slider', 'viola-rasq-fan-lbl', 'fanLatencyMs', null, ' ms');
+        bindSlider('viola-rasq-swing-slider', 'viola-rasq-swing-lbl', 'swingPct', null, '%');
+        bindSlider('viola-rasq-bright-slider', 'viola-rasq-bright-lbl', 'nailBrightness', 100, '%');
+
+        const bindChk = (id, key, rerender) => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.addEventListener('change', () => {
+                st[key] = el.checked;
+                saveViolaState();
+                if (rerender) {
+                    renderRasqueadoLabSection();
+                    if (isFretboardVisibleInFocus()) renderFretboardSVG();
+                }
+            });
+        };
+        bindChk('chk-rasq-loop', 'isLooping', false);
+        bindChk('chk-rasq-countin', 'countInEnabled', false);
+        bindChk('chk-rasq-click', 'guideClickEnabled', false);
+        bindChk('chk-rasq-sync-field', 'syncChordToHarmonicField', true);
+
+        document.querySelectorAll('[data-rasq-curve]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                st.spreadCurve = btn.getAttribute('data-rasq-curve');
+                saveViolaState();
+                renderRasqueadoLabSection();
+            });
+        });
+
+        const progSel = document.getElementById('viola-rasq-prog-select');
+        if (progSel) {
+            progSel.addEventListener('change', () => {
+                st.progressionId = progSel.value;
+                st.activeBarIdx = 0;
+                saveViolaState();
+                renderRasqueadoLabSection();
+                if (isFretboardVisibleInFocus()) renderFretboardSVG();
+            });
+        }
+
+        const loopTargetSel = document.getElementById('viola-rasq-looper-target');
+        if (loopTargetSel) {
+            loopTargetSel.addEventListener('change', () => {
+                const v = loopTargetSel.value;
+                st.looperTargetTrackIdx = v === 'split' ? 'split' : parseInt(v, 10);
+                saveViolaState();
+            });
+        }
+
+        const micBtn = document.getElementById('btn-rasq-mic-toggle');
+        if (micBtn) micBtn.addEventListener('click', startRasqMicCapture);
+
+        const simBtn = document.getElementById('btn-rasq-sim-attack');
+        if (simBtn) simBtn.addEventListener('click', triggerRasqSimAttack);
+
+        const rstStatsBtn = document.getElementById('btn-rasq-reset-stats');
+        if (rstStatsBtn) rstStatsBtn.addEventListener('click', resetRasqMicStats);
+
+        const sensSl = document.getElementById('viola-rasq-sens-slider');
+        if (sensSl) {
+            sensSl.addEventListener('input', () => {
+                st.micSensitivity = parseFloat(sensSl.value) || 1.4;
+                const lbl = document.getElementById('viola-rasq-sens-lbl');
+                if (lbl) lbl.textContent = `${st.micSensitivity.toFixed(1)}x`;
+                if (rasqMicGain && audioCtx) {
+                    rasqMicGain.gain.setTargetAtTime(st.micSensitivity, audioCtx.currentTime, 0.02);
+                }
+            });
+            sensSl.addEventListener('change', saveViolaState);
+        }
+
+        const thrSl = document.getElementById('viola-rasq-thr-slider');
+        if (thrSl) {
+            thrSl.addEventListener('input', () => {
+                st.micThresholdDb = parseInt(thrSl.value, 10);
+                const lbl = document.getElementById('viola-rasq-thr-lbl');
+                if (lbl) lbl.textContent = `${st.micThresholdDb} dB`;
+                drawRasqRmsCanvas();
+            });
+            thrSl.addEventListener('change', saveViolaState);
+        }
+    }
+
     let tunerOsc = null;
     let tunerGain = null;
     let activeTunerCourse = null;
@@ -28798,6 +31043,36 @@ function bindSolfegeEvents() {
                         }
                     });
                 }
+            } else if (state.displayMode === 'RASQUEADO') {
+                // FASE 23: Forma do acorde ativo para o Estúdio de Rasqueados, Repiques & Levadas
+                const sw = rasqRuntime.activeSweep;
+                const barSpec = (sw && sw.barSpec) ? sw.barSpec : getRasqActiveBarChordSpec(state.rasqueadoLab.activeBarIdx || 0);
+                const shape = barSpec.shape || [];
+                const rasqChordObj = {
+                    chordCode: barSpec.chordCode,
+                    rootPc: barSpec.rootPc,
+                    quality: barSpec.quality,
+                    pitchClasses: [barSpec.rootPc]
+                };
+                shape.forEach((fret, cIdx) => {
+                    if (cIdx >= numCourses) return;
+                    if (fret < 0) {
+                        mutedCourses.add(cIdx);
+                    } else {
+                        const pc = (inst.courses[cIdx].pitchClass + fret) % 12;
+                        const role = getIntervalRole(pc, rasqChordObj);
+                        activeMarkers.push({
+                            courseIdx: cIdx,
+                            fret,
+                            label: NOTE_NAMES[pc],
+                            sub: role || `${cIdx + 1}º`,
+                            color: role === 'T' ? '#10b981' : (role.startsWith('3') ? '#06b6d4' : '#f59e0b'),
+                            stroke: '#090d16',
+                            strokeWidth: 2.2,
+                            opacity: '0.96'
+                        });
+                    }
+                });
             }
 
         // Construção SVG
@@ -28805,7 +31080,7 @@ function bindSolfegeEvents() {
         let capoDeadZoneSvg = '';
         let capoClampSvg = '';
         const capoK = state.capoDuo.capoFret || 0;
-        if (capoK > 0 && capoK <= maxFret && state.displayMode !== 'IMPROVISO' && state.displayMode !== 'EXPRESSIVE') {
+        if (capoK > 0 && capoK <= maxFret && state.displayMode !== 'IMPROVISO' && state.displayMode !== 'EXPRESSIVE' && state.displayMode !== 'RASQUEADO') {
             const fretX = getFretLineX(capoK);
             let deadX, deadW, clampX, knobX;
 
@@ -29015,6 +31290,82 @@ function bindSolfegeEvents() {
             }
         }
 
+        // Camada Vetorial Animada de Trajetória de Ataque (Fase 23: Rasqueados & Repiques)
+        let rasqueadoOverlaySvg = '';
+        let rasqArrowColor = '#f59e0b';
+        if (state.displayMode === 'RASQUEADO') {
+            const stR = state.rasqueadoLab || DEFAULT_RASQUEADO_STATE;
+            const patternR = getActiveRasqPattern();
+            const sw = rasqRuntime.activeSweep;
+            const curStep = (sw && sw.step) ? sw.step : (patternR[stR.selectedEditStepIdx || 0] || patternR[0]);
+            const barSpec = (sw && sw.barSpec) ? sw.barSpec : getRasqActiveBarChordSpec(stR.activeBarIdx || 0);
+            const bundle = (sw && sw.bundle) ? sw.bundle : computeRasqStepEvents(curStep, inst, barSpec.shape, stR);
+            const gm = getRasqGestureMeta(curStep ? curStep.gesture : 'rest');
+            rasqArrowColor = gm.color || '#f59e0b';
+
+            // Ancora no lado do corpo/boca (Canhoto = margem esquerda; Destro = margem direita)
+            const attackBaseX = state.isLeftHanded ? (bodyEndX - 26) : (bodyEndX + 26);
+            const attackArcOffset = state.isLeftHanded ? -16 : 16;
+
+            if (bundle.kind === 'perc') {
+                const midY = (topY + botY) / 2;
+                if (bundle.percKind === 'tap') {
+                    rasqueadoOverlaySvg = `
+                        <g class="pointer-events-none">
+                            <circle cx="${attackBaseX}" cy="${midY}" r="26" fill="#fb7185" fill-opacity="0.18" stroke="#fb7185" stroke-width="2" stroke-dasharray="4 3"/>
+                            <circle cx="${attackBaseX}" cy="${midY}" r="15" fill="#fb7185" fill-opacity="0.34" stroke="#ffffff" stroke-width="2"/>
+                            <text x="${attackBaseX}" y="${midY + 3}" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="9" font-weight="900">TAP</text>
+                        </g>
+                    `;
+                } else {
+                    const barX = state.isLeftHanded ? (bodyEndX - 18) : (bodyEndX + 4);
+                    rasqueadoOverlaySvg = `
+                        <g class="pointer-events-none">
+                            <rect x="${barX}" y="${topY - 8}" width="14" height="${botY - topY + 16}" rx="5" fill="#f43f5e" fill-opacity="0.35" stroke="#f43f5e" stroke-width="2"/>
+                            <text x="${barX + 7}" y="${midY}" text-anchor="middle" fill="#ffe4e6" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="900" transform="rotate(-90 ${barX + 7} ${midY})">CHOCK ■</text>
+                        </g>
+                    `;
+                }
+            } else if (bundle.kind === 'strings' && bundle.coursesInOrder && bundle.coursesInOrder.length > 0) {
+                const startC = bundle.coursesInOrder[0];
+                const endC = bundle.coursesInOrder[bundle.coursesInOrder.length - 1];
+                const y1 = getRowY(startC);
+                const y2 = getRowY(endC);
+
+                // Anéis de cruzamento em cada corda atingida
+                const hitRingsSvg = bundle.events.map((ev) => {
+                    const ry = getRowY(ev.courseIdx);
+                    const rx = state.isLeftHanded ? (bodyEndX - 4) : (bodyEndX + 4);
+                    return `
+                        <circle data-rasq-course-hit="${ev.courseIdx}" cx="${rx}" cy="${ry}" r="11" fill="${rasqArrowColor}" fill-opacity="0" stroke="${rasqArrowColor}" stroke-width="2.2" stroke-opacity="0.35"/>
+                        <text x="${attackBaseX + attackArcOffset * 1.15}" y="${ry + 3}" text-anchor="middle" fill="${rasqArrowColor}" font-family="JetBrains Mono, monospace" font-size="9" font-weight="800">${ev.finger}</text>
+                    `;
+                }).join('');
+
+                if (curStep.gesture === 'thumb_repique') {
+                    rasqueadoOverlaySvg = `
+                        <g class="pointer-events-none">
+                            ${hitRingsSvg}
+                            <path d="M ${attackBaseX - 8} ${y1 - 14} Q ${attackBaseX + attackArcOffset} ${y1} ${attackBaseX - 8} ${y1 + 14}" fill="none" stroke="${rasqArrowColor}" stroke-width="2.6" marker-end="url(#rasqArrowHead)"/>
+                            <path d="M ${attackBaseX + 8} ${y1 + 14} Q ${attackBaseX - attackArcOffset * 0.6} ${y1} ${attackBaseX + 8} ${y1 - 14}" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-dasharray="3 2"/>
+                            <circle data-rasq-sweep-cursor="0" data-from-x="${attackBaseX}" data-to-x="${attackBaseX}" data-from-y="${y1 - 10}" data-to-y="${y1 + 10}" cx="${attackBaseX}" cy="${y1}" r="6.5" fill="#fbbf24" stroke="#ffffff" stroke-width="1.8" opacity="0.9"/>
+                        </g>
+                    `;
+                } else {
+                    const ctrlX = attackBaseX + attackArcOffset;
+                    const midY = (y1 + y2) / 2;
+                    rasqueadoOverlaySvg = `
+                        <g class="pointer-events-none">
+                            ${hitRingsSvg}
+                            <path d="M ${attackBaseX} ${y1} Q ${ctrlX} ${midY} ${attackBaseX} ${y2}" fill="none" stroke="#090d16" stroke-width="5.5" stroke-linecap="round" opacity="0.75"/>
+                            <path d="M ${attackBaseX} ${y1} Q ${ctrlX} ${midY} ${attackBaseX} ${y2}" fill="none" stroke="${rasqArrowColor}" stroke-width="2.8" stroke-linecap="round" marker-end="url(#rasqArrowHead)"/>
+                            <circle data-rasq-sweep-cursor="0" data-from-x="${attackBaseX}" data-to-x="${attackBaseX}" data-from-y="${y1}" data-to-y="${y2}" cx="${attackBaseX}" cy="${y1}" r="7.5" fill="${rasqArrowColor}" stroke="#ffffff" stroke-width="2" opacity="0.92"/>
+                        </g>
+                    `;
+                }
+            }
+        }
+
         // Camada interativa clicável em TODAS as cordas x casas (0..14)
         let hitAreasSvg = '';
         inst.courses.forEach((c, cIdx) => {
@@ -29056,6 +31407,9 @@ function bindSolfegeEvents() {
                     <marker id="expArrowSlide" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
                         <polygon points="0 0, 7 3.5, 0 7" fill="#f59e0b"/>
                     </marker>
+                    <marker id="rasqArrowHead" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+                        <polygon points="0 0, 7 3.5, 0 7" fill="${rasqArrowColor}"/>
+                    </marker>
                 </defs>
                 <rect x="${rectX}" y="${topY - 10}" width="${rectW}" height="${botY - topY + 20}" rx="4" fill="url(#woodGrad)" stroke="#1e293b" stroke-width="1.5"/>
                 ${inlaysSvg}
@@ -29066,6 +31420,7 @@ function bindSolfegeEvents() {
                 ${capoClampSvg}
                 ${markersSvg}
                 ${expressiveOverlaySvg}
+                ${rasqueadoOverlaySvg}
                 ${hitAreasSvg}
                 <text x="${svgW / 2}" y="${svgH - 10}" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="10.5">${dirText}</text>
             </svg>
@@ -29091,6 +31446,20 @@ function bindSolfegeEvents() {
                 }
                 if (state.displayMode === 'EXPRESSIVE') {
                     handleExpressiveFretboardClick(cIdx, f);
+                    return;
+                }
+                if (state.displayMode === 'RASQUEADO') {
+                    const course = inst.courses[cIdx];
+                    if (course) {
+                        const finger = cIdx >= Math.max(2, inst.courses.length - 2) ? 'p' : 'i';
+                        const g = ensureRasqAudioGraph();
+                        const tNow = g ? g.ctx.currentTime : 0;
+                        const wires = (inst.isPaired && course.midi.length === 2) ? course.midi : [course.midi[0]];
+                        wires.forEach((m, wIdx) => {
+                            synthRasqFingerPluck(tNow + wIdx * 0.004, m + f, 0.95, finger, 0.18, state.rasqueadoLab.nailBrightness || 1.0);
+                        });
+                        flashFretCell(cIdx, f, 0);
+                    }
                     return;
                 }
                 playCourseAtFret(cIdx, f, 0);
@@ -29780,6 +32149,22 @@ function bindSolfegeEvents() {
             } else {
                 state.expressiveLab = JSON.parse(JSON.stringify(DEFAULT_EXPRESSIVE_LAB_STATE));
             }
+
+            if (saved.rasqueadoLab && typeof saved.rasqueadoLab === 'object') {
+                const savedCustom = (saved.rasqueadoLab.customPatterns && typeof saved.rasqueadoLab.customPatterns === 'object')
+                    ? saved.rasqueadoLab.customPatterns
+                    : {};
+                state.rasqueadoLab = Object.assign({}, DEFAULT_RASQUEADO_STATE, saved.rasqueadoLab, {
+                    isPlaying: false,
+                    isCountingIn: false,
+                    countInBeat: 0,
+                    activeStepIdx: 0,
+                    activeBarIdx: 0,
+                    customPatterns: savedCustom
+                });
+            } else {
+                state.rasqueadoLab = JSON.parse(JSON.stringify(DEFAULT_RASQUEADO_STATE));
+            }
         }
     }
 
@@ -29911,11 +32296,20 @@ function bindSolfegeEvents() {
                 countInBeat: 0
             });
         }
+        if (copy.rasqueadoLab) {
+            copy.rasqueadoLab = Object.assign({}, copy.rasqueadoLab, {
+                isPlaying: false,
+                isCountingIn: false,
+                countInBeat: 0,
+                activeStepIdx: 0,
+                activeBarIdx: 0
+            });
+        }
         C.store.set(C.STORAGE_KEYS.VIOLA, copy);
     }
 
     // =========================================================================
-    // ARQUITETURA DE ESTAÇÕES & MODO FOCO SEM ROLAGEM (23 FERRAMENTAS / 5 ABAS)
+    // ARQUITETURA DE ESTAÇÕES & MODO FOCO SEM ROLAGEM (25 FERRAMENTAS / 5 ABAS)
     // =========================================================================
     const VIOLA_STUDIO_CATEGORIES = [
         {
@@ -29952,7 +32346,7 @@ function bindSolfegeEvents() {
             shortLabel: 'Ritmos & Estúdio',
             icon: 'activity',
             accent: 'rose',
-            desc: 'Caixa de ritmos caipiras, metrônomo lookahead, escalas modais, backing tracks, looper 4 pistas e técnicas expressivas.'
+            desc: 'Caixa de ritmos caipiras, rasqueados & levadas regionais, metrônomo lookahead, escalas modais, backing tracks, looper 4 pistas e técnicas expressivas.'
         },
         {
             id: 'lutheria',
@@ -30148,7 +32542,7 @@ function bindSolfegeEvents() {
             desc: 'Síntese vocal com formantes F1/F2, 12 intervalos do sertão e ditado melódico com 10 clássicos.'
         },
 
-        // 4. RITMOS, MODOS & IMPROVISO (4)
+        // 4. RITMOS, MODOS & IMPROVISO (5)
         {
             id: 'improviso-looper',
             categoryId: 'ritmos',
@@ -30159,6 +32553,17 @@ function bindSolfegeEvents() {
             fretboardMode: 'IMPROVISO',
             defaultShowFretboard: true,
             desc: 'Bases caipiras em tempo real (Cururu, Pagode, Toada, Guarânia), looper polifônico de 4 pistas e guia modal/duado dinâmico.'
+        },
+        {
+            id: 'rasqueados-repiques',
+            categoryId: 'ritmos',
+            title: 'Estúdio de Rasqueados, Repiques & Levadas Regionais',
+            shortTitle: 'Rasqueados & Levadas',
+            badge: 'Fase 23',
+            icon: 'hand',
+            fretboardMode: 'RASQUEADO',
+            defaultShowFretboard: true,
+            desc: 'Síntese multi-cordas direcional (p-i-m-a), repique de bordão, animação vetorial no braço SVG, detector RMS por microfone e exportação p/ Tab e Looper.'
         },
         {
             id: 'tecnicas-expressivas',
@@ -30260,7 +32665,8 @@ function bindSolfegeEvents() {
         STROBE: 'estroboscopico',
         STAGE_EQ: 'captacao-palco',
         IMPROVISO: 'improviso-looper',
-        EXPRESSIVE: 'tecnicas-expressivas'
+        EXPRESSIVE: 'tecnicas-expressivas',
+        RASQUEADO: 'rasqueados-repiques'
     };
 
     let lastSyncedDisplayMode = null;
@@ -30351,6 +32757,9 @@ function bindSolfegeEvents() {
                 break;
             case 'tecnicas-expressivas':
                 renderExpressiveLabSection();
+                break;
+            case 'rasqueados-repiques':
+                renderRasqueadoLabSection();
                 break;
         }
     }
@@ -30744,6 +33153,7 @@ function bindSolfegeEvents() {
                                     <button type="button" id="btn-viola-mode-stage-eq" class="px-2 py-0.5 text-[11px] font-mono rounded font-semibold transition text-slate-400 hover:text-slate-200">🎚️ Palco EQ</button>
                                     <button type="button" id="btn-viola-mode-improviso" class="px-2 py-0.5 text-[11px] font-mono rounded font-semibold transition text-slate-400 hover:text-slate-200">🔁 Improviso 4P</button>
                                     <button type="button" id="btn-viola-mode-expressive" class="px-2 py-0.5 text-[11px] font-mono rounded font-semibold transition text-slate-400 hover:text-slate-200">⚡ Expressivas</button>
+                                    <button type="button" id="btn-viola-mode-rasqueado" class="px-2 py-0.5 text-[11px] font-mono rounded font-semibold transition text-slate-400 hover:text-slate-200">🖐️ Rasqueados</button>
                                 </div>
                             </div>
                             ${isStandalonePage ? `
@@ -31104,9 +33514,14 @@ function bindSolfegeEvents() {
                     <div data-viola-tool-panel="tecnicas-expressivas">
                         <div id="viola-expressive-lab-container" class="space-y-4"></div>
                     </div>
+
+                    <!-- [25] Estúdio de Rasqueados, Repiques & Levadas Regionais (Fase 23) -->
+                    <div data-viola-tool-panel="rasqueados-repiques">
+                        <div id="viola-rasqueado-lab-container" class="space-y-4"></div>
+                    </div>
                 </div>
 
-                <!-- 3. MODAL DE CATÁLOGO RÁPIDO DAS 23 FERRAMENTAS (Ctrl+K) -->
+                <!-- 3. MODAL DE CATÁLOGO RÁPIDO DAS 25 FERRAMENTAS (Ctrl+K) -->
                 <div id="viola-catalog-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
                     <div class="bg-[#0f172a] border border-slate-700 rounded-2xl w-full max-w-5xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
                         <div class="p-4 bg-[#090d16] border-b border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -31223,7 +33638,8 @@ function bindSolfegeEvents() {
             { id: 'btn-viola-mode-strobe', mode: 'STROBE', activeClass: 'bg-cyan-500 text-slate-950 shadow' },
             { id: 'btn-viola-mode-stage-eq', mode: 'STAGE_EQ', activeClass: 'bg-emerald-500 text-slate-950 shadow' },
             { id: 'btn-viola-mode-improviso', mode: 'IMPROVISO', activeClass: 'bg-amber-500 text-slate-950 shadow' },
-            { id: 'btn-viola-mode-expressive', mode: 'EXPRESSIVE', activeClass: 'bg-emerald-500 text-slate-950 shadow' }
+            { id: 'btn-viola-mode-expressive', mode: 'EXPRESSIVE', activeClass: 'bg-emerald-500 text-slate-950 shadow' },
+            { id: 'btn-viola-mode-rasqueado', mode: 'RASQUEADO', activeClass: 'bg-amber-500 text-slate-950 shadow' }
         ];
 
         modeButtons.forEach((b) => {
@@ -31269,6 +33685,8 @@ function bindSolfegeEvents() {
         stopStageAudio();
         stopImprovStudio();
         stopExpressiveLab();
+        stopRasqueadoLab();
+        stopRasqMicCapture();
     }
 
     function bindEvents() {
@@ -31451,7 +33869,8 @@ function bindSolfegeEvents() {
             { id: 'btn-viola-mode-strobe', mode: 'STROBE' },
             { id: 'btn-viola-mode-stage-eq', mode: 'STAGE_EQ' },
             { id: 'btn-viola-mode-improviso', mode: 'IMPROVISO' },
-            { id: 'btn-viola-mode-expressive', mode: 'EXPRESSIVE' }
+            { id: 'btn-viola-mode-expressive', mode: 'EXPRESSIVE' },
+            { id: 'btn-viola-mode-rasqueado', mode: 'RASQUEADO' }
         ];
 
         modeList.forEach((item) => {
@@ -31735,6 +34154,14 @@ function bindSolfegeEvents() {
                 startExpressivePlayback();
                 return;
             }
+            if (state.activeToolId === 'rasqueados-repiques' && k === ' ') {
+                e.preventDefault();
+                if (tag === 'button' && e.target && typeof e.target.blur === 'function') {
+                    e.target.blur();
+                }
+                startRasqueadoPlayback();
+                return;
+            }
             if (state.activeToolId !== 'improviso-looper') return;
 
             if (k >= '1' && k <= '8') {
@@ -31835,6 +34262,7 @@ function bindSolfegeEvents() {
         renderStageEqSection();
         renderImprovisoLooperSection();
         renderExpressiveLabSection();
+        renderRasqueadoLabSection();
         renderMetronomeControls();
     }
 

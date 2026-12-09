@@ -7,13 +7,13 @@ Este documento registra o backlog de projetos, histórico de implementações e 
 
 ---
 
-## 🎯 Projeto Prioritário Atual: Fase 23 — Estúdio de Rasqueados, Repiques & Levadas Regionais (Síntese Direcional de Dedilhados & Captura Rítmica)
+## 🎯 Projeto Prioritário Atual: Fase 24 — Estúdio de Baixarias, Caminhos de Baixo & Condução Contrapontística (Viola & Violão)
 
 - **Status:** ⏳ Próximo na esteira diária
 - **Objetivos Técnicos:**
-  1. Motor de síntese multi-cordas direcional (leque descendente/ascendente por dedo `p-i-m-a` com micro-latência paramétrica, repique de bordão, estalo de caixa e abafamento seco) para *Pagode*, *Cururu*, *Cana-Verde*, *Guarânia*, *Chamamé* e *Catira*.
-  2. Sequenciador visual de sub-pulsos com animação vetorial da trajetória de ataque sobre o braço SVG (Canhoto/Destro) e analisador acústico de acentuação rítmica por envelope RMS via microfone.
-  3. Exportação direta de levadas e células rítmicas para o Editor de Tablaturas (Fase 7) e para as pistas do Looper (Fase 21).
+  1. Motor de geração algorítmica e catálogo de baixarias nos bordões (aproximações cromáticas/diatônicas, inversões de baixo no 4º/5º par e na 5ª/6ª corda, bordões soltos em pedal e condução seresteira/modão/choro caipira) entre os graus de qualquer progressão harmônica.
+  2. Sequenciador de frases de passagem com diferenciação acústica Web Audio entre corda bordão grave e cantadeira oitavada + projeção animada no braço SVG (Canhoto/Destro).
+  3. Exportação direta de linhas de baixo e conduções harmônicas para o Editor de Tablaturas (Fase 7) e para a Pista 3 do Looper (Fase 21).
 ---
 
 ## 📋 Backlog de Inovações Futuras (Projetos Proativos)
@@ -60,12 +60,32 @@ O agente autônomo selecionará diariamente o próximo projeto prioritário dest
     - Looper multipista Web Audio API de 4 pistas sincronizado ao Lookahead Scheduler (quantização 1/4, 1/8, 1/16 e livre, contagem de entrada, overdubbing em camadas com undo seletivo, mute/solo, volume e balanço estéreo), 5 bases harmônicas caipiras em síntese de 3 stems (Violão + Viola + Caixa/Tampo) e guia visual dinâmico no braço SVG (Canhoto/Destro) alternando modos e escalas duadas por acorde em tempo real.
 20. **[x] Laboratório de Técnicas Expressivas Caipiras (Ligados, Arrastes/Slides, Harmônicos Artificiais & Biomecânica de Mão) (Fase 22 Concluída):**
     - Síntese física Web Audio API pura para *hammer-on*, *pull-off*, *slide* contínuo (`exponentialRampToValueAtTime`), *trinado*, *harmônico artificial (+12)* e *palm mute*, 8 exercícios progressivos cronometrados com metrônomo Lookahead e aceleração progressiva, projeção vetorial animada em 60 FPS no braço SVG (Canhoto/Destro), bancada Sandbox + diagrama biomecânico SVG e exportação em 1 clique para o Editor de Tablaturas.
-21. **[ ] Estúdio de Rasqueados, Repiques & Levadas Regionais (Síntese Direcional de Dedilhados & Captura Rítmica) (Fase 23):**
-    - Síntese multi-cordas direcional (`p-i-m-a`), trajetória animada sobre o braço SVG (Canhoto/Destro), detector de acentuação por microfone e exportação para Tablaturas e Looper.
+21. **[x] Estúdio de Rasqueados, Repiques & Levadas Regionais (Síntese Direcional de Dedilhados & Captura Rítmica) (Fase 23 Concluída):**
+    - Síntese multi-cordas direcional (`p-i-m-a`) com micro-latência paramétrica, repique de bordão (`p⇄`), estalo de caixa e abafamento seco (`CHOCK`) para *Pagode*, *Cururu*, *Cana-Verde*, *Guarânia*, *Chamamé* e *Catira*; sequenciador editável de sub-pulsos, trajetória vetorial animada em 60 FPS no braço SVG (Canhoto/Destro), analisador acústico RMS via microfone (+ simulador) e exportação direta para Tablaturas e Looper 4P.
+22. **[ ] Estúdio de Baixarias, Caminhos de Baixo & Condução Contrapontística (Viola & Violão) (Fase 24):**
+    - Aproximações cromáticas e inversões de bordão entre acordes, síntese Web Audio diferenciada (bordão/cantadeira) no braço SVG (Canhoto/Destro) e exportação para Tablaturas e Looper.
 
 ---
 
 ## 📝 Histórico de Implementações Diárias
+
+- **08/12/2026 — Sessão 23** (Fase 23 Concluída):
+  - **Estúdio de Rasqueados, Repiques & Levadas Regionais (`/viola/index.html` + `nexus-vault/js/tab-viola.js`)**:
+    - **Motor de Síntese Multi-Cordas Direcional (`computeRasqStepEvents`, `ensureRasqAudioGraph`, `synthRasqFingerPluck`, `synthRasqPercussion`)**:
+      - Catálogo de 6 levadas regionais canônicas (`RASQUEADO_LEVADAS_CATALOG`): *Pagode de Viola* (`2/4`, 8 sub-pulsos em semicolcheias), *Cururu* (`2/4`, 8 sub-pulsos), *Cana-Verde* (`2/4`, 8 sub-pulsos), *Guarânia* (`3/4`, 12 sub-pulsos), *Chamamé* (`6/8 ↔ 3/4` hemiola, 12 sub-pulsos) e *Catira / Cateretê* (`2/4`, 8 sub-pulsos).
+      - Catálogo de 9 gestos biomecânicos (`RASQUEADO_GESTURES`): *Leque descendente `a-m-i-p`* (`fan_down`), *Leque ascendente `i-m-a`* (`fan_up`), *Rasqueado firme* (`rasqueado_down`), *Polegar no bordão* (`thumb_down`), *Repique de bordão `p↓⇄p↑`* (`thumb_repique`), *Puxada de indicador `i↑`* (`index_up`), *Estalo de caixa `[TAP]`* (`wood_tap`), *Abafamento seco `[CHOCK]`* (`mute_chock`) e *Sustentação / Pausa* (`rest`).
+      - Parâmetros contínuos em tempo real: **Micro-latência `p-i-m-a` (4–45 ms)** com curva *Linear* ou *Acelerada*, **Swing / Ginga Regional (0–30%)** preservando a duração exata do compasso, **Brilho Unha/Dedeira (50–150%)** e progressões harmônicas curadas (*Cebolão Mi*, *Moda em Lá*, *Guarânia Bm*, *Campeiro Sol*) ou sincronização direta ao Campo Harmônico ativo.
+      - Grafo Web Audio protegido por `DynamicsCompressorNode` (limiter em −4 dB), com modelagem distinta entre polpa do polegar e ataque de unha/dedeira nos pares duplos da viola e cordas simples do violão.
+    - **Sequenciador Visual Editável & Trajetória Vetorial 60 FPS no Braço SVG (`renderRasqueadoLabSection`, `renderFretboardSVG` modo `RASQUEADO`, `updateRasqSweepOnFretboard`)**:
+      - Grade de 8 ou 12 sub-pulsos com nível de acentuação editável (*Fantasma*, *Normal*, *Forte >*), troca instantânea de gesto por célula e preview imediato ao clicar.
+      - Sobreposição vetorial SVG adaptada nativamente para **Canhoto** (margem esquerda de boca/corpo) e **Destro** (margem direita), respeitando ainda as perspectivas *Diagrama* e *Músico*, com cursor animado em 60 FPS, anéis de cruzamento em cada corda e ícones de `TAP`/`CHOCK`/Repique.
+    - **Analisador Acústico de Acentuação Rítmica por Envelope RMS (`startRasqMicCapture`, `sampleRasqRmsFrame`, `drawRasqRmsCanvas`)**:
+      - Captura via microfone (`AnalyserNode` + filtro passa-altas 85 Hz + ganho ajustável e Noise Gate em dBFS), cálculo contínuo de envoltória RMS, detector de onsets com janela refratária de 85 ms, comparação contra a grade Lookahead (*Desvio Temporal ±ms* e *Aderência de Acento*) e osciloscópio Canvas 2D (`viola-rasq-rms-canvas`), além do botão **Simular** para testes sem microfone.
+    - **Exportação Direta para Tablaturas e Looper 4 Pistas (`exportRasqueadoToTabEditor`, `exportRasqueadoToLooper`)**:
+      - Exportação em 1 clique para o **Editor de Tablaturas (Fase 7)** com suporte nativo em `playPonteioEvent` e `[CHK]` na pauta digital preservando os micro-atrasos `p-i-m-a`.
+      - Exportação direta para as pistas do **Looper Polifônico de 4 Pistas (Fase 21)** com escolha de pista única (`Pista 1..4`) ou divisão automática *Cordas na Pista 3 + Caixa/Chock na Pista 4*, adaptando automaticamente os acordes de cada compasso do Looper e serializando os micro-atrasos em ticks fracionários.
+    - **Integração na Plataforma Independente (`/viola/index.html`)**:
+      - Registrada como recurso #25 na Estação 4 (*Ritmos, Modos & Improviso*) com `defaultShowFretboard: true`, botão de acesso rápido na Visão Geral, contagem atualizada em `/viola/index.html`, atalho `[Espaço]` para Play/Stop, persistência sanitizada (`loadViolaState`/`saveViolaState`) e parada limpa em `stopAllAudio()`, sem alterações em `nexus-vault/index.html`.
 
 - **20/11/2026 — Sessão 22** (Fase 22 Concluída):
   - **Laboratório de Técnicas Expressivas Caipiras & Biomecânica de Mão (`/viola/index.html` + `nexus-vault/js/tab-viola.js`)**:
