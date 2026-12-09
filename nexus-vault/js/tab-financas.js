@@ -78,7 +78,7 @@
         const annualCosts = costs * 12;
         const annualNet = netRevenue * 12;
         const annualFat = netRevenue * 12 * fatMult;
-        const annualEssential = (base.expenseEssential !== undefined && base.expenseEssential !== null && base.expenseEssential !== '' ? Math.max(0, Number(base.expenseEssential)) : 2500) * 12;
+        const annualEssential = Math.max(0, numOr(base.expenseEssential, 2500)) * 12;
 
         const targetLeanFire = swr > 0 ? (annualEssential / (swr / 100)) : 0;
         const targetClinicalFire = swr > 0 ? ((annualNet * 0.5) / (swr / 100)) : 0;
@@ -454,6 +454,7 @@
 
         const netPerSession = baseModel.netPerSession || 180;
         const sessionsNeededStressed = netPerSession > 0 ? Math.max(0, (stressedClinicCosts - stressedMonthlyPassive) / netPerSession) : 0;
+        const portfolioSessionsNeededStressed = netPerSession > 0 ? Math.max(0, (stressedClinicCosts - portfolioStressedMonthlyPassive) / netPerSession) : 0;
 
         const lostCapital = basePatrimony - stressedPatrimony;
         const monthsToRecover = effectiveAporte > 0
@@ -516,11 +517,13 @@
         let pNorm = basePatrimony;
         let pCrash = stressedPatrimony;
         let pBoost = stressedPatrimony;
+        let pMix = portfolioStressedPatrimony;
         for (let m = 0; m <= recoveryHorizon; m++) {
-            recoverySeries.push({ month: m, normal: pNorm, crash: pCrash, boost: pBoost });
+            recoverySeries.push({ month: m, normal: pNorm, crash: pCrash, boost: pBoost, mix: pMix });
             pNorm = pNorm * (1 + baseMonthlyRate) + currentAporte;
             pCrash = pCrash * (1 + stressedMonthlyRate) + currentAporte;
             pBoost = pBoost * (1 + stressedMonthlyRate) + boostedAporte;
+            pMix = pMix * (1 + stressedMonthlyRate) + effectiveAporte;
         }
 
         // Impacto no prazo de Full FIRE (atraso ou aceleração sob aporte anticíclico)
@@ -634,6 +637,7 @@
             baseClinicCoveragePct,
             stressedClinicCoveragePct,
             sessionsNeededStressed,
+            portfolioSessionsNeededStressed,
             monthsToRecover,
             monthsToRecoverDynamic,
             portfolioMonthsToRecoverDynamic,
@@ -658,14 +662,13 @@
      */
     function computeAporteAllocation(customInputs) {
         const raw = customInputs || (global.VaultTabIndependencia && global.VaultTabIndependencia.getInputs ? global.VaultTabIndependencia.getInputs() : {});
-        const aporte = raw.customAporteValue !== undefined
-            ? Math.max(0, Number(raw.customAporteValue))
-            : (raw.monthlyContribution !== undefined ? Math.max(0, Number(raw.monthlyContribution)) : 4200);
+        const fallbackAporte = Math.max(0, numOr(raw.monthlyContribution, 4200));
+        const aporte = Math.max(0, numOr(raw.customAporteValue, fallbackAporte));
 
-        const currentFII = raw.currentAllocFII !== undefined ? Math.max(0, Number(raw.currentAllocFII)) : 42000;
-        const currentRF = raw.currentAllocRF !== undefined ? Math.max(0, Number(raw.currentAllocRF)) : 40000;
-        const currentAcoes = raw.currentAllocAcoes !== undefined ? Math.max(0, Number(raw.currentAllocAcoes)) : 23000;
-        const currentGlobal = raw.currentAllocGlobal !== undefined ? Math.max(0, Number(raw.currentAllocGlobal)) : 15000;
+        const currentFII = Math.max(0, numOr(raw.currentAllocFII, 42000));
+        const currentRF = Math.max(0, numOr(raw.currentAllocRF, 40000));
+        const currentAcoes = Math.max(0, numOr(raw.currentAllocAcoes, 23000));
+        const currentGlobal = Math.max(0, numOr(raw.currentAllocGlobal, 15000));
 
         const totalCurrent = currentFII + currentRF + currentAcoes + currentGlobal;
         const totalAfter = totalCurrent + aporte;
@@ -2404,6 +2407,109 @@
             formula: 'Desconto_Crise(FII/Ações) = 30% ∧ Desconto_Crise(RF) = 0%',
             passed: Boolean(testCrisis75Pass),
             detail: `Em crise −30%, FII cai de R$ 160 para R$ ${fiiPicked?.price.toFixed(2)} enquanto Tesouro IPCA+ permanece em R$ ${rfPicked?.price.toFixed(2)}.`
+        });
+
+        // 76. Teste de Micro-Orçamento no Alocador por Ticker (0 Cotas, 100% Troco Residual Conservado)
+        const microTickerRes = computeAporteByTickers(
+            [{ key: 'RF', name: 'Renda Fixa', recommendedAporte: 500 }],
+            { RF: [{ ticker: 'IPCA+2035', name: 'Tesouro IPCA+ 2035', price: 3200, yield: 6.4, type: 'Tesouro' }] },
+            2
+        );
+        const rfMicro = microTickerRes.byClass[0];
+        const testMicro76Pass = rfMicro && rfMicro.tickers[0].shares === 0 &&
+            Math.abs(rfMicro.classSpent) < 1e-6 &&
+            Math.abs(rfMicro.residual - 500) < 1e-6 &&
+            Math.abs(microTickerRes.totalResidual - 500) < 1e-6;
+        tests.push({
+            name: 'Conservação em Micro-Orçamento Inferior ao Preço Unitário do Ativo',
+            formula: 'Orçamento < Preço_Min ⇒ Cotas = 0 ∧ Troco_Residual = Orçamento',
+            passed: Boolean(testMicro76Pass),
+            detail: `Orçamento de R$ 500 frente a título de R$ 3.200 preserva R$ ${microTickerRes.totalResidual.toFixed(2)} integrais em reserva sem erro numérico.`
+        });
+
+        // 77. Teste de Clamping Estrito de Limites no Cenário de Estresse Customizado
+        const clampStress = computeStressTest({
+            stressScenario: 'custom',
+            stressCustomDrop: 95,
+            stressCustomDivShock: 80,
+            stressCustomInf: 45,
+            currentPatrimony: 100000
+        });
+        const testClamp77Pass = clampStress.dropPatrimonyPct === 60 &&
+            clampStress.dividendShockPct === 40 &&
+            clampStress.inflationSurprisePct === 15 &&
+            clampStress.stressedPatrimony === 40000;
+        tests.push({
+            name: 'Clamping Estrito de Parâmetros Extremos no Choque Customizado',
+            formula: 'Queda ∈ [0, 60]% ∧ Choque_Div ∈ [0, 40]% ∧ Inflação ∈ [0, 15]%',
+            passed: Boolean(testClamp77Pass),
+            detail: `Entradas extremas (95% / 80% / 45%) são limitadas com segurança para 60% / 40% / 15%, evitando patrimônio negativo.`
+        });
+
+        // 78. Teste de Blindagem contra Entradas Inválidas / Não-Numéricas no Modelo Atuarial
+        const nanSafeModel = computeFinancialModel({
+            weeklySessions: 'abc',
+            avgTicket: null,
+            expenseEssential: 'invalido',
+            currentPatrimony: 100000,
+            safeWithdrawalRate: 4.0
+        });
+        const testNan78Pass = Number.isFinite(nanSafeModel.netRevenue) &&
+            Number.isFinite(nanSafeModel.targetLeanFire) &&
+            nanSafeModel.targetLeanFire === (2500 * 12) / 0.04;
+        tests.push({
+            name: 'Resiliência contra Entradas Não-Numéricas / Corrompidas (Zero NaN)',
+            formula: 'Input = NaN ⇒ Fallback_Seguro ∧ Resultados ∈ ℝ',
+            passed: Boolean(testNan78Pass),
+            detail: `Entradas textuais inválidas convergem com segurança para valores finitos (Lean FIRE = R$ ${nanSafeModel.targetLeanFire.toLocaleString('pt-BR')}).`
+        });
+
+        // 79. Teste de Trajetória Mix Real (Escudo RF) na Curva de Recuperação Pós-Choque
+        const mixCurveStress = computeStressTest({
+            stressScenario: 'crash30',
+            currentPatrimony: 200000,
+            monthlyContribution: 4000,
+            realAnnualReturn: 7.5,
+            currentAllocFII: 60000,
+            currentAllocRF: 80000,
+            currentAllocAcoes: 40000,
+            currentAllocGlobal: 20000
+        });
+        const mixSeriesOk = Array.isArray(mixCurveStress.recoverySeries) &&
+            mixCurveStress.recoverySeries.length > 0 &&
+            mixCurveStress.recoverySeries.every((pt, idx, arr) =>
+                Number.isFinite(pt.mix) &&
+                pt.mix >= pt.crash - 1e-4 &&
+                (idx === 0 || pt.mix >= arr[idx - 1].mix)
+            );
+        tests.push({
+            name: 'Invariante da Trajetória Mix Real (Escudo RF) na Curva de Recomposição',
+            formula: '∀t: Patrimônio_Mix(t) ≥ Patrimônio_Uniforme(t) ∧ Monotonicidade_Crescente',
+            passed: Boolean(mixSeriesOk),
+            detail: `Curva Mix Real com escudo RF parte de R$ ${Math.round(mixCurveStress.portfolioStressedPatrimony).toLocaleString('pt-BR')} e supera a trajetória uniforme em todos os meses.`
+        });
+
+        // 80. Teste de Alocação Proporcional Pura quando Carteira Atual está Zerada (Primeiro Aporte)
+        const firstAporteAlloc = computeAporteAllocation({
+            customAporteValue: 10000,
+            targetAllocFII: 40,
+            targetAllocRF: 30,
+            targetAllocAcoes: 20,
+            targetAllocGlobal: 10,
+            currentAllocFII: 0,
+            currentAllocRF: 0,
+            currentAllocAcoes: 0,
+            currentAllocGlobal: 0
+        });
+        const testFirst80Pass = Math.abs(firstAporteAlloc.classes.find(c => c.key === 'FII').recommendedAporte - 4000) < 1e-2 &&
+            Math.abs(firstAporteAlloc.classes.find(c => c.key === 'RF').recommendedAporte - 3000) < 1e-2 &&
+            Math.abs(firstAporteAlloc.classes.find(c => c.key === 'Acoes').recommendedAporte - 2000) < 1e-2 &&
+            Math.abs(firstAporteAlloc.classes.find(c => c.key === 'Global').recommendedAporte - 1000) < 1e-2;
+        tests.push({
+            name: 'Distribuição Proporcional Exata no Primeiro Aporte (Carteira Inicial R$ 0)',
+            formula: 'Patrimônio_0 = 0 ⇒ Aporte_i = Aporte_Total × Meta_i%',
+            passed: Boolean(testFirst80Pass),
+            detail: `Primeiro aporte de R$ 10.000 distribuído exatamente em 40% / 30% / 20% / 10% sem viés de saldo prévio.`
         });
 
         const allPassed = tests.every(t => t.passed);

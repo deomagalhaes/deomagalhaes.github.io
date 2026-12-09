@@ -933,6 +933,30 @@
                 </span>
             </div>
 
+            <!-- Barra Visual de Progresso pelos 4 Marcos FIRE (Lean / 50% / Full / Fat) -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 text-[11px] font-mono">
+                ${[
+                    { label: 'Lean FIRE (Essencial)', target: m.targetLeanFire, bar: 'bg-emerald-400', text: 'text-emerald-300' },
+                    { label: 'Meia-Jornada (50%)', target: m.targetClinicalFire, bar: 'bg-amber-400', text: 'text-amber-300' },
+                    { label: 'Full FIRE (100% Clínica)', target: m.targetFullFire, bar: 'bg-cyan-400', text: 'text-cyan-300' },
+                    { label: 'Fat FIRE (Plenitude)', target: m.targetFatFire, bar: 'bg-purple-400', text: 'text-purple-300' }
+                ].map((tier) => {
+                    const pct = tier.target > 0 ? Math.min(100, (m.initPatrimony / tier.target) * 100) : 0;
+                    return `
+                        <div class="bg-[#090d16] border border-slate-800/90 rounded-lg px-2.5 py-2 space-y-1">
+                            <div class="flex items-center justify-between gap-1">
+                                <span class="text-slate-400 truncate">${tier.label}</span>
+                                <strong class="${pct >= 100 ? 'text-emerald-300' : tier.text}">${C.formatNum(pct, 1)}%</strong>
+                            </div>
+                            <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                                <div class="h-full ${pct >= 100 ? 'bg-emerald-400' : tier.bar} transition-all duration-300" style="width: ${pct}%"></div>
+                            </div>
+                            <div class="text-[10px] text-slate-500 truncate">Alvo: ${C.formatBRL(tier.target)}</div>
+                        </div>
+                    `;
+                }).join('')}
+            </div>
+
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 ${[
                     { name: inputs.nameEssential || '1. Sobrevivência Essencial', cost: numOrDef(inputs.expenseEssential, 2500), color: 'from-emerald-500 to-emerald-400' },
@@ -1375,7 +1399,7 @@
     // =========================================================================
     // 7.3. SUB-ABA 3: RECOMENDADOR & REBALANCEADOR DE APORTES
     // =========================================================================
-    function renderSubTabAlocador(container) {
+    function buildAlocadorResultsHTML() {
         const C = global.VaultCore;
         const res = computeAporteAllocation();
         const tickerData = computeAporteByTickers(res.classes);
@@ -1387,25 +1411,7 @@
         const alignScoreBefore = Math.max(0, Math.min(100, Math.round(100 - (discBefore / 2))));
         const alignScoreAfter = Math.max(0, Math.min(100, Math.round(100 - (discAfter / 2))));
 
-        container.innerHTML = `
-            <div class="space-y-5">
-                <!-- Painel Superior: Valor a Aportar Este Mês -->
-                <div class="bg-[#0f172a] border border-[#1e293b] rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <div>
-                        <span class="text-xs font-mono uppercase tracking-wider text-emerald-400 font-bold">Rebalanceamento sem Venda de Ativos</span>
-                        <h3 class="text-base font-bold text-slate-100 mt-0.5">Alocador Inteligente do Aporte Mensal</h3>
-                        <p class="text-xs text-slate-400 mt-1">O algoritmo direciona 100% do novo capital para as classes que estão abaixo da meta percentual, sem gerar imposto ou fricção.</p>
-                    </div>
-
-                    <div class="flex items-center gap-3 shrink-0">
-                        <div>
-                            <label class="block text-[11px] font-mono text-slate-400 mb-1">Aporte Disponível Este Mês</label>
-                            <input type="number" id="ind-custom-aporte" step="100" min="0" value="${inputs.customAporteValue}"
-                                class="min-h-[42px] px-3.5 py-1.5 rounded-lg bg-[#090d16] border border-cyan-500/50 font-mono text-base font-bold text-cyan-300 w-44">
-                        </div>
-                    </div>
-                </div>
-
+        return `
                 <!-- Termômetro de Alinhamento da Carteira + Barra Comparativa Empilhada -->
                 <div class="bg-[#090d16] border border-slate-800 rounded-xl p-3.5 space-y-3 text-xs font-mono">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1563,7 +1569,7 @@
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div class="text-xs font-mono font-bold text-slate-300 uppercase tracking-wider">Ajuste de Metas Percentuais &amp; Saldos Atuais</div>
                             <div class="flex items-center gap-2 text-[11px] font-mono">
-                                <span class="px-2 py-0.5 rounded border ${isTargetBalanced ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' : 'bg-rose-500/20 text-rose-300 border-rose-500/40'}">
+                                <span id="ind-alloc-target-sum-badge" class="px-2 py-0.5 rounded border ${isTargetBalanced ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' : 'bg-rose-500/20 text-rose-300 border-rose-500/40'}">
                                     Soma das Metas: ${C.formatNum(targetSum, 0)}% ${isTargetBalanced ? '✓' : '(!= 100%)'}
                                 </span>
                                 ${!isTargetBalanced ? `
@@ -1687,10 +1693,45 @@
                         ` : ''}
                     </div>
                 </div>
+        `;
+    }
+
+    function renderSubTabAlocador(container) {
+        const C = global.VaultCore;
+        const baseAporte = Math.max(0, Number(inputs.monthlyContribution) || 4200);
+
+        container.innerHTML = `
+            <div class="space-y-5">
+                <!-- Painel Superior: Valor a Aportar Este Mês -->
+                <div class="bg-[#0f172a] border border-[#1e293b] rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <span class="text-xs font-mono uppercase tracking-wider text-emerald-400 font-bold">Rebalanceamento sem Venda de Ativos</span>
+                        <h3 class="text-base font-bold text-slate-100 mt-0.5">Alocador Inteligente do Aporte Mensal</h3>
+                        <p class="text-xs text-slate-400 mt-1">O algoritmo direciona 100% do novo capital para as classes que estão abaixo da meta percentual, sem gerar imposto ou fricção.</p>
+                    </div>
+
+                    <div class="flex flex-col items-start md:items-end gap-1.5 shrink-0">
+                        <div>
+                            <label class="block text-[11px] font-mono text-slate-400 mb-1">Aporte Disponível Este Mês</label>
+                            <input type="number" id="ind-custom-aporte" step="100" min="0" value="${inputs.customAporteValue}"
+                                class="min-h-[42px] px-3.5 py-1.5 rounded-lg bg-[#090d16] border border-cyan-500/50 font-mono text-base font-bold text-cyan-300 w-48">
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1 text-[10px] font-mono">
+                            <button type="button" data-aporte-preset="${baseAporte}" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300">= Mensal (${C.formatBRL(baseAporte)})</button>
+                            <button type="button" data-aporte-preset="${Math.round(baseAporte * 1.2)}" class="px-2 py-0.5 rounded bg-emerald-950/60 hover:bg-emerald-900/60 border border-emerald-500/35 text-emerald-300">+20% Crise</button>
+                            <button type="button" data-aporte-preset="${Math.round(baseAporte * 2)}" class="px-2 py-0.5 rounded bg-cyan-950/60 hover:bg-cyan-900/60 border border-cyan-500/35 text-cyan-300">2× Aporte</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="ind-alocador-results" class="space-y-5">
+                    ${buildAlocadorResultsHTML()}
+                </div>
             </div>
         `;
 
-        bindAlocadorInputs();
+        bindAlocadorTopInputs();
+        bindAlocadorBodyInputs();
     }
 
     // =========================================================================
@@ -2468,8 +2509,8 @@
         const padB = 30;
         const plotW = svgW - padL - padR;
         const plotH = svgH - padT - padB;
-        const maxVal = Math.max(...series.map(p => Math.max(p.normal, p.boost, p.crash)), st.basePatrimony * 1.1, 1000);
-        const minVal = Math.min(...series.map(p => p.crash)) * 0.9;
+        const maxVal = Math.max(...series.map(p => Math.max(p.normal, p.boost, p.crash, p.mix !== undefined ? p.mix : p.crash)), st.basePatrimony * 1.1, 1000);
+        const minVal = Math.min(...series.map(p => Math.min(p.crash, p.mix !== undefined ? p.mix : p.crash))) * 0.9;
         const span = Math.max(100, maxVal - minVal);
         const maxM = series[series.length - 1].month || 1;
         const getX = (m) => padL + (m / maxM) * plotW;
@@ -2478,7 +2519,19 @@
         const ptsNorm = series.map(p => `${getX(p.month).toFixed(1)},${getY(p.normal).toFixed(1)}`).join(' ');
         const ptsCrash = series.map(p => `${getX(p.month).toFixed(1)},${getY(p.crash).toFixed(1)}`).join(' ');
         const ptsBoost = series.map(p => `${getX(p.month).toFixed(1)},${getY(p.boost).toFixed(1)}`).join(' ');
+        const hasMix = series.some(p => p.mix !== undefined);
+        const ptsMix = hasMix ? series.map(p => `${getX(p.month).toFixed(1)},${getY(p.mix !== undefined ? p.mix : p.crash).toFixed(1)}`).join(' ') : '';
         const yBase = getY(st.basePatrimony);
+
+        let recPinSvg = '';
+        if (st.monthsToRecoverDynamic !== null && st.monthsToRecoverDynamic > 0 && st.monthsToRecoverDynamic <= maxM) {
+            const rx = getX(st.monthsToRecoverDynamic);
+            recPinSvg += `<circle cx="${rx.toFixed(1)}" cy="${yBase.toFixed(1)}" r="4.5" fill="#f43f5e" stroke="#090d16" stroke-width="1.5"/>`;
+        }
+        if (st.portfolioMonthsToRecoverDynamic !== null && st.portfolioMonthsToRecoverDynamic > 0 && st.portfolioMonthsToRecoverDynamic <= maxM) {
+            const mx = getX(st.portfolioMonthsToRecoverDynamic);
+            recPinSvg += `<circle cx="${mx.toFixed(1)}" cy="${yBase.toFixed(1)}" r="4.5" fill="#22d3ee" stroke="#090d16" stroke-width="1.5"/>`;
+        }
 
         let gridSvg = '';
         for (let i = 0; i <= 3; i++) {
@@ -2501,7 +2554,9 @@
                 <text x="${svgW - padR}" y="${yBase - 5}" text-anchor="end" fill="#fbbf24" font-family="JetBrains Mono, monospace" font-size="9">Patrimônio Pré-Choque</text>
                 <polyline points="${ptsNorm}" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="5 4"/>
                 <polyline points="${ptsCrash}" fill="none" stroke="#f43f5e" stroke-width="2.5"/>
+                ${hasMix ? `<polyline points="${ptsMix}" fill="none" stroke="#22d3ee" stroke-width="2.2" stroke-dasharray="6 3"/>` : ''}
                 <polyline points="${ptsBoost}" fill="none" stroke="#10b981" stroke-width="2.5"/>
+                ${recPinSvg}
                 ${xTicks}
             </svg>
         `;
@@ -2741,6 +2796,7 @@
                             <div class="flex flex-wrap items-center gap-3 text-[10px] font-mono">
                                 <span class="text-slate-400">--- Sem Choque</span>
                                 <span class="text-rose-400">━━ Choque Base</span>
+                                <span class="text-cyan-300">- - Escudo RF (Mix)</span>
                                 <span class="text-emerald-400">━━ Choque +20% Anticíclico</span>
                             </div>
                         </div>
@@ -4285,7 +4341,42 @@
         }
     }
 
-    function bindAlocadorInputs() {
+    function refreshAlocadorResults() {
+        const host = document.getElementById('ind-alocador-results');
+        if (!host) {
+            renderSubTabContent();
+            return;
+        }
+        host.innerHTML = buildAlocadorResultsHTML();
+        bindAlocadorBodyInputs();
+        const C = global.VaultCore;
+        if (C && C.refreshIcons) C.refreshIcons(host);
+    }
+
+    function bindAlocadorTopInputs() {
+        const C = global.VaultCore;
+        const customAporteInput = document.getElementById('ind-custom-aporte');
+        if (customAporteInput) {
+            customAporteInput.addEventListener('input', (e) => {
+                inputs.customAporteValue = Math.max(0, Number(e.target.value) || 0);
+                saveInputs();
+                refreshAlocadorResults();
+            });
+        }
+
+        document.querySelectorAll('[data-aporte-preset]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const v = Math.max(0, Number(btn.getAttribute('data-aporte-preset')) || 0);
+                inputs.customAporteValue = v;
+                if (customAporteInput) customAporteInput.value = v;
+                saveInputs();
+                refreshAlocadorResults();
+                if (C && C.toast) C.toast(`Aporte ajustado para ${C.formatBRL(v)}.`, 'info', 1400);
+            });
+        });
+    }
+
+    function bindAlocadorBodyInputs() {
         const C = global.VaultCore;
 
         const chkCrisisPrices = document.getElementById('ind-chk-crisis-prices');
@@ -4293,7 +4384,7 @@
             chkCrisisPrices.addEventListener('change', (e) => {
                 inputs.simulateCrisisPrices = Boolean(e.target.checked);
                 saveInputs();
-                renderSubTabContent();
+                refreshAlocadorResults();
                 C.toast(inputs.simulateCrisisPrices ? 'Simulação de cotas em crise (−30%) ativada!' : 'Preços normais restaurados no Alocador.', 'info', 1800);
             });
         }
@@ -4303,7 +4394,7 @@
             tickersPerClassSel.addEventListener('change', (e) => {
                 inputs.tickersPerClass = Math.max(1, Math.min(6, parseInt(e.target.value, 10) || 2));
                 saveInputs();
-                renderSubTabContent();
+                refreshAlocadorResults();
             });
         }
 
@@ -4327,19 +4418,27 @@
                     inputs.targetAllocGlobal = Math.max(0, 100 - inputs.targetAllocFII - inputs.targetAllocRF - inputs.targetAllocAcoes);
                 }
                 saveInputs();
-                renderSubTabContent();
+                refreshAlocadorResults();
                 C.toast('Metas percentuais normalizadas para 100%!', 'success', 2000);
             });
         }
 
-        const customAporteInput = document.getElementById('ind-custom-aporte');
-        if (customAporteInput) {
-            customAporteInput.addEventListener('input', (e) => {
-                inputs.customAporteValue = Number(e.target.value);
-                saveInputs();
-                renderSubTabContent();
+        ['ind-target-fii', 'ind-target-rf', 'ind-target-acoes', 'ind-target-global'].forEach((tid) => {
+            const tEl = document.getElementById(tid);
+            if (!tEl) return;
+            tEl.addEventListener('input', () => {
+                const sum = (Number(document.getElementById('ind-target-fii')?.value) || 0)
+                    + (Number(document.getElementById('ind-target-rf')?.value) || 0)
+                    + (Number(document.getElementById('ind-target-acoes')?.value) || 0)
+                    + (Number(document.getElementById('ind-target-global')?.value) || 0);
+                const badge = document.getElementById('ind-alloc-target-sum-badge');
+                if (badge) {
+                    const ok = Math.abs(sum - 100) < 0.1;
+                    badge.textContent = `Soma das Metas: ${C.formatNum(sum, 0)}% ${ok ? '✓' : '(!= 100%)'}`;
+                    badge.className = `px-2 py-0.5 rounded border ${ok ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' : 'bg-rose-500/20 text-rose-300 border-rose-500/40'}`;
+                }
             });
-        }
+        });
 
         const btnSaveAlloc = document.getElementById('btn-save-alloc-settings');
         if (btnSaveAlloc) {

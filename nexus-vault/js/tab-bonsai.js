@@ -1615,6 +1615,7 @@
             const sciName = (plant.scientificName || '').toLowerCase();
 
             // Métricas projetadas para a data-alvo (permite simulação futura exata de +3d/+7d/+14d)
+            const fertDiffAtTarget = m.nextFertIso ? daysBetweenISO(targetISO, m.nextFertIso) : m.fertDiff;
             const repotDiffAtTarget = m.nextRepotIso ? daysBetweenISO(targetISO, m.nextRepotIso) : m.repotDiff;
             const isRepotOverdueAtTarget = repotDiffAtTarget !== null && repotDiffAtTarget < 0;
             const wiringDiffAtTarget = plant.wiringDueDate ? daysBetweenISO(targetISO, plant.wiringDueDate) : m.wiringDiff;
@@ -1672,7 +1673,7 @@
 
                 // 5. Ajuste Fisiológico Baseado no Histórico Real & Calendário Fitotécnico
                 if (proc.category === 'NUTRICAO') {
-                    if (m.fertDiff !== null && m.fertDiff < 0 && seasonInfo.season !== 'Inverno') {
+                    if (fertDiffAtTarget !== null && fertDiffAtTarget < 0 && seasonInfo.season !== 'Inverno') {
                         score += 22;
                         historyDelta += 22;
                     }
@@ -1685,9 +1686,13 @@
                     }
                 }
 
-                // Análise do Histórico de Podas e Intervenções da Planta relativa à data-alvo simulada
+                // Análise do Histórico de Podas Aéreas e Intervenções da Planta relativa à data-alvo simulada
                 const pruningLogs = (plant.logs || [])
-                    .filter(lg => lg.type && (lg.type.toLowerCase().includes('poda') || lg.type.toLowerCase().includes('pinçagem') || lg.type.toLowerCase().includes('desfolha')))
+                    .filter((lg) => {
+                        const low = String((lg && lg.type) || '').toLowerCase();
+                        if (!low || low.includes('raíz') || low.includes('raiz')) return false;
+                        return low.includes('poda') || low.includes('pinçagem') || low.includes('pinçamento') || low.includes('desfolha');
+                    })
                     .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
                 const lastPruningLogDate = pruningLogs.length > 0 ? pruningLogs[0].date : '';
                 const effectivePruneDate = [plant.lastPruning || '', lastPruningLogDate || ''].filter(Boolean).sort().pop() || null;
@@ -1928,6 +1933,9 @@
                         ? ` • Última poda há ${daysSinceLastPrune}d.`
                         : ' • Sem podas recentes na copa.';
                     let repotContext = isRepotOverdueAtTarget ? ' • [Transplante Atrasado: Janela Ideal]' : '';
+                    let moonShiftNote = moon.daysToNextPhase <= 1.5
+                        ? ` • [Transição Lunar em ${moon.daysToNextPhase}d → ${moon.nextPhaseName}]`
+                        : '';
 
                     // Alerta Astrobotânico de Sangria Vascular e Proteção Cambial
                     let sapBleedWarning = null;
@@ -1951,7 +1959,7 @@
                         moon,
                         seasonInfo,
                         sapBleedWarning,
-                        whyNow: `${moon.phaseName} (${moon.illumination}% iluminada • ${moon.phaseGroup}) + ${seasonInfo.season}: ${proc.biologicalNote}${pruneContext}${repotContext}`
+                        whyNow: `${moon.phaseName} (${moon.illumination}% iluminada • ${moon.phaseGroup}) + ${seasonInfo.season}: ${proc.biologicalNote}${pruneContext}${repotContext}${moonShiftNote}`
                     });
                 }
             });
@@ -3565,19 +3573,23 @@
                             `).join('')}
                         </ul>
 
-                        <!-- Matriz Sazonal de Prontidão (5 Eixos Fitotécnicos) -->
+                        <!-- Matriz Sazonal de Prontidão (5 Eixos Fitotécnicos + Telemetria do Acervo) -->
                         <div class="mt-3 pt-2.5 border-t border-slate-800/80 grid grid-cols-2 sm:grid-cols-5 gap-1.5 text-[10px] font-mono">
                             ${(() => {
                                 const s = cal.season;
                                 const isWarm = s === 'Primavera' || s === 'Verão';
                                 const isCold = s === 'Inverno';
                                 const isMild = s === 'Outono';
+                                const repotCnt = plants.filter(pl => computePlantMetrics(pl).isRepotOverdue).length;
+                                const fertCnt = plants.filter(pl => computePlantMetrics(pl).isFertOverdue).length;
+                                const wireCnt = plants.filter(pl => { const mw = computePlantMetrics(pl).wiringDiff; return mw !== null && mw <= 7; }).length;
+                                const readyPruneCnt = collectGlobalPruningTimeline('READY', '').length;
                                 const axes = [
-                                    { label: 'Transplante', status: s === 'Primavera' || s === 'Inverno' ? 'IDEAL' : 'CAUTELA', note: s === 'Inverno' ? 'Caducas/Coníf.' : (isWarm ? 'Tropicais' : 'Raiz proteg.') },
+                                    { label: 'Transplante', status: s === 'Primavera' || s === 'Inverno' ? 'IDEAL' : 'CAUTELA', note: repotCnt > 0 ? `${repotCnt} p/ transpl.` : (s === 'Inverno' ? 'Caducas/Coníf.' : (isWarm ? 'Tropicais' : 'Raiz proteg.')) },
                                     { label: 'Poda Drástica', status: isCold || s === 'Outono' ? 'IDEAL' : 'CAUTELA', note: isCold ? 'Baixa seiva' : 'Selar cortes' },
-                                    { label: 'Pinçagem', status: isWarm ? 'IDEAL' : (isMild ? 'MODERADA' : 'PAUSAR'), note: isWarm ? 'Alto vigor' : 'Poupar reservas' },
-                                    { label: 'Aramação', status: isMild || isCold ? 'IDEAL' : 'VIGIAR', note: isWarm ? 'Engrossa rápido' : 'Casca firme' },
-                                    { label: 'Adubação', status: isWarm || s === 'Outono' ? 'IDEAL' : 'REDUZIR', note: isCold ? 'Dormência' : 'NPK/Bokashi' }
+                                    { label: 'Pinçagem', status: isWarm ? 'IDEAL' : (isMild ? 'MODERADA' : 'PAUSAR'), note: `${readyPruneCnt} prontas ≥60d` },
+                                    { label: 'Aramação', status: isMild || isCold ? 'IDEAL' : 'VIGIAR', note: wireCnt > 0 ? `${wireCnt} alerta(s)` : (isWarm ? 'Engrossa rápido' : 'Casca firme') },
+                                    { label: 'Adubação', status: isWarm || s === 'Outono' ? 'IDEAL' : 'REDUZIR', note: fertCnt > 0 ? `${fertCnt} atrasada(s)` : (isCold ? 'Dormência' : 'NPK/Bokashi') }
                                 ];
                                 return axes.map((ax) => {
                                     const badge = ax.status === 'IDEAL'
@@ -4482,7 +4494,10 @@
 
         saveData(false);
         renderAll();
-        renderProcedureModal(currentProcedureFilter);
+        const procModal = document.getElementById('bonsai-procedure-modal');
+        if (procModal && !procModal.classList.contains('hidden')) {
+            renderProcedureModal(currentProcedureFilter);
+        }
         C.toast(`Intervenção '${procTitle}' registrada com sucesso no histórico de ${target.popularName} (${target.id})!`, 'success', 3000);
     }
 
@@ -4531,6 +4546,7 @@
         const rows = [];
         const isPruningType = (tp) => {
             const low = String(tp || '').toLowerCase();
+            if (!low || low.includes('raíz') || low.includes('raiz')) return false;
             return low.includes('poda') || low.includes('pinçagem') || low.includes('pinçamento') || low.includes('desfolha') || low.includes('selamento');
         };
         const isStructuralType = (tp) => {
@@ -4571,7 +4587,7 @@
                 const daysAgo = (rawDiff !== null && rawDiff <= 0) ? Math.abs(rawDiff) : 999;
                 if (daysAgo >= 60) {
                     rows.push({
-                        date: effDate || C.todayISO(),
+                        date: effDate || '',
                         plantId: p.id,
                         popularName: p.popularName,
                         bench: p.bench,
@@ -4631,13 +4647,7 @@
         if (kpiBar) {
             const allPrunings = collectGlobalPruningTimeline('PRUNING', '');
             const inRecovery = collectGlobalPruningTimeline('RECOVERY', '');
-            const readyCount = plants.filter((p) => {
-                const pLogs = (p.logs || []).filter(lg => String(lg.type || '').toLowerCase().match(/poda|pinçagem|desfolha/)).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
-                const effDate = [p.lastPruning || '', (pLogs[0] && pLogs[0].date) || ''].filter(Boolean).sort().pop() || '';
-                if (!effDate) return true;
-                const d = C.daysDiffFromToday(effDate);
-                return d === null || Math.abs(d) >= 60;
-            }).length;
+            const readyCount = collectGlobalPruningTimeline('READY', '').length;
             kpiBar.innerHTML = `
                 <div class="bg-[#090d16] border border-slate-800 rounded-lg px-3 py-1.5">
                     <span class="text-slate-400">Podas Registradas:</span> <strong class="text-emerald-300">${allPrunings.length}</strong>
@@ -4661,7 +4671,7 @@
             <div class="bg-[#090d16] border border-slate-800 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
                 <div class="space-y-1 min-w-0">
                     <div class="flex flex-wrap items-center gap-2 font-mono">
-                        <span class="text-cyan-400 font-bold">${C.formatDateBR(r.date)}</span>
+                        <span class="text-cyan-400 font-bold">${r.date ? C.formatDateBR(r.date) : 'Sem registro'}</span>
                         <span class="px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/25 font-bold">${C.esc(r.plantId)}</span>
                         <strong class="text-slate-100 font-sans">${C.esc(r.popularName)}</strong>
                         <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${C.esc(r.type)}</span>

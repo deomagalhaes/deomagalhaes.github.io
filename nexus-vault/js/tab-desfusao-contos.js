@@ -379,6 +379,8 @@
                                 <span id="df-net-score-badge" class="px-2.5 py-1 rounded-full font-mono text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"></span>
                             </div>
 
+                            <div id="df-verdict-readiness-alert" class="rounded-lg px-3 py-2 text-[11px] font-mono border"></div>
+
                             <div>
                                 <label class="block text-xs font-semibold text-emerald-300 mb-1">O que FAREI nas próximas 24h (Ação Deliberada) *</label>
                                 <input type="text" id="df-do-action" required
@@ -494,6 +496,25 @@
         const netAdvantage = (gain + loss + esc) - effort;
         const netBadge = document.getElementById('df-net-score-badge');
         netBadge.textContent = `Vantagem Estratégica: ${netAdvantage >= 0 ? '+' : ''}${netAdvantage} pts`;
+
+        const readinessEl = document.getElementById('df-verdict-readiness-alert');
+        if (readinessEl) {
+            const checkIds = ['df-chk-routine', 'df-chk-shield', 'df-chk-warmth', 'df-chk-documentation'];
+            const checksOk = checkIds.reduce((cnt, id) => cnt + (document.getElementById(id)?.checked ? 1 : 0), 0);
+            if (postLv >= 7) {
+                readinessEl.className = 'rounded-lg px-3 py-2 text-[11px] font-mono border bg-rose-950/35 border-rose-500/40 text-rose-200';
+                readinessEl.textContent = `⚠ Ativação pós-pausa ainda elevada (${postLv}/10) • Moratória de 24h recomendada (${checksOk}/4 proteção familiar).`;
+            } else if (checksOk < 4) {
+                readinessEl.className = 'rounded-lg px-3 py-2 text-[11px] font-mono border bg-amber-950/35 border-amber-500/40 text-amber-200';
+                readinessEl.textContent = `⚠ Filtro de Proteção Familiar parcial (${checksOk}/4 critérios) • Revise o impacto ambiental antes de agir.`;
+            } else if (netAdvantage <= 0) {
+                readinessEl.className = 'rounded-lg px-3 py-2 text-[11px] font-mono border bg-amber-950/30 border-amber-500/35 text-amber-200';
+                readinessEl.textContent = `⚖ Saldo estratégico neutro/negativo (${netAdvantage} pts) • Avalie se a ação é realmente necessária.`;
+            } else {
+                readinessEl.className = 'rounded-lg px-3 py-2 text-[11px] font-mono border bg-emerald-950/30 border-emerald-500/35 text-emerald-300';
+                readinessEl.textContent = `✓ Prontidão Executiva: Regulação ${postLv}/10 • Blindagem 4/4 • Vantagem +${netAdvantage} pts.`;
+            }
+        }
     }
 
     function renderDesfusaoHistory(filterText = '', categoryFilter = null) {
@@ -515,6 +536,10 @@
             } else {
                 const sumAuto = desfusaoHistory.reduce((acc, i) => acc + (Number(i.autonomicLevel) || 5), 0);
                 const avgAuto = (sumAuto / totalCount).toFixed(1);
+                const regSamples = desfusaoHistory.filter(i => Number.isFinite(Number(i.postAutonomicLevel)));
+                const avgDeltaReg = regSamples.length > 0
+                    ? (regSamples.reduce((acc, i) => acc + ((Number(i.postAutonomicLevel) || 0) - (Number(i.autonomicLevel) || 0)), 0) / regSamples.length)
+                    : 0;
                 const passedFull = desfusaoHistory.filter(i => (i.checksPassed || 0) >= 3).length;
                 const shieldRate = Math.round((passedFull / totalCount) * 100);
                 const reviewed = desfusaoHistory.filter(i => i.outcomeStatus === 'EFICAZ' || i.outcomeStatus === 'AJUSTE');
@@ -536,6 +561,7 @@
                     <div class="bg-[#090d16] border border-slate-800 rounded-lg p-2 text-center">
                         <div class="text-[10px] text-slate-400">Ativação Média</div>
                         <div class="text-sm font-bold text-amber-300">${avgAuto}/10</div>
+                        <div class="text-[9px] text-cyan-300/80 mt-0.5">Δ Regulação: ${avgDeltaReg <= 0 ? '' : '+'}${avgDeltaReg.toFixed(1)} pts</div>
                     </div>
                     <div class="bg-[#090d16] border border-slate-800 rounded-lg p-2 text-center">
                         <div class="text-[10px] text-slate-400">Blindagem Familiar</div>
@@ -656,6 +682,7 @@
 
                 if (target.autonomicLevel !== undefined) {
                     setVal('df-autonomic-slider', target.autonomicLevel);
+                    setVal('df-autonomic-post-slider', target.postAutonomicLevel !== undefined ? target.postAutonomicLevel : target.autonomicLevel);
                 }
                 if (target.tradeOffs) {
                     if (target.tradeOffs.loss !== undefined) setVal('df-loss-slider', target.tradeOffs.loss);
@@ -736,7 +763,10 @@
                 if (val === null) return;
                 target.post24hNote = val.trim();
                 saveDesfusaoHistory();
-                renderDesfusaoHistory(document.getElementById('df-history-search') ? document.getElementById('df-history-search').value : '');
+                renderDesfusaoHistory(
+                    document.getElementById('df-history-search') ? document.getElementById('df-history-search').value : '',
+                    document.getElementById('df-history-filter') ? document.getElementById('df-history-filter').value : 'ALL'
+                );
                 C.toast('Nota de aprendizado salva no LocalStorage.', 'success', 1600);
             });
         });
@@ -750,7 +780,10 @@
                 else if (target.outcomeStatus === 'EFICAZ') target.outcomeStatus = 'AJUSTE';
                 else delete target.outcomeStatus;
                 saveDesfusaoHistory();
-                renderDesfusaoHistory(document.getElementById('df-history-search') ? document.getElementById('df-history-search').value : '');
+                renderDesfusaoHistory(
+                    document.getElementById('df-history-search') ? document.getElementById('df-history-search').value : '',
+                    document.getElementById('df-history-filter') ? document.getElementById('df-history-filter').value : 'ALL'
+                );
                 C.toast('Desfecho pós-24h atualizado no LocalStorage.', 'success', 1600);
             });
         });
@@ -760,7 +793,10 @@
                 const id = btn.getAttribute('data-df-del');
                 desfusaoHistory = desfusaoHistory.filter((x) => x.id !== id);
                 saveDesfusaoHistory();
-                renderDesfusaoHistory(document.getElementById('df-history-search') ? document.getElementById('df-history-search').value : '');
+                renderDesfusaoHistory(
+                    document.getElementById('df-history-search') ? document.getElementById('df-history-search').value : '',
+                    document.getElementById('df-history-filter') ? document.getElementById('df-history-filter').value : 'ALL'
+                );
             });
         });
     }
@@ -1241,7 +1277,12 @@
 
         ['df-chk-routine', 'df-chk-shield', 'df-chk-warmth', 'df-chk-documentation'].forEach((chkId) => {
             const el = document.getElementById(chkId);
-            if (el) el.addEventListener('change', saveDesfusaoDraft);
+            if (el) {
+                el.addEventListener('change', () => {
+                    saveDesfusaoDraft();
+                    updateDesfusaoLiveMetrics();
+                });
+            }
         });
 
         restoreDesfusaoDraft();
@@ -1253,6 +1294,7 @@
                 if (formEl) formEl.reset();
                 const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
                 setVal('df-autonomic-slider', 5);
+                setVal('df-autonomic-post-slider', 5);
                 setVal('df-loss-slider', 8);
                 setVal('df-esc-slider', 8);
                 setVal('df-effort-slider', 4);
@@ -1270,11 +1312,13 @@
         }
 
         document.getElementById('btn-df-export-csv').addEventListener('click', () => {
-            const headers = ['Data', 'Hora', 'Ativação (1-10)', 'Proteção (0-4)', 'Saldo Estratégico', 'Distorções', 'Fato Estrito', 'Leitura Reativa', 'Farei (24h)', 'Não Farei (24h)'];
+            const headers = ['Data', 'Hora', 'Domínio', 'Valor Guia', 'Ativação Pré (1-10)', 'Ativação Pós (1-10)', 'Proteção (0-4)', 'Saldo Estratégico', 'Desfecho 24h', 'Distorções', 'Fato Estrito', 'Leitura Reativa', 'Farei (24h)', 'Não Farei (24h)', 'Aprendizado Pós-24h'];
             const rows = desfusaoHistory.map((r) => [
-                r.date, r.time, r.autonomicLevel, r.checksPassed, r.netAdvantage,
+                r.date, r.time, r.triggerCategory || 'Relacional', r.coreValue || '—',
+                r.autonomicLevel, r.postAutonomicLevel !== undefined ? r.postAutonomicLevel : r.autonomicLevel,
+                r.checksPassed, r.netAdvantage, r.outcomeStatus || 'Pendente',
                 (r.distortions || []).join('; '),
-                r.strictFact, r.emotionalReading, r.doAction, r.dontAction
+                r.strictFact, r.emotionalReading, r.doAction, r.dontAction, r.post24hNote || ''
             ]);
             C.exportCSV(`protocolos-desfusao-${C.todayISO()}.csv`, headers, rows);
             C.toast('Histórico de desfusão exportado em CSV.', 'success');
@@ -1332,21 +1376,29 @@
                     C.toast('Nenhum veredito para exportar.', 'info');
                     return;
                 }
-                const sections = desfusaoHistory.map((item, idx) => [
-                    `## ${idx + 1}. Veredito 24h • ${C.formatDateBR(item.date)} ${item.time || ''}`,
-                    `- **Ativação Autonômica:** ${item.autonomicLevel}/10`,
-                    `- **Filtro de Proteção Familiar:** ${item.checksPassed}/4 critérios`,
-                    `- **Saldo Estratégico:** +${item.netAdvantage} pts`,
-                    `- **Distorções Identificadas:** ${(item.distortions || []).join(', ') || 'Nenhuma'}`,
-                    `\n### Fato Objetivo Estrito:`,
-                    `> ${item.strictFact || '—'}`,
-                    `\n### Narrativa Reativa / Leitura Emocional:`,
-                    `> ${item.emotionalReading || '—'}`,
-                    `\n### Resolução Operacional:`,
-                    `- **O QUE FAREI (24h):** ${item.doAction}`,
-                    `- **O QUE NÃO FAREI (24h):** ${item.dontAction}`,
-                    `\n---`
-                ].join('\n'));
+                const sections = desfusaoHistory.map((item, idx) => {
+                    const advVal = Number(item.netAdvantage || 0);
+                    const advStr = advVal >= 0 ? `+${advVal}` : `${advVal}`;
+                    const postLv = item.postAutonomicLevel !== undefined ? item.postAutonomicLevel : item.autonomicLevel;
+                    return [
+                        `## ${idx + 1}. Veredito 24h • ${C.formatDateBR(item.date)} ${item.time || ''}`,
+                        `- **Domínio / Valor Guia:** ${item.triggerCategory || 'Relacional'} • ${item.coreValue || 'Serenidade & Presença'}`,
+                        `- **Ativação Autonômica:** ${item.autonomicLevel}/10 → Pós-Regulação: ${postLv}/10`,
+                        `- **Filtro de Proteção Familiar:** ${item.checksPassed}/4 critérios`,
+                        `- **Saldo Estratégico:** ${advStr} pts`,
+                        `- **Distorções Identificadas:** ${(item.distortions || []).join(', ') || 'Nenhuma'}`,
+                        item.outcomeStatus ? `- **Desfecho Pós-24h:** ${item.outcomeStatus}` : null,
+                        `\n### Fato Objetivo Estrito:`,
+                        `> ${item.strictFact || '—'}`,
+                        `\n### Narrativa Reativa / Leitura Emocional:`,
+                        `> ${item.emotionalReading || '—'}`,
+                        `\n### Resolução Operacional:`,
+                        `- **O QUE FAREI (24h):** ${item.doAction}`,
+                        `- **O QUE NÃO FAREI (24h):** ${item.dontAction}`,
+                        item.post24hNote ? `\n### Aprendizado Pós-24h:\n> ${item.post24hNote}` : null,
+                        `\n---`
+                    ].filter(Boolean).join('\n');
+                });
 
                 const fullDoc = [
                     `# Histórico Consolidado de Deliberação Estratégica & Desfusão ACT`,

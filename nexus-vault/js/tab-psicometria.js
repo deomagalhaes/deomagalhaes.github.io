@@ -4590,6 +4590,7 @@ Criança de 9 anos, 4º ano fundamental, destro. Mãe e professora relatam muita
                             <div class="flex items-center gap-2">
                                 <span class="text-[10px] font-mono text-slate-400">RCI = (Pós − Pré) ÷ √(2 × EPM²) • |RCI| &ge; 1,96</span>
                                 <button type="button" id="btn-univ-copy-rci" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 text-[10px] font-mono">Copiar RCI</button>
+                                <button type="button" id="btn-univ-insert-rci-draft" class="px-2 py-0.5 rounded bg-emerald-950/70 hover:bg-emerald-900/70 border border-emerald-500/35 text-emerald-300 text-[10px] font-mono" title="Anexar nota longitudinal RCI ao rascunho do laudo">Anexar ao Laudo</button>
                             </div>
                         </div>
                         <div class="grid grid-cols-3 gap-2">
@@ -4668,25 +4669,7 @@ Criança de 9 anos, 4º ano fundamental, destro. Mãe e professora relatam muita
             el.addEventListener(ev, () => {
                 universalState[key] = isCheckbox ? el.checked : el.value;
                 saveState();
-                const btnCopyRci = document.getElementById('btn-univ-copy-rci');
-        if (btnCopyRci) {
-            btnCopyRci.addEventListener('click', () => {
-                const rciOut = document.getElementById('univ-rci-output');
-                const txt = rciOut ? rciOut.innerText.trim() : '';
-                if (!txt || txt.includes('Informe Escore Pré')) {
-                    C.toast('Preencha os escores Pré (T₁) e Pós (T₂) antes de copiar o RCI.', 'warning');
-                    return;
-                }
-                const inst = (universalState.instrument || 'Instrumento').trim();
-                const sub = (universalState.subtest || 'Escore').trim();
-                const payload = `${inst} (${sub}) — Pré: ${universalState.rciPre} | Pós: ${universalState.rciPost} | ${txt}`;
-                if (navigator.clipboard && navigator.clipboard.writeText) {
-                    navigator.clipboard.writeText(payload).then(() => C.toast('Nota estatística RCI copiada!', 'success'));
-                }
-            });
-        }
-
-        refreshUniversalOutputs();
+                refreshUniversalOutputs();
             });
         };
 
@@ -4721,25 +4704,7 @@ Criança de 9 anos, 4º ano fundamental, destro. Mãe e professora relatam muita
                 if (sel) sel.value = 'PCT';
                 if (inp) inp.value = pc;
                 saveState();
-                const btnCopyRci = document.getElementById('btn-univ-copy-rci');
-        if (btnCopyRci) {
-            btnCopyRci.addEventListener('click', () => {
-                const rciOut = document.getElementById('univ-rci-output');
-                const txt = rciOut ? rciOut.innerText.trim() : '';
-                if (!txt || txt.includes('Informe Escore Pré')) {
-                    C.toast('Preencha os escores Pré (T₁) e Pós (T₂) antes de copiar o RCI.', 'warning');
-                    return;
-                }
-                const inst = (universalState.instrument || 'Instrumento').trim();
-                const sub = (universalState.subtest || 'Escore').trim();
-                const payload = `${inst} (${sub}) — Pré: ${universalState.rciPre} | Pós: ${universalState.rciPost} | ${txt}`;
-                if (navigator.clipboard && navigator.clipboard.writeText) {
-                    navigator.clipboard.writeText(payload).then(() => C.toast('Nota estatística RCI copiada!', 'success'));
-                }
-            });
-        }
-
-        refreshUniversalOutputs();
+                refreshUniversalOutputs();
                 C.toast(`Corte normativo Pc ${pc} aplicado!`, 'info', 1200);
             });
         });
@@ -4899,6 +4864,28 @@ Criança de 9 anos, 4º ano fundamental, destro. Mãe e professora relatam muita
             });
         }
 
+        const btnInsertRci = document.getElementById('btn-univ-insert-rci-draft');
+        if (btnInsertRci) {
+            btnInsertRci.addEventListener('click', () => {
+                const rciOut = document.getElementById('univ-rci-output');
+                const txt = rciOut ? rciOut.innerText.trim() : '';
+                if (!txt || txt.includes('Informe Escore Pré')) {
+                    C.toast('Preencha os escores Pré (T₁) e Pós (T₂) antes de anexar ao laudo.', 'warning');
+                    return;
+                }
+                const prot = getActiveProtocol();
+                const inst = (universalState.instrument || 'Instrumento').trim();
+                const sub = (universalState.subtest || 'Escore').trim();
+                const noteLine = `\nAnálise Longitudinal (RCI Jacobson & Truax — ${inst} / ${sub}): Escore Pré = ${universalState.rciPre}; Escore Pós = ${universalState.rciPost}; ${txt}.`;
+                const baseDraft = (prot.report.customDraftText && prot.report.customDraftText.trim())
+                    ? prot.report.customDraftText
+                    : generateTechnicalNarrativeDraft(prot);
+                prot.report.customDraftText = baseDraft.trimEnd() + '\n' + noteLine;
+                saveState();
+                C.toast('Nota estatística RCI anexada ao rascunho do Laudo ABNT!', 'success');
+            });
+        }
+
         refreshUniversalOutputs();
         renderNormLibraryList();
     }
@@ -4991,7 +4978,9 @@ Criança de 9 anos, 4º ano fundamental, destro. Mãe e professora relatam muita
             if (pre !== null && post !== null && rciSd > 0) {
                 const sem = rciSd * Math.sqrt(1 - rxx);
                 const sdiff = Math.sqrt(2 * sem * sem);
-                const rci = sdiff > 0 ? (post - pre) / sdiff : 0;
+                const diff = post - pre;
+                const minDelta = 1.96 * sdiff;
+                const rci = sdiff > 0 ? diff / sdiff : 0;
                 const sig = Math.abs(rci) >= 1.96;
                 const isSymp = universalState.polarity !== 'SKILL';
                 let label = 'Oscilação dentro da margem de erro de medida (p ≥ 0,05)';
@@ -5003,7 +4992,7 @@ Criança de 9 anos, 4º ano fundamental, destro. Mãe e professora relatam muita
                         : (isSymp ? 'Agravamento Sintomático Confiável (p < 0,05)' : 'Declínio Clínico Confiável (p < 0,05)');
                     clsColor = improved ? 'text-emerald-300' : 'text-rose-300';
                 }
-                rciOut.innerHTML = `<span class="text-slate-300">EPM = ${fmtPlain(sem, 2)} • S<sub>diff</sub> = ${fmtPlain(sdiff, 2)} • r<sub>xx</sub> = ${fmtPlain(rxx, 2)} • </span><strong class="${clsColor}">RCI = ${fmtSigned(rci, 2)} (${label})</strong>`;
+                rciOut.innerHTML = `<span class="text-slate-300">Δ = ${fmtSigned(diff, 2)} • Corte Confiável = ±${fmtPlain(minDelta, 2)} • EPM = ${fmtPlain(sem, 2)} • S<sub>diff</sub> = ${fmtPlain(sdiff, 2)} • r<sub>xx</sub> = ${fmtPlain(rxx, 2)} • </span><strong class="${clsColor}">RCI = ${fmtSigned(rci, 2)} (${label})</strong>`;
             } else {
                 rciOut.textContent = 'Informe Escore Pré (T₁) e Escore Pós (T₂) para verificar se houve mudança clínica confiável (|RCI| ≥ 1,96).';
             }
@@ -5993,7 +5982,19 @@ ${bodyRowsHtml}
                     </div>
 
                     <!-- Gerenciador Rápido de Ordem / Edição das Linhas -->
-                    ${rep.rows.length > 0 ? `
+                    ${rep.rows.length > 0 ? (() => {
+                        const skills = rep.rows.filter(r => !r.isSymptom && Number.isFinite(r.z));
+                        const preservedCnt = skills.filter(r => r.z >= -0.67).length;
+                        const deficitCnt = skills.filter(r => r.z < -1.0).length;
+                        const sympElevatedCnt = rep.rows.filter(r => r.isSymptom && ((Number.isFinite(r.t) && r.t >= 60) || (Number.isFinite(r.z) && r.z <= -1.0))).length;
+                        return `
+                        <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono">
+                            <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-slate-300">Total: <strong class="text-cyan-300">${rep.rows.length}</strong> medida(s)</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-emerald-950/40 border border-emerald-500/30 text-emerald-300">Preservadas / Médias+ (Z ≥ −0,67): <strong>${preservedCnt}</strong></span>
+                            <span class="px-2.5 py-1 rounded-lg bg-amber-950/40 border border-amber-500/30 text-amber-300">Fragilidades Cognitivas (Z &lt; −1,0): <strong>${deficitCnt}</strong></span>
+                            ${sympElevatedCnt > 0 ? `<span class="px-2.5 py-1 rounded-lg bg-rose-950/40 border border-rose-500/30 text-rose-300">Escalas Sintomáticas Elevadas: <strong>${sympElevatedCnt}</strong></span>` : ''}
+                        </div>`;
+                    })() + `
                         <div class="bg-[#090d16] border border-slate-800 rounded-xl p-3 space-y-1.5 max-h-60 overflow-y-auto">
                             <div class="text-[11px] font-mono uppercase text-slate-400 mb-1">Gerenciar Linhas da Tabela (Reordenar ↑/↓, Incluir na Curva Z, Editar ou Remover)</div>
                             ${rep.rows.map((r, idx) => `
@@ -6305,6 +6306,11 @@ ${bodyRowsHtml}
         if (btnRegen && draftArea) {
             btnRegen.addEventListener('click', () => {
                 const freshText = generateTechnicalNarrativeDraft(prot);
+                if (draftArea.value.trim() && draftArea.value.trim() !== freshText.trim()) {
+                    if (!window.confirm('Substituir o texto atual do rascunho pela versão gerada automaticamente a partir dos instrumentos?')) {
+                        return;
+                    }
+                }
                 rep.customDraftText = freshText;
                 draftArea.value = freshText;
                 saveState();
