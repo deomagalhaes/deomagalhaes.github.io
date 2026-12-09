@@ -829,7 +829,9 @@
     };
     let editingId = null;
     let selectedCalendarMonth = new Date().getMonth();
+    let selectedCalendarYear = new Date().getFullYear();
     let currentProcedureFilter = 'ALL';
+    let procedureMinScore = 70;
     let selectedProcedureDateISO = null;
 
     function getMonthLunarWindows(year, monthIndex) {
@@ -1297,7 +1299,7 @@
         },
         {
             id: 'CALDA_SULFOCALCICA',
-            category: 'FITOSSANITARIO',
+            category: 'FITOSSANIDADE',
             categoryBadge: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
             title: 'Tratamento Fitossanitário de Inverno & Proteção de Madeira Morta',
             subtitle: 'Assepsia fúngica com calda sulfocálcica, eliminação de ácaros e clareamento escultural de Jin e Shari',
@@ -3350,10 +3352,15 @@
                             <button type="button" data-proc-filter="FITOSSANIDADE" class="proc-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Calda Sulfocálcica</button>
                             <button type="button" data-proc-filter="NUTRICAO" class="proc-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Nutrição &amp; Floração</button>
                         </div>
-                        <div class="flex items-center gap-2 shrink-0">
+                        <div class="flex items-center gap-2 shrink-0 flex-wrap">
+                            <select id="procedure-score-threshold" class="px-2 py-1.5 rounded-lg bg-[#090d16] border border-slate-700 text-xs text-emerald-300 font-mono focus:outline-none focus:border-cyan-500" title="Nível mínimo de compatibilidade astrobotânica">
+                                <option value="70">Score &ge; 70% (Seguro)</option>
+                                <option value="85">Score &ge; 85% (Ótimo)</option>
+                            </select>
                             <select id="procedure-plant-filter" class="px-2.5 py-1.5 rounded-lg bg-[#090d16] border border-slate-700 text-xs text-cyan-300 font-mono focus:outline-none focus:border-cyan-500">
                                 <option value="ALL">Todo o Acervo</option>
                             </select>
+                            <button type="button" id="btn-export-procedures-txt" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-200 text-xs font-mono transition" title="Exportar plano de procedimentos ideais (.txt)">Exportar .TXT</button>
                             <div class="text-xs text-slate-400 font-mono" id="procedure-match-count">0 recomendações</div>
                         </div>
                     </div>
@@ -3490,14 +3497,14 @@
         const C = global.VaultCore;
 
         const cal = SEASONAL_CALENDAR_SH[selectedCalendarMonth] || SEASONAL_CALENDAR_SH[new Date().getMonth()];
-        const isCurrentMonth = selectedCalendarMonth === new Date().getMonth();
-        const monthShortNames = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+        const nowDate = new Date();
+        const isCurrentMonth = selectedCalendarMonth === nowDate.getMonth() && selectedCalendarYear === nowDate.getFullYear();
 
         // Identifica no acervo as plantas que são das espécies em foco
         const focusPlantsInCollection = plants.filter((p) =>
             cal.speciesInFocus.some((sp) => p.popularName.toLowerCase().includes(sp.toLowerCase()))
         );
-        const lunarWindows = getMonthLunarWindows(new Date().getFullYear(), cal.monthIndex);
+        const lunarWindows = getMonthLunarWindows(selectedCalendarYear, cal.monthIndex);
 
         // Próximas intervenções agendadas no acervo (prioriza o mês selecionado no calendário)
         const monthNumStr = String(cal.monthIndex + 1).padStart(2, '0');
@@ -3508,13 +3515,15 @@
             .slice(0, 3);
 
         container.innerHTML = `
-            <div class="flex flex-wrap items-center gap-1 pb-3 mb-3 border-b border-slate-800/80">
-                <span class="text-[10px] font-mono uppercase tracking-wider text-slate-500 mr-1">Calendário 12M:</span>
-                ${monthShortNames.map((mLbl, mIdx) => {
-                    const isSel = mIdx === selectedCalendarMonth;
-                    const isNow = mIdx === new Date().getMonth();
-                    return `<button type="button" data-cal-month-chip="${mIdx}" class="px-2 py-1 rounded text-[11px] font-mono transition border ${isSel ? 'bg-cyan-500/20 text-cyan-200 border-cyan-400 font-bold' : (isNow ? 'bg-emerald-950/40 text-emerald-300 border-emerald-500/30' : 'bg-[#090d16] text-slate-400 border-slate-800 hover:text-slate-200')}">${mLbl}</button>`;
-                }).join('')}
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-3 border-b border-slate-800/80 text-xs font-mono">
+                <div class="flex items-center gap-1.5">
+                    <span class="text-[11px] text-slate-400 uppercase tracking-wider">Ano Astrobotânico:</span>
+                    <button type="button" id="btn-cal-year-prev" class="px-2 py-0.5 rounded bg-[#090d16] hover:bg-slate-800 border border-slate-700 text-slate-300">‹</button>
+                    <strong class="text-cyan-300 px-1">${selectedCalendarYear}</strong>
+                    <button type="button" id="btn-cal-year-next" class="px-2 py-0.5 rounded bg-[#090d16] hover:bg-slate-800 border border-slate-700 text-slate-300">›</button>
+                    ${!isCurrentMonth ? `<button type="button" id="btn-cal-jump-today" class="ml-1 px-2 py-0.5 rounded bg-emerald-950/60 hover:bg-emerald-900/60 border border-emerald-500/35 text-emerald-300 text-[10px]">Voltar p/ Mês Atual</button>` : ''}
+                </div>
+                <span class="text-[11px] text-slate-400">${cal.name} / ${selectedCalendarYear} • <strong class="text-emerald-300">${cal.season}</strong></span>
             </div>
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
                 <div class="lg:col-span-4 bg-[#090d16] border border-slate-800 rounded-xl p-3.5 flex flex-col justify-between">
@@ -3547,7 +3556,7 @@
                             ].map((w) => {
                                 const days = lunarWindows[w.key] || [];
                                 const firstDay = days[0];
-                                const simISO = firstDay ? `${new Date().getFullYear()}-${String(cal.monthIndex + 1).padStart(2, '0')}-${String(firstDay).padStart(2, '0')}` : '';
+                                const simISO = firstDay ? `${selectedCalendarYear}-${String(cal.monthIndex + 1).padStart(2, '0')}-${String(firstDay).padStart(2, '0')}` : '';
                                 return `
                                     <div class="flex items-center justify-between gap-2">
                                         <span>${w.icon} ${w.label}: <strong class="${w.cls.split(' ')[0]}">dias ${days.join(', ') || '—'}</strong></span>
@@ -3658,16 +3667,19 @@
             ` : ''}
         `;
 
-        container.querySelectorAll('[data-cal-month-chip]').forEach((btn) => {
-            btn.addEventListener('click', () => {
-                const mIdx = parseInt(btn.getAttribute('data-cal-month-chip'), 10);
-                if (!Number.isNaN(mIdx)) {
-                    selectedCalendarMonth = mIdx;
-                    const mSel = document.getElementById('seasonal-month-select');
-                    if (mSel) mSel.value = String(mIdx);
-                    renderSeasonalPanel();
-                }
-            });
+        const btnYearPrev = document.getElementById('btn-cal-year-prev');
+        const btnYearNext = document.getElementById('btn-cal-year-next');
+        const btnJumpToday = document.getElementById('btn-cal-jump-today');
+        if (btnYearPrev) btnYearPrev.addEventListener('click', () => { selectedCalendarYear -= 1; renderSeasonalPanel(); });
+        if (btnYearNext) btnYearNext.addEventListener('click', () => { selectedCalendarYear += 1; renderSeasonalPanel(); });
+        if (btnJumpToday) btnJumpToday.addEventListener('click', () => {
+            const now = new Date();
+            selectedCalendarYear = now.getFullYear();
+            selectedCalendarMonth = now.getMonth();
+            const mSel = document.getElementById('seasonal-month-select');
+            if (mSel) mSel.value = String(selectedCalendarMonth);
+            updateMonthChipsUI();
+            renderSeasonalPanel();
         });
 
         const filterBtn = document.getElementById('btn-filter-seasonal-focus');
@@ -4295,18 +4307,56 @@
             plantFilterSel.onchange = () => renderProcedureModal(currentProcedureFilter);
         }
 
+        const thresholdSel = document.getElementById('procedure-score-threshold');
+        if (thresholdSel) {
+            thresholdSel.value = String(procedureMinScore);
+            thresholdSel.onchange = () => {
+                procedureMinScore = parseInt(thresholdSel.value, 10) || 70;
+                renderProcedureModal(currentProcedureFilter);
+            };
+        }
+
         const allMatches = evaluateIdealProcedures(plants, today);
         const matchesFilterCat = (cat) => {
             if (filterCategory === 'ALL') return true;
             if (filterCategory === 'PODA_RAMIFICACAO') return cat === 'PODA_RAMIFICACAO' || cat === 'PINCAGEM';
             if (filterCategory === 'ESTRUTURA') return cat === 'ESTRUTURA' || cat === 'MADEIRA_MORTA';
+            if (filterCategory === 'FITOSSANIDADE') return cat === 'FITOSSANIDADE' || cat === 'FITOSSANITARIO';
             return cat === filterCategory;
         };
         const activePlantFilter = plantFilterSel ? plantFilterSel.value : 'ALL';
         const filtered = allMatches.filter((m) =>
+            m.score >= procedureMinScore &&
             matchesFilterCat(m.procedure.category) &&
             (activePlantFilter === 'ALL' || m.plant.id === activePlantFilter)
         );
+
+        const btnExportProc = document.getElementById('btn-export-procedures-txt');
+        if (btnExportProc) {
+            btnExportProc.onclick = () => {
+                if (filtered.length === 0) {
+                    C.toast('Nenhum procedimento recomendado para exportar neste filtro.', 'warning');
+                    return;
+                }
+                const lines = [
+                    `PLANO FITOTÉCNICO ASTROBOTÂNICO — NEXUS VAULT (${C.formatDateBR(targetISO)})`,
+                    `Fase Lunar: ${moon.phaseName} (${moon.illumination}% • ${moon.phaseGroup}) | Estação: ${seasonInfo.season}`,
+                    `Limiar de Compatibilidade: ≥ ${procedureMinScore}% | Recomendações: ${filtered.length}`,
+                    '='.repeat(68),
+                    ...filtered.slice(0, 40).map((r, i) => `${i + 1}. [${r.score}%] [${r.plant.id}] ${r.plant.popularName} -> ${r.procedure.title}\n   Motivo: ${r.whyNow}`)
+                ].join('\n\n');
+                const blob = new Blob([lines], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `plano-fitotecnico-${targetISO}.txt`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                C.toast(`Plano com ${Math.min(40, filtered.length)} procedimento(s) exportado!`, 'success');
+            };
+        }
 
         const countEl = document.getElementById('procedure-match-count');
         if (countEl) {
@@ -4601,7 +4651,7 @@
             rows.sort((a, b) => b.daysAgo - a.daysAgo);
         } else {
             plants.forEach((p) => {
-                (p.logs || []).forEach((lg) => {
+                (p.logs || []).forEach((lg, lgIdx) => {
                     if (filterMode === 'PRUNING' && !isPruningType(lg.type)) return;
                     if (filterMode === 'STRUCTURAL' && !isStructuralType(lg.type)) return;
                     rows.push({
@@ -4610,7 +4660,8 @@
                         popularName: p.popularName,
                         bench: p.bench,
                         type: lg.type || 'Manejo',
-                        detail: lg.detail || ''
+                        detail: lg.detail || '',
+                        logIndex: lgIdx
                     });
                 });
             });
@@ -4667,9 +4718,13 @@
             return;
         }
 
-        body.innerHTML = rows.map((r) => `
+        body.innerHTML = rows.map((r) => {
+            const recPct = (filterMode === 'RECOVERY' && typeof r.daysAgo === 'number')
+                ? Math.min(100, Math.round((r.daysAgo / 30) * 100))
+                : null;
+            return `
             <div class="bg-[#090d16] border border-slate-800 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-                <div class="space-y-1 min-w-0">
+                <div class="space-y-1 min-w-0 flex-1">
                     <div class="flex flex-wrap items-center gap-2 font-mono">
                         <span class="text-cyan-400 font-bold">${r.date ? C.formatDateBR(r.date) : 'Sem registro'}</span>
                         <span class="px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/25 font-bold">${C.esc(r.plantId)}</span>
@@ -4677,6 +4732,11 @@
                         <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${C.esc(r.type)}</span>
                     </div>
                     <p class="text-slate-400">${C.esc(r.detail)}</p>
+                    ${recPct !== null ? `
+                        <div class="w-full max-w-xs h-1.5 rounded-full bg-slate-800 overflow-hidden mt-1">
+                            <div class="h-full bg-gradient-to-r from-amber-500 to-emerald-400" style="width: ${recPct}%"></div>
+                        </div>
+                    ` : ''}
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
                     <span class="text-[11px] font-mono text-slate-500">${C.esc(r.bench)}</span>
@@ -4684,15 +4744,33 @@
                     <button type="button" data-ph-edit-plant="${C.esc(r.plantId)}" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 text-[11px] font-mono">
                         Abrir Ficha
                     </button>
+                    ${typeof r.logIndex === 'number' ? `<button type="button" data-ph-del-log="${C.esc(r.plantId)}::${r.logIndex}" title="Remover este registro de manejo" class="px-2 py-1 rounded bg-rose-950/40 hover:bg-rose-900/60 border border-rose-500/30 text-rose-300 text-[11px] font-mono">×</button>` : ''}
                 </div>
             </div>
-        `).join('');
+        `;
+        }).join('');
 
         body.querySelectorAll('[data-ph-quick-prune]').forEach((btn) => {
             btn.addEventListener('click', () => {
                 const pid = btn.getAttribute('data-ph-quick-prune');
                 applyProcedureToPlant(pid, 'Pinçagem de Refinamento de Copa', 'PINCAGEM');
                 renderPruneHistoryModal(currentPruneHistoryFilter);
+            });
+        });
+
+        body.querySelectorAll('[data-ph-del-log]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const raw = btn.getAttribute('data-ph-del-log') || '';
+                const parts = raw.split('::');
+                const pid = parts[0];
+                const lIdx = parseInt(parts[1], 10);
+                const pl = plants.find(x => x.id === pid);
+                if (!pl || !Array.isArray(pl.logs) || !pl.logs[lIdx]) return;
+                pl.logs.splice(lIdx, 1);
+                saveData(false);
+                renderAll();
+                renderPruneHistoryModal(currentPruneHistoryFilter);
+                C.toast(`Registro removido do histórico de ${pid}.`, 'info', 1800);
             });
         });
 
@@ -4713,7 +4791,7 @@
 
         const btnIdealProc = document.getElementById('btn-bonsai-ideal-procedure');
         if (btnIdealProc) {
-            btnIdealProc.addEventListener('click', openProcedureModal);
+            btnIdealProc.addEventListener('click', () => openProcedureModal(null));
         }
 
         const btnPruneHist = document.getElementById('btn-bonsai-prune-history');

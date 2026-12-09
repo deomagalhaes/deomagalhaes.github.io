@@ -61,6 +61,7 @@
 
         // Tickers Customizados do Usuário no Alocador
         userTickers: [],
+        excludedTickers: [],
         tickersPerClass: 2,
         simulateCrisisPrices: false,
 
@@ -1496,8 +1497,13 @@
                                         <option value="4" ${(inputs.tickersPerClass || 2) == 4 ? 'selected' : ''}>4</option>
                                     </select>
                                 </label>
+                                ${Array.isArray(inputs.excludedTickers) && inputs.excludedTickers.length > 0 ? `
+                                    <button type="button" id="btn-reactivate-all-tickers" class="px-2 py-1 rounded bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-[11px] font-mono text-amber-200 transition" title="Reativar ativos pausados na compra">
+                                        ▶ Reativar ${inputs.excludedTickers.length} pausado(s)
+                                    </button>
+                                ` : ''}
                                 ${tickerData.estimatedMonthlyDividendAdded > 0 ? `
-                                    <div class="px-2.5 py-1 rounded bg-emerald-950/60 border border-emerald-500/35 text-[11px] font-mono text-emerald-300">
+                                    <div class="px-2.5 py-1 rounded bg-emerald-950/60 border border-emerald-500/35 text-[11px] font-mono text-emerald-300" title="+${C.formatBRL(tickerData.estimatedAnnualDividendAdded || tickerData.estimatedMonthlyDividendAdded * 12)}/ano">
                                         Provento est.: <strong>+${C.formatBRL(tickerData.estimatedMonthlyDividendAdded)}/mês</strong>${tickerData.weightedYieldPct ? ` (${C.formatNum(tickerData.weightedYieldPct, 1)}% a.a.)` : ''}
                                     </div>
                                 ` : ''}
@@ -1522,7 +1528,7 @@
                                     <div class="flex items-center justify-between gap-2">
                                         <div>
                                             <span class="font-bold text-xs text-slate-200 font-mono">${item.className}</span>
-                                            ${item.utilizationPct !== undefined ? `<div class="text-[10px] font-mono text-emerald-400/90">Eficiência de compra: ${C.formatNum(item.utilizationPct, 1)}%</div>` : ''}
+                                            ${item.utilizationPct !== undefined ? `<div class="text-[10px] font-mono text-emerald-400/90">Eficiência de compra: ${C.formatNum(item.utilizationPct, 1)}%${item.estimatedMonthlyDiv > 0 ? ` • +${C.formatBRL(item.estimatedMonthlyDiv)}/mês` : ''}</div>` : ''}
                                         </div>
                                         <div class="text-right">
                                             <span class="text-xs font-mono font-bold text-cyan-300">Orçamento: ${C.formatBRL(item.classAporte)}</span>
@@ -1540,6 +1546,7 @@
                                                             <strong class="font-mono text-slate-100 text-sm">${C.esc(t.ticker)}</strong>
                                                             <span class="px-1.5 py-0.2 rounded text-[10px] bg-slate-800 text-slate-300 font-mono">${C.esc(t.type)}</span>
                                                             ${t.yield > 0 ? `<span class="text-[10px] font-mono text-emerald-400">${C.formatNum(t.yield, 1)}% a.a.</span>` : ''}
+                                                            <button type="button" data-toggle-pause-ticker="${C.esc(t.ticker)}" title="Pausar este ativo nesta compra sem removê-lo do catálogo" class="px-1.5 py-0.2 rounded text-[10px] font-mono bg-slate-900 hover:bg-amber-950/60 border border-slate-700 text-slate-400 hover:text-amber-300 transition">⏸</button>
                                                         </div>
                                                         <div class="text-[11px] text-slate-400 truncate mt-0.5">${C.esc(t.name)} • Ref.: ${C.formatBRL(t.price)}${t.basePrice && t.basePrice !== t.price ? ` <span class="text-rose-300 line-through text-[10px]">${C.formatBRL(t.basePrice)}</span>` : ''}</div>
                                                     </div>
@@ -2032,7 +2039,7 @@
                 <div class="bg-[#090d16] border border-rose-500/30 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-mono">
                     <div class="flex items-center gap-2">
                         <i data-lucide="shield-alert" class="w-4 h-4 text-rose-400 shrink-0"></i>
-                        <span><strong>Resiliência ao Choque:</strong> Sob o cenário de estresse ativo (${inputs.stressScenario || 'crash30'}), sua renda passiva mensal projetada seria de <strong>${C.formatBRL(computeStressTest().stressedMonthlyPassive)}/mês</strong>.</span>
+                        <span><strong>Resiliência ao Choque (${C.esc(stressRef.scenarioKey)}):</strong> Renda uniforme de <strong>${C.formatBRL(stressRef.stressedMonthlyPassive)}/mês</strong>${stressRef.portfolioStressedMonthlyPassive !== undefined ? ` • Mix Real com RF: <strong class="text-emerald-300">${C.formatBRL(stressRef.portfolioStressedMonthlyPassive)}/mês</strong>` : ''}.</span>
                     </div>
                     <button type="button" id="btn-cascata-to-stress" class="text-cyan-300 hover:text-cyan-200 underline font-semibold whitespace-nowrap text-left sm:text-right">
                         Ajustar Cenários de Estresse →
@@ -2073,6 +2080,10 @@
                                         `}
                                     </div>
                                     ${t.isCustomItem ? `
+                                        <button type="button" data-custom-exp-up="${t.customIndex}" title="Mover nível para cima (maior prioridade)"
+                                            class="min-h-[38px] px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-mono transition">↑</button>
+                                        <button type="button" data-custom-exp-down="${t.customIndex}" title="Mover nível para baixo"
+                                            class="min-h-[38px] px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-mono transition">↓</button>
                                         <button type="button" data-custom-exp-del="${t.customIndex}" title="Excluir esta despesa adicional"
                                             class="min-h-[38px] px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs flex items-center justify-center transition">
                                             <i data-lucide="trash-2" class="w-4 h-4"></i>
@@ -2233,7 +2244,35 @@
             });
         });
 
-        // Botões de Excluir Despesa Customizada
+        // Botões de Reordenar / Excluir Despesa Customizada
+        document.querySelectorAll('[data-custom-exp-up]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const idx = parseInt(btn.getAttribute('data-custom-exp-up'), 10);
+                if (Array.isArray(inputs.customExpenses) && idx > 0 && idx < inputs.customExpenses.length) {
+                    const tmp = inputs.customExpenses[idx - 1];
+                    inputs.customExpenses[idx - 1] = inputs.customExpenses[idx];
+                    inputs.customExpenses[idx] = tmp;
+                    saveInputs();
+                    lastModel = computeFinancialModel();
+                    renderSubTabCascata(document.getElementById('ind-subtab-container'));
+                }
+            });
+        });
+
+        document.querySelectorAll('[data-custom-exp-down]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const idx = parseInt(btn.getAttribute('data-custom-exp-down'), 10);
+                if (Array.isArray(inputs.customExpenses) && idx >= 0 && idx < inputs.customExpenses.length - 1) {
+                    const tmp = inputs.customExpenses[idx + 1];
+                    inputs.customExpenses[idx + 1] = inputs.customExpenses[idx];
+                    inputs.customExpenses[idx] = tmp;
+                    saveInputs();
+                    lastModel = computeFinancialModel();
+                    renderSubTabCascata(document.getElementById('ind-subtab-container'));
+                }
+            });
+        });
+
         document.querySelectorAll('[data-custom-exp-del]').forEach((btn) => {
             btn.addEventListener('click', (e) => {
                 const idx = parseInt(btn.getAttribute('data-custom-exp-del'), 10);
@@ -2547,6 +2586,16 @@
             xTicks += `<text x="${getX(m)}" y="${svgH - 8}" text-anchor="middle" fill="#64748b" font-family="JetBrains Mono, monospace" font-size="10">+${m}m</text>`;
         }
 
+        const hitWidth = plotW / Math.max(2, series.length);
+        let hitBands = '';
+        series.forEach((p, idx) => {
+            const hx = getX(p.month);
+            hitBands += `<g class="cursor-pointer" data-stress-month-idx="${idx}">
+                <line x1="${hx.toFixed(1)}" y1="${padT}" x2="${hx.toFixed(1)}" y2="${padT + plotH}" stroke="#38bdf8" stroke-width="1" stroke-opacity="0" data-stress-vline="${idx}"/>
+                <rect x="${(hx - hitWidth * 0.5).toFixed(1)}" y="${padT}" width="${hitWidth.toFixed(1)}" height="${plotH}" fill="transparent"/>
+            </g>`;
+        });
+
         return `
             <svg viewBox="0 0 ${svgW} ${svgH}" class="w-full h-auto select-none" role="img" aria-label="Curva de recomposição patrimonial pós-choque">
                 ${gridSvg}
@@ -2557,6 +2606,7 @@
                 ${hasMix ? `<polyline points="${ptsMix}" fill="none" stroke="#22d3ee" stroke-width="2.2" stroke-dasharray="6 3"/>` : ''}
                 <polyline points="${ptsBoost}" fill="none" stroke="#10b981" stroke-width="2.5"/>
                 ${recPinSvg}
+                ${hitBands}
                 ${xTicks}
             </svg>
         `;
@@ -2788,6 +2838,12 @@
                                 ⚡ Aporte anticíclico (+20%) antecipa a recuperação plena em <strong>${st.monthsSavedByBoost} mês(es)</strong>.
                             </div>
                         ` : ''}
+                        ${st.resilienceScore !== undefined ? `
+                            <div class="bg-[#090d16] border border-slate-800 rounded-lg p-2.5 flex items-center justify-between text-[11px] font-mono">
+                                <span class="text-slate-400">Score de Resiliência: <strong class="${st.resilienceScore >= 70 ? 'text-emerald-300' : (st.resilienceScore >= 45 ? 'text-amber-300' : 'text-rose-300')}">${st.resilienceScore}/100</strong></span>
+                                <span class="text-cyan-300">Runway: <strong>${st.runwayMonths >= 600 ? 'Perpétuo' : `${st.runwayMonths}m`}</strong></span>
+                            </div>
+                        ` : ''}
                     </div>
 
                     <div class="lg:col-span-8 bg-[#0f172a] border border-slate-800 rounded-xl p-4 space-y-2">
@@ -2800,9 +2856,34 @@
                                 <span class="text-emerald-400">━━ Choque +20% Anticíclico</span>
                             </div>
                         </div>
-                        <div class="w-full overflow-x-auto">${renderStressRecoverySVG(st)}</div>
+                        <div id="ind-stress-chart-wrap" class="w-full overflow-x-auto">${renderStressRecoverySVG(st)}</div>
+                        <div id="ind-stress-chart-tooltip" class="text-[11px] font-mono text-slate-300 bg-[#090d16] border border-slate-800 rounded-lg px-3 py-1.5 flex flex-wrap items-center justify-between gap-2">
+                            <span>Passe o cursor ou toque na curva para inspecionar mês a mês.</span>
+                        </div>
                     </div>
                 </div>
+
+                <!-- Decomposição por Macroclasse no Choque -->
+                ${Array.isArray(st.classBreakdown) && st.classBreakdown.length > 0 ? `
+                    <div class="bg-[#0f172a] border border-slate-800 rounded-xl p-4 space-y-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h4 class="text-xs font-mono font-bold uppercase tracking-wider text-slate-200">Decomposição de Drawdown por Macroclasse da Carteira</h4>
+                            <span class="text-[11px] font-mono text-cyan-300">Peso real no portfólio atual</span>
+                        </div>
+                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+                            ${st.classBreakdown.map((cb) => `
+                                <div class="bg-[#090d16] border border-slate-800 rounded-lg p-3 space-y-1 text-xs font-mono">
+                                    <div class="flex items-center justify-between">
+                                        <strong class="text-slate-200">${C.esc(cb.name)}</strong>
+                                        <span class="text-[10px] text-slate-400">${C.formatNum(cb.weightPct, 1)}%</span>
+                                    </div>
+                                    <div class="text-sm font-bold ${cb.dropPct <= 8 ? 'text-emerald-300' : 'text-rose-300'}">−${C.formatNum(cb.dropPct, 1)}% choque</div>
+                                    <div class="text-[10px] text-slate-400">Retido: ${C.formatBRL(cb.stressedVal)}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                ` : ''}
 
                 <!-- Matriz Comparativa Simultânea de Todos os Cenários de Estresse -->
                 ${Array.isArray(st.scenariosMatrix) && st.scenariosMatrix.length > 0 ? `
@@ -2972,6 +3053,30 @@
                 inputs.stressBoostContribution = e.target.checked;
                 saveInputs();
                 renderSubTabEstresse(document.getElementById('ind-subtab-container'));
+            });
+        }
+
+        const stressWrap = document.getElementById('ind-stress-chart-wrap');
+        const stressTip = document.getElementById('ind-stress-chart-tooltip');
+        if (stressWrap && stressTip) {
+            const st = computeStressTest();
+            const series = Array.isArray(st.recoverySeries) ? st.recoverySeries : [];
+            const showTip = (idx) => {
+                const pt = series[idx];
+                if (!pt) return;
+                stressTip.innerHTML = `
+                    <span><strong class="text-cyan-300">Mês +${pt.month}</strong> • Sem Choque: <strong class="text-slate-200">${C.formatBRL(pt.normal)}</strong></span>
+                    <span>Choque Base: <strong class="text-rose-300">${C.formatBRL(pt.crash)}</strong> • Mix RF: <strong class="text-cyan-300">${C.formatBRL(pt.mix !== undefined ? pt.mix : pt.crash)}</strong> • +20%: <strong class="text-emerald-300">${C.formatBRL(pt.boost)}</strong></span>
+                `;
+                stressWrap.querySelectorAll('[data-stress-vline]').forEach((ln) => {
+                    ln.setAttribute('stroke-opacity', ln.getAttribute('data-stress-vline') === String(idx) ? '0.65' : '0');
+                });
+            };
+            if (series.length > 0) showTip(series.length - 1);
+            stressWrap.querySelectorAll('[data-stress-month-idx]').forEach((g) => {
+                const idx = parseInt(g.getAttribute('data-stress-month-idx'), 10);
+                g.addEventListener('mouseenter', () => showTip(idx));
+                g.addEventListener('click', () => showTip(idx));
             });
         }
     }
@@ -4386,6 +4491,30 @@
                 saveInputs();
                 refreshAlocadorResults();
                 C.toast(inputs.simulateCrisisPrices ? 'Simulação de cotas em crise (−30%) ativada!' : 'Preços normais restaurados no Alocador.', 'info', 1800);
+            });
+        }
+
+        document.querySelectorAll('[data-toggle-pause-ticker]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const tk = String(btn.getAttribute('data-toggle-pause-ticker') || '').trim().toUpperCase();
+                if (!tk) return;
+                if (!Array.isArray(inputs.excludedTickers)) inputs.excludedTickers = [];
+                if (!inputs.excludedTickers.includes(tk)) {
+                    inputs.excludedTickers.push(tk);
+                }
+                saveInputs();
+                refreshAlocadorResults();
+                C.toast(`Ativo ${tk} pausado nesta simulação de compra.`, 'info', 1800);
+            });
+        });
+
+        const btnReactivateAll = document.getElementById('btn-reactivate-all-tickers');
+        if (btnReactivateAll) {
+            btnReactivateAll.addEventListener('click', () => {
+                inputs.excludedTickers = [];
+                saveInputs();
+                refreshAlocadorResults();
+                C.toast('Todos os ativos da carteira foram reativados!', 'success', 1800);
             });
         }
 

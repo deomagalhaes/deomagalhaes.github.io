@@ -514,7 +514,8 @@
                 },
                 rows: [],
                 customDraftText: ''
-            }
+            },
+            rciHistory: []
         };
     }
 
@@ -779,7 +780,8 @@
             report: Object.assign({}, base.report, p.report || {}, {
                 columns: Object.assign({}, base.report.columns, (p.report && p.report.columns) || {}),
                 rows: Array.isArray(p.report && p.report.rows) ? p.report.rows : []
-            })
+            }),
+            rciHistory: Array.isArray(p.rciHistory) ? p.rciHistory : []
         };
     }
 
@@ -1510,25 +1512,37 @@
             return inst.includes(name.toUpperCase());
         });
 
+        const skillBadgeFromZ = (zVal, defCls) => {
+            if (zVal === null || zVal === undefined || !Number.isFinite(Number(zVal))) return defCls;
+            const z = Number(zVal);
+            if (z <= -1.5) return 'bg-rose-500/15 text-rose-300 border-rose-500/40';
+            if (z < -0.67) return 'bg-amber-500/15 text-amber-300 border-amber-500/40';
+            if (z >= 0.67) return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40';
+            return defCls;
+        };
+
         // WASI QIT
         const wRows = getRowsFor('WASI');
         const qitRow = wRows.find(r => r.measure && r.measure.includes('QIT'));
-        if (qitRow && (qitRow.z !== undefined || qitRow.derived !== undefined)) {
+        if (qitRow && (qitRow.z !== undefined || qitRow.qi !== undefined)) {
+            const qiVal = qitRow.qi !== null && qitRow.qi !== undefined ? Math.round(qitRow.qi) : (qitRow.raw || '—');
+            const zTxt = qitRow.z !== null && qitRow.z !== undefined ? (qitRow.z >= 0 ? '+' : '') + C.formatNum(qitRow.z, 2) : '—';
             chips.push({
                 subtab: 'wasi',
-                label: `WASI: ${qitRow.measure} = ${qitRow.derived || qitRow.raw} (Z: ${qitRow.z !== null ? (qitRow.z >= 0 ? '+' : '') + C.formatNum(qitRow.z, 2) : '—'})`,
-                badge: qitRow.classBadge || 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30'
+                label: `WASI: ${qitRow.measure.split('—')[0].trim()} = ${qiVal} (Z: ${zTxt} • ${qitRow.classification || 'Médio'})`,
+                badge: skillBadgeFromZ(qitRow.z, 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30')
             });
         }
 
         // FDT Inibição
         const fdtRows = getRowsFor('FDT');
         const fdtInib = fdtRows.find(r => r.measure && r.measure.includes('Inibição'));
-        if (fdtInib && (fdtInib.z !== undefined || fdtInib.derived !== undefined)) {
+        if (fdtInib && (fdtInib.z !== undefined || fdtInib.raw !== undefined)) {
+            const zTxt = fdtInib.z !== null && fdtInib.z !== undefined ? (fdtInib.z >= 0 ? '+' : '') + C.formatNum(fdtInib.z, 2) : '—';
             chips.push({
                 subtab: 'fdt',
-                label: `FDT Inibição: Z ${fdtInib.z !== null ? (fdtInib.z >= 0 ? '+' : '') + C.formatNum(fdtInib.z, 2) : '—'} (${fdtInib.classLabel || 'Médio'})`,
-                badge: fdtInib.classBadge || 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                label: `FDT Inibição: Z ${zTxt} (${fdtInib.classification || 'Médio'})`,
+                badge: skillBadgeFromZ(fdtInib.z, 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30')
             });
         }
 
@@ -1536,10 +1550,15 @@
         const srsRows = getRowsFor('SRS-2');
         const srsTot = srsRows.find(r => r.measure && (r.measure.includes('Total') || r.measure.includes('Escore Total')));
         if (srsTot) {
+            const tNum = srsTot.t !== null && srsTot.t !== undefined ? Number(srsTot.t) : null;
+            const tTxt = tNum !== null && Number.isFinite(tNum) ? fmtPlain(tNum, 0) : (srsTot.raw || '—');
+            const srsBadge = tNum !== null && tNum >= 66
+                ? 'bg-rose-500/15 text-rose-300 border-rose-500/40'
+                : (tNum !== null && tNum >= 60 ? 'bg-amber-500/15 text-amber-300 border-amber-500/40' : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30');
             chips.push({
                 subtab: 'srs2',
-                label: `SRS-2 Total: T = ${srsTot.derived || srsTot.raw} (${srsTot.classLabel || 'Classificação'})`,
-                badge: srsTot.classBadge || 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                label: `SRS-2 Total: T = ${tTxt} (${srsTot.classification || 'Normal'})`,
+                badge: srsBadge
             });
         }
 
@@ -1547,10 +1566,11 @@
         const bpaRows = getRowsFor('BPA-2');
         const bpaAg = bpaRows.find(r => r.measure && r.measure.includes('Atenção Geral'));
         if (bpaAg) {
+            const zTxt = bpaAg.z !== null && bpaAg.z !== undefined ? (bpaAg.z >= 0 ? '+' : '') + C.formatNum(bpaAg.z, 2) : '—';
             chips.push({
                 subtab: 'bpa_ravlt',
-                label: `BPA-2 Atenção Geral: Z ${bpaAg.z !== null ? (bpaAg.z >= 0 ? '+' : '') + C.formatNum(bpaAg.z, 2) : '—'} (${bpaAg.classLabel || 'Médio'})`,
-                badge: bpaAg.classBadge || 'bg-sky-500/15 text-sky-300 border-sky-500/30'
+                label: `BPA-2 Atenção Geral: Z ${zTxt} (${bpaAg.classification || 'Médio'})`,
+                badge: skillBadgeFromZ(bpaAg.z, 'bg-sky-500/15 text-sky-300 border-sky-500/30')
             });
         }
 
@@ -1558,10 +1578,11 @@
         const ravltRows = getRowsFor('RAVLT');
         const ravltA7 = ravltRows.find(r => r.measure && (r.measure.includes('A7') || r.measure.includes('Evocação Tardia')));
         if (ravltA7) {
+            const zTxt = ravltA7.z !== null && ravltA7.z !== undefined ? (ravltA7.z >= 0 ? '+' : '') + C.formatNum(ravltA7.z, 2) : '—';
             chips.push({
                 subtab: 'bpa_ravlt',
-                label: `RAVLT Memória Tardia: Z ${ravltA7.z !== null ? (ravltA7.z >= 0 ? '+' : '') + C.formatNum(ravltA7.z, 2) : '—'} (${ravltA7.classLabel || 'Médio'})`,
-                badge: ravltA7.classBadge || 'bg-purple-500/15 text-purple-300 border-purple-500/30'
+                label: `RAVLT Memória Tardia: Z ${zTxt} (${ravltA7.classification || 'Médio'})`,
+                badge: skillBadgeFromZ(ravltA7.z, 'bg-purple-500/15 text-purple-300 border-purple-500/30')
             });
         }
 
@@ -4587,8 +4608,9 @@ Criança de 9 anos, 4º ano fundamental, destro. Mãe e professora relatam muita
                     <div class="bg-[#090d16] border border-slate-800 rounded-xl p-3.5 space-y-2.5 text-xs">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <span class="font-mono font-bold text-emerald-300 uppercase tracking-wider text-[11px]">Índice de Mudança Confiável (RCI • Pré vs Pós-Intervenção)</span>
-                            <div class="flex items-center gap-2">
+                            <div class="flex items-center gap-1.5 flex-wrap">
                                 <span class="text-[10px] font-mono text-slate-400">RCI = (Pós − Pré) ÷ √(2 × EPM²) • |RCI| &ge; 1,96</span>
+                                <button type="button" id="btn-univ-save-rci" class="px-2 py-0.5 rounded bg-cyan-950/70 hover:bg-cyan-900/70 border border-cyan-500/35 text-cyan-200 text-[10px] font-mono" title="Salvar comparação RCI no histórico deste protocolo">Salvar RCI</button>
                                 <button type="button" id="btn-univ-copy-rci" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 text-[10px] font-mono">Copiar RCI</button>
                                 <button type="button" id="btn-univ-insert-rci-draft" class="px-2 py-0.5 rounded bg-emerald-950/70 hover:bg-emerald-900/70 border border-emerald-500/35 text-emerald-300 text-[10px] font-mono" title="Anexar nota longitudinal RCI ao rascunho do laudo">Anexar ao Laudo</button>
                             </div>
@@ -4611,6 +4633,7 @@ Criança de 9 anos, 4º ano fundamental, destro. Mãe e professora relatam muita
                             </div>
                         </div>
                         <div id="univ-rci-output" class="text-[11px] font-mono text-slate-400"></div>
+                        <div id="univ-rci-history-list" class="space-y-1.5 pt-2 border-t border-slate-800/80"></div>
                     </div>
 
                     <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
@@ -4886,8 +4909,82 @@ Criança de 9 anos, 4º ano fundamental, destro. Mãe e professora relatam muita
             });
         }
 
+        const renderRciHistory = () => {
+            const rciHistHost = document.getElementById('univ-rci-history-list');
+            if (!rciHistHost) return;
+            const prot = getActiveProtocol();
+            const list = Array.isArray(prot.rciHistory) ? prot.rciHistory : [];
+            if (list.length === 0) {
+                rciHistHost.innerHTML = `<div class="text-[10px] font-mono text-slate-500">Nenhuma comparação longitudinal RCI salva neste protocolo (${C.esc(prot.code)}).</div>`;
+                return;
+            }
+            rciHistHost.innerHTML = list.map((item, idx) => `
+                <div class="flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#0f172a] border border-slate-800 text-[11px] font-mono">
+                    <div class="min-w-0">
+                        <strong class="text-cyan-300">${C.esc(item.instrument)}</strong> <span class="text-slate-400">(${C.esc(item.subtest)})</span>:
+                        <span class="text-slate-200">${item.pre} → ${item.post}</span>
+                        <span class="${item.significant ? (item.improved ? 'text-emerald-300 font-bold' : 'text-rose-300 font-bold') : 'text-amber-300'}">• RCI = ${item.rciStr}</span>
+                        <span class="text-slate-400">(${C.esc(item.label)})</span>
+                    </div>
+                    <button type="button" data-del-rci="${idx}" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-rose-950/60 text-slate-400 hover:text-rose-300" title="Remover registro RCI">×</button>
+                </div>
+            `).join('');
+            rciHistHost.querySelectorAll('[data-del-rci]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const i = parseInt(btn.getAttribute('data-del-rci'), 10);
+                    if (Array.isArray(prot.rciHistory) && prot.rciHistory[i]) {
+                        prot.rciHistory.splice(i, 1);
+                        saveState();
+                        renderRciHistory();
+                    }
+                });
+            });
+        };
+
+        const btnSaveRci = document.getElementById('btn-univ-save-rci');
+        if (btnSaveRci) {
+            btnSaveRci.addEventListener('click', () => {
+                const pre = parseNumInput(universalState.rciPre);
+                const post = parseNumInput(universalState.rciPost);
+                const rciSd = parseNumInput(universalState.rciSd) || 10;
+                const rxx = Math.min(0.999, Math.max(0.10, Number(parseNumInput(universalState.rxx)) || 0.88));
+                if (pre === null || post === null || rciSd <= 0) {
+                    C.toast('Informe Pré (T₁), Pós (T₂) e DP válidos antes de salvar o RCI.', 'warning');
+                    return;
+                }
+                const sem = rciSd * Math.sqrt(1 - rxx);
+                const sdiff = Math.sqrt(2 * sem * sem);
+                const rci = sdiff > 0 ? (post - pre) / sdiff : 0;
+                const sig = Math.abs(rci) >= 1.96;
+                const isSymp = universalState.polarity !== 'SKILL';
+                const improved = sig ? (isSymp ? rci < 0 : rci > 0) : false;
+                const label = sig
+                    ? (improved ? 'Mudança Confiável (+)' : 'Declínio Confiável (−)')
+                    : 'Sem mudança confiável (p ≥ 0,05)';
+                const prot = getActiveProtocol();
+                if (!Array.isArray(prot.rciHistory)) prot.rciHistory = [];
+                prot.rciHistory.unshift({
+                    id: 'rci_' + Date.now(),
+                    date: C.todayISO(),
+                    instrument: (universalState.instrument || 'Instrumento').trim(),
+                    subtest: (universalState.subtest || 'Escore').trim(),
+                    pre,
+                    post,
+                    rci: Number(rci.toFixed(2)),
+                    rciStr: fmtSigned(rci, 2),
+                    significant: sig,
+                    improved,
+                    label
+                });
+                saveState();
+                renderRciHistory();
+                C.toast(`Comparação RCI salva no protocolo ${prot.code}!`, 'success');
+            });
+        }
+
         refreshUniversalOutputs();
         renderNormLibraryList();
+        renderRciHistory();
     }
 
     function buildGaussianBellCurveSVG(zScore) {

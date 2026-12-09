@@ -90,6 +90,9 @@
                     </div>
                 </div>
 
+                <!-- Banner Dinâmico de Moratória 24h Ativa -->
+                <div id="df-active-moratorium-banner" class="hidden bg-amber-950/35 border border-amber-500/40 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-mono"></div>
+
                 <form id="desfusao-form" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
                     <!-- Coluna Esquerda: Clivagem Fenomenológica + Trade-offs -->
                     <div class="lg:col-span-7 space-y-4">
@@ -530,15 +533,46 @@
         const totalCount = desfusaoHistory.length;
         cntEl.textContent = `${totalCount} registro${totalCount === 1 ? '' : 's'}`;
 
+        const nowBannerMs = Date.now();
+        const activeMoratoriums = desfusaoHistory.filter((item) =>
+            Number.isFinite(Number(item.moratoriumUntilMs)) && Number(item.moratoriumUntilMs) > nowBannerMs
+        );
+        const morBanner = document.getElementById('df-active-moratorium-banner');
+        if (morBanner) {
+            if (activeMoratoriums.length === 0) {
+                morBanner.classList.add('hidden');
+                morBanner.innerHTML = '';
+            } else {
+                const topM = activeMoratoriums[0];
+                const remH = Math.max(1, Math.ceil((Number(topM.moratoriumUntilMs) - nowBannerMs) / 3600000));
+                morBanner.classList.remove('hidden');
+                morBanner.innerHTML = `
+                    <div class="space-y-0.5">
+                        <div class="text-amber-300 font-bold">⏳ MORATÓRIA ESTRATÉGICA 24h ATIVA (${activeMoratoriums.length} registro${activeMoratoriums.length > 1 ? 's' : ''} • ~${remH}h restantes)</div>
+                        <div class="text-slate-300 font-sans">Veto ativo: <strong class="text-rose-300">${C.esc(topM.dontAction || 'Aguardar regulação antes de responder')}</strong></div>
+                    </div>
+                    <button type="button" id="btn-df-filter-moratoria" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 shrink-0 transition">Filtrar Moratórias</button>
+                `;
+                const btnFm = document.getElementById('btn-df-filter-moratoria');
+                if (btnFm) {
+                    btnFm.addEventListener('click', () => {
+                        const sel = document.getElementById('df-history-filter');
+                        if (sel) sel.value = 'MORATORIA';
+                        renderDesfusaoHistory(document.getElementById('df-history-search')?.value || '', 'MORATORIA');
+                    });
+                }
+            }
+        }
+
         if (metricsEl) {
             if (totalCount === 0) {
                 metricsEl.innerHTML = '';
             } else {
                 const sumAuto = desfusaoHistory.reduce((acc, i) => acc + (Number(i.autonomicLevel) || 5), 0);
                 const avgAuto = (sumAuto / totalCount).toFixed(1);
-                const regSamples = desfusaoHistory.filter(i => Number.isFinite(Number(i.postAutonomicLevel)));
+                const regSamples = desfusaoHistory.filter(i => i.postAutonomicLevel !== undefined && i.postAutonomicLevel !== null && i.postAutonomicLevel !== '' && Number.isFinite(Number(i.postAutonomicLevel)));
                 const avgDeltaReg = regSamples.length > 0
-                    ? (regSamples.reduce((acc, i) => acc + ((Number(i.postAutonomicLevel) || 0) - (Number(i.autonomicLevel) || 0)), 0) / regSamples.length)
+                    ? (regSamples.reduce((acc, i) => acc + (Number(i.postAutonomicLevel) - (Number(i.autonomicLevel) || 5)), 0) / regSamples.length)
                     : 0;
                 const passedFull = desfusaoHistory.filter(i => (i.checksPassed || 0) >= 3).length;
                 const shieldRate = Math.round((passedFull / totalCount) * 100);
@@ -1216,6 +1250,13 @@
                 C.store.remove(DRAFT_KEY);
                 const form = document.getElementById('desfusao-form');
                 if (form) form.reset();
+                const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+                setVal('df-autonomic-slider', 5);
+                setVal('df-autonomic-post-slider', 5);
+                setVal('df-loss-slider', 8);
+                setVal('df-esc-slider', 8);
+                setVal('df-effort-slider', 4);
+                setVal('df-gain-slider', 9);
                 document.querySelectorAll('#df-distortions-chips input').forEach(c => c.checked = false);
                 updateDesfusaoLiveMetrics();
                 const badge = document.getElementById('df-draft-status-badge');
@@ -1305,7 +1346,9 @@
                 setChk('df-chk-shield', true);
                 setChk('df-chk-warmth', true);
                 setChk('df-chk-documentation', true);
-                C.store.remove('dm_vault_desfusao_draft');
+                C.store.remove(DRAFT_KEY);
+                const badge = document.getElementById('df-draft-status-badge');
+                if (badge) badge.textContent = 'Rascunho limpo';
                 updateDesfusaoLiveMetrics();
                 C.toast('Formulário limpo para um novo protocolo.', 'info', 2000);
             });

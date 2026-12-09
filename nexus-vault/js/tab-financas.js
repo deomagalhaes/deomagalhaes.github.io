@@ -580,6 +580,60 @@
             ? Math.max(0, monthsToRecoverDynamic - monthsToRecoverWithBoost)
             : null;
 
+        // Cascata sob choque ponderada pelo escudo real da carteira (Mix RF/FII/Ações/Global)
+        const buildCascadeWithPassive = (baseCas, passiveVal) => {
+            if (!baseCas || !Array.isArray(baseCas.tiers)) return baseCas;
+            let acc = 0;
+            const tiers = baseCas.tiers.map((t) => {
+                const startAcc = acc;
+                acc += t.cost;
+                const endAcc = acc;
+                let cov = 0;
+                if (t.cost <= 0) {
+                    cov = passiveVal >= startAcc ? 100 : 0;
+                } else if (passiveVal >= endAcc) {
+                    cov = 100;
+                } else if (passiveVal > startAcc) {
+                    cov = ((passiveVal - startAcc) / t.cost) * 100;
+                }
+                return Object.assign({}, t, {
+                    coveragePct: Math.min(100, Math.max(0, cov)),
+                    isFullyCovered: cov >= 100
+                });
+            });
+            return Object.assign({}, baseCas, {
+                passive: passiveVal,
+                tiers,
+                globalCoverage: baseCas.totalCost > 0 ? (passiveVal / baseCas.totalCost) * 100 : 0
+            });
+        };
+        const portfolioStressedCascade = buildCascadeWithPassive(stressedCascade, portfolioStressedMonthlyPassive);
+
+        // Decomposição por Macroclasse no Choque + Índice de Resiliência (0-100) + Runway
+        const classBreakdown = [
+            { key: 'FII', name: 'FIIs', baseVal: allocFII, dropPct: classDrops.FII * 100 },
+            { key: 'RF', name: 'Renda Fixa IPCA+', baseVal: allocRF, dropPct: classDrops.RF * 100 },
+            { key: 'Acoes', name: 'Ações Brasil', baseVal: allocAcoes, dropPct: classDrops.Acoes * 100 },
+            { key: 'Global', name: 'Global / Dólar', baseVal: allocGlobal, dropPct: classDrops.Global * 100 }
+        ].map((c) => {
+            const stressedVal = Math.max(0, c.baseVal * (1 - c.dropPct / 100));
+            return Object.assign({}, c, {
+                stressedVal,
+                lossVal: c.baseVal - stressedVal,
+                weightPct: totalAllocBase > 0 ? (c.baseVal / totalAllocBase) * 100 : 25
+            });
+        });
+
+        const essentialPlusClinic = Math.max(1, (numOr(raw.expenseEssential, 2500)) + stressedClinicCosts);
+        const monthlyNetBurn = Math.max(0, essentialPlusClinic - portfolioStressedMonthlyPassive);
+        const runwayMonths = portfolioStressedPatrimony > 0
+            ? (monthlyNetBurn > 0 ? Math.min(600, Math.round(portfolioStressedPatrimony / monthlyNetBurn)) : 600)
+            : 0;
+        const retainedRatio = basePatrimony > 0 ? (portfolioStressedPatrimony / basePatrimony) : 1;
+        const covScore = Math.min(35, (portfolioClinicCoveragePct / 100) * 35);
+        const recPenalty = portfolioMonthsToRecoverDynamic === null ? 25 : Math.min(25, (portfolioMonthsToRecoverDynamic / 48) * 25);
+        const resilienceScore = Math.max(0, Math.min(100, Math.round(retainedRatio * 40 + covScore + (25 - recPenalty))));
+
         let scenariosMatrix = [];
         if (!raw._skipMatrix) {
             const presets = [
@@ -609,7 +663,8 @@
                     monthsToRecoverDynamic: subRes.monthsToRecoverDynamic,
                     portfolioMonthsToRecoverDynamic: subRes.portfolioMonthsToRecoverDynamic,
                     monthsToRecoverWithBoost: subRes.monthsToRecoverWithBoost,
-                    monthsSavedByBoost: subRes.monthsSavedByBoost
+                    monthsSavedByBoost: subRes.monthsSavedByBoost,
+                    resilienceScore: subRes.resilienceScore
                 };
             });
         }
@@ -650,6 +705,10 @@
             boost,
             recoverySeries,
             stressedCascade,
+            portfolioStressedCascade,
+            classBreakdown,
+            runwayMonths,
+            resilienceScore,
             fullyCoveredTiersStressed,
             totalTiersCount,
             scenariosMatrix
@@ -769,6 +828,8 @@
             ? Number(options.crisisDiscountPct)
             : (!customTickers && baseInputs.simulateCrisisPrices ? 30 : 0);
         const crisisDiscountPct = Math.max(0, Math.min(60, Number.isFinite(rawDiscountPct) ? rawDiscountPct : 0));
+        const rawExcluded = options.excludedTickers || (!customTickers ? baseInputs.excludedTickers : null);
+        const excludedSet = new Set(Array.isArray(rawExcluded) ? rawExcluded.map(x => String(x || '').trim().toUpperCase()) : []);
 
         classesArr.forEach((cls) => {
             const classAporte = cls.recommendedAporte || 0;
@@ -783,6 +844,13 @@
             }
 
             if (tickers.length === 0) return;
+
+            if (excludedSet.size > 0) {
+                const activeTickers = tickers.filter(t => !excludedSet.has(String(t.ticker || '').trim().toUpperCase()));
+                if (activeTickers.length > 0) {
+                    tickers = activeTickers;
+                }
+            }
 
             const targetTickers = tickers.slice(0, sliceLimit);
             const perTickerBudget = targetTickers.length > 0 ? (classAporte / targetTickers.length) : 0;
@@ -2510,6 +2578,88 @@
             formula: 'Patrimônio_0 = 0 ⇒ Aporte_i = Aporte_Total × Meta_i%',
             passed: Boolean(testFirst80Pass),
             detail: `Primeiro aporte de R$ 10.000 distribuído exatamente em 40% / 30% / 20% / 10% sem viés de saldo prévio.`
+        });
+
+        // 81. Teste de Índice de Resiliência & Runway de Emergência sob Estresse
+        const resAudit81 = computeStressTest({
+            stressScenario: 'crash30',
+            currentPatrimony: 300000,
+            monthlyCosts: 2500,
+            expenseEssential: 2500,
+            monthlyContribution: 4000,
+            realAnnualReturn: 7.5,
+            currentAllocFII: 80000,
+            currentAllocRF: 120000,
+            currentAllocAcoes: 60000,
+            currentAllocGlobal: 40000
+        });
+        const testResilience81 = Number.isFinite(resAudit81.resilienceScore) &&
+            resAudit81.resilienceScore >= 0 && resAudit81.resilienceScore <= 100 &&
+            Number.isFinite(resAudit81.runwayMonths) && resAudit81.runwayMonths > 0 &&
+            Array.isArray(resAudit81.classBreakdown) && resAudit81.classBreakdown.length === 4;
+        tests.push({
+            name: 'Boundedness do Índice de Resiliência (0–100) & Runway sob Choque −30%',
+            formula: '0 ≤ ResilienceScore ≤ 100 ∧ Runway > 0 ∧ Σ(Macroclasses) = 4',
+            passed: Boolean(testResilience81),
+            detail: `Score de Resiliência: ${resAudit81.resilienceScore}/100 | Runway autônomo: ${resAudit81.runwayMonths} meses sem clínica.`
+        });
+
+        // 82. Teste de Sincronia Estrita da Cascata Ponderada (portfolioStressedCascade)
+        const testSyncMix82 = resAudit81.portfolioStressedCascade &&
+            Math.abs(resAudit81.portfolioStressedCascade.passive - resAudit81.portfolioStressedMonthlyPassive) < 1e-4 &&
+            resAudit81.portfolioStressedCascade.globalCoverage >= resAudit81.stressedCascade.globalCoverage;
+        tests.push({
+            name: 'Sincronia da Cascata Ponderada com Escudo Real de Renda Fixa',
+            formula: 'portfolioStressedCascade.passive ≡ portfolioStressedMonthlyPassive ≥ stressedMonthlyPassive',
+            passed: Boolean(testSyncMix82),
+            detail: `Cobertura global da cascata sobe de ${resAudit81.stressedCascade.globalCoverage.toFixed(1)}% (uniforme) para ${resAudit81.portfolioStressedCascade.globalCoverage.toFixed(1)}% (mix real).`
+        });
+
+        // 83. Teste de Filtro de Ativos Pausados (excludedTickers) no Alocador por Ticker
+        const exclRes = computeAporteByTickers(
+            [{ key: 'FII', name: 'FIIs', recommendedAporte: 1042 }],
+            {
+                FII: [
+                    { ticker: 'HGLG11', name: 'CSHG Log', price: 165, yield: 8.6, type: 'Tijolo' },
+                    { ticker: 'KNCR11', name: 'Kinea Rend', price: 104.20, yield: 12.1, type: 'Papel' }
+                ]
+            },
+            2,
+            { excludedTickers: ['HGLG11'] }
+        );
+        const fiiExcl = exclRes.byClass[0];
+        const testExcl83 = fiiExcl && fiiExcl.tickers.length === 1 &&
+            fiiExcl.tickers[0].ticker === 'KNCR11' &&
+            fiiExcl.tickers[0].shares === 10 &&
+            Math.abs(fiiExcl.residual) < 1e-4;
+        tests.push({
+            name: 'Pausa Seletiva de Ticker (excludedTickers) sem Perda Orçamentária',
+            formula: 'HGLG11 ∉ Ativos ⇒ 100% Orçamento direcionado p/ KNCR11 (10 cotas)',
+            passed: Boolean(testExcl83),
+            detail: `Com HGLG11 pausado, R$ 1.042,00 alocam exatamente 10 cotas de KNCR11 (R$ 0,00 residual).`
+        });
+
+        // 84. Teste de Monotonicidade de Choque de Proventos (0% vs 30%)
+        const divZero = computeStressTest({ stressScenario: 'custom', stressCustomDrop: 30, stressCustomDivShock: 0, currentPatrimony: 200000, realAnnualReturn: 7.5 });
+        const divThirty = computeStressTest({ stressScenario: 'custom', stressCustomDrop: 30, stressCustomDivShock: 30, currentPatrimony: 200000, realAnnualReturn: 7.5 });
+        const testDivMonotonic84 = divZero.stressedMonthlyPassive > divThirty.stressedMonthlyPassive;
+        tests.push({
+            name: 'Monotonicidade Estrita do Choque de Proventos no Fluxo Passivo',
+            formula: 'Choque_Div(0%) > Choque_Div(30%) ⇒ Renda_Passiva(0%) > Renda_Passiva(30%)',
+            passed: Boolean(testDivMonotonic84),
+            detail: `Renda passiva sob 0% choque de proventos (R$ ${divZero.stressedMonthlyPassive.toFixed(2)}) > sob 30% choque (R$ ${divThirty.stressedMonthlyPassive.toFixed(2)}).`
+        });
+
+        // 85. Teste de Decomposição por Macroclasses (Soma dos Pesos = 100% e Perda Agregada Exata)
+        const sumWeights = resAudit81.classBreakdown.reduce((s, c) => s + c.weightPct, 0);
+        const sumLoss = resAudit81.classBreakdown.reduce((s, c) => s + c.lossVal, 0);
+        const expectedWeightedLoss = resAudit81.basePatrimony * (resAudit81.portfolioWeightedDropPct / 100);
+        const testDecomp85 = Math.abs(sumWeights - 100) < 1e-4 && Math.abs(sumLoss - expectedWeightedLoss) < 1e-2;
+        tests.push({
+            name: 'Conservação da Decomposição por Macroclasses no Teste de Estresse',
+            formula: 'Σ Peso_i = 100% ∧ Σ Perda_Classe_i ≡ Perda_Ponderada_Total',
+            passed: Boolean(testDecomp85),
+            detail: `Soma de pesos: ${sumWeights.toFixed(2)}% | Soma de perdas por classe: R$ ${sumLoss.toFixed(2)} (Exato).`
         });
 
         const allPassed = tests.every(t => t.passed);
