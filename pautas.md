@@ -20,6 +20,8 @@ Adicione novos temas, referências ou reflexões que você queira abordar:
 ---
 
 ## ✅ Pautas Publicadas
+- [x] **A Neurobiologia do Devaneio Excessivo e da Fantasia Compensatória: Quando o Cérebro Substitui a Vida Imperfeita por Cenários Imaginários** (Publicado em 09/12/2026)
+- [x] **A Neurobiologia da Rejeição ao Afeto e do Medo da Compaixão: Por Que Receber Cuidado e Elogios Desperta Desconforto no Cérebro** (Publicado em 09/12/2026)
 - [x] **A Neurobiologia do Cinismo Defensivo e da Esperança Bloqueada: Como o Cérebro Endurece Para Não Sofrer Outra Decepção** (Publicado em 08/12/2026)
 - [x] **A Neurobiologia do Congelamento Funcional e da Exaustão Mascarada: Por Que Você Continua Cumprindo Metas Enquanto Paralisa por Dentro** (Publicado em 22/11/2026)
 - [x] **A Neurobiologia da Ruminação Pós-Evento e da Autópsia Social: Por Que o Cérebro Reencena Conversas e Erros em Loop** (Publicado em 21/11/2026)

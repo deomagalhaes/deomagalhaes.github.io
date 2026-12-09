@@ -24,6 +24,8 @@ Acesse a aplicação visual interativa diretamente no navegador:
 
 | Data | Artigo / Tema Base | Arquivo | Status |
 |---|---|---|---|
+| **09/12/2026** | **A Neurobiologia do Devaneio Excessivo e da Fantasia Compensatória** | [social/2026-12-09-devaneio-excessivo-fantasia-compensatoria.md](2026-12-09-devaneio-excessivo-fantasia-compensatoria.md) | ✅ Pronto para postar |
+| **09/12/2026** | **A Neurobiologia da Rejeição ao Afeto e do Medo da Compaixão** | [social/2026-12-09-rejeicao-ao-afeto-medo-da-compaixao.md](2026-12-09-rejeicao-ao-afeto-medo-da-compaixao.md) | ✅ Pronto para postar |
 | **08/12/2026** | **A Neurobiologia do Cinismo Defensivo e da Esperança Bloqueada** | [social/2026-12-08-cinismo-defensivo-esperanca-bloqueada.md](2026-12-08-cinismo-defensivo-esperanca-bloqueada.md) | ✅ Pronto para postar |
 | **22/11/2026** | **A Neurobiologia do Congelamento Funcional e da Exaustão Mascarada** | [social/2026-11-22-congelamento-funcional-exaustao-mascarada.md](2026-11-22-congelamento-funcional-exaustao-mascarada.md) | ✅ Pronto para postar |
 | **21/11/2026** | **A Neurobiologia da Ruminação Pós-Evento e da Autópsia Social** | [social/2026-11-21-ruminacao-pos-evento-autopsia-social.md](2026-11-21-ruminacao-pos-evento-autopsia-social.md) | ✅ Pronto para postar |

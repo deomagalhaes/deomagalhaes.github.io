@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <!-- Google Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-9X4VW4FNZZ"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-9X4VW4FNZZ');
+    </script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Escala Multidimensional de Rejeição ao Afeto, Medo da Compaixão e Aversão à Ternura (EMRA-MC / T-65) – Deo Magalhães</title>
+    <meta name="description" content="Avalie seu índice de desconforto somático com a ternura (Porges/Gilbert), deflexão de elogios (Young/Neff), suspeita de dívida afetiva (Schore/Bowlby) e bloqueio ao encontro (T-65).">
+
+    <link rel="icon" href="/assets/favicon2.png" type="image/png">
+    <link rel="stylesheet" href="/assets/style.css">
+
+    <style>
+        .quiz-container {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 32px;
+            margin: 30px 0;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e2e8f0;
+        }
+
+        .test-intro-box {
+            background: #f8fafc;
+            border-left: 4px solid #005f73;
+            padding: 20px;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 30px;
+            font-size: 0.95em;
+            line-height: 1.65;
+            color: #334155;
+        }
+
+        .dimension-header-box {
+            margin: 30px 0 20px 0;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #005f73;
+        }
+
+        .dimension-header-box h3 {
+            color: #005f73;
+            margin: 0;
+            font-size: 1.15em;
+        }
+
+        .dimension-header-box p {
+            color: #64748b;
+            font-size: 0.85em;
+            margin: 4px 0 0 0;
+        }
+
+        .question-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 18px;
+            transition: all 0.2s ease;
+        }
+
+        .question-card:hover {
+            border-color: #0a9396;
+            box-shadow: 0 2px 8px rgba(10, 147, 150, 0.08);
+        }
+
+        .question-text {
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 14px;
+            font-size: 1.02em;
+            line-height: 1.5;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #f1f5f9;
+            padding: 10px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9em;
+            color: #475569;
+            transition: all 0.15s ease;
+            user-select: none;
+        }
+
+        .option-label:hover {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+
+        .option-label input[type="radio"]:checked + span {
+            font-weight: 700;
+            color: #005f73;
+        }
+
+        .btn-submit-test {
+            display: block;
+            width: 100%;
+            background: #005f73;
+            color: #ffffff;
+            font-size: 1.1em;
+            font-weight: 700;
+            padding: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 35px;
+            transition: background 0.2s ease;
+        }
+
+        .btn-submit-test:hover {
+            background: #0a9396;
+        }
+
+        .result-container {
+            display: none;
+            margin-top: 40px;
+            padding: 30px;
+            background: #f8fafc;
+            border-radius: 12px;
+            border: 1px solid #cbd5e1;
+        }
+
+        .result-score-banner {
+            text-align: center;
+            padding: 24px;
+            border-radius: 10px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 30px;
+        }
+
+        .result-score-num {
+            font-size: 2.8em;
+            font-weight: 800;
+            color: #005f73;
+            margin: 10px 0;
+        }
+
+        .result-level-title {
+            font-size: 1.35em;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .dimension-scores-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .dimension-card {
+            background: #ffffff;
+            padding: 18px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .dimension-card h4 {
+            margin: 0 0 10px 0;
+            font-size: 0.98em;
+            color: #1e293b;
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 10px;
+            background: #e2e8f0;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            border-radius: 5px;
+            transition: width 0.6s ease;
+        }
+
+        .score-legend-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.82em;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        .clinical-notes-card {
+            background: #ffffff;
+            padding: 24px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 24px;
+        }
+
+        .clinical-notes-card h4 {
+            color: #005f73;
+            margin-top: 0;
+            margin-bottom: 12px;
+        }
+
+        .action-cta-box {
+            background: linear-gradient(135deg, #005f73, #0a9396);
+            color: #ffffff;
+            padding: 28px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .action-cta-box h3 {
+            color: #ffffff;
+            margin-top: 0;
+            font-size: 1.3em;
+        }
+
+        .action-cta-box p {
+            color: rgba(255, 255, 255, 0.92);
+            margin-bottom: 20px;
+            font-size: 0.95em;
+        }
+
+        .btn-cta-white {
+            display: inline-block;
+            background: #ffffff;
+            color: #005f73;
+            font-weight: 700;
+            padding: 12px 26px;
+            border-radius: 6px;
+            text-decoration: none;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .btn-cta-white:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Bar -->
+    <div class="top-bar">
+        <div class="container top-bar-content">
+            <div class="top-bar-left">
+                <a href="https://wa.me/5535933003807" target="_blank" title="WhatsApp"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg></a>
+                <a href="mailto:contato@deomagalhaes.com.br" title="E-mail"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg></a>
+            </div>
+            <div class="top-bar-right">
+                <a href="https://instagram.com/deomagalhaesneuro" target="_blank" title="Instagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg></a>
+                <a href="https://maps.app.goo.gl/RzFpdi8WWzzNNHM96" target="_blank" title="Localização"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Header Canônico -->
+    <header id="main-header">
+        <div class="header-content container">
+            <a href="/index.html" class="logo-container">
+                <img src="/assets/logo-deo.png" alt="Logotipo Deo Magalhães">
+                <div class="logo-text">
+                    <span class="name">Deo Magalhães</span>
+                    <span class="subtitle">Neurociência e Comportamento</span>
+                </div>
+            </a>
+            <button class="mobile-menu-btn" aria-label="Abrir menu">☰</button>
+            <nav id="main-nav">
+                <a href="/index.html">Home</a>
+                <a href="/sobre.html">Sobre</a>
+                <a href="/servicos.html">Serviços</a>
+                <a href="/agendamento.html">Agendamento</a>
+                <a href="/artigos.html">Artigos</a>
+                <a href="/testes.html" class="active">Testes</a>
+                <a href="/jogos.html">Jogos</a>
+                <a href="/recursos.html">Recursos</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <div class="container article-container">
+            <header class="article-header">
+                <h1>Escala Multidimensional de Rejeição ao Afeto, Medo da Compaixão e Aversão à Ternura (EMRA-MC / T-65)</h1>
+                <p class="article-author-date">Por Deo Magalhães - Neuropsicólogo e Neurocientista (CRP 04/42784) - Instrumento Psicoeducativo</p>
+            </header>
+
+            <div class="quiz-container">
+                <div class="test-intro-box">
+                    <strong>Instruções:</strong> Esta escala avalia quatro dimensões do bloqueio ao receber cuidado e reconhecimento: <em>Desconforto Somático com a Ternura e Alarme Neuroceptivo (Porges / Gilbert)</em>, <em>Deflexão de Elogios e Esquema de Defectividade (Young / Neff)</em>, <em>Contabilidade de Dívida Afetiva e Recusa da Gratuidade (Schore / Bowlby)</em> e <em>Fechamento ao Encontro Eu-Tu e Bloqueio da Receptividade (Buber / Levinas / bell hooks)</em>. Seus dados são processados <strong>100% no seu navegador</strong> com sigilo absoluto. Leia cada afirmação e assinale o quanto ela reflete seu funcionamento nos <strong>últimos meses</strong>.
+                </div>
+
+                <form id="emraForm" onsubmit="calculateEmra(event)">
+                    <!-- Dimensão 1 -->
+                    <div class="dimension-header-box">
+                        <h3>Dimensão 1: Desconforto Somático com a Ternura e Alarme Neuroceptivo (Porges / Gilbert)</h3>
+                        <p>Ativação fisiológica de defesa, tensão corporal ou impulso de afastamento diante de gestos carinhosos e cuidado genuíno.</p>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-text">1. Quando alguém me olha com ternura, me oferece um abraço demorado ou fala comigo de forma muito acolhedora, meu corpo fica tenso em vez de relaxar.</div>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q1" value="1" required><span>Discordo Totalmente (1)</span></label>
+                            <label class="option-label"><input type="radio" name="q1" value="2"><span>Discordo Parcialmente (2)</span></label>
+                            <label class="option-label"><input type="radio" name="q1" value="3"><span>Concordo Parcialmente (3)</span></label>
+                            <label class="option-label"><input type="radio" name="q1" value="4"><span>Concordo Totalmente (4)</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-text">2. Se alguém demonstra compaixão pela minha dor ou me consola quando estou fragilizado(a), sinto um incômodo imediato e vontade de encerrar o momento rapidamente.</div>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q2" value="1" required><span>Discordo Totalmente (1)</span></label>
+                            <label class="option-label"><input type="radio" name="q2" value="2"><span>Discordo Parcialmente (2)</span></label>
+                            <label class="option-label"><input type="radio" name="q2" value="3"><span>Concordo Parcialmente (3)</span></label>
+                            <label class="option-label"><input type="radio" name="q2" value="4"><span>Concordo Totalmente (4)</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-text">3. Receber carinho sincero desperta em mim uma sensação estranha de vulnerabilidade perigosa, como se baixar a guarda fosse convidar uma futura ferida.</div>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q3" value="1" required><span>Discordo Totalmente (1)</span></label>
+                            <label class="option-label"><input type="radio" name="q3" value="2"><span>Discordo Parcialmente (2)</span></label>
+                            <label class="option-label"><input type="radio" name="q3" value="3"><span>Concordo Parcialmente (3)</span></label>
+                            <label class="option-label"><input type="radio" name="q3" value="4"><span>Concordo Totalmente (4)</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-text">4. Sinto mais facilidade e tranquilidade cuidando dos problemas dos outros do que permitindo que alguém cuide de mim por alguns minutos.</div>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q4" value="1" required><span>Discordo Totalmente (1)</span></label>
+                            <label class="option-label"><input type="radio" name="q4" value="2"><span>Discordo Parcialmente (2)</span></label>
+                            <label class="option-label"><input type="radio" name="q4" value="3"><span>Concordo Parcialmente (3)</span></label>
+                            <label class="option-label"><input type="radio" name="q4" value="4"><span>Concordo Totalmente (4)</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-text">5. Logo após um momento raro de intimidade afetiva ou acolhimento profundo, experimento uma "ressaca emocional" ou impulso de me retrair.</div>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q5" value="1" required><span>Discordo Totalmente (1)</span></label>
+                            <label class="option-label"><input type="radio" name="q5" value="2"><span>Discordo Parcialmente (2)</span></label>
+                            <label class="option-label"><input type="radio" name="q5" value="3"><span>Concordo Parcialmente (3)</span></label>
+                            <label class="option-label"><input type="radio" name="q5" value="4"><span>Concordo Totalmente (4)</span></label>
+                        </div>
+                    </div>
+
+                    <!-- Dimensão 2 -->
+                    <div class="dimension-header-box">
+                        <h3>Dimensão 2: Deflexão de Elogios e Esquema de Defectividade (Young / Neff)</h3>
+                        <p>Rejeição automática de reconhecimento, uso de humor autodepreciativo e crença de que o afeto alheio resulta de engano.</p>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-text">6. Quando recebo um elogio sincero sobre meu trabalho, caráter ou aparência, meu reflexo imediato é minimizar ("não foi nada demais", "foi sorte") ou apontar um defeito.</div>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q6" value="1" required><span>Discordo Totalmente (1)</span></label>
+                            <label class="option-label"><input type="radio" name="q6" value="2"><span>Discordo Parcialmente (2)</span></label>
+                            <label class="option-label"><input type="radio" name="q6" value="3"><span>Concordo Parcialmente (3)</span></label>
+                            <label class="option-label"><input type="radio" name="q6" value="4"><span>Concordo Totalmente (4)</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-text">7. Costumo fazer piadas autodepreciativas ou mudar de assunto sempre que alguém tenta expressar admiração ou gratidão profunda por mim.</div>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q7" value="1" required><span>Discordo Totalmente (1)</span></label>
+                            <label class="option-label"><input type="radio" name="q7" value="2"><span>Discordo Parcialmente (2)</span></label>
+                            <label class="option-label"><input type="radio" name="q7" value="3"><span>Concordo Parcialmente (3)</span></label>
+                            <label class="option-label"><input type="radio" name="q7" value="4"><span>Concordo Totalmente (4)</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-text">8. No fundo, desconfio de que as pessoas só gostam de mim ou me elogiam porque ainda não enxergaram minhas falhas reais.</div>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q8" value="1" required><span>Discordo Totalmente (1)</span></label>
+                            <label class="option-label"><input type="radio" name="q8" value="2"><span>Discordo Parcialmente (2)</span></label>
+                            <label class="option-label"><input type="radio" name="q8" value="3"><span>Concordo Parcialmente (3)</span></label>
+                            <label class="option-label"><input type="radio" name="q8" value="4"><span>Concordo Totalmente (4)</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-text">9. Tenho dificuldade em guardar elogios ou mensagens afetuosas na memória: críticas ficam ecoando por semanas, enquanto reconhecimentos evaporam em minutos.</div>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q9" value="1" required><span>Discordo Totalmente (1)</span></label>
+                            <label class="option-label"><input type="radio" name="q9" value="2"><span>Discordo Parcialmente (2)</span></label>
+                            <label class="option-label"><input type="radio" name="q9" value="3"><span>Concordo Parcialmente (3)</span></label>
+                            <label class="option-label"><input type="radio" name="q9" value="4"><span>Concordo Totalmente (4)</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-text">10. Sinto certo constrangimento ou vergonha ao aceitar palavras gentis sem rebater, como se concordar com um elogio fosse arrogância.</div>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q10" value="1" required><span>Discordo Totalmente (1)</span></label>
+                            <label class="option-label"><input type="radio" name="q10" value="2"><span>Discordo Parcialmente (2)</span></label>
+                            <label class="option-label"><input type="radio" name="q10" value="3"><span>Concordo Parcialmente (3)</span></label>
+                            <label class="option-label"><input type="radio" name="q10" value="4"><span>Concordo Totalmente (4)</span></label>
+                        </div>
+                    </div>
+
+                    <!-- Dimensão 3 -->
+                    <div class="dimension-header-box">
+                        <h3>Dimensão 3: Contabilidade de Dívida Afetiva e Recusa da Gratuidade (Schore / Bowlby)</h3>
+                        <p>Incapacidade de acolher cuidado sem retorno imediato e leitura do afeto como obrigação futura ou moeda de troca.</p>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-text">11. Quando alguém faz um gesto gentil, me dá um presente ou me ajuda sem pedir nada em troca, sinto ansiedade até conseguir retribuir o equivalente ou mais.</div>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q11" value="1" required><span>Discordo Totalmente (1)</span></label>
+                            <label class="option-label"><input type="radio" name="q11" value="2"><span>Discordo Parcialmente (2)</span></label>
+                            <label class="option-label"><input type="radio" name="q11" value="3"><span>Concordo Parcialmente (3)</span></label>
+                            <label class="option-label"><input type="radio" name="q11" value="4"><span>Concordo Totalmente (4)</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-text">12. Acredito implicitamente que todo afeto gratuito esconde alguma cobrança futura ou expectativa silenciosa que serei obrigado(a) a pagar.</div>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q12" value="1" required><span>Discordo Totalmente (1)</span></label>
+                            <label class="option-label"><input type="radio" name="q12" value="2"><span>Discordo Parcialmente (2)</span></label>
+                            <label class="option-label"><input type="radio" name="q12" value="3"><span>Concordo Parcialmente (3)</span></label>
+                            <label class="option-label"><input type="radio" name="q12" value="4"><span>Concordo Totalmente (4)</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-text">13. Sinto que só mereço carinho, descanso ou atenção depois de provar meu valor por meio de esforço exaustivo ou utilidade prática para os outros.</div>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q13" value="1" required><span>Discordo Totalmente (1)</span></label>
+                            <label class="option-label"><input type="radio" name="q13" value="2"><span>Discordo Parcialmente (2)</span></label>
+                            <label class="option-label"><input type="radio" name="q13" value="3"><span>Concordo Parcialmente (3)</span></label>
+                            <label class="option-label"><input type="radio" name="q13" value="4"><span>Concordo Totalmente (4)</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-text">14. Quando alguém me escuta pacientemente em um momento difícil, rapidamente desvio a conversa para perguntar como a outra pessoa está, para não "dar trabalho".</div>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q14" value="1" required><span>Discordo Totalmente (1)</span></label>
+                            <label class="option-label"><input type="radio" name="q14" value="2"><span>Discordo Parcialmente (2)</span></label>
+                            <label class="option-label"><input type="radio" name="q14" value="3"><span>Concordo Parcialmente (3)</span></label>
+                            <label class="option-label"><input type="radio" name="q14" value="4"><span>Concordo Totalmente (4)</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-text">15. Evito aceitar ajuda mesmo estando sobrecarregado(a), pois depender de outro ser humano me faz sentir humilhado(a) ou sem controle.</div>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q15" value="1" required><span>Discordo Totalmente (1)</span></label>
+                            <label class="option-label"><input type="radio" name="q15" value="2"><span>Discordo Parcialmente (2)</span></label>
+                            <label class="option-label"><input type="radio" name="q15" value="3"><span>Concordo Parcialmente (3)</span></label>
+                            <label class="option-label"><input type="radio" name="q15" value="4"><span>Concordo Totalmente (4)</span></label>
+                        </div>
+                    </div>
+
+                    <!-- Dimensão 4 -->
+                    <div class="dimension-header-box">
+                        <h3>Dimensão 4: Fechamento ao Encontro Eu-Tu e Bloqueio da Receptividade (Buber / Levinas / bell hooks)</h3>
+                        <p>Blindagem existencial contra o toque relacional genuíno e manutenção de distância segura nas trocas humanas.</p>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-text">16. Percebo que mantenho um "vidro invisível" entre mim e quem me ama: eu sei racionalmente que se importam comigo, mas não consigo sentir o afeto entrar.</div>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q16" value="1" required><span>Discordo Totalmente (1)</span></label>
+                            <label class="option-label"><input type="radio" name="q16" value="2"><span>Discordo Parcialmente (2)</span></label>
+                            <label class="option-label"><input type="radio" name="q16" value="3"><span>Concordo Parcialmente (3)</span></label>
+                            <label class="option-label"><input type="radio" name="q16" value="4"><span>Concordo Totalmente (4)</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-text">17. A ideia de ser amado(a) exatamente como sou — com minhas fragilidades visíveis — parece irreal ou ameaçadora demais para confiar nela.</div>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q17" value="1" required><span>Discordo Totalmente (1)</span></label>
+                            <label class="option-label"><input type="radio" name="q17" value="2"><span>Discordo Parcialmente (2)</span></label>
+                            <label class="option-label"><input type="radio" name="q17" value="3"><span>Concordo Parcialmente (3)</span></label>
+                            <label class="option-label"><input type="radio" name="q17" value="4"><span>Concordo Totalmente (4)</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-text">18. Mesmo rodeado(a) de pessoas afetivas, sinto uma solidão persistente porque bloqueio na porta de entrada o cuidado que tentam me oferecer.</div>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q18" value="1" required><span>Discordo Totalmente (1)</span></label>
+                            <label class="option-label"><input type="radio" name="q18" value="2"><span>Discordo Parcialmente (2)</span></label>
+                            <label class="option-label"><input type="radio" name="q18" value="3"><span>Concordo Parcialmente (3)</span></label>
+                            <label class="option-label"><input type="radio" name="q18" value="4"><span>Concordo Totalmente (4)</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-text">19. Tenho medo de que, se eu me acostumar a receber ternura e amparo de alguém, ficarei completamente destruído(a) caso esse vínculo falhe depois.</div>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q19" value="1" required><span>Discordo Totalmente (1)</span></label>
+                            <label class="option-label"><input type="radio" name="q19" value="2"><span>Discordo Parcialmente (2)</span></label>
+                            <label class="option-label"><input type="radio" name="q19" value="3"><span>Concordo Parcialmente (3)</span></label>
+                            <label class="option-label"><input type="radio" name="q19" value="4"><span>Concordo Totalmente (4)</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-text">20. Sinto dificuldade até mesmo para ser gentil comigo mesmo(a) nos momentos de erro, pois a ternura interna me parece "moleza" ou autoengano.</div>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q20" value="1" required><span>Discordo Totalmente (1)</span></label>
+                            <label class="option-label"><input type="radio" name="q20" value="2"><span>Discordo Parcialmente (2)</span></label>
+                            <label class="option-label"><input type="radio" name="q20" value="3"><span>Concordo Parcialmente (3)</span></label>
+                            <label class="option-label"><input type="radio" name="q20" value="4"><span>Concordo Totalmente (4)</span></label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-submit-test">Calcular Perfil na Escala EMRA-MC (T-65)</button>
+                </form>
+
+                <!-- Devolutiva Clínica do Teste -->
+                <div id="resultContainer" class="result-container">
+                    <div class="result-score-banner">
+                        <div style="font-size: 0.85em; text-transform: uppercase; letter-spacing: 1px; color: #64748b; font-weight: 700;">Seu Resultado Global na Escala EMRA-MC</div>
+                        <div id="scoreNumber" class="result-score-num">-- / 80</div>
+                        <div id="levelTitle" class="result-level-title">Calculando...</div>
+                        <p id="levelDesc" style="color: #475569; max-width: 650px; margin: 0 auto; line-height: 1.6; font-size: 0.95em;"></p>
+                    </div>
+
+                    <h3 style="color: #005f73; margin-bottom: 18px;">Mapeamento Dimensional da Rejeição ao Afeto e Medo da Compaixão</h3>
+                    <div class="dimension-scores-grid">
+                        <div class="dimension-card">
+                            <h4>1. Alarme Somático à Ternura (Porges)</h4>
+                            <div class="progress-bar-bg"><div id="dim1Bar" class="progress-bar-fill" style="width: 0%;"></div></div>
+                            <div class="score-legend-row"><span id="dim1Score">0/20</span><span id="dim1Desc">--</span></div>
+                        </div>
+                        <div class="dimension-card">
+                            <h4>2. Deflexão de Elogios (Young)</h4>
+                            <div class="progress-bar-bg"><div id="dim2Bar" class="progress-bar-fill" style="width: 0%;"></div></div>
+                            <div class="score-legend-row"><span id="dim2Score">0/20</span><span id="dim2Desc">--</span></div>
+                        </div>
+                        <div class="dimension-card">
+                            <h4>3. Dívida Afetiva &amp; Gratuidade</h4>
+                            <div class="progress-bar-bg"><div id="dim3Bar" class="progress-bar-fill" style="width: 0%;"></div></div>
+                            <div class="score-legend-row"><span id="dim3Score">0/20</span><span id="dim3Desc">--</span></div>
+                        </div>
+                        <div class="dimension-card">
+                            <h4>4. Bloqueio ao Encontro Eu-Tu</h4>
+                            <div class="progress-bar-bg"><div id="dim4Bar" class="progress-bar-fill" style="width: 0%;"></div></div>
+                            <div class="score-legend-row"><span id="dim4Score">0/20</span><span id="dim4Desc">--</span></div>
+                        </div>
+                    </div>
+
+                    <div class="clinical-notes-card">
+                        <h4>Diretrizes Clínicas e Neuropsicológicas (Da Defesa Contra o Cuidado à Receptividade Segura)</h4>
+                        <div id="clinicalAdviceText" style="color: #334155; font-size: 0.95em; line-height: 1.7;"></div>
+                    </div>
+
+                    <div class="action-cta-box">
+                        <h3>Quer Treinar a Receptividade Afetiva Sem Perder Sua Segurança?</h3>
+                        <p>A psicoterapia informada por Terapia Focada na Compaixão (CFT), Terapia do Esquema e Teoria Polivagal ajuda a descondicionar o alarme diante da ternura e acolher vínculos nutritivos.</p>
+                        <a href="/agendamento.html" class="btn-cta-white">Agendar Avaliação Clínica com Deo Magalhães</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Rodapé Canônico Obrigatório -->
+    <footer class="main-footer">
+        <div class="container footer-grid">
+            <div class="footer-column">
+                <h4>Contato</h4>
+                <ul>
+                    <li><a href="https://wa.me/5535933003807" target="_blank">(35) 9 3300-3807</a></li>
+                    <li><a href="mailto:contato@deomagalhaes.com.br">contato@deomagalhaes.com.br</a></li>
+                    <li><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg> Guaranésia, MG</li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h4>Informações Profissionais</h4>
+                <ul>
+                    <li>CRP 04/42784</li>
+                    <li>Neuropsicólogo Clínico</li>
+                    <li>Especialista em Neurociências</li>
+                    <li>Membro da SBNp</li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h4>Redes Sociais</h4>
+                <ul>
+                    <li><a href="https://instagram.com/deomagalhaesneuro" target="_blank"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg> @deomagalhaesneuro</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="container">
+                <p>&copy; 2026 Deo Magalhães - Neuropsicólogo CRP 04/42784. Todos os direitos reservados.</p>
+                <p>Desenvolvido com tecnologia moderna para melhor experiência do usuário.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/assets/script.js"></script>
+    <script>
+        function calculateEmra(event) {
+            event.preventDefault();
+
+            const form = document.getElementById('emraForm');
+            let d1 = 0, d2 = 0, d3 = 0, d4 = 0;
+
+            for (let i = 1; i <= 5; i++) d1 += parseInt(form[`q${i}`].value, 10);
+            for (let i = 6; i <= 10; i++) d2 += parseInt(form[`q${i}`].value, 10);
+            for (let i = 11; i <= 15; i++) d3 += parseInt(form[`q${i}`].value, 10);
+            for (let i = 16; i <= 20; i++) d4 += parseInt(form[`q${i}`].value, 10);
+
+            const globalScore = d1 + d2 + d3 + d4;
+
+            const scoreNumber = document.getElementById('scoreNumber');
+            const levelTitle = document.getElementById('levelTitle');
+            const levelDesc = document.getElementById('levelDesc');
+            const clinicalAdviceText = document.getElementById('clinicalAdviceText');
+
+            scoreNumber.textContent = `${globalScore} / 80`;
+
+            if (globalScore <= 35) {
+                levelTitle.textContent = "Receptividade Afetiva Aberta / Segurança Vagal no Receber";
+                levelTitle.style.color = "#0a9396";
+                levelDesc.textContent = "Seu sistema nervoso acolhe elogios, ternura e apoio legítimo com baixo alarme neuroceptivo, equilibrando discernimento relacional e abertura ao encontro Eu-Tu.";
+                clinicalAdviceText.innerHTML = "<ul><li><strong>Sistema CARE Preservado:</strong> Permite que gestos de cuidado e reconhecimento promovam acalmamento vagal sem disparar vergonha nem necessidade urgente de quitar dívida.</li><li><strong>Discernimento Relacional:</strong> Mantém fronteiras saudáveis sem erguer um vidro defensivo contra pessoas confiáveis.</li><li><strong>Manutenção Preventiva:</strong> Continue praticando pausas conscientes ao receber carinho e validando seus avanços sem autodepreciação.</li></ul>";
+            } else if (globalScore <= 52) {
+                levelTitle.textContent = "Deflexão Pontual de Elogios e Ternura / Cautela Relacional";
+                levelTitle.style.color = "#ee9b00";
+                levelDesc.textContent = "Você consegue acolher afeto em contextos previsíveis, mas diante de elogios mais profundos ou cuidado gratuito surge o impulso de minimizar o gesto ou retribuir imediatamente.";
+                clinicalAdviceText.innerHTML = "<ul><li><strong>Regra dos 3 Segundos:</strong> Ao receber um reconhecimento, contenha o reflexo automático de dizer 'foi sorte' ou fazer piada; responda apenas 'obrigado(a), eu recebo isso'.</li><li><strong>Desarme da Contabilidade:</strong> Aceite pequenos favores de pessoas confiáveis sem correr para compensar no mesmo dia.</li><li><strong>Leitura Somática:</strong> Observe se o desconforto físico diante da ternura reflete prudência real ou apenas hábito defensivo.</li></ul>";
+            } else if (globalScore <= 68) {
+                levelTitle.textContent = "Medo Elevado da Compaixão Recebida e Esquema de Privação Emocional";
+                levelTitle.style.color = "#ca6702";
+                levelDesc.textContent = "Padrão consistente de bloqueio ao receber: o cuidado alheio aciona neurocepção de vulnerabilidade perigosa (Porges/Gilbert), os elogios colidem com filtros de defectividade (Young) e a gratuidade gera ansiedade de dívida.";
+                clinicalAdviceText.innerHTML = "<ul><li><strong>Descompasso Dar vs. Receber:</strong> Provavelmente você cuida muito melhor dos outros do que permite que cuidem de você, mantendo assimetria exaustiva nos vínculos.</li><li><strong>Memória da Falta (Eisenberger / Schore):</strong> A aproximação terna pode despertar inicialmente dor antiga ou tristeza reprimida — o que leva ao fechamento reflexo.</li><li><strong>Microdoses de Exposição Segura (CFT):</strong> Treine acolher gestos breves e previsíveis de cuidado, diferenciando abrigo legítimo de manipulação passada.</li></ul>";
+            } else {
+                levelTitle.textContent = "Bloqueio Crônico ao Receber Afeto / Alarme Neuroceptivo Diante do Cuidado";
+                levelTitle.style.color = "#9b2226";
+                levelDesc.textContent = "A ternura e a compaixão alheia passaram a funcionar como gatilhos de ameaça autonômica: há forte tensão somática sob acolhimento, rejeição sistemática de elogios e isolamento emocional mesmo em relações afetuosas.";
+                clinicalAdviceText.innerHTML = "<ul><li><strong>Muralha Contra a Ferida Antiga:</strong> Quando o afeto na história precoce veio atrelado a dor, cobrança ou abandono, o organismo conclui que não deixar ninguém entrar é a única forma de não quebrar.</li><li><strong>Custo da Solidão Blindada:</strong> Manter o vidro do Eu-Isso (Buber) evita decepções imediatas, mas priva o cérebro do combustível regulatório da conexão humana (Panksepp).</li><li><strong>Acompanhamento Clínico Especializado:</strong> Recomenda-se psicoterapia informada por Terapia Focada na Compaixão (Gilbert), Terapia do Esquema e regulação polivagal para reconstruir segurança diádica gradualmente.</li></ul>";
+            }
+
+            updateBar('dim1Bar', 'dim1Score', 'dim1Desc', d1, 20, d1 > 14 ? "#9b2226" : d1 > 10 ? "#ee9b00" : "#0a9396", "Alarme à Ternura");
+            updateBar('dim2Bar', 'dim2Score', 'dim2Desc', d2, 20, d2 > 14 ? "#9b2226" : d2 > 10 ? "#ee9b00" : "#0a9396", "Deflexão / Defectividade");
+            updateBar('dim3Bar', 'dim3Score', 'dim3Desc', d3, 20, d3 > 14 ? "#9b2226" : d3 > 10 ? "#ee9b00" : "#0a9396", "Dívida Afetiva");
+            updateBar('dim4Bar', 'dim4Score', 'dim4Desc', d4, 20, d4 > 14 ? "#9b2226" : d4 > 10 ? "#ee9b00" : "#0a9396", "Bloqueio Eu-Tu");
+
+            const rc = document.getElementById('resultContainer');
+            rc.style.display = 'block';
+            rc.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function updateBar(barId, scoreId, descId, val, max, color, label) {
+            const pct = Math.round((val / max) * 100);
+            const bar = document.getElementById(barId);
+            bar.style.width = pct + '%';
+            bar.style.backgroundColor = color;
+            document.getElementById(scoreId).textContent = `${val} / ${max} (${pct}%)`;
+            document.getElementById(descId).textContent = `${label}: ${pct < 45 ? 'Baixo' : pct < 70 ? 'Moderado' : 'Elevado'}.`;
+        }
+    </script>
+</body>
+</html>

@@ -20,6 +20,219 @@
 
 window.SESSAO_CATALOGO_EXTRA = [
     {
+        id: "EMDE_FC",
+        code: "T-66",
+        shortTitle: "EMDE-FC (Devaneio Excessivo)",
+        fullTitle: "Escala Multidimensional de Devaneio Excessivo, Absorção Imaginativa e Fuga Compensatória (EMDE-FC / T-66)",
+        cardDescription: "20 itens (4 dimensões). Absorção imersiva na DMN (Somer), recompensa vicária estriatal (Soffer-Dudek/Young), fuga somática (Schimmenti/Hayes) e erosão da agência concreta.",
+        category: "Regulação & Estresse",
+        icon: "sparkles",
+        accentColor: "teal",
+        protocolPrefix: "DM-DEF-",
+        instruction: "Leia cada afirmação abaixo e assinale o quanto ela reflete seu funcionamento nas <strong>últimas semanas</strong>.",
+        options: [
+            { value: 1, label: "Discordo Totalmente", desc: "Não reflete" },
+            { value: 2, label: "Discordo Parcialmente", desc: "Pouco frequente" },
+            { value: 3, label: "Concordo Parcialmente", desc: "Frequente" },
+            { value: 4, label: "Concordo Totalmente", desc: "Reflete muito" }
+        ],
+        subscales: [
+            {
+                id: "absorcao_dmn",
+                label: "Absorção Imaginativa Imersiva e Hiperconectividade da DMN (Somer / Andrews-Hanna)",
+                desc: "Fantasias seriadas de alta nitidez, gatilhos musicais/cinestésicos e dificuldade de comutação atencional para a tarefa real.",
+                color: "bg-teal-600"
+            },
+            {
+                id: "fantasia_compensatoria",
+                label: "Fantasia Compensatória e Recompensa Vicária Estriatal (Soffer-Dudek / Young)",
+                desc: "Uso de cenários idealizados de controle, admiração ou vínculo seguro para obter dopamina simbólica sem risco real.",
+                color: "bg-indigo-600"
+            },
+            {
+                id: "fuga_somatica",
+                label: "Fuga Experiencial e Desacoplamento Somático-Sensorial (Schimmenti / Hayes)",
+                desc: "Uso da imersão mental como analgesia contra tédio, solidão ou tensão corporal, com perda da presença no corpo.",
+                color: "bg-amber-600"
+            },
+            {
+                id: "erosao_agencia",
+                label: "Erosão da Agência Concreta e Desespero da Possibilidade (Kierkegaard / Sartre / Bachelard)",
+                desc: "Procrastinação da vida prática pela substituição imaginária e dificuldade de sustentar esforços reais imperfeitos.",
+                color: "bg-rose-600"
+            }
+        ],
+        items: [
+            { id: 1, text: "Costumo mergulhar em histórias ou cenários mentais tão vívidos e detalhados que perco completamente a noção do tempo ao meu redor.", domain: "absorcao_dmn", domainLabel: "Absorção DMN", reverse: false },
+            { id: 2, text: "Ouvir determinadas músicas, andar pelo ambiente ou realizar movimentos repetitivos funciona como gatilho automático para eu 'entrar no meu filme mental'.", domain: "absorcao_dmn", domainLabel: "Absorção DMN", reverse: false },
+            { id: 3, text: "Meus devaneios frequentemente seguem roteiros contínuos com personagens, diálogos ou situações que continuo desenvolvendo ao longo de dias ou semanas.", domain: "absorcao_dmn", domainLabel: "Absorção DMN", reverse: false },
+            { id: 4, text: "Sinto irritação ou frustração imediata quando alguém ou alguma obrigação externa interrompe o fluxo de uma fantasia em que eu estava imerso(a).", domain: "absorcao_dmn", domainLabel: "Absorção DMN", reverse: false },
+            { id: 5, text: "Mesmo tentando me concentrar em leituras, estudos ou conversas, minha mente escorrega repetidamente de volta para o enredo imaginado.", domain: "absorcao_dmn", domainLabel: "Absorção DMN", reverse: false },
+
+            { id: 6, text: "Nos meus devaneios, costumo viver uma versão mais admirada, brilhante, acolhida ou no controle do que consigo sustentar na vida prática.", domain: "fantasia_compensatoria", domainLabel: "Fantasia Compensatória", reverse: false },
+            { id: 7, text: "Após sofrer uma humilhação, rejeição ou crítica, passo longo tempo reencenando mentalmente respostas perfeitas ou cenas de reconhecimento compensatório.", domain: "fantasia_compensatoria", domainLabel: "Fantasia Compensatória", reverse: false },
+            { id: 8, text: "Sinto um alívio ou euforia momentânea ao fantasiar conquistas ou amores intensos, como se já os tivesse experimentado de fato.", domain: "fantasia_compensatoria", domainLabel: "Fantasia Compensatória", reverse: false },
+            { id: 9, text: "Muitas vezes prefiro a segurança previsível do afeto ou da vitória imaginada ao risco de me expor a pessoas reais imperfeitas.", domain: "fantasia_compensatoria", domainLabel: "Fantasia Compensatória", reverse: false },
+            { id: 10, text: "Quando termino um episódio intenso de fantasia e olho para o meu cotidiano atual, sinto um choque de vazio, tristeza ou desânimo por contraste.", domain: "fantasia_compensatoria", domainLabel: "Fantasia Compensatória", reverse: false },
+
+            { id: 11, text: "Quando sinto tédio, solidão ou desconforto emocional, recorro quase automaticamente ao devaneio para anestesiar o mal-estar.", domain: "fuga_somatica", domainLabel: "Fuga Somática", reverse: false },
+            { id: 12, text: "Durante longos episódios de fantasia, desligo-me de sinais básicos do corpo — como fome, postura cansada ou hora de dormir.", domain: "fuga_somatica", domainLabel: "Fuga Somática", reverse: false },
+            { id: 13, text: "Sinto uma urgência forte — parecida com fissura — de ficar sozinho(a) para poder retomar minhas cenas mentais em paz.", domain: "fuga_somatica", domainLabel: "Fuga Somática", reverse: false },
+            { id: 14, text: "Escondo ou minimizo o quanto fantasio por vergonha de que outras pessoas considerem esse hábito estranho ou infantil.", domain: "fuga_somatica", domainLabel: "Fuga Somática", reverse: false },
+            { id: 15, text: "Mesmo quando decido parar de fantasiar para dormir ou descansar, percebo que retomo o roteiro mental em questão de minutos sem notar.", domain: "fuga_somatica", domainLabel: "Fuga Somática", reverse: false },
+
+            { id: 16, text: "Adio responsabilidades profissionais, acadêmicas ou domésticas importantes porque perco tempo demais imerso(a) nos meus devaneios.", domain: "erosao_agencia", domainLabel: "Erosão Agência", reverse: false },
+            { id: 17, text: "Como na fantasia já 'vivi' o resultado pronto, falta-me energia e paciência para atravessar os passos lentos e imperfeitos da construção real.", domain: "erosao_agencia", domainLabel: "Erosão Agência", reverse: false },
+            { id: 18, text: "Tenho a sensação recorrente de que estou apenas assistindo ao tempo passar enquanto minha 'vida verdadeira' acontece só dentro da minha cabeça.", domain: "erosao_agencia", domainLabel: "Erosão Agência", reverse: false },
+            { id: 19, text: "Evito iniciar projetos criativos ou vínculos novos porque a realidade concreta nunca parece tão vibrante e segura quanto meus roteiros internos.", domain: "erosao_agencia", domainLabel: "Erosão Agência", reverse: false },
+            { id: 20, text: "Sinto que preciso recuperar o controle sobre quanto tempo passo fantasiando para conseguir investir de verdade no presente concreto.", domain: "erosao_agencia", domainLabel: "Erosão Agência", reverse: false }
+        ],
+        cutoffs: [
+            {
+                max: 35,
+                label: "Imaginação Generativa Integrada / Presença Encarnada Preservada",
+                badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-300",
+                summary: "Utiliza a imaginação de forma criativa e pontual sem substituir a vida concreta nem perder a comutação entre a DMN e a ação executiva."
+            },
+            {
+                max: 52,
+                label: "Absorção Imaginativa Moderada / Refúgio Compensatório Pontual",
+                badgeClass: "bg-yellow-100 text-yellow-800 border-yellow-300",
+                summary: "Em momentos de tédio, frustração ou tensão interpessoal, surge o impulso de recorrer a roteiros mentais compensatórios, mantendo acesso ao concreto."
+            },
+            {
+                max: 68,
+                label: "Devaneio Excessivo Elevado / Fuga Compensatória Estruturada",
+                badgeClass: "bg-orange-100 text-orange-800 border-orange-300",
+                summary: "Padrão consistente de absorção na DMN e recompensa vicária estriatal: as fantasias competem com obrigações e amplificam o efeito contraste."
+            },
+            {
+                max: 80,
+                label: "Devaneio Excessivo Crônico / Captura Dissociativa e Substituição do Real",
+                badgeClass: "bg-red-100 text-red-800 border-red-300",
+                summary: "A fantasia assumiu função regulatória central com fissura de isolamento e erosão da agência concreta. Recomenda-se ACT, Terapia do Esquema e avaliação executiva."
+            }
+        ],
+        references: [
+            "Andrews-Hanna, J. R., Smallwood, J., & Spreng, R. N. (2014). The default network and self-generated thought. <em>Annals of the New York Academy of Sciences</em>, 1316(1), 29-52.",
+            "Bachelard, G. (1988). <em>A Poética do Devaneio</em>. Martins Fontes.",
+            "Hayes, S. C., Strosahl, K. D., & Wilson, K. G. (2021). <em>Terapia de Aceitação e Compromisso</em>. Artmed.",
+            "Kierkegaard, S. (2010). <em>O Desespero Humano (A Doença para a Morte)</em>. Editora UNESP.",
+            "Sartre, J.-P. (1996). <em>O Imaginário: Psicologia Fenomenológica da Imaginação</em>. Ática.",
+            "Schimmenti, A., Caretti, V., & Somer, E. (2020). Maladaptive daydreaming: towards a trauma-informed and dissociative perspective. <em>Journal of Trauma &amp; Dissociation</em>, 21(1), 1-14.",
+            "Soffer-Dudek, N., & Somer, E. (2018). Trapped in a daydream. <em>Frontiers in Psychiatry</em>, 9, 194.",
+            "Somer, E. (2002). Maladaptive daydreaming: a qualitative inquiry. <em>Journal of Contemporary Psychotherapy</em>, 32(2-3), 197-212.",
+            "Young, J. E., Klosko, J. S., & Weishaar, M. E. (2008). <em>Terapia do Esquema</em>. Artmed."
+        ]
+    },
+    {
+        id: "EMRA_MC",
+        code: "T-65",
+        shortTitle: "EMRA-MC (Medo da Compaixão)",
+        fullTitle: "Escala Multidimensional de Rejeição ao Afeto, Medo da Compaixão e Aversão à Ternura (EMRA-MC / T-65)",
+        cardDescription: "20 itens (4 dimensões). Alarme somático à ternura (Porges/Gilbert), deflexão de elogios e defectividade (Young), dívida afetiva (Schore) e fechamento ao encontro Eu-Tu.",
+        category: "Regulação & Estresse",
+        icon: "heart-handshake",
+        accentColor: "teal",
+        protocolPrefix: "DM-EMC-",
+        instruction: "Leia cada afirmação abaixo e assinale o quanto ela reflete seu funcionamento nos <strong>últimos meses</strong>.",
+        options: [
+            { value: 1, label: "Discordo Totalmente", desc: "Não reflete" },
+            { value: 2, label: "Discordo Parcialmente", desc: "Pouco frequente" },
+            { value: 3, label: "Concordo Parcialmente", desc: "Frequente" },
+            { value: 4, label: "Concordo Totalmente", desc: "Reflete muito" }
+        ],
+        subscales: [
+            {
+                id: "alarme_ternura",
+                label: "Desconforto Somático com a Ternura e Alarme Neuroceptivo (Porges / Gilbert)",
+                desc: "Ativação fisiológica de defesa, tensão corporal ou impulso de afastamento diante de gestos carinhosos e cuidado genuíno.",
+                color: "bg-teal-600"
+            },
+            {
+                id: "deflexao_defectividade",
+                label: "Deflexão de Elogios e Esquema de Defectividade (Young / Neff)",
+                desc: "Rejeição automática de reconhecimento, uso de humor autodepreciativo e crença de que o afeto alheio resulta de engano.",
+                color: "bg-indigo-600"
+            },
+            {
+                id: "divida_afetiva",
+                label: "Contabilidade de Dívida Afetiva e Recusa da Gratuidade (Schore / Bowlby)",
+                desc: "Incapacidade de acolher cuidado sem retorno imediato e leitura do afeto como obrigação futura ou moeda de troca.",
+                color: "bg-amber-600"
+            },
+            {
+                id: "bloqueio_encontro",
+                label: "Fechamento ao Encontro Eu-Tu e Bloqueio da Receptividade (Buber / Levinas / bell hooks)",
+                desc: "Blindagem existencial contra o toque relacional genuíno e manutenção de distância segura nas trocas humanas.",
+                color: "bg-rose-600"
+            }
+        ],
+        items: [
+            { id: 1, text: "Quando alguém me olha com ternura, me oferece um abraço demorado ou fala comigo de forma muito acolhedora, meu corpo fica tenso em vez de relaxar.", domain: "alarme_ternura", domainLabel: "Alarme à Ternura", reverse: false },
+            { id: 2, text: "Se alguém demonstra compaixão pela minha dor ou me consola quando estou fragilizado(a), sinto um incômodo imediato e vontade de encerrar o momento rapidamente.", domain: "alarme_ternura", domainLabel: "Alarme à Ternura", reverse: false },
+            { id: 3, text: "Receber carinho sincero desperta em mim uma sensação estranha de vulnerabilidade perigosa, como se baixar a guarda fosse convidar uma futura ferida.", domain: "alarme_ternura", domainLabel: "Alarme à Ternura", reverse: false },
+            { id: 4, text: "Sinto mais facilidade e tranquilidade cuidando dos problemas dos outros do que permitindo que alguém cuide de mim por alguns minutos.", domain: "alarme_ternura", domainLabel: "Alarme à Ternura", reverse: false },
+            { id: 5, text: "Logo após um momento raro de intimidade afetiva ou acolhimento profundo, experimento uma 'ressaca emocional' ou impulso de me retrair.", domain: "alarme_ternura", domainLabel: "Alarme à Ternura", reverse: false },
+
+            { id: 6, text: "Quando recebo um elogio sincero sobre meu trabalho, caráter ou aparência, meu reflexo imediato é minimizar ('não foi nada demais', 'foi sorte') ou apontar um defeito.", domain: "deflexao_defectividade", domainLabel: "Deflexão / Young", reverse: false },
+            { id: 7, text: "Costumo fazer piadas autodepreciativas ou mudar de assunto sempre que alguém tenta expressar admiração ou gratidão profunda por mim.", domain: "deflexao_defectividade", domainLabel: "Deflexão / Young", reverse: false },
+            { id: 8, text: "No fundo, desconfio de que as pessoas só gostam de mim ou me elogiam porque ainda não enxergaram minhas falhas reais.", domain: "deflexao_defectividade", domainLabel: "Deflexão / Young", reverse: false },
+            { id: 9, text: "Tenho dificuldade em guardar elogios ou mensagens afetuosas na memória: críticas ficam ecoando por semanas, enquanto reconhecimentos evaporam em minutos.", domain: "deflexao_defectividade", domainLabel: "Deflexão / Young", reverse: false },
+            { id: 10, text: "Sinto certo constrangimento ou vergonha ao aceitar palavras gentis sem rebater, como se concordar com um elogio fosse arrogância.", domain: "deflexao_defectividade", domainLabel: "Deflexão / Young", reverse: false },
+
+            { id: 11, text: "Quando alguém faz um gesto gentil, me dá um presente ou me ajuda sem pedir nada em troca, sinto ansiedade até conseguir retribuir o equivalente ou mais.", domain: "divida_afetiva", domainLabel: "Dívida Afetiva", reverse: false },
+            { id: 12, text: "Acredito implicitamente que todo afeto gratuito esconde alguma cobrança futura ou expectativa silenciosa que serei obrigado(a) a pagar.", domain: "divida_afetiva", domainLabel: "Dívida Afetiva", reverse: false },
+            { id: 13, text: "Sinto que só mereço carinho, descanso ou atenção depois de provar meu valor por meio de esforço exaustivo ou utilidade prática para os outros.", domain: "divida_afetiva", domainLabel: "Dívida Afetiva", reverse: false },
+            { id: 14, text: "Quando alguém me escuta pacientemente em um momento difícil, rapidamente desvio a conversa para perguntar como a outra pessoa está, para não 'dar trabalho'.", domain: "divida_afetiva", domainLabel: "Dívida Afetiva", reverse: false },
+            { id: 15, text: "Evito aceitar ajuda mesmo estando sobrecarregado(a), pois depender de outro ser humano me faz sentir humilhado(a) ou sem controle.", domain: "divida_afetiva", domainLabel: "Dívida Afetiva", reverse: false },
+
+            { id: 16, text: "Percebo que mantenho um 'vidro invisível' entre mim e quem me ama: eu sei racionalmente que se importam comigo, mas não consigo sentir o afeto entrar.", domain: "bloqueio_encontro", domainLabel: "Bloqueio Eu-Tu", reverse: false },
+            { id: 17, text: "A ideia de ser amado(a) exatamente como sou — com minhas fragilidades visíveis — parece irreal ou ameaçadora demais para confiar nela.", domain: "bloqueio_encontro", domainLabel: "Bloqueio Eu-Tu", reverse: false },
+            { id: 18, text: "Mesmo rodeado(a) de pessoas afetivas, sinto uma solidão persistente porque bloqueio na porta de entrada o cuidado que tentam me oferecer.", domain: "bloqueio_encontro", domainLabel: "Bloqueio Eu-Tu", reverse: false },
+            { id: 19, text: "Tenho medo de que, se eu me acostumar a receber ternura e amparo de alguém, ficarei completamente destruído(a) caso esse vínculo falhe depois.", domain: "bloqueio_encontro", domainLabel: "Bloqueio Eu-Tu", reverse: false },
+            { id: 20, text: "Sinto dificuldade até mesmo para ser gentil comigo mesmo(a) nos momentos de erro, pois a ternura interna me parece 'moleza' ou autoengano.", domain: "bloqueio_encontro", domainLabel: "Bloqueio Eu-Tu", reverse: false }
+        ],
+        cutoffs: [
+            {
+                max: 35,
+                label: "Receptividade Afetiva Aberta / Segurança Vagal no Receber",
+                badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-300",
+                summary: "Acolhe elogios, ternura e apoio legítimo com baixo alarme neuroceptivo, equilibrando discernimento relacional e abertura ao encontro Eu-Tu."
+            },
+            {
+                max: 52,
+                label: "Deflexão Pontual de Elogios e Ternura / Cautela Relacional",
+                badgeClass: "bg-yellow-100 text-yellow-800 border-yellow-300",
+                summary: "Acolhe afeto em contextos previsíveis, mas diante de elogios profundos ou cuidado gratuito surge impulso de minimizar o gesto ou retribuir imediatamente."
+            },
+            {
+                max: 68,
+                label: "Medo Elevado da Compaixão Recebida e Esquema de Privação Emocional",
+                badgeClass: "bg-orange-100 text-orange-800 border-orange-300",
+                summary: "A ternura alheia dispara neurocepção de perigo (Porges/Gilbert), elogios colidem com filtros de defectividade (Young) e a gratuidade gera ansiedade de dívida."
+            },
+            {
+                max: 80,
+                label: "Bloqueio Crônico ao Receber Afeto / Alarme Neuroceptivo Diante do Cuidado",
+                badgeClass: "bg-red-100 text-red-800 border-red-300",
+                summary: "O acolhimento aciona defesa autonômica persistente e retração pós-intimidade. Recomenda-se Terapia Focada na Compaixão (CFT), Terapia do Esquema e regulação polivagal."
+            }
+        ],
+        references: [
+            "Bowlby, J. (1989). <em>Uma Base Segura: Aplicações Clínicas da Teoria do Apego</em>. Artes Médicas.",
+            "Buber, M. (2001). <em>Eu e Tu</em>. Centauro.",
+            "Eisenberger, N. I. (2012). The pain of social disconnection. <em>Nature Reviews Neuroscience</em>, 13(6), 421-434.",
+            "Gilbert, P. et al. (2011). Fears of compassion: development of three self-report measures. <em>Psychology and Psychotherapy</em>, 84(3), 239-255.",
+            "hooks, b. (2021). <em>Tudo Sobre o Amor: Novas Perspectivas</em>. Elefante.",
+            "Levinas, E. (2004). <em>Entre Nós: Ensaios Sobre a Alteridade</em>. Vozes.",
+            "Panksepp, J. (2011). The basic emotional circuits of mammalian brains. <em>Neuroscience &amp; Biobehavioral Reviews</em>, 35(9), 1791-1804.",
+            "Porges, S. W. (2012). <em>Teoria Polivagal</em>. Senses.",
+            "Schore, A. N. (2003). <em>Affect Regulation and the Repair of the Self</em>. W. W. Norton.",
+            "Young, J. E., Klosko, J. S., & Weishaar, M. E. (2008). <em>Terapia do Esquema</em>. Artmed."
+        ]
+    },
+    {
         id: "EMCD_EB",
         code: "T-64",
         shortTitle: "EMCD-EB (Cinismo Defensivo)",
