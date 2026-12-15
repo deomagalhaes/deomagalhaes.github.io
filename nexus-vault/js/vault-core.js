@@ -859,6 +859,37 @@
         });
         updateAutoLockUI();
 
+        // Menu suspenso de Atalhos Ocultos na Topbar
+        const shortcutsBtn = document.getElementById('btn-vault-shortcuts');
+        const shortcutsMenu = document.getElementById('vault-shortcuts-menu');
+        const shortcutsWrapper = document.getElementById('vault-shortcuts-wrapper');
+        if (shortcutsBtn && shortcutsMenu) {
+            const closeShortcuts = () => {
+                shortcutsMenu.classList.add('hidden');
+                shortcutsBtn.setAttribute('aria-expanded', 'false');
+            };
+            shortcutsBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const willOpen = shortcutsMenu.classList.contains('hidden');
+                if (willOpen) {
+                    shortcutsMenu.classList.remove('hidden');
+                    shortcutsBtn.setAttribute('aria-expanded', 'true');
+                    refreshIcons(shortcutsMenu);
+                } else {
+                    closeShortcuts();
+                }
+            });
+            document.addEventListener('click', (e) => {
+                if (shortcutsWrapper && !shortcutsWrapper.contains(e.target)) closeShortcuts();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') closeShortcuts();
+            });
+            shortcutsMenu.querySelectorAll('a').forEach((link) => {
+                link.addEventListener('click', closeShortcuts);
+            });
+        }
+
         // Command Palette Global (Ctrl+K / Alt+K)
         const paletteModal = document.getElementById('modal-command-palette');
         const paletteInput = document.getElementById('command-palette-input');
@@ -881,7 +912,13 @@
             { id: 'act-import', group: 'Sistema', title: 'Importar Banco (.json)', hint: 'Restaurar', icon: 'upload-cloud', keywords: 'importar restaurar json backup', run: () => { const f = document.getElementById('input-vault-import-json'); if (f) f.click(); } },
             { id: 'act-autolock', group: 'Sistema', title: 'Alternar Auto-Lock de Inatividade (15m)', hint: 'Segurança', icon: 'shield-check', keywords: 'autolock seguranca inatividade', run: () => toggleAutoLock() },
             { id: 'act-pin', group: 'Sistema', title: 'Alterar PIN Local (SHA-256)', hint: 'PIN', icon: 'key-round', keywords: 'pin senha hash sha256', run: () => { const b = document.getElementById('btn-vault-open-pin-modal'); if (b) b.click(); } },
-            { id: 'act-lock', group: 'Sistema', title: 'Trancar Vault Agora', hint: 'Alt+L', icon: 'lock', keywords: 'trancar sair bloquear lock', run: () => lockVault() }
+            { id: 'act-lock', group: 'Sistema', title: 'Trancar Vault Agora', hint: 'Alt+L', icon: 'lock', keywords: 'trancar sair bloquear lock', run: () => lockVault() },
+            { id: 'lnk-viola', group: 'Atalhos Ocultos', title: 'Abrir Viola Studio (/viola/)', hint: 'Nova aba', icon: 'music', keywords: 'atalho oculto viola violao estudio link', run: () => window.open('/viola/', '_blank', 'noopener') },
+            { id: 'lnk-bonsai', group: 'Atalhos Ocultos', title: 'Abrir Bonsai Hub PRO (/bonsai/)', hint: 'Nova aba', icon: 'trees', keywords: 'atalho oculto bonsai app pwa celular link', run: () => window.open('/bonsai/', '_blank', 'noopener') },
+            { id: 'lnk-bonsai-lic', group: 'Atalhos Ocultos', title: 'Abrir Licença Bonsai Hub (/bonsai/licenca.html)', hint: 'Nova aba', icon: 'award', keywords: 'atalho oculto bonsai licenca comercial link', run: () => window.open('/bonsai/licenca.html', '_blank', 'noopener') },
+            { id: 'lnk-sessao', group: 'Atalhos Ocultos', title: 'Abrir Sessão Segura (/sessao/)', hint: 'Nova aba', icon: 'shield-check', keywords: 'atalho oculto sessao segura questionarios testes paciente link', run: () => window.open('/sessao/', '_blank', 'noopener') },
+            { id: 'lnk-social', group: 'Atalhos Ocultos', title: 'Abrir Studio Carrosséis (/social/gerador.html)', hint: 'Nova aba', icon: 'layout-template', keywords: 'atalho oculto social gerador carrossel instagram slides link', run: () => window.open('/social/gerador.html', '_blank', 'noopener') },
+            { id: 'lnk-ferramentas', group: 'Atalhos Ocultos', title: 'Abrir Ferramentas Clínicas (/ferramentas-clinicas/)', hint: 'Nova aba', icon: 'stethoscope', keywords: 'atalho ferramentas clinicas hub publico link', run: () => window.open('/ferramentas-clinicas/', '_blank', 'noopener') }
         ];
 
         function renderCommandPaletteList() {

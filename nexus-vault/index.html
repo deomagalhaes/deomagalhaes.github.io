@@ -212,6 +212,86 @@
                         <span class="hidden lg:inline">Radar</span>
                     </button>
 
+                    <!-- Menu Rápido: Meus Atalhos Ocultos -->
+                    <div class="relative" id="vault-shortcuts-wrapper">
+                        <button type="button" id="btn-vault-shortcuts" aria-expanded="false" aria-haspopup="true" title="Acesso rápido às páginas pessoais e ocultas do site"
+                            class="min-h-[40px] px-2.5 py-1.5 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/35 text-indigo-200 font-semibold text-xs flex items-center gap-1.5 transition">
+                            <i data-lucide="compass" class="w-4 h-4 text-indigo-300"></i>
+                            <span class="hidden sm:inline">Atalhos</span>
+                            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-indigo-300/80"></i>
+                        </button>
+                        <div id="vault-shortcuts-menu" class="hidden absolute right-0 mt-2 w-72 sm:w-80 rounded-xl bg-[#0f172a] border border-slate-700/90 shadow-2xl shadow-black/60 p-2 z-50 space-y-1">
+                            <div class="px-2.5 py-1.5 border-b border-slate-800 flex items-center justify-between">
+                                <span class="text-[10px] font-mono uppercase tracking-widest text-indigo-300">Meus Atalhos Ocultos</span>
+                                <span class="text-[10px] font-mono text-slate-500">nova aba ↗</span>
+                            </div>
+                            <a href="/viola/" target="_blank" rel="noopener" class="flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-lg hover:bg-slate-800/80 text-slate-200 transition">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <i data-lucide="music" class="w-4 h-4 text-cyan-400 shrink-0"></i>
+                                    <div class="min-w-0">
+                                        <div class="text-xs font-semibold truncate">Viola Studio</div>
+                                        <div class="text-[10px] text-slate-400 truncate">Viola Caipira &amp; Violão (Modo Foco)</div>
+                                    </div>
+                                </div>
+                                <span class="text-[10px] font-mono text-slate-500 shrink-0">/viola/</span>
+                            </a>
+                            <a href="/bonsai/" target="_blank" rel="noopener" class="flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-lg hover:bg-slate-800/80 text-slate-200 transition">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <i data-lucide="trees" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                                    <div class="min-w-0">
+                                        <div class="text-xs font-semibold truncate">Bonsai Hub PRO</div>
+                                        <div class="text-[10px] text-slate-400 truncate">App PWA de Cultivo Fitotécnico</div>
+                                    </div>
+                                </div>
+                                <span class="text-[10px] font-mono text-slate-500 shrink-0">/bonsai/</span>
+                            </a>
+                            <a href="/bonsai/licenca.html" target="_blank" rel="noopener" class="flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-lg hover:bg-slate-800/80 text-slate-200 transition">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <i data-lucide="award" class="w-4 h-4 text-amber-400 shrink-0"></i>
+                                    <div class="min-w-0">
+                                        <div class="text-xs font-semibold truncate">Licença Bonsai Hub</div>
+                                        <div class="text-[10px] text-slate-400 truncate">Página Comercial Vitalícia</div>
+                                    </div>
+                                </div>
+                                <span class="text-[10px] font-mono text-slate-500 shrink-0">/licenca</span>
+                            </a>
+                            <a href="/sessao/" target="_blank" rel="noopener" class="flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-lg hover:bg-slate-800/80 text-slate-200 transition">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <i data-lucide="shield-check" class="w-4 h-4 text-sky-400 shrink-0"></i>
+                                    <div class="min-w-0">
+                                        <div class="text-xs font-semibold truncate">Sessão Segura</div>
+                                        <div class="text-[10px] text-slate-400 truncate">Plataforma Trancada de Questionários</div>
+                                    </div>
+                                </div>
+                                <span class="text-[10px] font-mono text-slate-500 shrink-0">/sessao/</span>
+                            </a>
+                            <a href="/social/gerador.html" target="_blank" rel="noopener" class="flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-lg hover:bg-slate-800/80 text-slate-200 transition">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <i data-lucide="layout-template" class="w-4 h-4 text-fuchsia-400 shrink-0"></i>
+                                    <div class="min-w-0">
+                                        <div class="text-xs font-semibold truncate">Studio Carrosséis</div>
+                                        <div class="text-[10px] text-slate-400 truncate">Gerador Instagram (1:1 &amp; 4:5)</div>
+                                    </div>
+                                </div>
+                                <span class="text-[10px] font-mono text-slate-500 shrink-0">/social/</span>
+                            </a>
+                            <a href="/ferramentas-clinicas/" target="_blank" rel="noopener" class="flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-lg hover:bg-slate-800/80 text-slate-200 transition">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <i data-lucide="stethoscope" class="w-4 h-4 text-teal-400 shrink-0"></i>
+                                    <div class="min-w-0">
+                                        <div class="text-xs font-semibold truncate">Ferramentas Clínicas</div>
+                                        <div class="text-[10px] text-slate-400 truncate">Hub Público de Utilitários Clínicos</div>
+                                    </div>
+                                </div>
+                                <span class="text-[10px] font-mono text-slate-500 shrink-0">/ferramentas</span>
+                            </a>
+                            <div class="pt-1.5 mt-1 border-t border-slate-800 px-2.5 pb-1 text-[10px] font-mono text-slate-500 flex items-center justify-between">
+                                <span>Local apenas (.gitignore):</span>
+                                <span class="text-slate-400">privado/</span>
+                            </div>
+                        </div>
+                    </div>
+
                     <button type="button" id="btn-vault-palette" title="Command Palette (Ctrl+K ou Alt+K)"
                         class="min-h-[40px] px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 font-mono text-xs flex items-center gap-1.5 transition">
                         <i data-lucide="terminal" class="w-3.5 h-3.5 text-cyan-400"></i>
