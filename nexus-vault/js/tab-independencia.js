@@ -924,8 +924,9 @@
                         </div>
                         <div class="text-[11px] font-mono text-slate-400 mt-1 flex flex-wrap items-center gap-2">
                             <span>Patrimônio vs Meta Full FIRE (SWR ${C.formatNum(m.swr, 1)}%): <strong class="text-cyan-300">${C.formatNum(firePatPct, 1)}%</strong> (${C.formatBRL(m.initPatrimony)} / ${C.formatBRL(m.targetFullFire)})</span>
-                            <span class="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">Cascata: ${C.formatNum(cascadeSnap.globalCoverage, 1)}%</span>
-                            <span class="px-1.5 py-0.5 rounded bg-rose-500/10 text-rose-300 border border-rose-500/25">Sob Estresse (${C.esc(stressSnap.scenarioKey)}): ${C.formatBRL(stressSnap.portfolioStressedMonthlyPassive !== undefined ? stressSnap.portfolioStressedMonthlyPassive : stressSnap.stressedMonthlyPassive)}/mês</span>
+                            <button type="button" data-ind-jump-subtab="cascata" class="px-1.5 py-0.5 rounded bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/25 transition" title="Abrir Cascata Editável (${cascadeSnap.tiers.length} níveis)">Cascata (${cascadeSnap.tiers.length}N): ${C.formatNum(cascadeSnap.globalCoverage, 1)}%</button>
+                            <button type="button" data-ind-jump-subtab="estresse" class="px-1.5 py-0.5 rounded bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/25 transition" title="Abrir Matriz de Estresse">Sob Estresse (${C.esc(stressSnap.scenarioKey)}): ${C.formatBRL(stressSnap.portfolioStressedMonthlyPassive !== undefined ? stressSnap.portfolioStressedMonthlyPassive : stressSnap.stressedMonthlyPassive)}/mês</button>
+                            ${stressSnap.resilienceScore !== undefined ? `<span class="px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/25">Resiliência: ${stressSnap.resilienceScore}/100</span>` : ''}
                         </div>
                     </div>
                 </div>
@@ -1081,6 +1082,15 @@
         if (C && C.refreshIcons) {
             if (topEl) C.refreshIcons(topEl);
             if (rightEl) C.refreshIcons(rightEl);
+        }
+        if (topEl) {
+            topEl.querySelectorAll('[data-ind-jump-subtab]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    inputs.activeSubTab = btn.getAttribute('data-ind-jump-subtab');
+                    saveInputs();
+                    renderSubTabContent();
+                });
+            });
         }
     }
 
@@ -1504,7 +1514,7 @@
                                 ` : ''}
                                 ${tickerData.estimatedMonthlyDividendAdded > 0 ? `
                                     <div class="px-2.5 py-1 rounded bg-emerald-950/60 border border-emerald-500/35 text-[11px] font-mono text-emerald-300" title="+${C.formatBRL(tickerData.estimatedAnnualDividendAdded || tickerData.estimatedMonthlyDividendAdded * 12)}/ano">
-                                        Provento est.: <strong>+${C.formatBRL(tickerData.estimatedMonthlyDividendAdded)}/mês</strong>${tickerData.weightedYieldPct ? ` (${C.formatNum(tickerData.weightedYieldPct, 1)}% a.a.)` : ''}
+                                        Provento est.: <strong>+${C.formatBRL(tickerData.estimatedMonthlyDividendAdded)}/mês</strong>${tickerData.weightedYieldPct ? ` (${C.formatNum(tickerData.weightedYieldPct, 1)}% a.a.)` : ''}${tickerData.estimatedSessionsBought ? ` • +${C.formatNum(tickerData.estimatedSessionsBought, 2)} sess./mês` : ''}
                                     </div>
                                 ` : ''}
                                 ${tickerData.totalResidual > 0 ? `
@@ -1536,6 +1546,11 @@
                                         </div>
                                     </div>
                                     <div class="space-y-2">
+                                        ${item.allPaused ? `
+                                            <div class="bg-[#0f172a] border border-amber-500/30 rounded-lg p-3 text-[11px] font-mono text-amber-200 flex items-center justify-between gap-2">
+                                                <span>Todos os ativos desta classe estão pausados. Orçamento retido em Caixa/CDI (${C.formatBRL(item.residual)}).</span>
+                                            </div>
+                                        ` : ''}
                                         ${item.tickers.map((t) => {
                                             const sharePct = item.classAporte > 0 ? Math.min(100, (t.totalSpent / item.classAporte) * 100) : 0;
                                             return `
@@ -1926,9 +1941,15 @@
         const cascade = computeExpenseCascade();
         const stressRef = computeStressTest();
         const stressTiersMap = {};
+        const stressMixTiersMap = {};
         if (stressRef && stressRef.stressedCascade && Array.isArray(stressRef.stressedCascade.tiers)) {
             stressRef.stressedCascade.tiers.forEach((stTier) => {
                 stressTiersMap[stTier.id] = stTier;
+            });
+        }
+        if (stressRef && stressRef.portfolioStressedCascade && Array.isArray(stressRef.portfolioStressedCascade.tiers)) {
+            stressRef.portfolioStressedCascade.tiers.forEach((stTier) => {
+                stressMixTiersMap[stTier.id] = stTier;
             });
         }
 
@@ -2104,7 +2125,8 @@
                                     <span class="text-slate-400 flex items-center gap-1.5 flex-wrap">
                                         <span class="w-2 h-2 rounded-full ${t.isFullyCovered ? 'bg-emerald-400' : 'bg-cyan-400'}"></span>
                                         <span>Status: <strong class="${t.isFullyCovered ? 'text-emerald-300' : 'text-slate-200'}">${t.isFullyCovered ? '✓ Totalmente Coberto' : `${C.formatNum(t.coveragePct, 1)}% Coberto`}</strong></span>
-                                        ${stressTiersMap[t.id] ? `<span class="px-1.5 py-0.5 rounded text-[10px] border ${stressTiersMap[t.id].isFullyCovered ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30' : 'bg-rose-500/10 text-rose-300 border-rose-500/30'}">Sob choque (${C.esc(stressRef.scenarioKey)}): ${C.formatNum(stressTiersMap[t.id].coveragePct, 0)}%</span>` : ''}
+                                        ${stressTiersMap[t.id] ? `<span class="px-1.5 py-0.5 rounded text-[10px] border ${stressTiersMap[t.id].isFullyCovered ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30' : 'bg-rose-500/10 text-rose-300 border-rose-500/30'}">Choque Unif.: ${C.formatNum(stressTiersMap[t.id].coveragePct, 0)}%</span>` : ''}
+                                        ${stressMixTiersMap[t.id] ? `<span class="px-1.5 py-0.5 rounded text-[10px] border ${stressMixTiersMap[t.id].isFullyCovered ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30' : 'bg-cyan-500/10 text-cyan-300 border-cyan-500/30'}">Mix RF: ${C.formatNum(stressMixTiersMap[t.id].coveragePct, 0)}%</span>` : ''}
                                     </span>
                                     <span class="text-slate-400">Acumulado até aqui: <strong class="text-slate-200">${C.formatBRL(t.accumulatedCost)}/mês</strong></span>
                                 </div>
@@ -2145,7 +2167,7 @@
                     </h4>
                     <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
                         ${cascade.globalCoverage >= 100
-                            ? 'Parabéns! Sua renda passiva já cobre <strong>100% de todos os 4 níveis de despesas da sua vida</strong>. Você alcançou a autonomia plena e trabalha no consultório exclusivamente por vocação e escolha existencial.'
+                            ? `Parabéns! Sua renda passiva já cobre <strong>100% de todos os ${cascade.tiers.length} níveis de despesas da sua vida</strong>. Você alcançou a autonomia plena e trabalha no consultório exclusivamente por vocação e escolha existencial.`
                             : cascade.tiers[0].isFullyCovered
                                 ? `Você já tem a <strong>tranquilidade existencial do Nível 1 garantida</strong>: sua sobrevivência básica não depende de nenhum atendimento este mês. Seu foco atual de aportes deve ser consolidar a cobertura do <strong>${cascade.tiers.find(t => !t.isFullyCovered)?.name || 'próximo nível'}</strong>.`
                                 : `Seu objetivo prioritário número 1 é blindar o <strong>Nível 1 (${cascade.tiers[0].name})</strong>. Faltam aproximadamente <strong>${C.formatBRL(Math.max(0, cascade.tiers[0].cost - cascade.passive))} de renda passiva mensal</strong> para zerar o risco de sobrevivência básica.`
@@ -2839,9 +2861,14 @@
                             </div>
                         ` : ''}
                         ${st.resilienceScore !== undefined ? `
-                            <div class="bg-[#090d16] border border-slate-800 rounded-lg p-2.5 flex items-center justify-between text-[11px] font-mono">
-                                <span class="text-slate-400">Score de Resiliência: <strong class="${st.resilienceScore >= 70 ? 'text-emerald-300' : (st.resilienceScore >= 45 ? 'text-amber-300' : 'text-rose-300')}">${st.resilienceScore}/100</strong></span>
-                                <span class="text-cyan-300">Runway: <strong>${st.runwayMonths >= 600 ? 'Perpétuo' : `${st.runwayMonths}m`}</strong></span>
+                            <div class="bg-[#090d16] border border-slate-800 rounded-lg p-2.5 space-y-1.5 text-[11px] font-mono">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-slate-400">Score de Resiliência: <strong class="${st.resilienceScore >= 70 ? 'text-emerald-300' : (st.resilienceScore >= 45 ? 'text-amber-300' : 'text-rose-300')}">${st.resilienceScore}/100</strong></span>
+                                    <span class="text-cyan-300">Runway: <strong>${st.runwayMonths >= 600 ? 'Perpétuo' : `${st.runwayMonths}m`}</strong></span>
+                                </div>
+                                <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                                    <div class="h-full ${st.resilienceScore >= 70 ? 'bg-emerald-400' : (st.resilienceScore >= 45 ? 'bg-amber-400' : 'bg-rose-500')} transition-all" style="width: ${Math.max(0, Math.min(100, st.resilienceScore))}%"></div>
+                                </div>
                             </div>
                         ` : ''}
                     </div>
@@ -2937,30 +2964,38 @@
                                 Impacto na Cascata de Despesas sob o Choque
                             </h4>
                         </div>
-                        <div class="flex items-center gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
                             <span class="px-2.5 py-0.5 rounded text-[11px] font-mono ${(st.fullyCoveredTiersStressed || 0) > 0 ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' : 'bg-rose-500/15 text-rose-300 border border-rose-500/30'}">
-                                ${st.fullyCoveredTiersStressed || 0} de ${st.totalTiersCount || 4} Degraus 100% Blindados
+                                ${st.fullyCoveredTiersStressed || 0} de ${st.totalTiersCount || 4} Degraus (Unif.)
                             </span>
-                            <span class="text-[11px] font-mono text-cyan-300">Renda sob Choque: ${C.formatBRL(st.stressedMonthlyPassive)}/mês</span>
+                            ${st.portfolioStressedCascade && Array.isArray(st.portfolioStressedCascade.tiers) ? `
+                                <span class="px-2.5 py-0.5 rounded text-[11px] font-mono bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                                    ${st.portfolioStressedCascade.tiers.filter(t => t.isFullyCovered).length} de ${st.totalTiersCount || 4} Degraus (Mix RF)
+                                </span>
+                            ` : ''}
+                            <span class="text-[11px] font-mono text-cyan-300">Mix RF: ${C.formatBRL(st.portfolioStressedMonthlyPassive !== undefined ? st.portfolioStressedMonthlyPassive : st.stressedMonthlyPassive)}/mês</span>
                         </div>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-                        ${(st.stressedCascade && st.stressedCascade.tiers ? st.stressedCascade.tiers : []).map((t) => `
+                        ${((st.portfolioStressedCascade && st.portfolioStressedCascade.tiers) ? st.portfolioStressedCascade.tiers : (st.stressedCascade && st.stressedCascade.tiers ? st.stressedCascade.tiers : [])).map((t, idx) => {
+                            const unifTier = (st.stressedCascade && st.stressedCascade.tiers && st.stressedCascade.tiers[idx]) ? st.stressedCascade.tiers[idx] : t;
+                            return `
                             <div class="bg-[#090d16] border ${t.isFullyCovered ? 'border-emerald-500/40 bg-emerald-950/15' : 'border-slate-800'} rounded-lg p-3 space-y-1.5">
-                                <div class="flex justify-between items-center text-xs">
+                                <div class="flex justify-between items-center text-xs gap-1">
                                     <span class="font-mono font-medium text-slate-200 truncate">${C.esc(t.name)}</span>
-                                    <span class="font-mono font-bold ${t.isFullyCovered ? 'text-emerald-400' : 'text-amber-400'}">${C.formatNum(t.coveragePct, 1)}%</span>
+                                    <span class="font-mono font-bold shrink-0 ${t.isFullyCovered ? 'text-emerald-400' : 'text-amber-400'}">${C.formatNum(t.coveragePct, 1)}%</span>
                                 </div>
                                 <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
-                                    <div class="h-full ${t.isFullyCovered ? 'bg-emerald-400' : 'bg-amber-400'}" style="width: ${t.coveragePct}%"></div>
+                                    <div class="h-full ${t.isFullyCovered ? 'bg-emerald-400' : 'bg-cyan-400'}" style="width: ${t.coveragePct}%"></div>
                                 </div>
                                 <div class="flex justify-between text-[10px] font-mono text-slate-500">
                                     <span>Custo: ${C.formatBRL(t.cost)}</span>
-                                    <span class="${t.isFullyCovered ? 'text-emerald-400 font-bold' : 'text-slate-400'}">${t.isFullyCovered ? '✓ Blindado' : 'Parcial'}</span>
+                                    <span class="${t.isFullyCovered ? 'text-emerald-400 font-bold' : 'text-slate-400'}">Unif: ${C.formatNum(unifTier.coveragePct, 0)}% • Mix: ${t.isFullyCovered ? '✓' : `${C.formatNum(t.coveragePct, 0)}%`}</span>
                                 </div>
                             </div>
-                        `).join('')}
+                        `;
+                        }).join('')}
                     </div>
                 </div>
 
@@ -4343,6 +4378,16 @@
     }
 
     function bindSimuladorInputs() {
+        const topEl = document.getElementById('ind-sim-top-gauges');
+        if (topEl) {
+            topEl.querySelectorAll('[data-ind-jump-subtab]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    inputs.activeSubTab = btn.getAttribute('data-ind-jump-subtab');
+                    saveInputs();
+                    renderSubTabContent();
+                });
+            });
+        }
         const mapIds = {
             'ind-weekly-sessions': 'weeklySessions',
             'ind-weeks-month': 'weeksPerMonth',

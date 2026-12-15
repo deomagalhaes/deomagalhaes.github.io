@@ -3227,6 +3227,7 @@ Criança de 9 anos, 4º ano fundamental, destro. Mãe e professora relatam muita
                 `;
             }
         }
+        renderBatteryKPIsBar();
     }
 
     function refreshWechslerOutputs() {
@@ -3275,6 +3276,7 @@ Criança de 9 anos, 4º ano fundamental, destro. Mãe e professora relatam muita
                 `;
             }
         }
+        renderBatteryKPIsBar();
     }
 
     // =========================================================================
@@ -3514,6 +3516,7 @@ Criança de 9 anos, 4º ano fundamental, destro. Mãe e professora relatam muita
                 <p class="text-slate-200 leading-relaxed pt-1 border-t border-slate-800/80">${C.esc(res.profileSummary)}</p>
             `;
         }
+        renderBatteryKPIsBar();
     }
 
     // =========================================================================
@@ -3788,6 +3791,7 @@ Criança de 9 anos, 4º ano fundamental, destro. Mãe e professora relatam muita
                 ? `<span class="inline-block px-2.5 py-0.5 rounded border text-[11px] font-semibold ${res.totalObj.sev.badge}">${C.esc(res.totalObj.sev.label)} (Pc ${res.totalObj.pctFormatted})</span>`
                 : '<span class="text-xs text-slate-500">Informe T Total</span>';
         }
+        renderBatteryKPIsBar();
 
         // Renderiza barras visuais (escala T de 35 a 95)
         const barsBox = document.getElementById('srs2-bars-container');
@@ -4388,6 +4392,7 @@ Criança de 9 anos, 4º ano fundamental, destro. Mãe e professora relatam muita
                 { k: 'IR (A6/A5)', v: rav.ir !== null ? fmtPlain(rav.ir, 2) : '—' },
                 { k: 'REC Líquido', v: rav.recNet !== null ? `${rav.recNet}/15` : '—' }
             ];
+            renderBatteryKPIsBar();
             indGrid.innerHTML = cells.map((c) => `
                 <div class="px-2 py-1.5 rounded bg-slate-900 border border-slate-800 flex items-center justify-between">
                     <span class="text-slate-400">${c.k}:</span>
@@ -5365,6 +5370,12 @@ ${bodyRowsHtml}
         } else if (wech.qit && wech.qit.metrics) {
             bits.push(`eficiência intelectual global na faixa ${wech.qit.metrics.classification.label} (${prot.wechsler.scaleName} QIT = ${wech.qit.score}, Percentil ${wech.qit.metrics.pctFormatted})`);
         }
+        if (wasi.deltaVE !== null && Math.abs(wasi.deltaVE) >= 15) {
+            bits.push(`assimetria clínica significativa entre habilidades verbais e não verbais (|QIV − QIE| = ${Math.abs(Math.round(wasi.deltaVE))} pontos, p < 0,01)`);
+        }
+        if (wech.deltaIagIcc !== null && wech.deltaIagIcc >= 11) {
+            bits.push(`dissociação entre raciocínio fluido/verbal e eficiência operacional executiva (IAG − ICC = +${Math.round(wech.deltaIagIcc)} pontos), sugerindo impacto de lentidão de processamento e/ou memória operacional`);
+        }
 
         // Funções Executivas e Atenção
         const fdt = computeFdtAll(prot);
@@ -5378,6 +5389,18 @@ ${bodyRowsHtml}
             bits.push('controle inibitório, flexibilidade cognitiva e velocidade operacional dentro dos limites esperados para a faixa etária');
         }
 
+        // Escala Executiva Ecológica (BDEFS / BRIEF)
+        const ex = prot.execScales || {};
+        const exT = parseNumInput(ex.bdefsT);
+        const exPct = parseNumInput(ex.bdefsPct);
+        if (exT !== null || exPct !== null) {
+            const zEx = exT !== null ? tToZ(exT) : percentileToZ(exPct);
+            const mEx = buildMetricsFromZ(zEx, { rxx: 0.90, isSymptom: true, symptomMode: 'GENERAL' });
+            if (mEx) {
+                bits.push(`funcionamento executivo ecológico na vida diária (${(ex.bdefsName || 'BDEFS/BRIEF').split('—')[0].trim()}) classificado em faixa ${mEx.classification.label} (Percentil ${mEx.pctFormatted})`);
+            }
+        }
+
         // Memória Auditivo-Verbal
         const rav = computeRavltAll(prot);
         if (rav.total !== null) {
@@ -5385,6 +5408,9 @@ ${bodyRowsHtml}
                 bits.push('rebaixamento na eficiência de aprendizagem imediata de novos conteúdos auditivo-verbais');
             } else {
                 bits.push('capacidade de retenção, armazenamento e evocação tardia de material verbal estruturado preservada');
+            }
+            if (rav.velEsq !== null && rav.velEsq < 0.75) {
+                bits.push(`sinal de esquecimento acelerado após intervalo de 30 minutos (A7/A6 = ${fmtPlain(rav.velEsq, 2)})`);
             }
         }
 
@@ -5395,6 +5421,14 @@ ${bodyRowsHtml}
                 bits.push(`elevação dimensional na responsividade socioemocional em grau ${srs.totalObj.sev.label} (T = ${fmtPlain(srs.totalObj.t, 0)})`);
             } else {
                 bits.push('reciprocidade socioemocional, comunicação interpessoal e padrões comportamentais dentro dos limites normais');
+            }
+        }
+
+        // Evolução Longitudinal (RCI)
+        if (Array.isArray(prot.rciHistory) && prot.rciHistory.length > 0) {
+            const sigRci = prot.rciHistory.filter(r => r.significant);
+            if (sigRci.length > 0) {
+                bits.push(`evidência longitudinal de mudança estatisticamente confiável pelo critério de Jacobson & Truax (|RCI| ≥ 1,96) em ${sigRci.map(r => r.instrument).join(', ')}`);
             }
         }
 
@@ -5571,6 +5605,26 @@ ${bodyRowsHtml}
                 sBits.push(`Padrões Restritos e Repetitivos [DSM-5-TR] com T = ${fmtPlain(srs.prr.t, 0)} (${srs.prr.sev.label})`);
             }
             psychParagraphs.push(`Na investigação dimensional da reciprocidade socioemocional pela SRS-2 (${prot.srs2.form}), evidenciou-se ${sBits.join('; ')}.`);
+        }
+
+        // 5.1. Escala Executiva Ecológica (BDEFS / BRIEF)
+        const ex = prot.execScales || {};
+        const bPct = parseNumInput(ex.bdefsPct);
+        const bT = parseNumInput(ex.bdefsT);
+        if (bPct !== null || bT !== null) {
+            const zEx = bT !== null ? tToZ(bT) : percentileToZ(bPct);
+            const mEx = buildMetricsFromZ(zEx, { rxx: 0.90, isSymptom: true, symptomMode: 'GENERAL' });
+            if (mEx) {
+                psychParagraphs.push(`Na avaliação ecológica das funções executivas em contexto cotidiano (${ex.bdefsName || 'BDEFS / BRIEF'}), observou-se escore T = ${fmtPlain(mEx.t, 0)} (Percentil ${mEx.pctFormatted}; faixa ${mEx.classification.label}).`);
+            }
+        }
+
+        // 5.2. Acompanhamento Longitudinal RCI (Jacobson & Truax)
+        if (Array.isArray(prot.rciHistory) && prot.rciHistory.length > 0) {
+            const rciLines = prot.rciHistory.map((item) =>
+                `${item.instrument} (${item.subtest}): Pré ${item.pre} → Pós ${item.post} (RCI = ${item.rciStr}; ${item.label})`
+            ).join('; ');
+            psychParagraphs.push(`Na análise longitudinal de eficácia interventiva pelo Índice de Mudança Confiável (RCI — Jacobson & Truax), registraram-se: ${rciLines}.`);
         }
 
         // 6. Instrumentos Adicionais da Calculadora Universal presentes na Tabela ABNT

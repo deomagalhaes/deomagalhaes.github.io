@@ -444,6 +444,7 @@
                             <select id="df-history-filter" class="min-h-[34px] px-2.5 py-1 rounded-lg bg-[#090d16] border border-slate-700 text-xs text-slate-200 focus:outline-none focus:border-cyan-400">
                                 <option value="ALL">Todos os Domínios</option>
                                 <option value="MORATORIA">Moratória 24h Ativa</option>
+                                <option value="PENDING_24H">Pendentes Revisão 24h</option>
                                 <option value="Relacional">Relacional</option>
                                 <option value="Familiar">Familiar</option>
                                 <option value="Clínico">Clínico</option>
@@ -551,7 +552,10 @@
                         <div class="text-amber-300 font-bold">⏳ MORATÓRIA ESTRATÉGICA 24h ATIVA (${activeMoratoriums.length} registro${activeMoratoriums.length > 1 ? 's' : ''} • ~${remH}h restantes)</div>
                         <div class="text-slate-300 font-sans">Veto ativo: <strong class="text-rose-300">${C.esc(topM.dontAction || 'Aguardar regulação antes de responder')}</strong></div>
                     </div>
-                    <button type="button" id="btn-df-filter-moratoria" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 shrink-0 transition">Filtrar Moratórias</button>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button type="button" id="btn-df-filter-moratoria" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 transition">Filtrar Moratórias</button>
+                        <button type="button" id="btn-df-close-top-moratoria" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-200 transition" title="Encerrar moratória mais recente após regulação">Concluir</button>
+                    </div>
                 `;
                 const btnFm = document.getElementById('btn-df-filter-moratoria');
                 if (btnFm) {
@@ -559,6 +563,15 @@
                         const sel = document.getElementById('df-history-filter');
                         if (sel) sel.value = 'MORATORIA';
                         renderDesfusaoHistory(document.getElementById('df-history-search')?.value || '', 'MORATORIA');
+                    });
+                }
+                const btnCm = document.getElementById('btn-df-close-top-moratoria');
+                if (btnCm) {
+                    btnCm.addEventListener('click', () => {
+                        topM.moratoriumUntilMs = nowBannerMs - 1000;
+                        saveDesfusaoHistory();
+                        renderDesfusaoHistory(document.getElementById('df-history-search')?.value || '');
+                        C.toast('Moratória 24h marcada como concluída.', 'success', 1800);
                     });
                 }
             }
@@ -587,10 +600,19 @@
                 });
                 const topDist = Object.entries(distFreq).sort((a, b) => b[1] - a[1])[0];
                 const topDistLabel = topDist ? `${topDist[0]} (${topDist[1]}×)` : 'Sem recorrência';
+                const catFreq = {};
+                desfusaoHistory.forEach((it) => {
+                    const cat = it.triggerCategory || 'Relacional';
+                    catFreq[cat] = (catFreq[cat] || 0) + 1;
+                });
+                const topCat = Object.entries(catFreq).sort((a, b) => b[1] - a[1])[0];
+                const topCatLabel = topCat ? `${topCat[0]} (${topCat[1]}×)` : '—';
+                const pendingReviewCount = desfusaoHistory.filter(i => !i.outcomeStatus && (!i.createdAtMs || (nowBannerMs - Number(i.createdAtMs)) >= 86400000)).length;
                 metricsEl.innerHTML = `
                     <div class="bg-[#090d16] border border-slate-800 rounded-lg p-2 text-center">
                         <div class="text-[10px] text-slate-400">Vereditos Registrados</div>
                         <div class="text-sm font-bold text-cyan-300">${totalCount}</div>
+                        <div class="text-[9px] text-slate-500 truncate mt-0.5">Domínio: ${C.esc(topCatLabel)}</div>
                     </div>
                     <div class="bg-[#090d16] border border-slate-800 rounded-lg p-2 text-center">
                         <div class="text-[10px] text-slate-400">Ativação Média</div>
@@ -600,6 +622,7 @@
                     <div class="bg-[#090d16] border border-slate-800 rounded-lg p-2 text-center">
                         <div class="text-[10px] text-slate-400">Blindagem Familiar</div>
                         <div class="text-sm font-bold text-emerald-300">${shieldRate}% preservada</div>
+                        <div class="text-[9px] text-amber-300/80 mt-0.5">${pendingReviewCount > 0 ? `${pendingReviewCount} pendente(s) rev. 24h` : 'Revisões em dia'}</div>
                     </div>
                     <div class="bg-[#090d16] border border-slate-800 rounded-lg p-2 text-center">
                         <div class="text-[10px] text-slate-400">Eficácia Pós-24h</div>
@@ -620,6 +643,8 @@
         const filtered = desfusaoHistory.filter((item) => {
             if (activeCatFilter === 'MORATORIA') {
                 if (!(Number.isFinite(Number(item.moratoriumUntilMs)) && Number(item.moratoriumUntilMs) > nowMs)) return false;
+            } else if (activeCatFilter === 'PENDING_24H') {
+                if (item.outcomeStatus || (item.createdAtMs && (nowMs - Number(item.createdAtMs)) < 86400000)) return false;
             } else if (activeCatFilter && activeCatFilter !== 'ALL') {
                 if ((item.triggerCategory || 'Relacional') !== activeCatFilter) return false;
             }
@@ -671,6 +696,11 @@
                     ${item.post24hNote ? `<p class="text-[11px] text-purple-300 italic"><strong>Aprendizado Pós-24h:</strong> ${C.esc(item.post24hNote)}</p>` : ''}
                 </div>
                 <div class="flex items-center gap-1.5 self-end md:self-center shrink-0 flex-wrap justify-end">
+                    ${moratoriumActive ? `
+                        <button type="button" data-df-close-moratorium="${C.esc(item.id)}" class="min-h-[38px] px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 text-xs font-mono" title="Encerrar moratória antecipadamente após regulação">
+                            Encerrar 24h
+                        </button>
+                    ` : ''}
                     <button type="button" data-df-note="${C.esc(item.id)}" class="min-h-[38px] px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-purple-200 text-xs font-mono" title="Registrar nota de aprendizado pós-24h">
                         Nota
                     </button>
@@ -819,6 +849,21 @@
                     document.getElementById('df-history-filter') ? document.getElementById('df-history-filter').value : 'ALL'
                 );
                 C.toast('Desfecho pós-24h atualizado no LocalStorage.', 'success', 1600);
+            });
+        });
+
+        listEl.querySelectorAll('[data-df-close-moratorium]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const id = btn.getAttribute('data-df-close-moratorium');
+                const target = desfusaoHistory.find((x) => x.id === id);
+                if (!target) return;
+                target.moratoriumUntilMs = Date.now() - 1000;
+                saveDesfusaoHistory();
+                renderDesfusaoHistory(
+                    document.getElementById('df-history-search') ? document.getElementById('df-history-search').value : '',
+                    document.getElementById('df-history-filter') ? document.getElementById('df-history-filter').value : 'ALL'
+                );
+                C.toast('Moratória 24h encerrada após regulação.', 'success', 1800);
             });
         });
 
@@ -979,6 +1024,9 @@
                 setVal('df-do-action', preset.doAction);
                 setVal('df-dont-action', preset.dontAction);
                 setVal('df-autonomic-slider', preset.autonomic);
+                setVal('df-autonomic-post-slider', preset.autonomic);
+                if (preset.category) setVal('df-trigger-category', preset.category);
+                if (preset.coreValue) setVal('df-core-value', preset.coreValue);
                 setVal('df-loss-slider', preset.loss);
                 setVal('df-esc-slider', preset.esc);
                 setVal('df-effort-slider', preset.effort);
@@ -1209,6 +1257,8 @@
             updateDesfusaoLiveMetrics();
             renderDesfusaoHistory();
             C.store.remove(C.STORAGE_KEYS.DESFUSAO_DRAFT || 'dm_vault_desfusao_draft');
+            const badge = document.getElementById('df-draft-status-badge');
+            if (badge) badge.textContent = '✓ Veredito salvo • Novo rascunho pronto';
             C.toast(autoLv >= 7
                 ? 'Veredito gravado com Moratória Estratégica de 24h ativa (ativação ≥ 7).'
                 : 'Veredito operacional de 24h gravado com sucesso.', 'success');

@@ -1550,27 +1550,27 @@
             biologicalNote: 'A absorção transcuticular e estomática de ferro e magnésio durante a Lua Crescente ativa a síntese de clorofila em até 48 horas, revertendo amarelecimento intercostal.'
         },
         {
-            id: 'TRATAMENTO_CALDA_SULFOCALCICA',
-            category: 'FITOSSANIDADE',
+            id: 'ESCULTURA_MADEIRA_MORTA',
+            category: 'MADEIRA_MORTA',
             categoryBadge: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
-            title: 'Assepsia de Inverno & Conservação de Madeira Morta (Calda Sulfocálcica)',
-            subtitle: 'Higienização contra ácaros, fungos de casca e branqueamento preservativo de Jin e Shari',
+            title: 'Escultura de Jin & Shari e Branqueamento de Madeira Morta',
+            subtitle: 'Entalhe artístico de fibras secas, prevenção de podridão e proteção mineral de longa duração',
             idealMoons: ['NOVA', 'MINGUANTE'],
             avoidMoons: ['CHEIA'],
             idealSeasons: ['Inverno', 'Outono'],
             avoidSeasons: ['Verão'],
             suitableStages: ['Pré-bonsai', 'Bonsai', 'Yamadori'],
-            speciesKeywords: ['Junípero', 'Pinheiro', 'Buxinho', 'Ipê', 'Piteco', 'Amora'],
+            speciesKeywords: ['Junípero', 'Pinheiro', 'Buxinho', 'Ipê', 'Piteco', 'Amora', 'Pau-ferro'],
             avoidKeywords: ['Rosa-do-deserto', 'Rainha-do-abismo'],
-            tools: 'Calda sulfocálcica concentrada a 30-32° Bé, pincel de nylon rígido, borrifador com água e plástico de proteção para o substrato.',
+            tools: 'Formões e goivas japonesas de escultura, escova de latão/nylon, maçarico fino (opcional), calda sulfocálcica concentrada e plástico de proteção para o substrato.',
             steps: [
-                'Umedecer previamente com água pura a madeira morta que receberá a calda pura.',
-                'Proteger o substrato e nebari com plástico filme para evitar que a calda caia na terra e altere o pH do solo.',
-                'Para madeira morta (Jin/Shari): aplicar calda pura com pincel fino, sem encostar nas veias vivas com casca.',
-                'Para assepsia de ramos caducifólios em dormência total de inverno: pulverizar na diluição suave de 1:30 (somente sem folhas).',
-                'Deixar secar ao ar livre ventilado sob sombra por 24 horas até adquirir tom branco-marfim característico.'
+                'Respeitar as veias vivas de fluxo de seiva (lifelines), descascando apenas galhos ou faixas totalmente secas.',
+                'Seguir o sentido natural das fibras longitudinais ao desfiar Jin e Shari com alicate de madeira morta.',
+                'Proteger o substrato e nebari com plástico filme para impedir que a calda caia no solo e altere o pH.',
+                'Umedecer previamente a madeira morta com água pura e aplicar calda concentrada com pincel fino sem encostar na casca viva.',
+                'Deixar secar ao ar livre ventilado sob sombra por 24 horas até adquirir o tom branco-marfim preservativo.'
             ],
-            biologicalNote: 'O polissulfeto de cálcio penetra nas fibras mortas petrificando a lignina e criando um escudo impermeável e fungicida de longa duração sem agredir o lenho vivo.'
+            biologicalNote: 'Durante a dormência de Outono/Inverno sob Lua Nova ou Minguante, o fluxo cambial lateral é estável e as fibras secas petrificam com mínima interferência nas veias vivas.'
         },
         {
             id: 'DESPONTE_VELAS_PINUS',
@@ -3506,13 +3506,28 @@
         );
         const lunarWindows = getMonthLunarWindows(selectedCalendarYear, cal.monthIndex);
 
-        // Próximas intervenções agendadas no acervo (prioriza o mês selecionado no calendário)
+        // Próximas intervenções agendadas no acervo (prioriza o mês e ano selecionados no calendário)
         const monthNumStr = String(cal.monthIndex + 1).padStart(2, '0');
-        const scheduledInMonth = plants.filter((p) => p.nextInterventionDate && p.nextInterventionDate.slice(5, 7) === monthNumStr);
+        const yearMonthPrefix = `${selectedCalendarYear}-${monthNumStr}`;
+        const scheduledInMonth = plants.filter((p) => p.nextInterventionDate && p.nextInterventionDate.startsWith(yearMonthPrefix));
         const upcomingInterventions = (scheduledInMonth.length > 0 ? scheduledInMonth : plants.filter((p) => p.nextInterventionDate))
             .slice()
             .sort((a, b) => a.nextInterventionDate.localeCompare(b.nextInterventionDate))
             .slice(0, 3);
+
+        // Telemetria histórica de manejos executados neste mês/ano no acervo
+        let monthPruneCount = 0;
+        let monthFertCount = 0;
+        let monthRepotCount = 0;
+        plants.forEach((pl) => {
+            (pl.logs || []).forEach((lg) => {
+                if (!lg || !lg.date || !lg.date.startsWith(yearMonthPrefix)) return;
+                const low = String(lg.type || '').toLowerCase();
+                if (low.includes('adub')) monthFertCount++;
+                else if (low.includes('transplante') || low.includes('raiz') || low.includes('raíz')) monthRepotCount++;
+                else if (low.includes('poda') || low.includes('pinçagem') || low.includes('pinçamento') || low.includes('desfolha')) monthPruneCount++;
+            });
+        });
 
         container.innerHTML = `
             <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-3 border-b border-slate-800/80 text-xs font-mono">
@@ -3620,8 +3635,9 @@
 
                     <div class="mt-3 pt-2.5 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
                         <span class="text-slate-400">
-                            Exemplares no seu acervo deste grupo: <strong class="text-cyan-300">${focusPlantsInCollection.length} planta(s)</strong>
-                            ${scheduledInMonth.length > 0 ? ` • <strong class="text-amber-300">${scheduledInMonth.length} agendada(s) em ${cal.name}</strong>` : ''}
+                            Exemplares deste grupo: <strong class="text-cyan-300">${focusPlantsInCollection.length} planta(s)</strong>
+                            ${scheduledInMonth.length > 0 ? ` • <strong class="text-amber-300">${scheduledInMonth.length} agendada(s) em ${cal.name}/${selectedCalendarYear}</strong>` : ''}
+                            • <span class="font-mono text-[11px] text-emerald-300" title="Manejos registrados no histórico neste mês/ano">Histórico ${cal.name}/${selectedCalendarYear}: ${monthPruneCount} podas • ${monthFertCount} adub. • ${monthRepotCount} transp.</span>
                         </span>
                         ${focusPlantsInCollection.length > 0 ? `
                             <button type="button" id="btn-filter-seasonal-focus" class="text-cyan-400 hover:text-cyan-300 font-medium underline flex items-center gap-1">
@@ -4201,6 +4217,7 @@
                         <button type="button" data-proc-date-offset="3" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">+3d</button>
                         <button type="button" data-proc-date-offset="7" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">+7d</button>
                         <button type="button" data-proc-date-offset="14" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">+14d</button>
+                        <button type="button" id="btn-proc-next-moon" class="px-2 py-1 rounded bg-cyan-950/60 hover:bg-cyan-900/60 text-cyan-200 border border-cyan-500/35" title="Saltar para o início da próxima fase lunar">Próx. ${C.esc(moon.nextPhaseName)} (+${Math.max(1, Math.ceil(moon.daysToNextPhase))}d)</button>
                     </div>
                     <span class="text-[11px] text-emerald-400">Previsão Astrobotânica Ativa</span>
                 </div>
@@ -4295,6 +4312,14 @@
                     renderProcedureModal(currentProcedureFilter);
                 });
             });
+            const btnNextMoon = document.getElementById('btn-proc-next-moon');
+            if (btnNextMoon) {
+                btnNextMoon.addEventListener('click', () => {
+                    const jumpDays = Math.max(1, Math.ceil(moon.daysToNextPhase));
+                    selectedProcedureDateISO = C.addDaysISO(targetISO, jumpDays);
+                    renderProcedureModal(currentProcedureFilter);
+                });
+            }
         }
 
         const plantFilterSel = document.getElementById('procedure-plant-filter');
@@ -4372,7 +4397,7 @@
                 <div class="p-6 text-center bg-[#090d16] border border-slate-800 rounded-xl space-y-3">
                     <i data-lucide="info" class="w-8 h-8 text-slate-500 mx-auto"></i>
                     <p class="text-sm font-semibold text-slate-300">Nenhuma intervenção com janela perfeita nesta categoria na data selecionada.</p>
-                    <p class="text-xs text-slate-500">A combinação de fase lunar e estágio das plantas não atinge o limiar seguro de 70% para esta categoria.</p>
+                    <p class="text-xs text-slate-500">A combinação de fase lunar e estágio das plantas não atinge o limiar selecionado de ${procedureMinScore}% para esta categoria.</p>
                     ${upcomingWin.length > 0 ? `
                         <div class="pt-3 border-t border-slate-800/80 text-left max-w-2xl mx-auto space-y-2">
                             <div class="text-[11px] font-mono uppercase tracking-wider text-cyan-300 font-semibold">Próximas Janelas Ideais Detectadas (Próx. 32 dias):</div>
@@ -4766,7 +4791,22 @@
                 const lIdx = parseInt(parts[1], 10);
                 const pl = plants.find(x => x.id === pid);
                 if (!pl || !Array.isArray(pl.logs) || !pl.logs[lIdx]) return;
+                const removed = pl.logs[lIdx];
                 pl.logs.splice(lIdx, 1);
+                const remLow = String((removed && removed.type) || '').toLowerCase();
+                if (remLow && !remLow.includes('raíz') && !remLow.includes('raiz') &&
+                    (remLow.includes('poda') || remLow.includes('pinçagem') || remLow.includes('pinçamento') || remLow.includes('desfolha'))) {
+                    const remainingPrunes = pl.logs
+                        .filter(lg => {
+                            const t = String((lg && lg.type) || '').toLowerCase();
+                            return t && !t.includes('raíz') && !t.includes('raiz') &&
+                                (t.includes('poda') || t.includes('pinçagem') || t.includes('pinçamento') || t.includes('desfolha'));
+                        })
+                        .map(lg => lg.date)
+                        .filter(Boolean)
+                        .sort();
+                    pl.lastPruning = remainingPrunes.length > 0 ? remainingPrunes[remainingPrunes.length - 1] : '';
+                }
                 saveData(false);
                 renderAll();
                 renderPruneHistoryModal(currentPruneHistoryFilter);

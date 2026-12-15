@@ -845,10 +845,14 @@
 
             if (tickers.length === 0) return;
 
+            let allPaused = false;
             if (excludedSet.size > 0) {
                 const activeTickers = tickers.filter(t => !excludedSet.has(String(t.ticker || '').trim().toUpperCase()));
                 if (activeTickers.length > 0) {
                     tickers = activeTickers;
+                } else {
+                    allPaused = true;
+                    tickers = [];
                 }
             }
 
@@ -923,6 +927,7 @@
                 classAporte,
                 classSpent,
                 residual,
+                allPaused,
                 utilizationPct: classAporte > 0 ? Math.min(100, (classSpent / classAporte) * 100) : 100,
                 estimatedMonthlyDiv: classAnnualDiv / 12,
                 tickers: tickerAlloc
@@ -931,6 +936,17 @@
 
         const estimatedMonthlyDividendAdded = estimatedAnnualDividendAdded / 12;
         const weightedYieldPct = totalSpentAll > 0 ? (estimatedAnnualDividendAdded / totalSpentAll) * 100 : 0;
+        let estimatedSessionsBought = 0;
+        let estimatedEffectiveHoursBought = 0;
+        try {
+            const refModel = computeFinancialModel(baseInputs);
+            if (refModel.netPerSession > 0) {
+                estimatedSessionsBought = estimatedMonthlyDividendAdded / refModel.netPerSession;
+            }
+            if (refModel.netEffectiveHourly > 0) {
+                estimatedEffectiveHoursBought = estimatedMonthlyDividendAdded / refModel.netEffectiveHourly;
+            }
+        } catch (_) {}
 
         // Gera minuta formatada de boleta para Home Broker
         const totalAporte = classesArr.reduce((acc, c) => acc + (c.recommendedAporte || 0), 0);
@@ -941,12 +957,15 @@
         result.forEach((r) => {
             if (r.classAporte > 0) {
                 summaryOrderText += `[${r.classKey}] ${r.className} — Orçamento: R$ ${r.classAporte.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}\n`;
+                if (r.allPaused) {
+                    summaryOrderText += `  • Todos os ativos pausados: R$ ${r.residual.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} mantido em reserva/caixa.\n`;
+                }
                 r.tickers.forEach((t) => {
                     if (t.shares > 0) {
                         summaryOrderText += `  • ${t.ticker}: Comprar ${t.shares} cota(s) @ ~R$ ${t.price.toFixed(2)} = R$ ${t.totalSpent.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}\n`;
                     }
                 });
-                if (r.residual > 0) {
+                if (!r.allPaused && r.residual > 0) {
                     summaryOrderText += `  • Sobra residual da classe: R$ ${r.residual.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}\n`;
                 }
             }
@@ -960,6 +979,8 @@
             totalResidual: totalResidualAll,
             estimatedAnnualDividendAdded,
             estimatedMonthlyDividendAdded,
+            estimatedSessionsBought,
+            estimatedEffectiveHoursBought,
             weightedYieldPct,
             crisisDiscountPct,
             summaryOrderText
@@ -2660,6 +2681,98 @@
             formula: 'Σ Peso_i = 100% ∧ Σ Perda_Classe_i ≡ Perda_Ponderada_Total',
             passed: Boolean(testDecomp85),
             detail: `Soma de pesos: ${sumWeights.toFixed(2)}% | Soma de perdas por classe: R$ ${sumLoss.toFixed(2)} (Exato).`
+        });
+
+        // 86. Teste de Conservação Orçamentária na Compra de Cotas Inteiras
+        const budgetClasses = computeAporteAllocation({
+            customAporteValue: 6500,
+            currentAllocFII: 30000, currentAllocRF: 30000, currentAllocAcoes: 20000, currentAllocGlobal: 20000,
+            targetAllocFII: 35, targetAllocRF: 30, targetAllocAcoes: 20, targetAllocGlobal: 15
+        }).classes;
+        const budgetRes86 = computeAporteByTickers(budgetClasses);
+        const testBudget86 = budgetRes86.byClass.every(c => Math.abs((c.classSpent + c.residual) - c.classAporte) < 1e-4) &&
+            Math.abs((budgetRes86.totalSpent + budgetRes86.totalResidual) - 6500) < 1e-2;
+        tests.push({
+            name: 'Conservação Orçamentária Estrita em Cotas Inteiras + Troco Residual',
+            formula: '∀i: Gasto_i + Sobra_i ≡ Orçamento_i ∧ Σ(Gasto + Sobra) ≡ Aporte_Total',
+            passed: Boolean(testBudget86),
+            detail: `Gasto: R$ ${budgetRes86.totalSpent.toFixed(2)} + Residual: R$ ${budgetRes86.totalResidual.toFixed(2)} = R$ ${(budgetRes86.totalSpent + budgetRes86.totalResidual).toFixed(2)}.`
+        });
+
+        // 87. Teste de Desconto de Crise (−30%): Elevação de Yield em RV e Imunidade de RF
+        const crisisCat = {
+            FII: [{ ticker: 'HGLG11', name: 'Log', price: 100, yield: 10, type: 'Tijolo' }],
+            RF: [{ ticker: 'IPCA35', name: 'Tesouro', price: 1000, yield: 6.5, type: 'RF' }]
+        };
+        const crisisRes87 = computeAporteByTickers(
+            [{ key: 'FII', name: 'FIIs', recommendedAporte: 700 }, { key: 'RF', name: 'RF', recommendedAporte: 1000 }],
+            crisisCat,
+            2,
+            { crisisDiscountPct: 30 }
+        );
+        const fiiCrisis = crisisRes87.byClass.find(c => c.classKey === 'FII');
+        const rfCrisis = crisisRes87.byClass.find(c => c.classKey === 'RF');
+        const testCrisis87 = fiiCrisis && fiiCrisis.tickers[0].price === 70 &&
+            fiiCrisis.tickers[0].shares === 10 &&
+            fiiCrisis.tickers[0].yield > 10 &&
+            rfCrisis && rfCrisis.tickers[0].price === 1000 && rfCrisis.tickers[0].shares === 1;
+        tests.push({
+            name: 'Elasticidade de Cotas em Crise (−30% RV com Imunidade da Renda Fixa)',
+            formula: 'Preço_RV(−30%) = 0,70 × Base ⇒ Yield_Efetivo = Yield ÷ 0,70 ∧ Preço_RF = Constante',
+            passed: Boolean(testCrisis87),
+            detail: `FII cai p/ R$ 70 (compra 10 cotas, yield ${fiiCrisis ? fiiCrisis.tickers[0].yield : 0}% a.a.) enquanto RF mantém R$ 1.000.`
+        });
+
+        // 88. Teste de Pausa Integral de Classe (Todos Tickers Pausados → Reserva em Caixa)
+        const allPausedRes88 = computeAporteByTickers(
+            [{ key: 'FII', name: 'FIIs', recommendedAporte: 1500 }],
+            { FII: [{ ticker: 'HGLG11', name: 'Log', price: 150, yield: 9, type: 'Tijolo' }] },
+            2,
+            { excludedTickers: ['HGLG11'] }
+        );
+        const pausedFii = allPausedRes88.byClass[0];
+        const testPaused88 = pausedFii && pausedFii.allPaused === true &&
+            pausedFii.classSpent === 0 && pausedFii.residual === 1500 && pausedFii.tickers.length === 0;
+        tests.push({
+            name: 'Retenção Segura em Caixa quando Todos os Tickers da Classe são Pausados',
+            formula: 'Ativos_Ativos = ∅ ⇒ Gasto = 0 ∧ Residual ≡ Orçamento_Classe',
+            passed: Boolean(testPaused88),
+            detail: `Com 100% dos tickers pausados, 0 cotas são compradas e R$ ${pausedFii ? pausedFii.residual.toFixed(2) : 0} permanece em reserva.`
+        });
+
+        // 89. Teste de Conservação e Monotonicidade em Cascata com Degraus Customizados
+        const baseCasc89 = computeExpenseCascade({ expenseEssential: 2000, expenseClinic: 2000, expenseFamily: 2000, expenseLifestyle: 1000, customExpenses: [] });
+        const extCasc89 = computeExpenseCascade({
+            expenseEssential: 2000, expenseClinic: 2000, expenseFamily: 2000, expenseLifestyle: 1000,
+            customExpenses: [{ id: 'c1', name: 'Educação', cost: 1500 }, { id: 'c2', name: 'Fundo Sabático', cost: 500 }]
+        });
+        const testCasc89 = extCasc89.tiers.length === baseCasc89.tiers.length + 2 &&
+            extCasc89.totalCost === baseCasc89.totalCost + 2000 &&
+            extCasc89.tiers[extCasc89.tiers.length - 1].accumulatedCost === extCasc89.totalCost;
+        tests.push({
+            name: 'Conservação e Aditividade Estrita de Degraus Customizados na Cascata',
+            formula: 'Custo_Total(N + k) = Custo_Total(N) + Σ Custom_k ≡ Acumulado_Último_Nível',
+            passed: Boolean(testCasc89),
+            detail: `Cascata ampliada (${extCasc89.tiers.length} níveis): R$ ${extCasc89.totalCost.toLocaleString('pt-BR')} (Δ +R$ 2.000 exato).`
+        });
+
+        // 90. Teste de Invariantes Estocásticos de Monte Carlo (Ordenação P10 ≤ P50 ≤ P90 e Soma de Probabilidades)
+        const mcAudit90 = runMonteCarloSimulation({
+            currentPatrimony: 500000,
+            realAnnualReturn: 7.5,
+            mcVolatility: 14.0,
+            mcYears: 25,
+            mcSimulations: 500,
+            annualWithdrawal: 24000
+        });
+        const testMc90 = Number.isFinite(mcAudit90.successRate) &&
+            Math.abs((mcAudit90.successRate + mcAudit90.ruinProbability) - 100) < 1e-6 &&
+            mcAudit90.p10 <= mcAudit90.p50 && mcAudit90.p50 <= mcAudit90.p90;
+        tests.push({
+            name: 'Invariantes Estocásticos de Monte Carlo (P10 ≤ P50 ≤ P90 e Lei da Probabilidade Total)',
+            formula: 'P_sucesso + P_ruína ≡ 100% ∧ P10 ≤ P50 ≤ P90',
+            passed: Boolean(testMc90),
+            detail: `Sucesso: ${mcAudit90.successRate.toFixed(1)}% | P10: R$ ${Math.round(mcAudit90.p10).toLocaleString('pt-BR')} ≤ P50: R$ ${Math.round(mcAudit90.p50).toLocaleString('pt-BR')} ≤ P90: R$ ${Math.round(mcAudit90.p90).toLocaleString('pt-BR')}.`
         });
 
         const allPassed = tests.every(t => t.passed);
