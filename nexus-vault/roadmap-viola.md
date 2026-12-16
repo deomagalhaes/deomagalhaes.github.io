@@ -7,13 +7,13 @@ Este documento registra o backlog de projetos, histórico de implementações e 
 
 ---
 
-## 🎯 Projeto Prioritário Atual: Fase 24 — Estúdio de Baixarias, Caminhos de Baixo & Condução Contrapontística (Viola & Violão)
+## 🎯 Projeto Prioritário Atual: Fase 25 — Arpejos, Dedilhados Clássicos (P-I-M-A) & Treinador de Independência de Polegar (Viola & Violão)
 
 - **Status:** ⏳ Próximo na esteira diária
 - **Objetivos Técnicos:**
-  1. Motor de geração algorítmica e catálogo de baixarias nos bordões (aproximações cromáticas/diatônicas, inversões de baixo no 4º/5º par e na 5ª/6ª corda, bordões soltos em pedal e condução seresteira/modão/choro caipira) entre os graus de qualquer progressão harmônica.
-  2. Sequenciador de frases de passagem com diferenciação acústica Web Audio entre corda bordão grave e cantadeira oitavada + projeção animada no braço SVG (Canhoto/Destro).
-  3. Exportação direta de linhas de baixo e conduções harmônicas para o Editor de Tablaturas (Fase 7) e para a Pista 3 do Looper (Fase 21).
+  1. Catálogo de padrões tradicionais de dedilhado e arpejos caipiras (Toada arpejada, Guarânia P-I-M-A, Ponteio com Bordão Alternado, Choro Arpejado e Harpejo em Cebolão) adaptáveis dinamicamente a qualquer acorde do Campo Harmônico ou progressão.
+  2. Motor Lookahead Web Audio com independência dinâmica entre polegar (`p` nos bordões) e dedos (`i-m-a` nas primas/turina), realce de nota melódica oculta e modo de aceleração progressiva.
+  3. Animação sequencial por corda/dedo no braço SVG (Canhoto/Destro) e exportação direta para o Editor de Tablaturas (Fase 7) e Looper 4 Pistas (Fase 21).
 ---
 
 ## 📋 Backlog de Inovações Futuras (Projetos Proativos)
@@ -62,12 +62,31 @@ O agente autônomo selecionará diariamente o próximo projeto prioritário dest
     - Síntese física Web Audio API pura para *hammer-on*, *pull-off*, *slide* contínuo (`exponentialRampToValueAtTime`), *trinado*, *harmônico artificial (+12)* e *palm mute*, 8 exercícios progressivos cronometrados com metrônomo Lookahead e aceleração progressiva, projeção vetorial animada em 60 FPS no braço SVG (Canhoto/Destro), bancada Sandbox + diagrama biomecânico SVG e exportação em 1 clique para o Editor de Tablaturas.
 21. **[x] Estúdio de Rasqueados, Repiques & Levadas Regionais (Síntese Direcional de Dedilhados & Captura Rítmica) (Fase 23 Concluída):**
     - Síntese multi-cordas direcional (`p-i-m-a`) com micro-latência paramétrica, repique de bordão (`p⇄`), estalo de caixa e abafamento seco (`CHOCK`) para *Pagode*, *Cururu*, *Cana-Verde*, *Guarânia*, *Chamamé* e *Catira*; sequenciador editável de sub-pulsos, trajetória vetorial animada em 60 FPS no braço SVG (Canhoto/Destro), analisador acústico RMS via microfone (+ simulador) e exportação direta para Tablaturas e Looper 4P.
-22. **[ ] Estúdio de Baixarias, Caminhos de Baixo & Condução Contrapontística (Viola & Violão) (Fase 24):**
-    - Aproximações cromáticas e inversões de bordão entre acordes, síntese Web Audio diferenciada (bordão/cantadeira) no braço SVG (Canhoto/Destro) e exportação para Tablaturas e Looper.
+22. **[x] Estúdio de Baixarias, Caminhos de Baixo & Condução Contrapontística (Viola & Violão) (Fase 24 Concluída):**
+    - Aproximações cromáticas e inversões de bordão entre acordes, síntese Web Audio diferenciada (bordão/cantadeira) no braço SVG (Canhoto/Destro) e exportação para Tablaturas e Looper (Pista 3).
+23. **[ ] Arpejos, Dedilhados Clássicos (P-I-M-A) & Treinador de Independência de Polegar (Viola & Violão) (Fase 25):**
+    - Padrões arpejados com independência rítmica de polegar (`p`) vs dedos (`i-m-a`), projeção animada no braço SVG (Canhoto/Destro) e exportação para Tablaturas e Looper.
 
 ---
 
 ## 📝 Histórico de Implementações Diárias
+
+- **16/12/2026 — Sessão 24** (Fase 24 Concluída):
+  - **Estúdio de Baixarias, Caminhos de Baixo & Condução Contrapontística (`/viola/index.html` + `nexus-vault/js/tab-viola.js`)**:
+    - **Motor de Geração Algorítmica & Catálogo de Baixarias (`BAIXARIA_STYLES_CATALOG`, `BAIXARIA_PRESETS_CATALOG`, `generateBaixariaArrangement`, `findBestBassPosition`)**:
+      - Suporte a 5 escolas e estilos contrapontísticos: *Modão & Seresta Caipira*, *Choro & Aproximação Cromática*, *Bordão Solto em Pedal & Turina*, *Inversões & Movimento Contrário (`/3`, `/5`)* e *Pagode Sincopado & Repique*, com seletor de densidade (*Calmo*, *Padrão*, *Virtuoso*) e gerador de variações algorítmicas (`Variar Caminho`).
+      - Três origens harmônicas integradas: *Catálogo Curado (6 estudos canônicos)*, *Qualquer Progressão & Tom* (conectado às 7 cadências de `HARMONIC_PROGRESSIONS` e aos 21 campos de `HARMONIC_KEYS`, incluindo dominante harmônica `V7` nas menores) e *Editor de Acordes Livre* (montagem de 4 compassos com graus, empréstimo modal, dominantes secundárias e inversões `/3`, `/5`, `/7`).
+      - Mapeamento ergonômico automático entre bordões da Viola Caipira (5º e 4º pares, com 3º par opcional) e cordas graves do Violão 6 cordas (6ª, 5ª e 4ª cordas, com 3ª corda opcional) em todas as afinações da plataforma.
+    - **Sequenciador Lookahead & Diferenciação Acústica Bordão Grave ↔ Cantadeira Oitavada (`ensureBaixariaAudioGraph`, `synthBaixariaWire`, `playBaixariaStepAudio`, `baixariaSchedulerTick`)**:
+      - Grafo Web Audio protegido por `DynamicsCompressorNode` (limiter em −4 dB) com barramentos estéreo independentes para **Bordão Grave** (`120 Hz` peaking boost e corte morno de polpa), **Cantadeira Oitavada `+8ª`** (`2350 Hz` presence peaking e ataque cristalino de unha/dedeira) e **Acompanhamento Harmônico nos Agudos** opcional.
+      - Controles de *Modo Acústico* (`Auto Par`, `Só Bordão`, `Cantadeira +8ª`), slider contínuo *Mix Bordão ↔ Cantadeira (0–100%)*, andamento (`48–165 BPM`), velocidade didática (`60%`, `80%`, `100%`), Count-In e Loop contínuo.
+    - **Projeção Vetorial Animada no Braço SVG (`displayMode: 'BAIXARIA'`, `updateBaixariaSweepOnFretboard`)**:
+      - Exibição completa do caminho do compasso atual, próxima nota alvo (`PRÓX`), acordes superiores opcionais (`Ac.`), curva vetorial direcional com cursor animado a 60 FPS, indicador acústico de camada na região da boca (`BORDÃO` / `CANT.+8ª` / `PAR 8ª`) adaptado nativamente a **Canhoto** e **Destro** (e perspectivas Diagrama/Músico), além de audição manual ao clicar em qualquer casa.
+    - **Exportação Direta para Tablaturas e Pista 3 do Looper (`exportBaixariaToTabEditor`, `exportBaixariaToLooper`, `playBaixariaTabStep`)**:
+      - Exportação em 1 clique para o **Editor de Tablaturas (Fase 7)** com suporte nativo em `playPonteioEvent` preservando a separação acústica `bordao`/`cantadeira` e inversões em cifra (`E/G#`, `D/F#`).
+      - Exportação direta para a **Pista 3 (`Baixaria / Base`) do Looper Polifônico (Fase 21)**, com opção de preservar a progressão gerada ou *Adaptar à Base ativa do Looper*.
+    - **Integração na Plataforma Independente (`/viola/index.html`)**:
+      - Registrada como recurso #26 na Estação 1 (*Harmonia & Acordes*) com `defaultShowFretboard: true`, botão de acesso rápido na Visão Geral (`Baixarias & Baixo`), contagem atualizada para 26 ferramentas em `/viola/index.html`, atalho `[Espaço]` para Play/Stop, persistência sanitizada (`loadViolaState`/`saveViolaState`) e parada limpa em `stopAllAudio()`, mantendo `nexus-vault/index.html` intacto.
 
 - **08/12/2026 — Sessão 23** (Fase 23 Concluída):
   - **Estúdio de Rasqueados, Repiques & Levadas Regionais (`/viola/index.html` + `nexus-vault/js/tab-viola.js`)**:

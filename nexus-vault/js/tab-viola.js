@@ -4698,6 +4698,182 @@ const DEFAULT_RASQUEADO_STATE = {
     looperTargetTrackIdx: 'split'
 };
 
+// =========================================================================
+// FASE 24: ESTÚDIO DE BAIXARIAS, CAMINHOS DE BAIXO & CONDUÇÃO CONTRAPONTÍSTICA
+// =========================================================================
+const BAIXARIA_STYLES_CATALOG = {
+    modao_seresta: {
+        id: 'modao_seresta',
+        name: 'Modão & Seresta Caipira',
+        shortLabel: 'Modão/Seresta',
+        badge: 'Diatônico + 5ª',
+        color: '#10b981',
+        desc: 'Alternância de tônica e quinta nos bordões com caminhadas diatônicas suaves preparando cada troca de acorde.'
+    },
+    choro_cromatismo: {
+        id: 'choro_cromatismo',
+        name: 'Choro & Aproximação Cromática',
+        shortLabel: 'Choro Cromático',
+        badge: 'Semitom ±1',
+        color: '#f43f5e',
+        desc: 'Baixarias seresteiras nos bordões com aproximações cromáticas ascendentes/descendentes e bordaduras de choro caipira.'
+    },
+    pedal_bordao: {
+        id: 'pedal_bordao',
+        name: 'Bordão Solto em Pedal & Turina',
+        shortLabel: 'Bordão Pedal',
+        badge: 'Drone + 8ª',
+        color: '#f59e0b',
+        desc: 'Mantém o bordão solto (casa 0) ressoando em pedal enquanto a cantadeira oitavada e o par vizinho desenham o contraponto.'
+    },
+    inversoes_contraponto: {
+        id: 'inversoes_contraponto',
+        name: 'Inversões & Movimento Contrário',
+        shortLabel: 'Inversões /3 /5',
+        badge: 'Contraponto',
+        color: '#06b6d4',
+        desc: 'Encadeamento por 1ª (/3) e 2ª (/5) inversões criando condução de baixo por graus conjuntos em movimento contrário à harmonia.'
+    },
+    pagode_sincopado: {
+        id: 'pagode_sincopado',
+        name: 'Pagode Sincopado & Repique',
+        shortLabel: 'Pagode Baixo',
+        badge: 'Síncopa',
+        color: '#a855f7',
+        desc: 'Antecipações rítmicas nos bordões com destaque da cantadeira oitavada e chamadas cromáticas curtas no contratempo.'
+    }
+};
+
+const BAIXARIA_PRESETS_CATALOG = {
+    modao_cebolao_e: {
+        id: 'modao_cebolao_e',
+        title: 'Modão Clássico em Mi (Cebolão)',
+        subtitle: 'I – V7 – IV – I • 2/4',
+        timeSignature: '2/4',
+        defaultBpm: 92,
+        keyId: 'E_maj',
+        styleId: 'modao_seresta',
+        desc: 'Caminhada típica de modão sertanejo alternando 4º par (Mi) e 5º par (Si) com passagem escalada entre E, B7 e A.',
+        bars: [
+            { chord: 'E', chordCode: 'E_maj', roman: 'I', rootPc: 4, quality: 'maj', tones: [4, 8, 11], bassPc: 4 },
+            { chord: 'B7', chordCode: 'B_dom7', roman: 'V7', rootPc: 11, quality: 'dom7', tones: [11, 3, 6, 9], bassPc: 11 },
+            { chord: 'A', chordCode: 'A_maj', roman: 'IV', rootPc: 9, quality: 'maj', tones: [9, 1, 4], bassPc: 9 },
+            { chord: 'E', chordCode: 'E_maj', roman: 'I', rootPc: 4, quality: 'maj', tones: [4, 8, 11], bassPc: 4 }
+        ]
+    },
+    choro_seresta_em: {
+        id: 'choro_seresta_em',
+        title: 'Choro & Seresta em Mi Menor',
+        subtitle: 'i – iv7 – V7 – i • 2/4',
+        timeSignature: '2/4',
+        defaultBpm: 84,
+        keyId: 'Em_min',
+        styleId: 'choro_cromatismo',
+        desc: 'Baixarias cromáticas clássicas de violão e viola seresteira ligando Mi menor, Lá menor com 7ª e a dominante Si com 7ª.',
+        bars: [
+            { chord: 'Em', chordCode: 'E_min', roman: 'i', rootPc: 4, quality: 'min', tones: [4, 7, 11], bassPc: 4 },
+            { chord: 'Am7', chordCode: 'A_min7', roman: 'iv7', rootPc: 9, quality: 'min7', tones: [9, 0, 4, 7], bassPc: 9 },
+            { chord: 'B7', chordCode: 'B_dom7', roman: 'V7', rootPc: 11, quality: 'dom7', tones: [11, 3, 6, 9], bassPc: 11 },
+            { chord: 'Em', chordCode: 'E_min', roman: 'i', rootPc: 4, quality: 'min', tones: [4, 7, 11], bassPc: 4 }
+        ]
+    },
+    inversoes_sol: {
+        id: 'inversoes_sol',
+        title: 'Inversões & Baixo Descendente (Sol)',
+        subtitle: 'G – D/F♯ – Em – D7 • 4/4',
+        timeSignature: '4/4',
+        defaultBpm: 78,
+        keyId: 'G_maj',
+        styleId: 'inversoes_contraponto',
+        desc: 'Linha contrapontística descendente canônica (G → F♯ → E → D) unindo o baixo invertido de D/F♯ ao movimento contrário nos agudos.',
+        bars: [
+            { chord: 'G', chordCode: 'G_maj', roman: 'I', rootPc: 7, quality: 'maj', tones: [7, 11, 2], bassPc: 7 },
+            { chord: 'D/F#', chordCode: 'D_maj', roman: 'V/3', rootPc: 2, quality: 'maj', tones: [2, 6, 9], bassPc: 6 },
+            { chord: 'Em', chordCode: 'E_min', roman: 'vi', rootPc: 4, quality: 'min', tones: [4, 7, 11], bassPc: 4 },
+            { chord: 'D7', chordCode: 'D_dom7', roman: 'V7', rootPc: 2, quality: 'dom7', tones: [2, 6, 9, 0], bassPc: 2 }
+        ]
+    },
+    pedal_moda_la: {
+        id: 'pedal_moda_la',
+        title: 'Bordão Solto em Pedal (Lá Maior)',
+        subtitle: 'A – D/A – E7/B – A • 2/4',
+        timeSignature: '2/4',
+        defaultBpm: 94,
+        keyId: 'A_maj',
+        styleId: 'pedal_bordao',
+        desc: 'Uso do bordão solto em pedal enquanto a cantadeira oitavada e o par intermediário desenham o movimento harmônico.',
+        bars: [
+            { chord: 'A', chordCode: 'A_maj', roman: 'I', rootPc: 9, quality: 'maj', tones: [9, 1, 4], bassPc: 9 },
+            { chord: 'D', chordCode: 'D_maj', roman: 'IV', rootPc: 2, quality: 'maj', tones: [2, 6, 9], bassPc: 2 },
+            { chord: 'E7', chordCode: 'E_dom7', roman: 'V7', rootPc: 4, quality: 'dom7', tones: [4, 8, 11, 2], bassPc: 4 },
+            { chord: 'A', chordCode: 'A_maj', roman: 'I', rootPc: 9, quality: 'maj', tones: [9, 1, 4], bassPc: 9 }
+        ]
+    },
+    guarania_si_menor: {
+        id: 'guarania_si_menor',
+        title: 'Guarânia Contrapontística (Si Menor)',
+        subtitle: 'Bm – Em – F♯7 – Bm • 3/4',
+        timeSignature: '3/4',
+        defaultBpm: 76,
+        keyId: 'Bm_min',
+        styleId: 'inversoes_contraponto',
+        desc: 'Condução ternária romântica com baixaria expressiva conectando Bm, Em e a dominante harmônica F♯7.',
+        bars: [
+            { chord: 'Bm', chordCode: 'B_min', roman: 'i', rootPc: 11, quality: 'min', tones: [11, 2, 6], bassPc: 11 },
+            { chord: 'Em', chordCode: 'E_min', roman: 'iv', rootPc: 4, quality: 'min', tones: [4, 7, 11], bassPc: 4 },
+            { chord: 'F#7', chordCode: 'F#_dom7', roman: 'V7', rootPc: 6, quality: 'dom7', tones: [6, 10, 1, 4], bassPc: 6 },
+            { chord: 'Bm', chordCode: 'B_min', roman: 'i', rootPc: 11, quality: 'min', tones: [11, 2, 6], bassPc: 11 }
+        ]
+    },
+    pagode_caminhada: {
+        id: 'pagode_caminhada',
+        title: 'Pagode com Baixaria & Repique',
+        subtitle: 'E – A – B7 – E • 2/4',
+        timeSignature: '2/4',
+        defaultBpm: 104,
+        keyId: 'E_maj',
+        styleId: 'pagode_sincopado',
+        desc: 'Groove sincopado com repique de bordão e chamadas rápidas para sustentar o balanço de pagode de viola.',
+        bars: [
+            { chord: 'E', chordCode: 'E_maj', roman: 'I', rootPc: 4, quality: 'maj', tones: [4, 8, 11], bassPc: 4 },
+            { chord: 'A', chordCode: 'A_maj', roman: 'IV', rootPc: 9, quality: 'maj', tones: [9, 1, 4], bassPc: 9 },
+            { chord: 'B7', chordCode: 'B_dom7', roman: 'V7', rootPc: 11, quality: 'dom7', tones: [11, 3, 6, 9], bassPc: 11 },
+            { chord: 'E', chordCode: 'E_maj', roman: 'I', rootPc: 4, quality: 'maj', tones: [4, 8, 11], bassPc: 4 }
+        ]
+    }
+};
+
+const DEFAULT_BAIXARIA_STATE = {
+    sourceMode: 'preset',        // 'preset' | 'progression' | 'custom'
+    presetId: 'modao_cebolao_e',
+    harmonicKeyId: 'E_maj',
+    harmonicProgId: 'cururu_moda',
+    customBars: [
+        { chord: 'E', chordCode: 'E_maj', roman: 'I', rootPc: 4, quality: 'maj', tones: [4, 8, 11], bassPc: 4 },
+        { chord: 'E/G#', chordCode: 'E_maj', roman: 'I/3', rootPc: 4, quality: 'maj', tones: [4, 8, 11], bassPc: 8 },
+        { chord: 'A', chordCode: 'A_maj', roman: 'IV', rootPc: 9, quality: 'maj', tones: [9, 1, 4], bassPc: 9 },
+        { chord: 'B7', chordCode: 'B_dom7', roman: 'V7', rootPc: 11, quality: 'dom7', tones: [11, 3, 6, 9], bassPc: 11 }
+    ],
+    styleId: 'modao_seresta',
+    density: 'standard',         // 'calm' | 'standard' | 'virtuoso'
+    variationSeed: 0,
+    bpm: 92,
+    speedFactor: 1.0,            // 0.6 | 0.8 | 1.0
+    voiceMode: 'auto',           // 'auto' | 'bordao_solo' | 'cantadeira_realce'
+    bassCantadeiraMix: 50,       // 0 (100% Bordão grave) .. 100 (Realce Cantadeira +8ª)
+    harmonyCompEnabled: true,
+    allowMidCourse: true,        // Incluir 3º par (Viola) / 3ª corda (Violão) em frases altas
+    isLooping: true,
+    countInEnabled: true,
+    guideClickEnabled: false,
+    adaptLooperBacking: false,
+    isPlaying: false,
+    isCountingIn: false,
+    countInBeat: 0,
+    activeStepIdx: 0,
+    activeBarIdx: 0
+};
+
 
 const DEFAULT_SOLFEGE_STATE = {
     subTab: 'interval', // 'interval' | 'dictation'
@@ -5083,7 +5259,8 @@ const CAIPIRA_DICTATION_PHRASES = [
         stageEq: JSON.parse(JSON.stringify(DEFAULT_STAGE_EQ_STATE)),
         improvStudio: JSON.parse(JSON.stringify(DEFAULT_IMPROV_STUDIO_STATE)),
         expressiveLab: JSON.parse(JSON.stringify(DEFAULT_EXPRESSIVE_LAB_STATE)),
-        rasqueadoLab: JSON.parse(JSON.stringify(DEFAULT_RASQUEADO_STATE))
+        rasqueadoLab: JSON.parse(JSON.stringify(DEFAULT_RASQUEADO_STATE)),
+        baixariaLab: JSON.parse(JSON.stringify(DEFAULT_BAIXARIA_STATE))
     };
 
     // Estado do Web Audio API e Metrônomo Lookahead
@@ -5253,6 +5430,24 @@ const CAIPIRA_DICTATION_PHRASES = [
             lastDeltaMs: null,
             lastHitLabel: '—'
         }
+    };
+
+    // Fase 24: Variáveis DSP do Estúdio de Baixarias, Caminhos de Baixo & Condução Contrapontística
+    let baixariaAudioGraph = null;
+    let baixariaSchedulerTimer = null;
+    let baixariaRafId = null;
+    let baixariaVisualQueue = [];
+    let baixariaRuntime = {
+        nextStepAudioTime: 0,
+        nextTickStepIdx: 0,
+        isCountingIn: false,
+        countInStep: 0,
+        countInBeatsTotal: 2,
+        cycleCount: 0,
+        activeAnim: null,
+        cachedKey: '',
+        cachedSteps: [],
+        liveStatus: 'Escolha um estilo contrapontístico ou progressão e clique em Tocar Baixaria.'
     };
 
     function ensureAudioContext() {
@@ -6694,6 +6889,10 @@ const CAIPIRA_DICTATION_PHRASES = [
 
     function playPonteioEvent(step) {
         if (!step) return;
+        if (step.baixaria && typeof playBaixariaTabStep === 'function') {
+            playBaixariaTabStep(step);
+            return;
+        }
         if (step.rasqueado && step.rasqueado.gesture && typeof playRasqueadoTabStep === 'function') {
             playRasqueadoTabStep(step);
             return;
@@ -27055,6 +27254,7 @@ function bindSolfegeEvents() {
         stopPagodeAudio();
         stopImprovStudio();
         stopExpressiveLab();
+        stopBaixariaLab();
 
         const g = ensureRasqAudioGraph();
         if (!g) return;
@@ -28223,6 +28423,1637 @@ function bindSolfegeEvents() {
             });
             thrSl.addEventListener('change', saveViolaState);
         }
+    }
+
+    // =========================================================================
+    // FASE 24: ESTÚDIO DE BAIXARIAS, CAMINHOS DE BAIXO & CONDUÇÃO CONTRAPONTÍSTICA
+    // =========================================================================
+    function getBaixariaChordPoolForKey(keyId) {
+        const keyObj = HARMONIC_KEYS.find((k) => k.id === keyId) || HARMONIC_KEYS[0];
+        const r = keyObj.root;
+        const isMin = keyObj.mode === 'minor';
+        const mk = (semi, qual, roman, bassSemi) => {
+            const rootPc = (r + semi) % 12;
+            const bassPc = typeof bassSemi === 'number' ? (r + bassSemi) % 12 : rootPc;
+            let suffix = '';
+            let intervals = [0, 4, 7];
+            if (qual === 'min') { suffix = 'm'; intervals = [0, 3, 7]; }
+            else if (qual === 'dom7') { suffix = '7'; intervals = [0, 4, 7, 10]; }
+            else if (qual === 'maj7') { suffix = '7M'; intervals = [0, 4, 7, 11]; }
+            else if (qual === 'min7') { suffix = 'm7'; intervals = [0, 3, 7, 10]; }
+            else if (qual === 'm7b5') { suffix = 'm7(b5)'; intervals = [0, 3, 6, 10]; }
+            const baseName = `${NOTE_NAMES[rootPc]}${suffix}`;
+            const chord = bassPc !== rootPc ? `${baseName}/${NOTE_NAMES[bassPc]}` : baseName;
+            return {
+                chord,
+                chordCode: `${NOTE_NAMES[rootPc]}_${qual}`,
+                roman,
+                rootPc,
+                quality: qual,
+                tones: intervals.map((iv) => (rootPc + iv) % 12),
+                bassPc
+            };
+        };
+
+        if (isMin) {
+            return [
+                mk(0, 'min', 'i', 0),
+                mk(0, 'min', 'i/3', 3),
+                mk(0, 'min', 'i/5', 7),
+                mk(2, 'm7b5', 'iiø', 2),
+                mk(3, 'maj', 'III', 3),
+                mk(5, 'min', 'iv', 5),
+                mk(5, 'min', 'iv/3', 8),
+                mk(7, 'dom7', 'V7', 7),
+                mk(7, 'dom7', 'V7/3', 11),
+                mk(7, 'min7', 'v7', 7),
+                mk(8, 'maj', 'VI', 8),
+                mk(10, 'dom7', 'VII7', 10)
+            ];
+        }
+        return [
+            mk(0, 'maj', 'I', 0),
+            mk(0, 'maj', 'I/3', 4),
+            mk(0, 'maj', 'I/5', 7),
+            mk(2, 'min7', 'ii7', 2),
+            mk(4, 'min7', 'iii7', 4),
+            mk(5, 'maj', 'IV', 5),
+            mk(5, 'maj', 'IV/3', 9),
+            mk(5, 'min', 'iv (Emp.)', 5),
+            mk(7, 'dom7', 'V7', 7),
+            mk(7, 'dom7', 'V7/3', 11),
+            mk(7, 'dom7', 'V7/7', 5),
+            mk(9, 'min', 'vi', 9),
+            mk(9, 'min', 'vi/5', 4),
+            mk(2, 'dom7', 'V7/V', 2),
+            mk(4, 'dom7', 'V7/vi', 4),
+            mk(10, 'maj', 'bVII', 10)
+        ];
+    }
+
+    function getBaixariaActiveBars() {
+        const st = state.baixariaLab || DEFAULT_BAIXARIA_STATE;
+        if (st.sourceMode === 'preset') {
+            const preset = BAIXARIA_PRESETS_CATALOG[st.presetId] || BAIXARIA_PRESETS_CATALOG.modao_cebolao_e;
+            return {
+                title: preset.title,
+                timeSignature: preset.timeSignature || '2/4',
+                keyId: preset.keyId || 'E_maj',
+                desc: preset.desc,
+                bars: preset.bars.map((b) => Object.assign({}, b))
+            };
+        }
+
+        if (st.sourceMode === 'progression') {
+            const prog = HARMONIC_PROGRESSIONS.find((p) => p.id === st.harmonicProgId) || HARMONIC_PROGRESSIONS[0];
+            let keyId = st.harmonicKeyId || state.selectedKeyId || 'E_maj';
+            if (prog.forceMinor) {
+                const currKey = HARMONIC_KEYS.find((k) => k.id === keyId);
+                if (currKey && currKey.mode !== 'minor') {
+                    const relMinor = HARMONIC_KEYS.find((k) => k.mode === 'minor' && k.root === (currKey.root + 9) % 12);
+                    keyId = relMinor ? relMinor.id : 'C#m_min';
+                }
+            }
+            const prevExt = state.harmonicExtension;
+            const bars = prog.degrees.map((degIdx, stepIdx) => {
+                const wantTetrad = Boolean(prog.useTetrads && prog.useTetrads[stepIdx]);
+                state.harmonicExtension = wantTetrad ? 'tetrad' : 'triad';
+                const field = getHarmonicField(keyId);
+                let chordObj = field[degIdx] || field[0];
+                if (prog.forceMinor && degIdx === 4) {
+                    const domRoot = chordObj.rootPc;
+                    const domStr = NOTE_NAMES[domRoot];
+                    chordObj = {
+                        roman: 'V7',
+                        chordCode: `${domStr}_dom7`,
+                        chordName: `${domStr}7`,
+                        rootPc: domRoot,
+                        quality: 'dom7',
+                        pitchClasses: [0, 4, 7, 10].map((iv) => (domRoot + iv) % 12)
+                    };
+                }
+                return {
+                    chord: chordObj.chordName,
+                    chordCode: chordObj.chordCode,
+                    roman: chordObj.roman,
+                    rootPc: chordObj.rootPc,
+                    quality: chordObj.quality,
+                    tones: chordObj.pitchClasses.slice(),
+                    bassPc: chordObj.rootPc
+                };
+            });
+            state.harmonicExtension = prevExt;
+            const keyObj = HARMONIC_KEYS.find((k) => k.id === keyId) || HARMONIC_KEYS[0];
+            return {
+                title: `${prog.title} • ${keyObj.label}`,
+                timeSignature: '2/4',
+                keyId,
+                desc: prog.desc,
+                bars
+            };
+        }
+
+        // sourceMode === 'custom'
+        const customBars = Array.isArray(st.customBars) && st.customBars.length >= 2
+            ? st.customBars
+            : DEFAULT_BAIXARIA_STATE.customBars;
+        const keyObj = HARMONIC_KEYS.find((k) => k.id === st.harmonicKeyId) || HARMONIC_KEYS[0];
+        return {
+            title: `Progressão Livre em ${keyObj.label}`,
+            timeSignature: '2/4',
+            keyId: keyObj.id,
+            desc: 'Progressão customizada pelo violeiro para criação de baixarias e conduções contrapontísticas.',
+            bars: customBars.map((b) => Object.assign({}, b))
+        };
+    }
+
+    function getBaixariaStepsPerBar(timeSignature, density) {
+        if (timeSignature === '3/4' || timeSignature === '6/8') {
+            return density === 'calm' ? 3 : 6;
+        }
+        if (timeSignature === '4/4') {
+            return density === 'calm' ? 4 : 8;
+        }
+        if (density === 'calm') return 2;
+        if (density === 'virtuoso') return 8;
+        return 4;
+    }
+
+    function findBestBassPosition(inst, targetMidi, targetPc, preferOpen, prevPos, allowMidCourse) {
+        const courseList = inst.isPaired
+            ? (allowMidCourse ? [4, 3, 2] : [4, 3])
+            : (allowMidCourse ? [5, 4, 3, 2] : [5, 4, 3]);
+
+        let best = null;
+        courseList.forEach((cIdx) => {
+            const course = inst.courses[cIdx];
+            if (!course) return;
+            for (let f = 0; f <= 11; f++) {
+                const midi = course.midi[0] + f;
+                const pc = (course.pitchClass + f) % 12;
+                if (targetPc !== null && targetPc !== undefined && pc !== ((targetPc + 12) % 12)) continue;
+
+                let score = f * 1.45;
+                if (preferOpen && f === 0) score -= 7.0;
+                if (!preferOpen && f === 0) score -= 1.0;
+
+                if (typeof targetMidi === 'number') {
+                    const diff = Math.abs(midi - targetMidi);
+                    if (midi === targetMidi) {
+                        score -= 22.0;
+                    } else if (diff % 12 === 0) {
+                        score += diff * 0.85;
+                    } else {
+                        score += diff * 2.2;
+                    }
+                }
+
+                if (prevPos) {
+                    score += Math.abs(f - prevPos.f) * 0.85;
+                    if (prevPos.c === cIdx && prevPos.f === f) score += 1.4;
+                }
+                if (cIdx === 2) score += 2.2; // Prefere 4º/5º par (5ª/6ª corda) antes do 3º par
+
+                if (!best || score < best.score) {
+                    best = { c: cIdx, f, midi, pc, score };
+                }
+            }
+        });
+
+        if (!best) {
+            const fallbackC = inst.courses.length - 1;
+            const c = inst.courses[fallbackC];
+            const pc = targetPc !== null && targetPc !== undefined ? ((targetPc + 12) % 12) : c.pitchClass;
+            const f = (pc - c.pitchClass + 12) % 12;
+            return { c: fallbackC, f, midi: c.midi[0] + f, pc };
+        }
+        return { c: best.c, f: best.f, midi: best.midi, pc: best.pc };
+    }
+
+    function getBaixariaHarmonyCompNotes(inst, bar, excludeCourseIdx) {
+        const chordObj = {
+            chordCode: bar.chordCode,
+            rootPc: bar.rootPc,
+            quality: bar.quality || 'maj',
+            pitchClasses: bar.tones || [bar.rootPc]
+        };
+        const voicings = getChordVoicings(chordObj);
+        const shape = voicings[0] || [];
+        const notes = [];
+        const maxTopCourses = inst.isPaired ? 3 : 4;
+        for (let c = 0; c < Math.min(maxTopCourses, inst.courses.length); c++) {
+            if (c === excludeCourseIdx) continue;
+            const f = shape[c];
+            if (typeof f === 'number' && f >= 0) {
+                notes.push({ c, f });
+            }
+        }
+        return notes.slice(0, 3);
+    }
+
+    function getBaixariaBeatLabels(timeSignature, count) {
+        if (timeSignature === '3/4') {
+            return count === 3 ? ['1', '2', '3'] : ['1', '1e', '2', '2e', '3', '3e'];
+        }
+        if (timeSignature === '6/8') {
+            return count === 3 ? ['1', '3', '5'] : ['1', '2', '3', '4', '5', '6'];
+        }
+        if (timeSignature === '4/4') {
+            return count === 4 ? ['1', '2', '3', '4'] : ['1', '1e', '2', '2e', '3', '3e', '4', '4e'];
+        }
+        if (count === 2) return ['1', '2'];
+        if (count === 8) return ['1', '1e', '1&', '1a', '2', '2e', '2&', '2a'];
+        return ['1', '1e', '2', '2e'];
+    }
+
+    function generateBaixariaArrangement(inst, activeData, st) {
+        const bars = activeData.bars || [];
+        if (bars.length === 0) return [];
+        const timeSig = activeData.timeSignature || '2/4';
+        const styleId = st.styleId || 'modao_seresta';
+        const density = st.density || 'standard';
+        const seed = st.variationSeed || 0;
+        const allowMid = st.allowMidCourse !== false;
+        const stepsPerBar = getBaixariaStepsPerBar(timeSig, density);
+        const beatLabels = getBaixariaBeatLabels(timeSig, stepsPerBar);
+        const keyObj = HARMONIC_KEYS.find((k) => k.id === activeData.keyId) || HARMONIC_KEYS[0];
+        const keyIntervals = keyObj.mode === 'minor' ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11];
+        const keyScalePcs = keyIntervals.map((iv) => (keyObj.root + iv) % 12);
+
+        // 1. Determina nota âncora de entrada de cada compasso (respeitando inversões explícitas ou contraponto)
+        const barEntries = bars.map((bar, bIdx) => {
+            let targetBassPc = typeof bar.bassPc === 'number' ? bar.bassPc : bar.rootPc;
+            let entryRole = targetBassPc !== bar.rootPc ? 'Inversão' : 'T';
+
+            if (styleId === 'inversoes_contraponto' && targetBassPc === bar.rootPc && bars.length > 1) {
+                const prevBar = bars[(bIdx - 1 + bars.length) % bars.length];
+                const tones = bar.tones || [bar.rootPc];
+                if (bIdx > 0 && (bIdx + seed) % 2 === 1 && tones.length >= 2) {
+                    const thirdPc = tones[1];
+                    const fifthPc = tones[2] !== undefined ? tones[2] : tones[0];
+                    const dPrevRoot = Math.min((bar.rootPc - prevBar.rootPc + 12) % 12, (prevBar.rootPc - bar.rootPc + 12) % 12);
+                    const dPrevThird = Math.min((thirdPc - prevBar.rootPc + 12) % 12, (prevBar.rootPc - thirdPc + 12) % 12);
+                    if (dPrevThird > 0 && dPrevThird <= dPrevRoot) {
+                        targetBassPc = thirdPc;
+                        entryRole = 'Inv/3';
+                    } else if ((seed % 3 === 1) && tones.length >= 3) {
+                        targetBassPc = fifthPc;
+                        entryRole = 'Inv/5';
+                    }
+                }
+            }
+
+            if (targetBassPc !== bar.rootPc && entryRole === 'Inversão') {
+                const iv = (targetBassPc - bar.rootPc + 12) % 12;
+                entryRole = (iv === 3 || iv === 4) ? 'Inv/3' : (iv === 7 ? 'Inv/5' : 'Inv/7');
+            }
+
+            const preferOpen = styleId === 'pedal_bordao' || targetBassPc === inst.courses[inst.courses.length - 1].pitchClass;
+            const pos = findBestBassPosition(inst, null, targetBassPc, preferOpen, null, allowMid);
+            return { bar, targetBassPc, entryRole, pos };
+        });
+
+        // Encontra melhor bordão pedal para o modo pedal_bordao
+        const pedalCandidates = inst.courses
+            .map((c, idx) => ({ idx, c }))
+            .filter((item) => item.idx >= (inst.isPaired ? 3 : 4));
+        const openPedalMatch = pedalCandidates.find((p) => p.c.pitchClass === keyObj.root)
+            || pedalCandidates[pedalCandidates.length - 1];
+        const pedalCourseIdx = openPedalMatch ? openPedalMatch.idx : inst.courses.length - 1;
+        const pedalMidi = inst.courses[pedalCourseIdx].midi[0];
+        const pedalPc = inst.courses[pedalCourseIdx].pitchClass;
+
+        const outSteps = [];
+        let prevPos = null;
+
+        barEntries.forEach((entry, bIdx) => {
+            const bar = entry.bar;
+            const nextEntry = barEntries[(bIdx + 1) % barEntries.length];
+            const targetMidi = nextEntry.pos.midi;
+            const tones = bar.tones || [bar.rootPc];
+            const fifthPc = tones[2] !== undefined ? tones[2] : (bar.rootPc + 7) % 12;
+            const thirdPc = tones[1] !== undefined ? tones[1] : (bar.rootPc + 4) % 12;
+
+            // Define quantos passos finais formam a baixaria de transição para o próximo acorde
+            const bridgeCount = stepsPerBar >= 8 ? 3 : (stepsPerBar >= 4 ? 2 : 1);
+            const preBridgeCount = Math.max(1, stepsPerBar - bridgeCount);
+
+            // Calcula caminho de passagem terminando 1 semitom ou 1 grau diatônico antes de targetMidi
+            const bridgeMidis = [];
+            const dirPref = ((bIdx + seed) % 2 === 0) ? 1 : -1;
+            const entryMidi = entry.pos.midi;
+            const naturalDir = targetMidi >= entryMidi ? 1 : -1;
+
+            if (styleId === 'choro_cromatismo') {
+                const approachDir = seed % 3 === 2 ? -naturalDir : naturalDir;
+                const leadMidi = targetMidi - approachDir; // +/- 1 semitom até o alvo
+                if (bridgeCount === 1) {
+                    bridgeMidis.push({ midi: leadMidi, role: 'Aprox.Crom', motion: 'Cromático ±1', layer: 'bordao' });
+                } else if (bridgeCount === 2) {
+                    const preMidi = targetMidi - approachDir * 2;
+                    bridgeMidis.push({ midi: preMidi, role: 'Pass.Diat', motion: approachDir > 0 ? 'Ascendente' : 'Descendente', layer: 'full_course' });
+                    bridgeMidis.push({ midi: leadMidi, role: 'Aprox.Crom', motion: 'Cromático ±1', layer: 'bordao' });
+                } else {
+                    const step3 = targetMidi - approachDir * 4;
+                    const step2 = targetMidi - approachDir * 2;
+                    bridgeMidis.push({ midi: step3, role: 'Pass.Diat', motion: approachDir > 0 ? 'Ascendente' : 'Descendente', layer: 'cantadeira' });
+                    bridgeMidis.push({ midi: step2, role: 'Pass.Crom', motion: 'Cromático', layer: 'bordao' });
+                    bridgeMidis.push({ midi: leadMidi, role: 'Aprox.Crom', motion: 'Cromático ±1', layer: 'bordao' });
+                }
+            } else if (styleId === 'pedal_bordao') {
+                for (let k = 0; k < bridgeCount; k++) {
+                    if (k === bridgeCount - 1) {
+                        const leadPc = (nextEntry.targetBassPc + (dirPref > 0 ? 11 : 2)) % 12;
+                        const lm = findBestBassPosition(inst, targetMidi - dirPref, leadPc, false, prevPos, allowMid).midi;
+                        bridgeMidis.push({ midi: lm, role: 'Contracanto', motion: 'Pedal Oblíquo', layer: 'cantadeira' });
+                    } else {
+                        bridgeMidis.push({ midi: pedalMidi, role: 'Pedal', motion: 'Pedal Oblíquo', layer: 'bordao', forceOpenPedal: true });
+                    }
+                }
+            } else if (styleId === 'inversoes_contraponto') {
+                const stepDir = targetMidi > entryMidi ? 1 : (targetMidi < entryMidi ? -1 : -dirPref);
+                for (let k = bridgeCount; k >= 1; k--) {
+                    const candMidi = targetMidi - stepDir * k;
+                    const candPc = ((candMidi % 12) + 12) % 12;
+                    const isDiat = keyScalePcs.includes(candPc);
+                    const finalMidi = isDiat ? candMidi : (candMidi - stepDir);
+                    bridgeMidis.push({
+                        midi: finalMidi,
+                        role: k === 1 ? 'Contraponto' : 'Inversão',
+                        motion: 'Contrário',
+                        layer: (k % 2 === 0 && inst.isPaired) ? 'cantadeira' : 'bordao'
+                    });
+                }
+            } else if (styleId === 'pagode_sincopado') {
+                for (let k = 0; k < bridgeCount; k++) {
+                    if (k === bridgeCount - 1) {
+                        const leadMidi = targetMidi - (dirPref > 0 ? 1 : -1);
+                        bridgeMidis.push({ midi: leadMidi, role: 'Aprox.Crom', motion: 'Cromático ±1', layer: 'bordao' });
+                    } else {
+                        const fifthPos = findBestBassPosition(inst, null, fifthPc, true, entry.pos, allowMid);
+                        bridgeMidis.push({ midi: fifthPos.midi, role: 'Repique 5ª', motion: 'Síncopa', layer: 'cantadeira' });
+                    }
+                }
+            } else {
+                // modao_seresta
+                const walkDir = targetMidi >= entryMidi ? 1 : -1;
+                for (let k = bridgeCount; k >= 1; k--) {
+                    let candMidi = targetMidi - walkDir * (k === 1 ? 2 : k * 2);
+                    const candPc = ((candMidi % 12) + 12) % 12;
+                    if (!keyScalePcs.includes(candPc)) candMidi += walkDir;
+                    bridgeMidis.push({
+                        midi: candMidi,
+                        role: k === 1 ? 'Pass.Diat' : 'Grau 5ª',
+                        motion: walkDir > 0 ? 'Ascendente' : 'Descendente',
+                        layer: k === 1 ? 'bordao' : 'full_course'
+                    });
+                }
+            }
+
+            const chordSlash = entry.targetBassPc !== bar.rootPc
+                ? `${bar.chord.split('/')[0]}/${NOTE_NAMES[entry.targetBassPc]}`
+                : bar.chord;
+
+            for (let s = 0; s < stepsPerBar; s++) {
+                let pos = null;
+                let role = 'T';
+                let motion = 'Entrada';
+                let voiceLayer = 'full_course';
+
+                if (s === 0) {
+                    if (styleId === 'pedal_bordao' && ((bIdx + seed) % 2 === 1 || entry.targetBassPc === pedalPc)) {
+                        pos = { c: pedalCourseIdx, f: 0, midi: pedalMidi, pc: pedalPc };
+                        role = 'Pedal';
+                        motion = 'Pedal Oblíquo';
+                        voiceLayer = 'bordao';
+                    } else {
+                        pos = entry.pos;
+                        role = entry.entryRole;
+                        motion = bIdx === 0 ? 'Entrada' : 'Resolução';
+                        voiceLayer = inst.isPaired ? 'full_course' : 'bordao';
+                    }
+                } else if (s < preBridgeCount) {
+                    if (styleId === 'pedal_bordao') {
+                        const tonePc = (s % 2 === 1) ? thirdPc : fifthPc;
+                        pos = findBestBassPosition(inst, null, tonePc, false, prevPos, true);
+                        role = 'Contracanto';
+                        motion = 'Pedal Oblíquo';
+                        voiceLayer = 'cantadeira';
+                    } else if (styleId === 'pagode_sincopado' && s % 2 === 1) {
+                        pos = entry.pos;
+                        role = 'Oitava +8ª';
+                        motion = 'Repique';
+                        voiceLayer = 'cantadeira';
+                    } else if (styleId === 'choro_cromatismo' && s === 1) {
+                        pos = findBestBassPosition(inst, null, thirdPc, false, entry.pos, allowMid);
+                        role = 'Terça (3ª)';
+                        motion = pos.midi >= entry.pos.midi ? 'Ascendente' : 'Descendente';
+                        voiceLayer = 'bordao';
+                    } else if (styleId === 'inversoes_contraponto') {
+                        const altPc = (s % 2 === 1) ? fifthPc : thirdPc;
+                        pos = findBestBassPosition(inst, null, altPc, false, prevPos || entry.pos, allowMid);
+                        role = altPc === fifthPc ? 'Inv/5' : 'Inv/3';
+                        motion = 'Contrário';
+                        voiceLayer = s % 2 === 1 ? 'cantadeira' : 'bordao';
+                    } else {
+                        const altPc = (s % 2 === 1) ? fifthPc : bar.rootPc;
+                        pos = findBestBassPosition(inst, null, altPc, true, entry.pos, allowMid);
+                        role = altPc === fifthPc ? 'Quinta (5ª)' : 'T';
+                        motion = pos.midi >= entry.pos.midi ? 'Ascendente' : 'Descendente';
+                        voiceLayer = s % 2 === 1 ? 'cantadeira' : 'full_course';
+                    }
+                } else {
+                    const bStep = bridgeMidis[s - preBridgeCount] || { midi: entry.pos.midi, role: 'Pass.Diat', motion: 'Ascendente', layer: 'bordao' };
+                    if (bStep.forceOpenPedal) {
+                        pos = { c: pedalCourseIdx, f: 0, midi: pedalMidi, pc: pedalPc };
+                    } else {
+                        pos = findBestBassPosition(inst, bStep.midi, null, false, prevPos || entry.pos, allowMid);
+                    }
+                    role = bStep.role;
+                    motion = bStep.motion;
+                    voiceLayer = bStep.layer;
+                }
+
+                prevPos = pos;
+                const includeHarmony = s === 0 || (timeSig === '4/4' && s === Math.floor(stepsPerBar / 2));
+                const harmonyNotes = includeHarmony ? getBaixariaHarmonyCompNotes(inst, bar, pos.c) : [];
+                const dBeats = (timeSig === '6/8' ? 6 : (timeSig === '3/4' ? 3 : (timeSig === '4/4' ? 4 : 2))) / stepsPerBar;
+
+                outSteps.push({
+                    idx: outSteps.length,
+                    barIdx: bIdx,
+                    measure: bIdx + 1,
+                    beat: beatLabels[s] || String(s + 1),
+                    chord: bar.chord,
+                    chordWithBass: chordSlash,
+                    roman: bar.roman,
+                    c: pos.c,
+                    f: pos.f,
+                    midi: pos.midi,
+                    noteName: NOTE_NAMES[pos.pc],
+                    role,
+                    motion,
+                    voiceLayer,
+                    harmonyNotes,
+                    dBeats,
+                    ann: `${role} (${NOTE_NAMES[pos.pc]}) → ${s === stepsPerBar - 1 ? nextEntry.bar.chord : bar.chord}`
+                });
+            }
+        });
+
+        return outSteps;
+    }
+
+    function getActiveBaixariaArrangement() {
+        const st = state.baixariaLab || DEFAULT_BAIXARIA_STATE;
+        const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+        const activeData = getBaixariaActiveBars();
+        const cacheSig = JSON.stringify({
+            instId: inst.id,
+            sourceMode: st.sourceMode,
+            presetId: st.presetId,
+            keyId: activeData.keyId,
+            progId: st.harmonicProgId,
+            bars: activeData.bars.map((b) => `${b.chord}_${b.bassPc}`),
+            styleId: st.styleId,
+            density: st.density,
+            seed: st.variationSeed,
+            allowMid: st.allowMidCourse
+        });
+
+        if (baixariaRuntime.cachedKey !== cacheSig) {
+            baixariaRuntime.cachedKey = cacheSig;
+            baixariaRuntime.cachedSteps = generateBaixariaArrangement(inst, activeData, st);
+        }
+        return {
+            inst,
+            activeData,
+            steps: baixariaRuntime.cachedSteps
+        };
+    }
+
+    function ensureBaixariaAudioGraph() {
+        const ctx = ensureAudioContext();
+        if (!ctx) return null;
+        if (baixariaAudioGraph && baixariaAudioGraph.ctx === ctx) return baixariaAudioGraph;
+
+        const limiter = ctx.createDynamicsCompressor();
+        limiter.threshold.value = -4.0;
+        limiter.knee.value = 3.0;
+        limiter.ratio.value = 12.0;
+        limiter.attack.value = 0.002;
+        limiter.release.value = 0.09;
+
+        const bordaoBus = ctx.createGain();
+        const cantadeiraBus = ctx.createGain();
+        const harmonyBus = ctx.createGain();
+        bordaoBus.gain.value = 0.95;
+        cantadeiraBus.gain.value = 0.88;
+        harmonyBus.gain.value = 0.65;
+
+        const bassPan = typeof ctx.createStereoPanner === 'function' ? ctx.createStereoPanner() : null;
+        const cantPan = typeof ctx.createStereoPanner === 'function' ? ctx.createStereoPanner() : null;
+        const harmPan = typeof ctx.createStereoPanner === 'function' ? ctx.createStereoPanner() : null;
+
+        if (bassPan && cantPan && harmPan) {
+            bassPan.pan.value = -0.18;
+            cantPan.pan.value = 0.14;
+            harmPan.pan.value = 0.28;
+            bordaoBus.connect(bassPan);
+            cantadeiraBus.connect(cantPan);
+            harmonyBus.connect(harmPan);
+            bassPan.connect(limiter);
+            cantPan.connect(limiter);
+            harmPan.connect(limiter);
+        } else {
+            bordaoBus.connect(limiter);
+            cantadeiraBus.connect(limiter);
+            harmonyBus.connect(limiter);
+        }
+
+        const masterGain = ctx.createGain();
+        masterGain.gain.value = 0.92;
+        limiter.connect(masterGain);
+        masterGain.connect(ctx.destination);
+
+        baixariaAudioGraph = { ctx, limiter, masterGain, bordaoBus, cantadeiraBus, harmonyBus };
+        return baixariaAudioGraph;
+    }
+
+    function synthBaixariaWire(absTime, midi, durSec, wireKind, gainVal) {
+        const g = ensureBaixariaAudioGraph();
+        if (!g) return;
+        const ctx = g.ctx;
+        const t0 = Math.max(ctx.currentTime, absTime);
+        const dur = Math.max(0.18, durSec || 0.72);
+        const freq = midiToFreq(midi);
+        const isCantadeira = wireKind === 'cantadeira';
+        const isHarmony = wireKind === 'harmony';
+
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        osc1.type = 'triangle';
+        osc2.type = 'sawtooth';
+        osc1.frequency.setValueAtTime(freq, t0);
+        osc2.frequency.setValueAtTime(freq, t0);
+        osc2.detune.setValueAtTime(isCantadeira ? 1.8 : 0.7, t0);
+
+        const g1 = ctx.createGain();
+        const g2 = ctx.createGain();
+        g1.gain.value = isCantadeira ? 0.56 : 0.84;
+        g2.gain.value = isCantadeira ? 0.44 : 0.16;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.Q.setValueAtTime(isCantadeira ? 1.6 : 1.1, t0);
+        const maxCut = isCantadeira ? Math.min(6800, freq * 6.5) : (isHarmony ? Math.min(4600, freq * 4.4) : Math.min(2800, freq * 3.3));
+        const endCut = isCantadeira ? Math.max(460, freq * 2.1) : Math.max(160, freq * 1.25);
+        filter.frequency.setValueAtTime(Math.max(240, maxCut), t0);
+        filter.frequency.exponentialRampToValueAtTime(endCut, t0 + dur * 0.78);
+
+        const toneEq = ctx.createBiquadFilter();
+        toneEq.type = 'peaking';
+        toneEq.frequency.setValueAtTime(isCantadeira ? 2350 : 120, t0);
+        toneEq.Q.setValueAtTime(1.2, t0);
+        toneEq.gain.setValueAtTime(isCantadeira ? 3.0 : (isHarmony ? 0 : 3.8), t0);
+
+        const env = ctx.createGain();
+        const peak = Math.max(0.015, Math.min(0.44, gainVal));
+        const attack = isCantadeira ? 0.0035 : 0.0085;
+        env.gain.setValueAtTime(0.0001, t0);
+        env.gain.linearRampToValueAtTime(peak, t0 + attack);
+        env.gain.exponentialRampToValueAtTime(peak * 0.45, t0 + Math.min(0.18, dur * 0.42));
+        env.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+
+        osc1.connect(g1);
+        osc2.connect(g2);
+        g1.connect(filter);
+        g2.connect(filter);
+        filter.connect(toneEq);
+        toneEq.connect(env);
+        env.connect(isCantadeira ? g.cantadeiraBus : (isHarmony ? g.harmonyBus : g.bordaoBus));
+
+        osc1.start(t0);
+        osc2.start(t0);
+        osc1.stop(t0 + dur + 0.025);
+        osc2.stop(t0 + dur + 0.025);
+    }
+
+    function playBaixariaStepAudio(step, absTime, durSec, inst, bassState) {
+        const g = ensureBaixariaAudioGraph();
+        if (!g || !step) return;
+        const ctx = g.ctx;
+        const t0 = typeof absTime === 'number' ? Math.max(ctx.currentTime, absTime) : ctx.currentTime + 0.008;
+        const st = bassState || state.baixariaLab || DEFAULT_BAIXARIA_STATE;
+        const course = inst.courses[step.c];
+        if (!course) return;
+
+        const mix = Math.max(0, Math.min(100, typeof st.bassCantadeiraMix === 'number' ? st.bassCantadeiraMix : 50)) / 100;
+        const vMode = st.voiceMode || 'auto';
+        const layer = vMode === 'bordao_solo' ? 'bordao' : (vMode === 'cantadeira_realce' ? 'cantadeira' : (step.voiceLayer || 'full_course'));
+
+        const bassMidi = course.midi[0] + step.f;
+        const hasOctaveWire = inst.isPaired && course.midi.length === 2;
+        const cantMidi = hasOctaveWire ? (course.midi[1] + step.f) : (bassMidi + 12);
+
+        const bassGainWeight = layer === 'bordao' ? 1.0 : (layer === 'cantadeira' ? 0.35 : (1.15 - mix * 0.55));
+        const cantGainWeight = layer === 'bordao' ? 0.0 : (layer === 'cantadeira' ? 1.0 : (0.25 + mix * 0.85));
+
+        if (bassGainWeight > 0.02) {
+            synthBaixariaWire(t0, bassMidi, Math.max(0.45, durSec * 1.45), 'bordao', 0.28 * bassGainWeight);
+        }
+        if (cantGainWeight > 0.02 && (hasOctaveWire || layer === 'cantadeira')) {
+            synthBaixariaWire(t0 + 0.006, cantMidi, Math.max(0.40, durSec * 1.3), 'cantadeira', 0.19 * cantGainWeight);
+        }
+
+        if (st.harmonyCompEnabled && Array.isArray(step.harmonyNotes) && step.harmonyNotes.length > 0) {
+            step.harmonyNotes.forEach((hn, hIdx) => {
+                const hc = inst.courses[hn.c];
+                if (!hc) return;
+                synthBaixariaWire(t0 + 0.012 + hIdx * 0.008, hc.midi[0] + hn.f, Math.max(0.35, durSec * 1.25), 'harmony', 0.075);
+            });
+        }
+    }
+
+    function playBaixariaTabStep(step) {
+        if (!step || !step.baixaria) return;
+        const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+        const bassNote = (step.notes || []).slice().sort((a, b) => b.c - a.c)[0];
+        if (!bassNote) return;
+        const harmonyNotes = (step.notes || []).filter((n) => n.c !== bassNote.c);
+        const course = inst.courses[bassNote.c];
+        if (!course) return;
+
+        const g = ensureBaixariaAudioGraph();
+        if (!g) return;
+        const durSec = Math.max(0.32, step.d || 0.45);
+        playBaixariaStepAudio({
+            c: bassNote.c,
+            f: bassNote.f,
+            voiceLayer: step.baixaria.voiceLayer || 'full_course',
+            harmonyNotes
+        }, g.ctx.currentTime + 0.006, durSec, inst, {
+            voiceMode: 'auto',
+            bassCantadeiraMix: typeof step.baixaria.bassMix === 'number' ? step.baixaria.bassMix : 50,
+            harmonyCompEnabled: Boolean(step.baixaria.includeHarmony)
+        });
+        (step.notes || []).forEach((n) => flashFretCell(n.c, n.f, 0));
+    }
+
+    function getBaixariaStepDurationSec(step) {
+        const st = state.baixariaLab || DEFAULT_BAIXARIA_STATE;
+        const safeBpm = Math.max(48, Math.min(165, st.bpm || 92));
+        const spd = Math.max(0.5, Math.min(1.25, st.speedFactor || 1.0));
+        const beatSec = (60 / safeBpm) / spd;
+        return Math.max(0.14, (step && step.dBeats ? step.dBeats : 0.5) * beatSec);
+    }
+
+    function scheduleBaixariaClick(absTime, isDownbeat) {
+        const g = ensureBaixariaAudioGraph();
+        if (!g) return;
+        const ctx = g.ctx;
+        const osc = ctx.createOscillator();
+        const cg = ctx.createGain();
+        osc.type = isDownbeat ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(isDownbeat ? 1140 : 760, absTime);
+        cg.gain.setValueAtTime(0.0001, absTime);
+        cg.gain.linearRampToValueAtTime(isDownbeat ? 0.20 : 0.11, absTime + 0.002);
+        cg.gain.exponentialRampToValueAtTime(0.0001, absTime + 0.045);
+        osc.connect(cg);
+        cg.connect(g.limiter);
+        osc.start(absTime);
+        osc.stop(absTime + 0.05);
+    }
+
+    function stopBaixariaLab() {
+        if (baixariaSchedulerTimer) {
+            clearInterval(baixariaSchedulerTimer);
+            baixariaSchedulerTimer = null;
+        }
+        if (baixariaRafId) {
+            cancelAnimationFrame(baixariaRafId);
+            baixariaRafId = null;
+        }
+        baixariaVisualQueue = [];
+        baixariaRuntime.isCountingIn = false;
+        baixariaRuntime.countInStep = 0;
+        baixariaRuntime.activeAnim = null;
+
+        if (state.baixariaLab) {
+            state.baixariaLab.isPlaying = false;
+            state.baixariaLab.isCountingIn = false;
+            state.baixariaLab.countInBeat = 0;
+        }
+        updateBaixariaTransportDOM();
+    }
+
+    function updateBaixariaSweepOnFretboard(nowAudioTime) {
+        const anim = baixariaRuntime.activeAnim;
+        if (!anim || state.displayMode !== 'BAIXARIA') return;
+        const span = Math.max(0.08, anim.endAudioTime - anim.audioTime);
+        const progress = Math.max(0, Math.min(1, (nowAudioTime - anim.audioTime) / span));
+
+        document.querySelectorAll('[data-baixaria-cursor]').forEach((el) => {
+            const fx = parseFloat(el.getAttribute('data-from-x')) || 0;
+            const fy = parseFloat(el.getAttribute('data-from-y')) || 0;
+            const tx = parseFloat(el.getAttribute('data-to-x')) || 0;
+            const ty = parseFloat(el.getAttribute('data-to-y')) || 0;
+            const eased = 1 - Math.pow(1 - progress, 2);
+            el.setAttribute('cx', (fx + (tx - fx) * eased).toFixed(2));
+            el.setAttribute('cy', (fy + (ty - fy) * eased).toFixed(2));
+            el.setAttribute('opacity', progress < 0.96 ? '0.95' : '0.45');
+        });
+    }
+
+    function baixariaSchedulerTick() {
+        const st = state.baixariaLab;
+        if (!st || !st.isPlaying) return;
+        const g = ensureBaixariaAudioGraph();
+        if (!g) return;
+        const ctx = g.ctx;
+        const arr = getActiveBaixariaArrangement();
+        const steps = arr.steps;
+        if (!steps || steps.length === 0) return;
+
+        const scheduleAheadSec = 0.11;
+        while (baixariaRuntime.nextStepAudioTime < ctx.currentTime + scheduleAheadSec) {
+            const tTime = baixariaRuntime.nextStepAudioTime;
+
+            if (baixariaRuntime.isCountingIn) {
+                const beatDur = 60 / Math.max(48, st.bpm || 92);
+                const bIdx = baixariaRuntime.countInStep;
+                scheduleBaixariaClick(tTime, bIdx === 0);
+                baixariaVisualQueue.push({ type: 'countin', beatIdx: bIdx, audioTime: tTime });
+                baixariaRuntime.nextStepAudioTime += beatDur;
+                baixariaRuntime.countInStep++;
+                if (baixariaRuntime.countInStep >= baixariaRuntime.countInBeatsTotal) {
+                    baixariaRuntime.isCountingIn = false;
+                    baixariaRuntime.nextTickStepIdx = 0;
+                }
+                continue;
+            }
+
+            let stepIdx = baixariaRuntime.nextTickStepIdx;
+            if (stepIdx >= steps.length) {
+                if (st.isLooping) {
+                    baixariaRuntime.cycleCount++;
+                    stepIdx = 0;
+                    baixariaRuntime.nextTickStepIdx = 0;
+                } else {
+                    baixariaVisualQueue.push({ type: 'stop_end', audioTime: tTime });
+                    if (baixariaSchedulerTimer) {
+                        clearInterval(baixariaSchedulerTimer);
+                        baixariaSchedulerTimer = null;
+                    }
+                    break;
+                }
+            }
+
+            const step = steps[stepIdx];
+            const prevStep = steps[(stepIdx - 1 + steps.length) % steps.length];
+            const durSec = getBaixariaStepDurationSec(step);
+            if (st.guideClickEnabled && (stepIdx === 0 || (steps[stepIdx - 1] && steps[stepIdx - 1].barIdx !== step.barIdx) || step.beat.indexOf('e') === -1 && step.beat.indexOf('&') === -1 && step.beat.indexOf('a') === -1)) {
+                scheduleBaixariaClick(tTime, step.beat === '1');
+            }
+
+            playBaixariaStepAudio(step, tTime, durSec, arr.inst, st);
+
+            baixariaVisualQueue.push({
+                type: 'step',
+                stepIdx,
+                step,
+                prevStep,
+                audioTime: tTime,
+                endAudioTime: tTime + durSec
+            });
+
+            baixariaRuntime.nextStepAudioTime += durSec;
+            baixariaRuntime.nextTickStepIdx = stepIdx + 1;
+        }
+    }
+
+    function baixariaRafLoop() {
+        const st = state.baixariaLab;
+        if (!st || !st.isPlaying) {
+            baixariaRafId = null;
+            return;
+        }
+        const ctx = audioCtx;
+        const now = ctx ? ctx.currentTime : 0;
+
+        while (baixariaVisualQueue.length > 0 && baixariaVisualQueue[0].audioTime <= now + 0.015) {
+            const ev = baixariaVisualQueue.shift();
+            if (ev.type === 'countin') {
+                st.isCountingIn = true;
+                st.countInBeat = ev.beatIdx + 1;
+                baixariaRuntime.liveStatus = `Contagem de entrada: ${ev.beatIdx + 1}/${baixariaRuntime.countInBeatsTotal}...`;
+                updateBaixariaActiveStepDOM();
+            } else if (ev.type === 'stop_end') {
+                stopBaixariaLab();
+                st.activeStepIdx = 0;
+                st.activeBarIdx = 0;
+                baixariaRuntime.liveStatus = 'Ciclo de baixaria concluído. Ative o Loop ou varie o caminho algorítmico.';
+                updateBaixariaActiveStepDOM();
+                if (state.displayMode === 'BAIXARIA') renderFretboardSVG();
+                return;
+            } else if (ev.type === 'step') {
+                st.isCountingIn = false;
+                st.activeStepIdx = ev.stepIdx;
+                st.activeBarIdx = ev.step.barIdx;
+                baixariaRuntime.activeAnim = {
+                    stepIdx: ev.stepIdx,
+                    step: ev.step,
+                    prevStep: ev.prevStep,
+                    audioTime: ev.audioTime,
+                    endAudioTime: ev.endAudioTime
+                };
+                const layerTxt = ev.step.voiceLayer === 'bordao' ? 'Bordão Grave' : (ev.step.voiceLayer === 'cantadeira' ? 'Cantadeira +8ª' : 'Par Oitavado');
+                baixariaRuntime.liveStatus = `C${ev.step.measure} • ${ev.step.chordWithBass} • ${ev.step.noteName} (${ev.step.role} • ${layerTxt})`;
+                updateBaixariaActiveStepDOM();
+                if (state.displayMode === 'BAIXARIA') renderFretboardSVG();
+            }
+        }
+
+        updateBaixariaSweepOnFretboard(now);
+        baixariaRafId = requestAnimationFrame(baixariaRafLoop);
+    }
+
+    function startBaixariaPlayback() {
+        const st = state.baixariaLab;
+        if (!st) return;
+        if (st.isPlaying) {
+            stopBaixariaLab();
+            return;
+        }
+
+        stopAllAudio();
+        const g = ensureBaixariaAudioGraph();
+        if (!g) return;
+
+        const arr = getActiveBaixariaArrangement();
+        const ts = arr.activeData.timeSignature || '2/4';
+        st.isPlaying = true;
+        st.activeStepIdx = 0;
+        st.activeBarIdx = 0;
+        state.displayMode = 'BAIXARIA';
+
+        baixariaVisualQueue = [];
+        baixariaRuntime.cycleCount = 0;
+        baixariaRuntime.nextTickStepIdx = 0;
+        baixariaRuntime.countInBeatsTotal = ts === '3/4' ? 3 : (ts === '4/4' ? 4 : 2);
+        baixariaRuntime.isCountingIn = Boolean(st.countInEnabled);
+        baixariaRuntime.countInStep = 0;
+        baixariaRuntime.nextStepAudioTime = g.ctx.currentTime + 0.06;
+
+        updateBaixariaTransportDOM();
+        if (isFretboardVisibleInFocus()) renderFretboardSVG();
+
+        baixariaSchedulerTick();
+        baixariaSchedulerTimer = setInterval(baixariaSchedulerTick, 25);
+        baixariaRafId = requestAnimationFrame(baixariaRafLoop);
+    }
+
+    function previewBaixariaStep(stepIdx) {
+        const st = state.baixariaLab;
+        const arr = getActiveBaixariaArrangement();
+        const step = arr.steps[stepIdx];
+        if (!step) return;
+
+        const wasPlaying = st.isPlaying;
+        if (wasPlaying) stopBaixariaLab();
+
+        st.activeStepIdx = stepIdx;
+        st.activeBarIdx = step.barIdx;
+        state.displayMode = 'BAIXARIA';
+
+        const prevStep = arr.steps[(stepIdx - 1 + arr.steps.length) % arr.steps.length];
+        const g = ensureBaixariaAudioGraph();
+        const tNow = g ? g.ctx.currentTime + 0.01 : 0;
+        const durSec = getBaixariaStepDurationSec(step);
+        baixariaRuntime.activeAnim = {
+            stepIdx,
+            step,
+            prevStep,
+            audioTime: tNow,
+            endAudioTime: tNow + Math.max(0.2, durSec)
+        };
+        baixariaRuntime.liveStatus = `Preview C${step.measure} (${step.chordWithBass}): ${step.c + 1}º par c.${step.f} (${step.noteName}) — ${step.role} • ${step.motion}`;
+
+        playBaixariaStepAudio(step, tNow, Math.max(0.45, durSec), arr.inst, st);
+        flashFretCell(step.c, step.f, 0);
+        if (st.harmonyCompEnabled && Array.isArray(step.harmonyNotes)) {
+            step.harmonyNotes.forEach((hn) => flashFretCell(hn.c, hn.f, 15));
+        }
+
+        saveViolaState();
+        updateBaixariaActiveStepDOM();
+        if (isFretboardVisibleInFocus()) renderFretboardSVG();
+    }
+
+    function updateBaixariaTransportDOM() {
+        const btn = document.getElementById('btn-baixaria-play-toggle');
+        if (!btn) return;
+        const playing = Boolean(state.baixariaLab && state.baixariaLab.isPlaying);
+        btn.className = `min-h-[42px] px-4 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 transition shadow-lg ${
+            playing ? 'bg-rose-600 hover:bg-rose-500 text-white ring-2 ring-rose-400' : 'bg-cyan-500 hover:bg-cyan-400 text-slate-950'
+        }`;
+        btn.innerHTML = `<i data-lucide="${playing ? 'square' : 'play'}" class="w-4 h-4"></i><span>${playing ? 'Parar Baixaria' : 'Tocar Baixaria'}</span>`;
+        if (window.lucide && window.lucide.createIcons) window.lucide.createIcons();
+    }
+
+    function updateBaixariaActiveStepDOM() {
+        const st = state.baixariaLab;
+        const ledEl = document.getElementById('viola-baixaria-beat-led');
+        const statusEl = document.getElementById('viola-baixaria-status-text');
+        if (statusEl) statusEl.textContent = baixariaRuntime.liveStatus;
+
+        if (ledEl) {
+            if (st.isCountingIn) {
+                ledEl.textContent = `COUNT ${st.countInBeat}`;
+                ledEl.className = 'px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 font-mono text-[11px] font-bold animate-pulse';
+            } else {
+                const arr = getActiveBaixariaArrangement();
+                const cur = arr.steps[st.activeStepIdx] || arr.steps[0];
+                if (st.isPlaying && cur) {
+                    ledEl.textContent = `C${cur.measure} • ${cur.chordWithBass}`;
+                    ledEl.className = 'px-2.5 py-1 rounded-lg bg-cyan-500/20 border border-cyan-400 text-cyan-300 font-mono text-[11px] font-bold';
+                } else {
+                    ledEl.textContent = 'PRONTO';
+                    ledEl.className = 'px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-400 font-mono text-[11px]';
+                }
+            }
+        }
+
+        document.querySelectorAll('[data-baixaria-step-card]').forEach((card) => {
+            const idx = parseInt(card.getAttribute('data-baixaria-step-card'), 10);
+            const isActive = idx === st.activeStepIdx;
+            card.classList.toggle('ring-2', isActive);
+            card.classList.toggle('ring-cyan-400', isActive);
+            card.classList.toggle('bg-cyan-500/15', isActive);
+        });
+
+        document.querySelectorAll('[data-baixaria-bar-card]').forEach((card) => {
+            const bIdx = parseInt(card.getAttribute('data-baixaria-bar-card'), 10);
+            const active = bIdx === st.activeBarIdx;
+            card.classList.toggle('border-cyan-400', active);
+            card.classList.toggle('bg-cyan-500/12', active);
+        });
+    }
+
+    function exportBaixariaToTabEditor() {
+        stopBaixariaLab();
+        const st = state.baixariaLab;
+        const arr = getActiveBaixariaArrangement();
+        if (!arr.steps || arr.steps.length === 0) return;
+
+        const tabSteps = arr.steps.map((step, sIdx) => {
+            const durSec = getBaixariaStepDurationSec(step);
+            const notes = [{ c: step.c, f: step.f }];
+            if (st.harmonyCompEnabled && Array.isArray(step.harmonyNotes)) {
+                step.harmonyNotes.forEach((hn) => {
+                    if (hn.c !== step.c) notes.push({ c: hn.c, f: hn.f });
+                });
+            }
+            notes.sort((a, b) => a.c - b.c);
+            const isNewBar = sIdx === 0 || arr.steps[sIdx - 1].barIdx !== step.barIdx;
+            const rh = notes.length > 1 ? 'p+i' : (step.voiceLayer === 'cantadeira' ? 'p+8ª' : 'p');
+
+            return {
+                measure: step.measure,
+                beat: step.beat,
+                notes,
+                d: Number(durSec.toFixed(3)),
+                rh,
+                lh: notes.map((n) => n.f).join('-'),
+                chord: isNewBar ? step.chordWithBass : '',
+                ann: `${step.role} • ${step.motion}`,
+                baixaria: {
+                    voiceLayer: step.voiceLayer || 'full_course',
+                    bassMix: typeof st.bassCantadeiraMix === 'number' ? st.bassCantadeiraMix : 50,
+                    includeHarmony: Boolean(st.harmonyCompEnabled)
+                }
+            };
+        });
+
+        if (!Array.isArray(state.tabEditor.projects)) state.tabEditor.projects = [];
+        const styleMeta = BAIXARIA_STYLES_CATALOG[st.styleId] || BAIXARIA_STYLES_CATALOG.modao_seresta;
+        const newProjId = 'baixaria_' + Date.now();
+        state.tabEditor.projects.unshift({
+            id: newProjId,
+            title: `[Baixaria] ${arr.activeData.title} (${styleMeta.shortLabel})`,
+            author: 'Viola Studio • Fase 24',
+            instrumentId: arr.inst.id,
+            timeSignature: arr.activeData.timeSignature || '2/4',
+            bpm: st.bpm || 92,
+            key: arr.activeData.keyId,
+            updatedAt: new Date().toISOString(),
+            steps: tabSteps
+        });
+        state.tabEditor.activeProjectId = newProjId;
+        state.tabEditor.currentStepIdx = 0;
+
+        state.displayMode = 'TAB_EDITOR';
+        state.activeCategoryId = 'repertorio';
+        state.activeToolId = 'editor-tab';
+        saveViolaState();
+        renderAll();
+        if (window.showToast) window.showToast('Linha de baixo e conduções exportadas para o Editor de Tablaturas!');
+    }
+
+    function exportBaixariaToLooper() {
+        stopBaixariaLab();
+        const st = state.baixariaLab;
+        const looper = state.improvStudio;
+        if (!looper || !Array.isArray(looper.tracks) || !looper.tracks[2]) return;
+
+        const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+        const backing = getActiveImprovTrack();
+        const loopBars = looper.loopBars || 8;
+        const tpb = backing.ticksPerBar || 8;
+        const totalTicks = Math.max(1, loopBars * tpb);
+
+        let sourceArr;
+        if (st.adaptLooperBacking && backing && Array.isArray(backing.bars)) {
+            const backingBars = backing.bars.map((b) => ({
+                chord: b.chord,
+                chordCode: b.chordCode,
+                roman: b.roman,
+                rootPc: b.rootPc,
+                quality: getImprovChordQualityFromCode(b.chordCode),
+                tones: b.tones || [b.rootPc],
+                bassPc: b.rootPc
+            }));
+            const backingData = {
+                title: backing.title,
+                timeSignature: backing.timeSignature || '2/4',
+                keyId: 'E_maj',
+                bars: backingBars
+            };
+            sourceArr = {
+                inst,
+                activeData: backingData,
+                steps: generateBaixariaArrangement(inst, backingData, st)
+            };
+        } else {
+            sourceArr = getActiveBaixariaArrangement();
+        }
+
+        const bassTrack = looper.tracks[2]; // Pista 3 • Baixaria / Base
+        bassTrack.events = [];
+
+        const stepsByBar = new Map();
+        sourceArr.steps.forEach((step) => {
+            if (!stepsByBar.has(step.barIdx)) stepsByBar.set(step.barIdx, []);
+            stepsByBar.get(step.barIdx).push(step);
+        });
+        const numSourceBars = Math.max(1, sourceArr.activeData.bars.length);
+
+        for (let b = 0; b < loopBars; b++) {
+            const srcBarIdx = b % numSourceBars;
+            const barSteps = stepsByBar.get(srcBarIdx) || [];
+            const barStartTick = b * tpb;
+            barSteps.forEach((step, sIdx) => {
+                const tickPos = barStartTick + (sIdx / Math.max(1, barSteps.length)) * tpb;
+                const wrappedTick = Math.min(totalTicks - 0.01, ((tickPos % totalTicks) + totalTicks) % totalTicks);
+                const notes = [{ c: step.c, f: step.f }];
+                if (st.harmonyCompEnabled && sIdx === 0 && Array.isArray(step.harmonyNotes)) {
+                    step.harmonyNotes.forEach((hn) => {
+                        if (hn.c !== step.c) notes.push({ c: hn.c, f: hn.f });
+                    });
+                }
+                bassTrack.events.push({
+                    id: `bx_${b}_${sIdx}_${Math.random().toString(36).slice(2, 5)}`,
+                    tick: Number(wrappedTick.toFixed(3)),
+                    durTicks: Math.max(1, Math.round(tpb / Math.max(1, barSteps.length))),
+                    notes,
+                    perc: null,
+                    passId: 1,
+                    velocity: sIdx === 0 ? 0.92 : 0.80
+                });
+            });
+        }
+
+        bassTrack.events.sort((a, b) => a.tick - b.tick);
+        bassTrack.passCounter = 1;
+        bassTrack.mode = bassTrack.events.length > 0 ? 'playing' : 'idle';
+
+        improvRuntime.liveStatus = st.adaptLooperBacking
+            ? `Baixaria adaptada a "${backing.title}" e gravada na Pista 3 do Looper!`
+            : `Baixaria "${sourceArr.activeData.title}" enviada diretamente à Pista 3 do Looper!`;
+
+        state.displayMode = 'IMPROVISO';
+        state.activeCategoryId = 'ritmos';
+        state.activeToolId = 'improviso-looper';
+        saveViolaState();
+        renderAll();
+        if (window.showToast) window.showToast(improvRuntime.liveStatus);
+    }
+
+    function renderBaixariaLabSection() {
+        const container = document.getElementById('viola-baixaria-lab-container');
+        if (!container) return;
+
+        const st = state.baixariaLab || DEFAULT_BAIXARIA_STATE;
+        const arr = getActiveBaixariaArrangement();
+        const { inst, activeData, steps } = arr;
+        const styleMeta = BAIXARIA_STYLES_CATALOG[st.styleId] || BAIXARIA_STYLES_CATALOG.modao_seresta;
+        const activeStep = steps[st.activeStepIdx] || steps[0];
+        const chordPool = getBaixariaChordPoolForKey(st.harmonicKeyId || activeData.keyId);
+
+        // Agrupa passos por compasso para exibição clara em linha contrapontística
+        const barsWithSteps = activeData.bars.map((b, bIdx) => ({
+            bar: b,
+            bIdx,
+            steps: steps.filter((s) => s.barIdx === bIdx)
+        }));
+
+        container.innerHTML = `
+            <div class="bg-[#0f172a] border border-cyan-500/30 rounded-xl p-4 sm:p-5 space-y-4 shadow-2xl">
+                <!-- 1. Cabeçalho & Transporte -->
+                <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3 pb-3 border-b border-slate-800">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <i data-lucide="git-branch" class="w-5 h-5 text-cyan-400"></i>
+                            <h3 class="text-sm sm:text-base font-bold text-slate-100 uppercase tracking-wider font-mono">Estúdio de Baixarias, Caminhos de Baixo &amp; Contraponto</h3>
+                            <span class="px-2 py-0.5 text-[10px] font-mono rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">Fase 24</span>
+                            <span class="px-2 py-0.5 text-[10px] font-mono rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">${inst.shortName}</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-1">Geração algorítmica nos bordões (aproximações cromáticas, inversões /3 e /5, bordão pedal), diferenciação Web Audio Bordão ↔ Cantadeira e projeção animada (${state.isLeftHanded ? 'Canhoto' : 'Destro'}).</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" id="btn-baixaria-play-toggle" class="min-h-[42px] px-4 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 transition shadow-lg ${st.isPlaying ? 'bg-rose-600 hover:bg-rose-500 text-white ring-2 ring-rose-400' : 'bg-cyan-500 hover:bg-cyan-400 text-slate-950'}">
+                            <i data-lucide="${st.isPlaying ? 'square' : 'play'}" class="w-4 h-4"></i>
+                            <span>${st.isPlaying ? 'Parar Baixaria' : 'Tocar Baixaria'}</span>
+                        </button>
+                        <button type="button" id="btn-baixaria-regen" title="Gerar nova variação algorítmica de aproximação e inversões" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-200 text-xs font-semibold flex items-center gap-1.5 transition">
+                            <i data-lucide="shuffle" class="w-3.5 h-3.5 text-amber-300"></i>
+                            <span>Variar Caminho</span>
+                        </button>
+                        <button type="button" id="btn-baixaria-export-tab" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-violet-600/20 hover:bg-violet-600/30 border border-violet-500/40 text-violet-200 text-xs font-semibold flex items-center gap-1.5 transition">
+                            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-violet-300"></i>
+                            <span>Exportar p/ Tab</span>
+                        </button>
+                        <button type="button" id="btn-baixaria-export-looper" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-200 text-xs font-semibold flex items-center gap-1.5 transition">
+                            <i data-lucide="disc-3" class="w-3.5 h-3.5 text-emerald-300"></i>
+                            <span>Enviar p/ Pista 3 (Looper)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 2. Seletor dos 5 Estilos Contrapontísticos de Baixaria -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-2">
+                    ${Object.values(BAIXARIA_STYLES_CATALOG).map((sty) => {
+                        const isSel = sty.id === st.styleId;
+                        return `
+                            <button type="button" data-baixaria-style="${sty.id}"
+                                class="text-left p-2.5 rounded-xl border transition ${isSel ? 'bg-cyan-500/15 border-cyan-400 ring-1 ring-cyan-400/50' : 'bg-[#090d16] border-slate-800 hover:border-slate-700'}">
+                                <div class="flex items-center justify-between gap-1 text-[9px] font-mono">
+                                    <span class="px-1.5 py-0.5 rounded bg-slate-800 font-bold" style="color:${sty.color}">${sty.badge}</span>
+                                </div>
+                                <div class="text-xs font-bold text-slate-100 mt-1 truncate">${sty.shortLabel}</div>
+                                <div class="text-[10px] text-slate-400 line-clamp-2 mt-0.5 leading-snug">${sty.desc}</div>
+                            </button>
+                        `;
+                    }).join('')}
+                </div>
+
+                <!-- 3. Origem Harmônica (Catálogo Curado | Qualquer Progressão & Tom | Customizada) -->
+                <div class="bg-[#090d16] border border-slate-800 rounded-xl p-3 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="inline-flex rounded-lg bg-[#070b12] border border-slate-800 p-0.5 text-[11px] font-mono">
+                            ${[
+                                { id: 'preset', label: 'Catálogo Curado (6)' },
+                                { id: 'progression', label: 'Qualquer Progressão & Tom' },
+                                { id: 'custom', label: 'Editor de Acordes Livre' }
+                            ].map((m) => `
+                                <button type="button" data-baixaria-source="${m.id}" class="px-2.5 py-1 rounded-md transition ${st.sourceMode === m.id ? 'bg-cyan-500 text-slate-950 font-bold' : 'text-slate-400 hover:text-white'}">${m.label}</button>
+                            `).join('')}
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono">
+                            <span id="viola-baixaria-beat-led" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-400">PRONTO</span>
+                            <span id="viola-baixaria-status-text" class="text-cyan-300 truncate max-w-md">${baixariaRuntime.liveStatus}</span>
+                        </div>
+                    </div>
+
+                    ${st.sourceMode === 'preset' ? `
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                            ${Object.values(BAIXARIA_PRESETS_CATALOG).map((pr) => {
+                                const act = pr.id === st.presetId;
+                                return `
+                                    <button type="button" data-baixaria-preset="${pr.id}"
+                                        class="text-left p-2.5 rounded-lg border transition ${act ? 'bg-amber-500/15 border-amber-400 text-amber-100' : 'bg-[#070b12] border-slate-800 hover:border-slate-700 text-slate-300'}">
+                                        <div class="flex items-center justify-between text-[10px] font-mono">
+                                            <span class="text-amber-300 font-bold">${pr.subtitle}</span>
+                                            <span class="text-slate-500">${pr.defaultBpm} BPM</span>
+                                        </div>
+                                        <div class="text-xs font-bold mt-0.5 truncate">${pr.title}</div>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    ` : ''}
+
+                    ${st.sourceMode === 'progression' ? `
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs font-mono">
+                            <div>
+                                <span class="block text-[10px] text-slate-400 mb-1">Tonalidade (21 Campos Harmônicos):</span>
+                                <select id="viola-baixaria-key-select" class="w-full px-2.5 py-1.5 rounded-lg bg-[#070b12] border border-slate-700 text-emerald-300">
+                                    ${HARMONIC_KEYS.map((k) => `<option value="${k.id}" ${k.id === st.harmonicKeyId ? 'selected' : ''}>${k.label}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div>
+                                <span class="block text-[10px] text-slate-400 mb-1">Progressão Harmônica:</span>
+                                <select id="viola-baixaria-prog-select" class="w-full px-2.5 py-1.5 rounded-lg bg-[#070b12] border border-slate-700 text-cyan-300">
+                                    ${HARMONIC_PROGRESSIONS.map((p) => `<option value="${p.id}" ${p.id === st.harmonicProgId ? 'selected' : ''}>${p.title}</option>`).join('')}
+                                </select>
+                            </div>
+                        </div>
+                    ` : ''}
+
+                    ${st.sourceMode === 'custom' ? `
+                        <div class="space-y-2 text-xs font-mono">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-[11px] text-slate-400">Monte os 4 compassos com acordes e inversões na tonalidade:</span>
+                                <select id="viola-baixaria-custom-key" class="px-2.5 py-1 rounded-lg bg-[#070b12] border border-slate-700 text-emerald-300">
+                                    ${HARMONIC_KEYS.map((k) => `<option value="${k.id}" ${k.id === st.harmonicKeyId ? 'selected' : ''}>${k.label}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                ${(st.customBars || DEFAULT_BAIXARIA_STATE.customBars).map((cb, cbIdx) => `
+                                    <div class="p-2 rounded-lg bg-[#070b12] border border-slate-800 space-y-1">
+                                        <span class="block text-[10px] text-slate-500">Compasso ${cbIdx + 1}</span>
+                                        <select data-baixaria-custom-bar="${cbIdx}" class="w-full px-2 py-1 rounded bg-[#0f172a] border border-slate-700 text-amber-300 font-bold text-xs">
+                                            ${chordPool.map((opt) => `<option value="${opt.chord}" ${opt.chord === cb.chord ? 'selected' : ''}>${opt.chord} (${opt.roman})</option>`).join('')}
+                                        </select>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+                </div>
+
+                <!-- 4. Sequenciador Contrapontístico por Compasso + Controles Acústicos -->
+                <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+                    <!-- Coluna Esquerda (8 cols): Linha do Tempo Contrapontística -->
+                    <div class="xl:col-span-8 bg-[#090d16] border border-slate-800 rounded-xl p-3.5 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <span class="text-xs font-bold font-mono uppercase tracking-wider text-slate-200">Mapa de Condução &amp; Frases de Passagem (${steps.length} Passos)</span>
+                                <p class="text-[11px] text-slate-400">${activeData.desc}</p>
+                            </div>
+                            <div class="inline-flex rounded-lg bg-[#070b12] border border-slate-800 p-0.5 text-[10px] font-mono">
+                                ${[
+                                    { id: 'calm', lbl: 'Calmo' },
+                                    { id: 'standard', lbl: 'Padrão' },
+                                    { id: 'virtuoso', lbl: 'Virtuoso' }
+                                ].map((dn) => `
+                                    <button type="button" data-baixaria-density="${dn.id}" class="px-2.5 py-1 rounded transition ${st.density === dn.id ? 'bg-amber-500 text-slate-950 font-bold' : 'text-slate-400 hover:text-white'}">${dn.lbl}</button>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                            ${barsWithSteps.map(({ bar, bIdx, steps: bSteps }) => {
+                                const isActiveBar = bIdx === st.activeBarIdx;
+                                const gridCls = bSteps.length >= 6 ? 'grid-cols-3 sm:grid-cols-4' : (bSteps.length <= 2 ? 'grid-cols-2' : 'grid-cols-4');
+                                return `
+                                    <div data-baixaria-bar-card="${bIdx}" class="p-2.5 rounded-xl border transition ${isActiveBar ? 'bg-cyan-500/12 border-cyan-400' : 'bg-[#070b12] border-slate-800'} space-y-2">
+                                        <div class="flex items-center justify-between text-xs font-mono">
+                                            <div class="flex items-center gap-1.5">
+                                                <span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 text-[10px]">C${bIdx + 1}</span>
+                                                <strong class="text-amber-300 text-sm">${bar.chord}</strong>
+                                                <span class="text-[10px] text-emerald-400">${bar.roman}</span>
+                                            </div>
+                                            <span class="text-[10px] text-slate-500">${bSteps.length} notas</span>
+                                        </div>
+                                        <div class="grid ${gridCls} gap-1.5">
+                                            ${bSteps.map((sp) => {
+                                                const isAct = sp.idx === st.activeStepIdx;
+                                                const layerCol = sp.voiceLayer === 'bordao'
+                                                    ? 'text-emerald-300 bg-emerald-500/15 border-emerald-500/30'
+                                                    : (sp.voiceLayer === 'cantadeira'
+                                                        ? 'text-violet-300 bg-violet-500/15 border-violet-500/30'
+                                                        : 'text-cyan-300 bg-cyan-500/15 border-cyan-500/30');
+                                                const layerTag = sp.voiceLayer === 'bordao' ? 'Bordão' : (sp.voiceLayer === 'cantadeira' ? 'Cant.+8ª' : 'Par 8ª');
+                                                return `
+                                                    <button type="button" data-baixaria-step-card="${sp.idx}"
+                                                        class="p-1.5 rounded-lg border text-center font-mono transition ${isAct ? 'bg-cyan-500/15 border-cyan-400 ring-2 ring-cyan-400' : 'bg-[#0f172a] border-slate-800 hover:border-slate-600'}">
+                                                        <div class="flex items-center justify-between text-[9px] text-slate-500">
+                                                            <span>${sp.beat}</span>
+                                                            <span>${sp.c + 1}ºP</span>
+                                                        </div>
+                                                        <div class="text-xs font-extrabold text-slate-100 mt-0.5">${sp.noteName} <span class="text-amber-300">c.${sp.f}</span></div>
+                                                        <div class="text-[9px] text-slate-400 truncate">${sp.role}</div>
+                                                        <span class="inline-block mt-0.5 px-1 py-0.2 rounded border text-[8px] ${layerCol}">${layerTag}</span>
+                                                    </button>
+                                                `;
+                                            }).join('')}
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        ${activeStep ? `
+                            <div class="p-2.5 rounded-xl bg-[#070b12] border border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-bold">Passo ${activeStep.idx + 1}</span>
+                                    <span class="text-slate-200 font-semibold">${activeStep.c + 1}º ${inst.isPaired ? 'Par' : 'Corda'} • Casa ${activeStep.f} (${activeStep.noteName})</span>
+                                    <span class="text-amber-300">${activeStep.role}</span>
+                                </div>
+                                <span class="text-[11px] text-emerald-300">${activeStep.motion} • ${activeStep.ann}</span>
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    <!-- Coluna Direita (4 cols): Síntese Acústica Web Audio Bordão ↔ Cantadeira & Exportação -->
+                    <div class="xl:col-span-4 space-y-3">
+                        <div class="bg-[#090d16] border border-slate-800 rounded-xl p-3.5 space-y-3 text-xs font-mono">
+                            <div class="pb-2 border-b border-slate-800">
+                                <span class="text-[10px] uppercase tracking-wider text-amber-400 font-bold">Motor Acústico Web Audio</span>
+                                <h4 class="text-sm font-bold text-slate-100">Bordão Grave ↔ Cantadeira Oitavada</h4>
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-1">
+                                ${[
+                                    { id: 'auto', lbl: 'Auto Par' },
+                                    { id: 'bordao_solo', lbl: 'Só Bordão' },
+                                    { id: 'cantadeira_realce', lbl: 'Cantadeira +8ª' }
+                                ].map((vm) => `
+                                    <button type="button" data-baixaria-voicemode="${vm.id}"
+                                        class="px-2 py-1.5 rounded-lg border text-[10px] font-bold transition ${st.voiceMode === vm.id ? 'bg-emerald-500 text-slate-950 border-emerald-400' : 'bg-[#070b12] border-slate-800 text-slate-300 hover:text-white'}">${vm.lbl}</button>
+                                `).join('')}
+                            </div>
+
+                            <div class="space-y-1">
+                                <div class="flex justify-between text-slate-300 text-[11px]">
+                                    <span>Mix Bordão ↔ Cantadeira:</span>
+                                    <strong id="viola-baixaria-mix-lbl" class="text-amber-300">${st.bassCantadeiraMix ?? 50}%</strong>
+                                </div>
+                                <input type="range" id="viola-baixaria-mix-slider" min="0" max="100" step="5" value="${st.bassCantadeiraMix ?? 50}" class="w-full accent-amber-400 cursor-pointer">
+                                <div class="flex justify-between text-[9px] text-slate-500">
+                                    <span>← Polpa Bordão</span>
+                                    <span>Cantadeira +8ª →</span>
+                                </div>
+                            </div>
+
+                            <div class="space-y-1">
+                                <div class="flex justify-between text-slate-300 text-[11px]">
+                                    <span>Andamento (BPM):</span>
+                                    <strong id="viola-baixaria-bpm-lbl" class="text-cyan-300">${st.bpm} BPM</strong>
+                                </div>
+                                <input type="range" id="viola-baixaria-bpm-slider" min="48" max="165" step="1" value="${st.bpm}" class="w-full accent-cyan-400 cursor-pointer">
+                            </div>
+
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] text-slate-400">Velocidade Didática:</span>
+                                <div class="inline-flex rounded-lg bg-[#070b12] border border-slate-800 p-0.5">
+                                    ${[0.6, 0.8, 1.0].map((sp) => `
+                                        <button type="button" data-baixaria-speed="${sp}" class="px-2 py-0.5 rounded text-[10px] ${Math.abs((st.speedFactor || 1) - sp) < 0.05 ? 'bg-cyan-500 text-slate-950 font-bold' : 'text-slate-400'}">${Math.round(sp * 100)}%</button>
+                                    `).join('')}
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800/80 text-[11px] text-slate-300">
+                                <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                                    <input type="checkbox" id="chk-baixaria-harmony" ${st.harmonyCompEnabled ? 'checked' : ''} class="accent-emerald-400">
+                                    <span>Acorde nos Agudos</span>
+                                </label>
+                                <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                                    <input type="checkbox" id="chk-baixaria-mid" ${st.allowMidCourse !== false ? 'checked' : ''} class="accent-cyan-400">
+                                    <span>Usar 3º Par/Corda</span>
+                                </label>
+                                <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                                    <input type="checkbox" id="chk-baixaria-loop" ${st.isLooping ? 'checked' : ''} class="accent-amber-400">
+                                    <span>Loop Contínuo</span>
+                                </label>
+                                <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                                    <input type="checkbox" id="chk-baixaria-countin" ${st.countInEnabled ? 'checked' : ''} class="accent-rose-400">
+                                    <span>Count-In</span>
+                                </label>
+                            </div>
+
+                            <div class="pt-2 border-t border-slate-800/80 space-y-1.5">
+                                <label class="inline-flex items-center gap-1.5 text-[11px] text-emerald-300 cursor-pointer">
+                                    <input type="checkbox" id="chk-baixaria-adapt-looper" ${st.adaptLooperBacking ? 'checked' : ''} class="accent-emerald-400">
+                                    <span>Adaptar à Base ativa do Looper ao exportar</span>
+                                </label>
+                                <p class="text-[10px] text-slate-400 leading-snug">
+                                    Orientação <strong class="text-amber-300">${state.isLeftHanded ? 'Canhoto' : 'Destro'}</strong>: ${state.isLeftHanded ? 'Mão esquerda aciona o polegar alternado nos bordões enquanto a mão direita conduz as casas.' : 'Mão direita aciona o polegar alternado nos bordões enquanto a mão esquerda conduz as casas.'}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        if (window.lucide && window.lucide.createIcons) window.lucide.createIcons();
+        bindBaixariaLabEvents();
+    }
+
+    function bindBaixariaLabEvents() {
+        const st = state.baixariaLab;
+
+        const playBtn = document.getElementById('btn-baixaria-play-toggle');
+        if (playBtn) playBtn.addEventListener('click', startBaixariaPlayback);
+
+        const regenBtn = document.getElementById('btn-baixaria-regen');
+        if (regenBtn) {
+            regenBtn.addEventListener('click', () => {
+                st.variationSeed = ((st.variationSeed || 0) + 1) % 12;
+                baixariaRuntime.cachedKey = '';
+                saveViolaState();
+                renderBaixariaLabSection();
+                if (isFretboardVisibleInFocus()) renderFretboardSVG();
+                if (window.showToast) window.showToast(`Nova variação algorítmica (#${st.variationSeed + 1}) gerada!`);
+            });
+        }
+
+        const expTabBtn = document.getElementById('btn-baixaria-export-tab');
+        if (expTabBtn) expTabBtn.addEventListener('click', exportBaixariaToTabEditor);
+
+        const expLoopBtn = document.getElementById('btn-baixaria-export-looper');
+        if (expLoopBtn) expLoopBtn.addEventListener('click', exportBaixariaToLooper);
+
+        document.querySelectorAll('[data-baixaria-style]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                st.styleId = btn.getAttribute('data-baixaria-style');
+                st.activeStepIdx = 0;
+                st.activeBarIdx = 0;
+                baixariaRuntime.cachedKey = '';
+                state.displayMode = 'BAIXARIA';
+                saveViolaState();
+                renderBaixariaLabSection();
+                if (isFretboardVisibleInFocus()) renderFretboardSVG();
+            });
+        });
+
+        document.querySelectorAll('[data-baixaria-source]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                stopBaixariaLab();
+                st.sourceMode = btn.getAttribute('data-baixaria-source');
+                st.activeStepIdx = 0;
+                st.activeBarIdx = 0;
+                baixariaRuntime.cachedKey = '';
+                saveViolaState();
+                renderBaixariaLabSection();
+                if (isFretboardVisibleInFocus()) renderFretboardSVG();
+            });
+        });
+
+        document.querySelectorAll('[data-baixaria-preset]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const pr = BAIXARIA_PRESETS_CATALOG[btn.getAttribute('data-baixaria-preset')];
+                if (!pr) return;
+                stopBaixariaLab();
+                st.presetId = pr.id;
+                st.styleId = pr.styleId;
+                st.bpm = pr.defaultBpm;
+                st.activeStepIdx = 0;
+                st.activeBarIdx = 0;
+                baixariaRuntime.cachedKey = '';
+                baixariaRuntime.liveStatus = `Estudo carregado: ${pr.title} (${pr.subtitle}).`;
+                saveViolaState();
+                renderBaixariaLabSection();
+                if (isFretboardVisibleInFocus()) renderFretboardSVG();
+            });
+        });
+
+        const keySel = document.getElementById('viola-baixaria-key-select');
+        if (keySel) {
+            keySel.addEventListener('change', () => {
+                stopBaixariaLab();
+                st.harmonicKeyId = keySel.value;
+                st.activeStepIdx = 0;
+                baixariaRuntime.cachedKey = '';
+                saveViolaState();
+                renderBaixariaLabSection();
+                if (isFretboardVisibleInFocus()) renderFretboardSVG();
+            });
+        }
+
+        const progSel = document.getElementById('viola-baixaria-prog-select');
+        if (progSel) {
+            progSel.addEventListener('change', () => {
+                stopBaixariaLab();
+                st.harmonicProgId = progSel.value;
+                st.activeStepIdx = 0;
+                baixariaRuntime.cachedKey = '';
+                saveViolaState();
+                renderBaixariaLabSection();
+                if (isFretboardVisibleInFocus()) renderFretboardSVG();
+            });
+        }
+
+        const custKeySel = document.getElementById('viola-baixaria-custom-key');
+        if (custKeySel) {
+            custKeySel.addEventListener('change', () => {
+                stopBaixariaLab();
+                st.harmonicKeyId = custKeySel.value;
+                const pool = getBaixariaChordPoolForKey(st.harmonicKeyId);
+                st.customBars = [pool[0], pool[1] || pool[0], pool[5] || pool[0], pool[8] || pool[pool.length - 1]].map((x) => Object.assign({}, x));
+                st.activeStepIdx = 0;
+                baixariaRuntime.cachedKey = '';
+                saveViolaState();
+                renderBaixariaLabSection();
+                if (isFretboardVisibleInFocus()) renderFretboardSVG();
+            });
+        }
+
+        document.querySelectorAll('[data-baixaria-custom-bar]').forEach((sel) => {
+            sel.addEventListener('change', () => {
+                const bIdx = parseInt(sel.getAttribute('data-baixaria-custom-bar'), 10);
+                const pool = getBaixariaChordPoolForKey(st.harmonicKeyId);
+                const found = pool.find((o) => o.chord === sel.value);
+                if (found && Array.isArray(st.customBars)) {
+                    st.customBars[bIdx] = Object.assign({}, found);
+                    baixariaRuntime.cachedKey = '';
+                    saveViolaState();
+                    renderBaixariaLabSection();
+                    if (isFretboardVisibleInFocus()) renderFretboardSVG();
+                }
+            });
+        });
+
+        document.querySelectorAll('[data-baixaria-density]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                stopBaixariaLab();
+                st.density = btn.getAttribute('data-baixaria-density');
+                st.activeStepIdx = 0;
+                baixariaRuntime.cachedKey = '';
+                saveViolaState();
+                renderBaixariaLabSection();
+                if (isFretboardVisibleInFocus()) renderFretboardSVG();
+            });
+        });
+
+        document.querySelectorAll('[data-baixaria-step-card]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const idx = parseInt(btn.getAttribute('data-baixaria-step-card'), 10);
+                previewBaixariaStep(idx);
+            });
+        });
+
+        document.querySelectorAll('[data-baixaria-voicemode]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                st.voiceMode = btn.getAttribute('data-baixaria-voicemode');
+                saveViolaState();
+                renderBaixariaLabSection();
+            });
+        });
+
+        document.querySelectorAll('[data-baixaria-speed]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                st.speedFactor = parseFloat(btn.getAttribute('data-baixaria-speed')) || 1.0;
+                saveViolaState();
+                renderBaixariaLabSection();
+            });
+        });
+
+        const mixSl = document.getElementById('viola-baixaria-mix-slider');
+        if (mixSl) {
+            mixSl.addEventListener('input', () => {
+                st.bassCantadeiraMix = parseInt(mixSl.value, 10);
+                const lbl = document.getElementById('viola-baixaria-mix-lbl');
+                if (lbl) lbl.textContent = `${st.bassCantadeiraMix}%`;
+            });
+            mixSl.addEventListener('change', saveViolaState);
+        }
+
+        const bpmSl = document.getElementById('viola-baixaria-bpm-slider');
+        if (bpmSl) {
+            bpmSl.addEventListener('input', () => {
+                st.bpm = parseInt(bpmSl.value, 10) || 92;
+                const lbl = document.getElementById('viola-baixaria-bpm-lbl');
+                if (lbl) lbl.textContent = `${st.bpm} BPM`;
+            });
+            bpmSl.addEventListener('change', saveViolaState);
+        }
+
+        const bindChk = (id, key, regen) => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.addEventListener('change', () => {
+                st[key] = el.checked;
+                if (regen) {
+                    baixariaRuntime.cachedKey = '';
+                    st.activeStepIdx = 0;
+                }
+                saveViolaState();
+                if (regen) {
+                    renderBaixariaLabSection();
+                    if (isFretboardVisibleInFocus()) renderFretboardSVG();
+                }
+            });
+        };
+        bindChk('chk-baixaria-harmony', 'harmonyCompEnabled', false);
+        bindChk('chk-baixaria-mid', 'allowMidCourse', true);
+        bindChk('chk-baixaria-loop', 'isLooping', false);
+        bindChk('chk-baixaria-countin', 'countInEnabled', false);
+        bindChk('chk-baixaria-adapt-looper', 'adaptLooperBacking', false);
     }
 
     let tunerOsc = null;
@@ -31073,6 +32904,91 @@ function bindSolfegeEvents() {
                         });
                     }
                 });
+            } else if (state.displayMode === 'BAIXARIA') {
+                // FASE 24: Caminhos de Baixo, Inversões & Condução Contrapontística
+                const arrB = getActiveBaixariaArrangement();
+                const stB = state.baixariaLab || DEFAULT_BAIXARIA_STATE;
+                const stepsB = arrB.steps || [];
+                const curStep = stepsB[stB.activeStepIdx] || stepsB[0];
+                const nextStep = stepsB.length > 1 ? stepsB[(stB.activeStepIdx + 1) % stepsB.length] : null;
+                const seenB = new Set();
+
+                if (curStep) {
+                    seenB.add(`${curStep.c}_${curStep.f}`);
+                    // 1. Notas do caminho no compasso atual (fantasma didático)
+                    stepsB.filter((s) => s.barIdx === curStep.barIdx).forEach((s) => {
+                        if (s.c >= numCourses || s.f > maxFret) return;
+                        const k = `${s.c}_${s.f}`;
+                        if (seenB.has(k)) return;
+                        seenB.add(k);
+                        activeMarkers.push({
+                            courseIdx: s.c,
+                            fret: s.f,
+                            label: s.noteName,
+                            sub: `${s.beat}`,
+                            color: '#64748b',
+                            opacity: '0.42'
+                        });
+                    });
+
+                    // 2. Próxima nota alvo (para antecipação visual)
+                    if (nextStep && nextStep.c < numCourses && nextStep.f <= maxFret && !seenB.has(`${nextStep.c}_${nextStep.f}`)) {
+                        seenB.add(`${nextStep.c}_${nextStep.f}`);
+                        activeMarkers.push({
+                            courseIdx: nextStep.c,
+                            fret: nextStep.f,
+                            label: nextStep.noteName,
+                            sub: 'PRÓX',
+                            color: '#fbbf24',
+                            stroke: '#090d16',
+                            strokeWidth: 2.0,
+                            opacity: '0.72'
+                        });
+                    }
+
+                    // 3. Acompanhamento harmônico nos agudos (se ativo)
+                    if (stB.harmonyCompEnabled && Array.isArray(curStep.harmonyNotes)) {
+                        curStep.harmonyNotes.forEach((hn) => {
+                            if (hn.c >= numCourses || hn.f > maxFret) return;
+                            const k = `${hn.c}_${hn.f}`;
+                            if (seenB.has(k)) return;
+                            seenB.add(k);
+                            const pc = (inst.courses[hn.c].pitchClass + hn.f) % 12;
+                            activeMarkers.push({
+                                courseIdx: hn.c,
+                                fret: hn.f,
+                                label: NOTE_NAMES[pc],
+                                sub: 'Ac.',
+                                color: '#334155',
+                                stroke: '#10b981',
+                                strokeWidth: 1.6,
+                                opacity: '0.78'
+                            });
+                        });
+                    }
+
+                    // 4. Nota de baixo ativa em destaque luminoso
+                    if (curStep.c < numCourses && curStep.f <= maxFret) {
+                        const r = curStep.role || '';
+                        let col = '#10b981';
+                        if (r.includes('Crom')) col = '#f43f5e';
+                        else if (r.includes('Pedal')) col = '#f59e0b';
+                        else if (r.includes('Inv') || r.includes('Contraponto')) col = '#06b6d4';
+                        else if (curStep.voiceLayer === 'cantadeira') col = '#a855f7';
+
+                        const subTag = curStep.voiceLayer === 'bordao' ? 'BORD' : (curStep.voiceLayer === 'cantadeira' ? '+8ª' : 'PAR');
+                        activeMarkers.push({
+                            courseIdx: curStep.c,
+                            fret: curStep.f,
+                            label: curStep.noteName,
+                            sub: subTag,
+                            color: col,
+                            stroke: '#ffffff',
+                            strokeWidth: 3.2,
+                            opacity: '1'
+                        });
+                    }
+                }
             }
 
         // Construção SVG
@@ -31080,7 +32996,7 @@ function bindSolfegeEvents() {
         let capoDeadZoneSvg = '';
         let capoClampSvg = '';
         const capoK = state.capoDuo.capoFret || 0;
-        if (capoK > 0 && capoK <= maxFret && state.displayMode !== 'IMPROVISO' && state.displayMode !== 'EXPRESSIVE' && state.displayMode !== 'RASQUEADO') {
+        if (capoK > 0 && capoK <= maxFret && state.displayMode !== 'IMPROVISO' && state.displayMode !== 'EXPRESSIVE' && state.displayMode !== 'RASQUEADO' && state.displayMode !== 'BAIXARIA') {
             const fretX = getFretLineX(capoK);
             let deadX, deadW, clampX, knobX;
 
@@ -31366,6 +33282,54 @@ function bindSolfegeEvents() {
             }
         }
 
+        // Camada Vetorial Animada de Condução de Baixo (Fase 24: Baixarias & Contraponto)
+        let baixariaOverlaySvg = '';
+        let baixariaArrowColor = '#22d3ee';
+        if (state.displayMode === 'BAIXARIA') {
+            const arrB = getActiveBaixariaArrangement();
+            const stB = state.baixariaLab || DEFAULT_BAIXARIA_STATE;
+            const stepsB = arrB.steps || [];
+            const animB = baixariaRuntime.activeAnim;
+            const curStep = (animB && animB.step) ? animB.step : (stepsB[stB.activeStepIdx] || stepsB[0]);
+            const prevStep = (animB && animB.prevStep) ? animB.prevStep : (stepsB.length > 1 ? stepsB[(stB.activeStepIdx - 1 + stepsB.length) % stepsB.length] : null);
+
+            if (curStep && curStep.c < numCourses && curStep.f <= maxFret) {
+                const toX = getCellCenterX(curStep.f);
+                const toY = getRowY(curStep.c);
+                const layerCol = curStep.voiceLayer === 'bordao' ? '#10b981' : (curStep.voiceLayer === 'cantadeira' ? '#a855f7' : '#22d3ee');
+                baixariaArrowColor = layerCol;
+
+                if (prevStep && prevStep.c < numCourses && prevStep.f <= maxFret && (prevStep.c !== curStep.c || prevStep.f !== curStep.f)) {
+                    const fromX = getCellCenterX(prevStep.f);
+                    const fromY = getRowY(prevStep.c);
+                    const midX = (fromX + toX) / 2;
+                    const curveOffset = (curStep.c === prevStep.c) ? -24 : 0;
+                    const midY = (fromY + toY) / 2 + curveOffset;
+                    baixariaOverlaySvg += `
+                        <g class="pointer-events-none">
+                            <path d="M ${fromX} ${fromY} Q ${midX} ${midY} ${toX} ${toY}" fill="none" stroke="#090d16" stroke-width="5" stroke-linecap="round" opacity="0.72"/>
+                            <path d="M ${fromX} ${fromY} Q ${midX} ${midY} ${toX} ${toY}" fill="none" stroke="${baixariaArrowColor}" stroke-width="2.5" stroke-dasharray="5 3" stroke-linecap="round" marker-end="url(#baixariaArrowHead)"/>
+                            <circle data-baixaria-cursor="0" data-from-x="${fromX}" data-to-x="${toX}" data-from-y="${fromY}" data-to-y="${toY}" cx="${fromX}" cy="${fromY}" r="7" fill="${baixariaArrowColor}" stroke="#ffffff" stroke-width="2" opacity="0.92"/>
+                        </g>
+                    `;
+                }
+
+                // Indicador de camada acústica na região da boca (Canhoto à esquerda / Destro à direita)
+                const badgeX = state.isLeftHanded ? (bodyEndX - 30) : (bodyEndX + 30);
+                const badgeLbl = stB.voiceMode === 'bordao_solo'
+                    ? 'BORDÃO'
+                    : (stB.voiceMode === 'cantadeira_realce'
+                        ? 'CANT.+8ª'
+                        : (curStep.voiceLayer === 'bordao' ? 'BORDÃO' : (curStep.voiceLayer === 'cantadeira' ? 'CANT.+8ª' : 'PAR 8ª')));
+                baixariaOverlaySvg += `
+                    <g class="pointer-events-none">
+                        <rect x="${badgeX - 24}" y="${toY - 10}" width="48" height="20" rx="5" fill="#090d16" stroke="${baixariaArrowColor}" stroke-width="1.4"/>
+                        <text x="${badgeX}" y="${toY + 3.5}" text-anchor="middle" fill="${baixariaArrowColor}" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="800">${badgeLbl}</text>
+                    </g>
+                `;
+            }
+        }
+
         // Camada interativa clicável em TODAS as cordas x casas (0..14)
         let hitAreasSvg = '';
         inst.courses.forEach((c, cIdx) => {
@@ -31410,6 +33374,9 @@ function bindSolfegeEvents() {
                     <marker id="rasqArrowHead" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
                         <polygon points="0 0, 7 3.5, 0 7" fill="${rasqArrowColor}"/>
                     </marker>
+                    <marker id="baixariaArrowHead" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+                        <polygon points="0 0, 7 3.5, 0 7" fill="${baixariaArrowColor}"/>
+                    </marker>
                 </defs>
                 <rect x="${rectX}" y="${topY - 10}" width="${rectW}" height="${botY - topY + 20}" rx="4" fill="url(#woodGrad)" stroke="#1e293b" stroke-width="1.5"/>
                 ${inlaysSvg}
@@ -31421,6 +33388,7 @@ function bindSolfegeEvents() {
                 ${markersSvg}
                 ${expressiveOverlaySvg}
                 ${rasqueadoOverlaySvg}
+                ${baixariaOverlaySvg}
                 ${hitAreasSvg}
                 <text x="${svgW / 2}" y="${svgH - 10}" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="10.5">${dirText}</text>
             </svg>
@@ -31459,6 +33427,28 @@ function bindSolfegeEvents() {
                             synthRasqFingerPluck(tNow + wIdx * 0.004, m + f, 0.95, finger, 0.18, state.rasqueadoLab.nailBrightness || 1.0);
                         });
                         flashFretCell(cIdx, f, 0);
+                    }
+                    return;
+                }
+                if (state.displayMode === 'BAIXARIA') {
+                    const course = inst.courses[cIdx];
+                    if (course) {
+                        const g = ensureBaixariaAudioGraph();
+                        const tNow = g ? g.ctx.currentTime : 0;
+                        const stB = state.baixariaLab || DEFAULT_BAIXARIA_STATE;
+                        const pc = (course.pitchClass + f) % 12;
+                        const tempStep = {
+                            c: cIdx,
+                            f,
+                            voiceLayer: cIdx <= 1 ? 'cantadeira' : 'full_course',
+                            harmonyNotes: []
+                        };
+                        playBaixariaStepAudio(tempStep, tNow + 0.005, 0.72, inst, Object.assign({}, stB, { harmonyCompEnabled: false }));
+                        flashFretCell(cIdx, f, 0);
+                        const statusEl = document.getElementById('viola-baixaria-status-text');
+                        if (statusEl) {
+                            statusEl.textContent = `Audição manual: ${course.num}º ${inst.isPaired ? 'Par' : 'Corda'} • Casa ${f} (${NOTE_NAMES[pc]})`;
+                        }
                     }
                     return;
                 }
@@ -32165,6 +34155,22 @@ function bindSolfegeEvents() {
             } else {
                 state.rasqueadoLab = JSON.parse(JSON.stringify(DEFAULT_RASQUEADO_STATE));
             }
+
+            if (saved.baixariaLab && typeof saved.baixariaLab === 'object') {
+                const savedCustomBars = Array.isArray(saved.baixariaLab.customBars) && saved.baixariaLab.customBars.length >= 2
+                    ? saved.baixariaLab.customBars
+                    : JSON.parse(JSON.stringify(DEFAULT_BAIXARIA_STATE.customBars));
+                state.baixariaLab = Object.assign({}, DEFAULT_BAIXARIA_STATE, saved.baixariaLab, {
+                    isPlaying: false,
+                    isCountingIn: false,
+                    countInBeat: 0,
+                    activeStepIdx: 0,
+                    activeBarIdx: 0,
+                    customBars: savedCustomBars
+                });
+            } else {
+                state.baixariaLab = JSON.parse(JSON.stringify(DEFAULT_BAIXARIA_STATE));
+            }
         }
     }
 
@@ -32305,11 +34311,20 @@ function bindSolfegeEvents() {
                 activeBarIdx: 0
             });
         }
+        if (copy.baixariaLab) {
+            copy.baixariaLab = Object.assign({}, copy.baixariaLab, {
+                isPlaying: false,
+                isCountingIn: false,
+                countInBeat: 0,
+                activeStepIdx: 0,
+                activeBarIdx: 0
+            });
+        }
         C.store.set(C.STORAGE_KEYS.VIOLA, copy);
     }
 
     // =========================================================================
-    // ARQUITETURA DE ESTAÇÕES & MODO FOCO SEM ROLAGEM (25 FERRAMENTAS / 5 ABAS)
+    // ARQUITETURA DE ESTAÇÕES & MODO FOCO SEM ROLAGEM (26 FERRAMENTAS / 5 ABAS)
     // =========================================================================
     const VIOLA_STUDIO_CATEGORIES = [
         {
@@ -32319,7 +34334,7 @@ function bindSolfegeEvents() {
             shortLabel: 'Harmonia',
             icon: 'music',
             accent: 'emerald',
-            desc: 'Campo harmônico, escalas em terças/sextas, buscador reverso, progressões, modulações e capotraste.'
+            desc: 'Campo harmônico, escalas em terças/sextas, buscador reverso, progressões, baixarias contrapontísticas, modulações e capotraste.'
         },
         {
             id: 'repertorio',
@@ -32360,7 +34375,7 @@ function bindSolfegeEvents() {
     ];
 
     const VIOLA_STUDIO_TOOLS = [
-        // 1. HARMONIA & ACORDES (6)
+        // 1. HARMONIA & ACORDES (7)
         {
             id: 'campo-harmonico',
             categoryId: 'harmonia',
@@ -32404,6 +34419,17 @@ function bindSolfegeEvents() {
             fretboardMode: 'CHORD',
             defaultShowFretboard: true,
             desc: 'Laboratório prático de cadências caipiras e treino guiado de troca de shapes.'
+        },
+        {
+            id: 'baixarias-contraponto',
+            categoryId: 'harmonia',
+            title: 'Estúdio de Baixarias, Caminhos de Baixo & Contraponto',
+            shortTitle: 'Baixarias & Contraponto',
+            badge: 'Fase 24',
+            icon: 'git-branch',
+            fretboardMode: 'BAIXARIA',
+            defaultShowFretboard: true,
+            desc: 'Caminhos algorítmicos nos bordões (cromatismo, inversões /3 /5 e pedal), diferenciação Bordão ↔ Cantadeira +8ª e exportação p/ Tab e Pista 3.'
         },
         {
             id: 'modulacoes',
@@ -32666,7 +34692,8 @@ function bindSolfegeEvents() {
         STAGE_EQ: 'captacao-palco',
         IMPROVISO: 'improviso-looper',
         EXPRESSIVE: 'tecnicas-expressivas',
-        RASQUEADO: 'rasqueados-repiques'
+        RASQUEADO: 'rasqueados-repiques',
+        BAIXARIA: 'baixarias-contraponto'
     };
 
     let lastSyncedDisplayMode = null;
@@ -32697,6 +34724,9 @@ function bindSolfegeEvents() {
                 break;
             case 'progressoes':
                 renderProgressionStudyPanel();
+                break;
+            case 'baixarias-contraponto':
+                renderBaixariaLabSection();
                 break;
             case 'modulacoes':
                 renderModulationSection();
@@ -33154,6 +35184,7 @@ function bindSolfegeEvents() {
                                     <button type="button" id="btn-viola-mode-improviso" class="px-2 py-0.5 text-[11px] font-mono rounded font-semibold transition text-slate-400 hover:text-slate-200">🔁 Improviso 4P</button>
                                     <button type="button" id="btn-viola-mode-expressive" class="px-2 py-0.5 text-[11px] font-mono rounded font-semibold transition text-slate-400 hover:text-slate-200">⚡ Expressivas</button>
                                     <button type="button" id="btn-viola-mode-rasqueado" class="px-2 py-0.5 text-[11px] font-mono rounded font-semibold transition text-slate-400 hover:text-slate-200">🖐️ Rasqueados</button>
+                                    <button type="button" id="btn-viola-mode-baixaria" class="px-2 py-0.5 text-[11px] font-mono rounded font-semibold transition text-slate-400 hover:text-slate-200">🎸 Baixarias</button>
                                 </div>
                             </div>
                             ${isStandalonePage ? `
@@ -33519,9 +35550,14 @@ function bindSolfegeEvents() {
                     <div data-viola-tool-panel="rasqueados-repiques">
                         <div id="viola-rasqueado-lab-container" class="space-y-4"></div>
                     </div>
+
+                    <!-- [26] Estúdio de Baixarias, Caminhos de Baixo & Condução Contrapontística (Fase 24) -->
+                    <div data-viola-tool-panel="baixarias-contraponto">
+                        <div id="viola-baixaria-lab-container" class="space-y-4"></div>
+                    </div>
                 </div>
 
-                <!-- 3. MODAL DE CATÁLOGO RÁPIDO DAS 25 FERRAMENTAS (Ctrl+K) -->
+                <!-- 3. MODAL DE CATÁLOGO RÁPIDO DAS ${VIOLA_STUDIO_TOOLS.length} FERRAMENTAS (Ctrl+K) -->
                 <div id="viola-catalog-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
                     <div class="bg-[#0f172a] border border-slate-700 rounded-2xl w-full max-w-5xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
                         <div class="p-4 bg-[#090d16] border-b border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -33639,7 +35675,8 @@ function bindSolfegeEvents() {
             { id: 'btn-viola-mode-stage-eq', mode: 'STAGE_EQ', activeClass: 'bg-emerald-500 text-slate-950 shadow' },
             { id: 'btn-viola-mode-improviso', mode: 'IMPROVISO', activeClass: 'bg-amber-500 text-slate-950 shadow' },
             { id: 'btn-viola-mode-expressive', mode: 'EXPRESSIVE', activeClass: 'bg-emerald-500 text-slate-950 shadow' },
-            { id: 'btn-viola-mode-rasqueado', mode: 'RASQUEADO', activeClass: 'bg-amber-500 text-slate-950 shadow' }
+            { id: 'btn-viola-mode-rasqueado', mode: 'RASQUEADO', activeClass: 'bg-amber-500 text-slate-950 shadow' },
+            { id: 'btn-viola-mode-baixaria', mode: 'BAIXARIA', activeClass: 'bg-cyan-500 text-slate-950 shadow' }
         ];
 
         modeButtons.forEach((b) => {
@@ -33687,6 +35724,7 @@ function bindSolfegeEvents() {
         stopExpressiveLab();
         stopRasqueadoLab();
         stopRasqMicCapture();
+        stopBaixariaLab();
     }
 
     function bindEvents() {
@@ -33870,7 +35908,8 @@ function bindSolfegeEvents() {
             { id: 'btn-viola-mode-stage-eq', mode: 'STAGE_EQ' },
             { id: 'btn-viola-mode-improviso', mode: 'IMPROVISO' },
             { id: 'btn-viola-mode-expressive', mode: 'EXPRESSIVE' },
-            { id: 'btn-viola-mode-rasqueado', mode: 'RASQUEADO' }
+            { id: 'btn-viola-mode-rasqueado', mode: 'RASQUEADO' },
+            { id: 'btn-viola-mode-baixaria', mode: 'BAIXARIA' }
         ];
 
         modeList.forEach((item) => {
@@ -34162,6 +36201,14 @@ function bindSolfegeEvents() {
                 startRasqueadoPlayback();
                 return;
             }
+            if (state.activeToolId === 'baixarias-contraponto' && k === ' ') {
+                e.preventDefault();
+                if (tag === 'button' && e.target && typeof e.target.blur === 'function') {
+                    e.target.blur();
+                }
+                startBaixariaPlayback();
+                return;
+            }
             if (state.activeToolId !== 'improviso-looper') return;
 
             if (k >= '1' && k <= '8') {
@@ -34263,6 +36310,7 @@ function bindSolfegeEvents() {
         renderImprovisoLooperSection();
         renderExpressiveLabSection();
         renderRasqueadoLabSection();
+        renderBaixariaLabSection();
         renderMetronomeControls();
     }
 
