@@ -382,8 +382,8 @@
         if (!badge) return;
         const meta = getMeta();
         if (!meta.lastBackupAt) {
-            badge.textContent = 'Backup: nunca exportado';
-            badge.className = 'hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono bg-amber-500/10 border border-amber-500/30 text-amber-300';
+            badge.textContent = 'Backup: pendente';
+            badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-mono bg-[#d4a359]/10 border border-[#d4a359]/30 text-[#e9c98d]';
             badge.title = 'Exporte um backup completo (.json) para proteger seus dados locais (Alt+B).';
             return;
         }
@@ -392,9 +392,9 @@
         badge.textContent = `Backup: ${label}`;
         badge.title = `Último backup: ${new Date(meta.lastBackupAt).toLocaleString('pt-BR')} (${meta.lastBackupSizeKB || '?'} KB)`;
         if (diffDays >= 7) {
-            badge.className = 'hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono bg-amber-500/15 border border-amber-500/40 text-amber-300';
+            badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-mono bg-[#d4a359]/15 border border-[#d4a359]/40 text-[#e9c98d]';
         } else {
-            badge.className = 'hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono bg-emerald-500/10 border border-emerald-500/30 text-emerald-300';
+            badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-mono bg-[#5ec296]/10 border border-[#5ec296]/30 text-[#5ec296]';
         }
     }
 
@@ -623,10 +623,10 @@
         if (!root) return;
 
         const palette = {
-            success: 'border-emerald-500/60 bg-slate-900/95 text-emerald-300',
-            error: 'border-rose-500/60 bg-slate-900/95 text-rose-300',
-            warning: 'border-amber-500/60 bg-slate-900/95 text-amber-300',
-            info: 'border-cyan-500/60 bg-slate-900/95 text-cyan-200'
+            success: 'border-[#5ec296]/50 bg-[#121216]/95 text-[#5ec296]',
+            error: 'border-[#e57a6b]/50 bg-[#121216]/95 text-[#e57a6b]',
+            warning: 'border-[#d4a359]/55 bg-[#121216]/95 text-[#e9c98d]',
+            info: 'border-[#d4a359]/40 bg-[#121216]/95 text-[#f4f1ea]'
         };
         const icons = {
             success: 'check-circle-2',
@@ -659,10 +659,11 @@
     // =========================================================================
     // 6. NAVEGAÇÃO ENTRE AS 6 ABAS & CONTROLE DO SHELL DE BLOQUEIO
     // =========================================================================
-    const VALID_TABS = ['psicometria', 'bonsai', 'viola', 'desfusao', 'contos', 'independencia', 'agenda'];
+    const MODULE_TABS = ['psicometria', 'bonsai', 'viola', 'desfusao', 'contos', 'independencia', 'agenda'];
+    const VALID_TABS = ['home', ...MODULE_TABS];
 
     function switchTab(tabId, savePref = true) {
-        const target = VALID_TABS.includes(tabId) ? tabId : 'psicometria';
+        const target = VALID_TABS.includes(tabId) ? tabId : 'home';
         document.querySelectorAll('[data-vault-tab-btn]').forEach((btn) => {
             const active = btn.getAttribute('data-vault-tab-btn') === target;
             btn.setAttribute('aria-selected', active ? 'true' : 'false');
@@ -696,8 +697,7 @@
             if (lockScreen) lockScreen.classList.add('hidden');
             if (appShell) appShell.classList.remove('hidden');
             updateStorageMeter();
-            const prof = store.getProfile();
-            switchTab(prof.activeTab || 'psicometria', false);
+            switchTab('home', false);
             window.dispatchEvent(new CustomEvent('vault:unlocked'));
         } else {
             if (appShell) appShell.classList.add('hidden');
@@ -802,14 +802,14 @@
             const enabled = getMeta().autoLockEnabled !== false;
             if (btn) {
                 btn.className = enabled
-                    ? 'min-h-[40px] px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-emerald-300 text-xs font-mono flex items-center gap-1 transition'
-                    : 'min-h-[40px] px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-amber-500/35 text-amber-300 text-xs font-mono flex items-center gap-1 transition';
+                    ? 'flex-1 min-h-[34px] px-2 py-1 rounded-lg obs-btn-ghost text-[11px] font-mono flex items-center justify-center gap-1.5 text-[#5ec296]'
+                    : 'flex-1 min-h-[34px] px-2 py-1 rounded-lg obs-btn-ghost border-[#d4a359]/40 text-[11px] font-mono flex items-center justify-center gap-1.5 text-[#e9c98d]';
                 btn.title = enabled
                     ? 'Auto-Lock por Inatividade ATIVO (15 min) — Clique para pausar'
                     : 'Auto-Lock por Inatividade PAUSADO — Clique para reativar';
             }
             if (lbl) {
-                lbl.textContent = enabled ? 'Auto-Lock 15m' : 'Auto-Lock OFF';
+                lbl.textContent = enabled ? 'Auto 15m' : 'Auto OFF';
             }
         };
 
@@ -898,6 +898,7 @@
         let paletteFiltered = [];
 
         const COMMAND_ITEMS = [
+            { id: 'tab-home', group: 'Início', title: '0. Briefing Executivo / Home (Bento Grid)', hint: 'Alt+0', icon: 'layout-grid', keywords: 'home inicio briefing bento radar resumo hoje', run: () => switchTab('home') },
             { id: 'tab-psi', group: 'Módulos', title: '1. Estação Psicométrica (WASI • FDT • SRS-2)', hint: 'Alt+1', icon: 'brain-circuit', keywords: 'wasi fdt srs2 bpa ravlt laudo abnt neuropsicologia', run: () => switchTab('psicometria') },
             { id: 'tab-bon', group: 'Módulos', title: '2. Gestão Fitotécnica de Bonsai', hint: 'Alt+2', icon: 'trees', keywords: 'bonsai planta adubacao transplante bancada', run: () => switchTab('bonsai') },
             { id: 'tab-vio', group: 'Módulos', title: '3. Viola Cebolão & Violão (Canhoto)', hint: 'Alt+3', icon: 'music', keywords: 'viola violao cebolao acorde escala metronomo afinador', run: () => switchTab('viola') },
@@ -939,9 +940,9 @@
                 const active = idx === paletteSelectedIdx;
                 return `
                     <button type="button" data-cmd-idx="${idx}"
-                        class="w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-left transition ${active ? 'bg-cyan-500/15 border border-cyan-500/40 text-cyan-100' : 'border border-transparent text-slate-300 hover:bg-slate-800/70'}">
+                        class="w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-left transition ${active ? 'bg-[#d4a359]/15 border border-[#d4a359]/45 text-[#f4f1ea]' : 'border border-transparent text-[#a39e95] hover:bg-white/[0.04] hover:text-[#f4f1ea]'}">
                         <div class="flex items-center gap-3 min-w-0">
-                            <i data-lucide="${esc(item.icon)}" class="w-4 h-4 ${active ? 'text-cyan-300' : 'text-slate-400'} shrink-0"></i>
+                            <i data-lucide="${esc(item.icon)}" class="w-4 h-4 ${active ? 'text-[#e9c98d]' : 'text-[#6d6962]'} shrink-0"></i>
                             <div class="min-w-0">
                                 <div class="text-xs sm:text-sm font-medium truncate">${esc(item.title)}</div>
                                 <div class="text-[10px] font-mono text-slate-500">${esc(item.group)}</div>
@@ -1239,10 +1240,10 @@
                 if (e.key >= '1' && e.key <= '7') {
                     e.preventDefault();
                     const idx = parseInt(e.key, 10) - 1;
-                    if (VALID_TABS[idx]) switchTab(VALID_TABS[idx]);
+                    if (MODULE_TABS[idx]) switchTab(MODULE_TABS[idx]);
                 } else if (e.key === '0') {
                     e.preventDefault();
-                    openRadarBriefing();
+                    switchTab('home');
                 } else if (e.key.toLowerCase() === 'k') {
                     e.preventDefault();
                     openCommandPalette();

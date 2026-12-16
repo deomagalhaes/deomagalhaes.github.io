@@ -1,0 +1,362 @@
+/* ==========================================================================
+   NEXUS VAULT — OBSIDIAN & OURO EDITORIAL DESIGN SYSTEM
+   Estética: Preto fosco/grafite quente, vidro fosco, acentos champanhe/ouro
+   ========================================================================== */
+
+:root {
+    color-scheme: dark;
+    --obs-bg: #09090b;
+    --obs-canvas: #0c0c0f;
+    --obs-surface: #121216;
+    --obs-surface-2: #18181e;
+    --obs-surface-glass: rgba(18, 18, 22, 0.76);
+    --obs-border: rgba(255, 255, 255, 0.07);
+    --obs-border-strong: rgba(255, 255, 255, 0.13);
+    --obs-gold: #d4a359;
+    --obs-gold-light: #e9c98d;
+    --obs-gold-dim: rgba(212, 163, 89, 0.13);
+    --obs-gold-border: rgba(212, 163, 89, 0.34);
+    --obs-text: #f4f1ea;
+    --obs-text-muted: #a39e95;
+    --obs-text-faint: #6d6962;
+    --obs-sage: #5ec296;
+    --obs-rose: #e57a6b;
+    --obs-sidebar-w: 264px;
+    --obs-sidebar-collapsed-w: 76px;
+}
+
+/* Base Typography & Canvas */
+html, body {
+    background-color: var(--obs-bg);
+    color: var(--obs-text);
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+}
+
+.font-editorial {
+    font-family: 'Cormorant Garamond', 'Merriweather', Georgia, serif;
+}
+
+/* Subtle Ambient Noise & Editorial Depth */
+.obsidian-ambient-bg {
+    background-color: var(--obs-bg);
+    background-image:
+        radial-gradient(ellipse 68% 44% at 50% -12%, rgba(212, 163, 89, 0.11), transparent 70%),
+        radial-gradient(ellipse 40% 35% at 88% 12%, rgba(212, 163, 89, 0.045), transparent 65%);
+}
+
+.obsidian-lock-bg {
+    background-color: #08080a;
+    background-image:
+        radial-gradient(circle at 50% 28%, rgba(212, 163, 89, 0.14), transparent 52%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+    background-size: 100% 100%, 44px 44px, 44px 44px;
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+}
+::-webkit-scrollbar-track {
+    background: var(--obs-bg);
+}
+::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.11);
+    border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(212, 163, 89, 0.35);
+}
+
+/* Glass Surfaces & Bento Cards */
+.obs-card {
+    background: linear-gradient(180deg, rgba(22, 22, 27, 0.88) 0%, rgba(15, 15, 19, 0.94) 100%);
+    border: 1px solid var(--obs-border);
+    box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    transition: border-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.obs-card-interactive:hover {
+    border-color: var(--obs-gold-border);
+    transform: translateY(-2px);
+    box-shadow: 0 18px 40px -14px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(212, 163, 89, 0.12), inset 0 1px 0 rgba(233, 201, 141, 0.08);
+}
+
+.obs-glass {
+    background: rgba(12, 12, 15, 0.82);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+}
+
+/* Gold Button & Accent Utilities */
+.obs-btn-gold {
+    background: linear-gradient(135deg, #dfae62 0%, #c69141 100%);
+    color: #0b0a08;
+    font-weight: 700;
+    box-shadow: 0 8px 24px -6px rgba(212, 163, 89, 0.35), inset 0 1px 0 rgba(255, 245, 220, 0.4);
+    transition: filter 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+.obs-btn-gold:hover {
+    filter: brightness(1.07);
+    box-shadow: 0 10px 28px -6px rgba(212, 163, 89, 0.48), inset 0 1px 0 rgba(255, 245, 220, 0.5);
+}
+.obs-btn-gold:active {
+    transform: scale(0.985);
+}
+
+.obs-btn-ghost {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--obs-border);
+    color: #d6d1c7;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+.obs-btn-ghost:hover {
+    background: rgba(255, 255, 255, 0.065);
+    border-color: var(--obs-border-strong);
+    color: var(--obs-text);
+}
+
+/* ==========================================================================
+   SIDEBAR LATERAL RETRÁTIL (Estilo Linear / Arc)
+   ========================================================================== */
+#vault-sidebar {
+    width: var(--obs-sidebar-w);
+    transition: width 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    background: linear-gradient(180deg, #0d0d10 0%, #09090c 100%);
+    border-right: 1px solid var(--obs-border);
+}
+
+#vault-app-shell.sidebar-collapsed #vault-sidebar {
+    width: var(--obs-sidebar-collapsed-w);
+}
+
+#vault-app-shell.sidebar-collapsed .sidebar-label,
+#vault-app-shell.sidebar-collapsed .sidebar-kbd,
+#vault-app-shell.sidebar-collapsed .sidebar-group-title,
+#vault-app-shell.sidebar-collapsed .sidebar-brand-text,
+#vault-app-shell.sidebar-collapsed .sidebar-storage-details,
+#vault-app-shell.sidebar-collapsed .sidebar-shortcuts-block {
+    display: none !important;
+}
+
+#vault-app-shell.sidebar-collapsed .sidebar-nav-item {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+#vault-app-shell.sidebar-collapsed .sidebar-brand-row {
+    justify-content: center;
+}
+
+#vault-app-shell.sidebar-collapsed #btn-sidebar-collapse i,
+#vault-app-shell.sidebar-collapsed #btn-sidebar-collapse svg {
+    transform: rotate(180deg);
+}
+
+.sidebar-nav-item {
+    position: relative;
+    color: var(--obs-text-muted);
+    border: 1px solid transparent;
+    transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+.sidebar-nav-item:hover {
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--obs-text);
+}
+
+/* Active Tab State (Sidebar & Mobile Dock) */
+.vault-tab-active {
+    background: linear-gradient(90deg, rgba(212, 163, 89, 0.15) 0%, rgba(212, 163, 89, 0.04) 100%) !important;
+    border-color: rgba(212, 163, 89, 0.36) !important;
+    color: var(--obs-gold-light) !important;
+    box-shadow: inset 2px 0 0 var(--obs-gold), 0 4px 18px -8px rgba(212, 163, 89, 0.25);
+}
+
+#vault-mobile-tabs .vault-tab-active {
+    background: rgba(212, 163, 89, 0.14) !important;
+    border-color: rgba(212, 163, 89, 0.35) !important;
+    color: var(--obs-gold-light) !important;
+    box-shadow: none;
+}
+
+/* Shake Animation for PIN Error */
+@keyframes vaultShake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-7px); }
+    40%, 80% { transform: translateX(7px); }
+}
+.vault-shake {
+    animation: vaultShake 0.34s ease-in-out;
+}
+
+/* Subtle Entrance Animation for Panels */
+@keyframes obsFadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+[data-vault-panel]:not(.hidden) {
+    animation: obsFadeIn 0.22s ease-out;
+}
+
+/* ==========================================================================
+   COESÃO VISUAL AUTOMÁTICA DOS 7 MÓDULOS INTERNOS (OBSÍDIA & OURO)
+   Remapeia classes Tailwind frias (navy/cyan) dos tab-*.js para Obsidiana & Ouro
+   sem alterar a lógica de domínio e preservando o Leitor Noturno Âmbar.
+   ========================================================================== */
+#vault-main-content .bg-\[\#0f172a\],
+#vault-main-content .bg-\[\#0f172a\]\/95,
+#vault-main-content .bg-\[\#0f172a\]\/90,
+#vault-main-content .bg-\[\#0f172a\]\/80,
+#vault-main-content .bg-\[\#0f172a\]\/70,
+#vault-main-content .bg-slate-900,
+#vault-main-content .bg-slate-900\/95,
+#vault-main-content .bg-slate-900\/90,
+#vault-main-content .bg-slate-900\/80,
+#vault-main-content .bg-slate-900\/70,
+#vault-main-content .bg-slate-900\/60,
+#vault-main-content .bg-slate-900\/50 {
+    background-color: #131318 !important;
+}
+
+#vault-main-content .bg-\[\#090d16\],
+#vault-main-content .bg-\[\#090d16\]\/95,
+#vault-main-content .bg-\[\#090d16\]\/80,
+#vault-main-content .bg-\[\#0b101b\],
+#vault-main-content .bg-slate-950,
+#vault-main-content .bg-slate-950\/90,
+#vault-main-content .bg-slate-950\/80,
+#vault-main-content .bg-slate-950\/70,
+#vault-main-content .bg-slate-950\/60,
+#vault-main-content .bg-slate-950\/50 {
+    background-color: #0b0b0e !important;
+}
+
+#vault-main-content .bg-slate-800,
+#vault-main-content .bg-slate-800\/80,
+#vault-main-content .bg-slate-800\/70,
+#vault-main-content .bg-slate-800\/60,
+#vault-main-content .bg-slate-800\/50 {
+    background-color: #1c1c22 !important;
+}
+
+#vault-main-content .hover\:bg-slate-800:hover,
+#vault-main-content .hover\:bg-slate-800\/80:hover,
+#vault-main-content .hover\:bg-slate-700:hover {
+    background-color: #25252d !important;
+}
+
+#vault-main-content .border-\[\#1e293b\],
+#vault-main-content .border-slate-800,
+#vault-main-content .border-slate-800\/80,
+#vault-main-content .border-slate-800\/70,
+#vault-main-content .border-slate-700,
+#vault-main-content .border-slate-700\/80,
+#vault-main-content .border-slate-700\/60 {
+    border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* Text Harmony */
+#vault-main-content .text-slate-100,
+#vault-main-content .text-slate-200 {
+    color: #f2efe8 !important;
+}
+#vault-main-content .text-slate-300 {
+    color: #cdc8be !important;
+}
+#vault-main-content .text-slate-400 {
+    color: #9b968d !important;
+}
+#vault-main-content .text-slate-500 {
+    color: #706c64 !important;
+}
+
+/* Primary Cyan Accents -> Champagne Gold */
+#vault-main-content .text-cyan-300,
+#vault-main-content .text-cyan-400,
+#vault-main-content .text-cyan-200 {
+    color: #e4be7b !important;
+}
+#vault-main-content .bg-cyan-500,
+#vault-main-content .bg-cyan-600 {
+    background: linear-gradient(135deg, #dfae62 0%, #c69141 100%) !important;
+    color: #0b0a08 !important;
+}
+#vault-main-content .hover\:bg-cyan-400:hover,
+#vault-main-content .hover\:bg-cyan-500:hover {
+    filter: brightness(1.08);
+}
+#vault-main-content .bg-cyan-500\/10,
+#vault-main-content .bg-cyan-500\/15,
+#vault-main-content .bg-cyan-500\/20,
+#vault-main-content .bg-cyan-950\/30,
+#vault-main-content .bg-cyan-950\/40 {
+    background-color: rgba(212, 163, 89, 0.12) !important;
+}
+#vault-main-content .border-cyan-500\/30,
+#vault-main-content .border-cyan-500\/35,
+#vault-main-content .border-cyan-500\/40,
+#vault-main-content .border-cyan-500\/50,
+#vault-main-content .border-cyan-400,
+#vault-main-content .focus\:border-cyan-400:focus,
+#vault-main-content .focus\:border-cyan-500:focus {
+    border-color: rgba(212, 163, 89, 0.45) !important;
+}
+
+/* Refined Inputs & Selects Inside Modules */
+#vault-main-content input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+#vault-main-content select,
+#vault-main-content textarea {
+    background-color: #0b0b0e;
+    border-color: rgba(255, 255, 255, 0.1);
+    color: #f4f1ea;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+#vault-main-content input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+#vault-main-content select:focus,
+#vault-main-content textarea:focus {
+    outline: none;
+    border-color: rgba(212, 163, 89, 0.55) !important;
+    box-shadow: 0 0 0 3px rgba(212, 163, 89, 0.12);
+}
+
+/* ==========================================================================
+   IMPRESSÃO LIMPA A4 (LAUDOS PSICOMÉTRICOS ABNT)
+   ========================================================================== */
+@media print {
+    body, html {
+        background: #ffffff !important;
+        color: #0f172a !important;
+    }
+    .no-print,
+    #vault-sidebar,
+    #vault-topbar,
+    #vault-mobile-tabs,
+    #vault-mobile-drawer,
+    #bonsai-batch-bar,
+    #vault-toast-root {
+        display: none !important;
+    }
+    #vault-app-shell,
+    #vault-workspace-col,
+    #vault-main-content {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+    }
+    #psy-a4-sheet, #psy-profile-canvas {
+        box-shadow: none !important;
+        border-color: #cbd5e1 !important;
+    }
+    #tab-panel-psicometria .bg-\[\#0f172a\],
+    #tab-panel-psicometria .bg-slate-900 {
+        background: #ffffff !important;
+        border-color: #cbd5e1 !important;
+        color: #0f172a !important;
+    }
+}
