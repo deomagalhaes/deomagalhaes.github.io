@@ -403,6 +403,10 @@
                                     <i data-lucide="save" class="w-4 h-4"></i>
                                     <span>Registrar Veredito 24h</span>
                                 </button>
+                                <button type="button" id="btn-df-copy-draft" class="min-h-[44px] px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-emerald-300 flex items-center gap-1.5 transition" title="Copiar síntese imediata do rascunho atual (sem precisar registrar antes)">
+                                    <i data-lucide="clipboard-check" class="w-4 h-4 text-emerald-400"></i>
+                                    <span>Copiar Rascunho</span>
+                                </button>
                                 <button type="button" id="btn-df-copy-biff" class="min-h-[44px] px-3 py-2 rounded-xl bg-cyan-950/70 hover:bg-cyan-900/80 border border-cyan-500/30 text-xs text-cyan-200 flex items-center gap-1.5 transition" title="Copiar modelo de resposta BIFF (Breve, Informativo, Amigável, Firme)">
                                     <i data-lucide="copy" class="w-4 h-4 text-cyan-300"></i>
                                     <span>Copiar Script BIFF</span>
@@ -1103,6 +1107,32 @@
         if (btnSigh) btnSigh.addEventListener('click', () => runAutonomicTimer('sigh', 30));
         if (btn90s) btn90s.addEventListener('click', () => runAutonomicTimer('90s', 90));
 
+        const btnCopyDraft = document.getElementById('btn-df-copy-draft');
+        if (btnCopyDraft) {
+            btnCopyDraft.addEventListener('click', async () => {
+                const fact = (document.getElementById('df-strict-fact')?.value || '').trim();
+                const emo = (document.getElementById('df-emotional-reading')?.value || '').trim();
+                const doAct = (document.getElementById('df-do-action')?.value || '').trim();
+                const dontAct = (document.getElementById('df-dont-action')?.value || '').trim();
+                const autoLv = Number(document.getElementById('df-autonomic-slider')?.value || 5);
+                const postLv = Number(document.getElementById('df-autonomic-post-slider')?.value || autoLv);
+                const draftText = [
+                    `📋 Protocolo de Desfusão & Veredito 24h (${C.formatDateBR(C.todayISO())}):`,
+                    `• Ativação: ${autoLv}/10 → Pós-Regulação: ${postLv}/10`,
+                    `• FATO: ${fact || '—'}`,
+                    emo ? `• LEITURA (Desfusionada): ${emo}` : null,
+                    `• FAREI (24h): ${doAct || '—'}`,
+                    `• NÃO FAREI (VETADO): ${dontAct || '—'}`
+                ].filter(Boolean).join('\n');
+                if (C.copyToClipboard) {
+                    await C.copyToClipboard(draftText);
+                } else if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(draftText);
+                }
+                C.toast('Síntese do rascunho atual copiada!', 'success');
+            });
+        }
+
         const btnCopyBiff = document.getElementById('btn-df-copy-biff');
         if (btnCopyBiff) {
             btnCopyBiff.addEventListener('click', async () => {
@@ -1443,9 +1473,13 @@
                         const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.history) ? parsed.history : null);
                         if (!arr) throw new Error('JSON sem lista de protocolos.');
                         let added = 0;
-                        arr.forEach((item) => {
+                        arr.forEach((item, idx) => {
                             if (item && item.strictFact && !desfusaoHistory.some(ex => ex.id === item.id)) {
-                                desfusaoHistory.push(item);
+                                const normItem = Object.assign({}, item, {
+                                    id: item.id || ('DF-IMP-' + Date.now() + '-' + idx),
+                                    createdAtMs: Number(item.createdAtMs) || (item.date ? new Date(item.date + 'T12:00:00').getTime() : Date.now())
+                                });
+                                desfusaoHistory.push(normItem);
                                 added++;
                             }
                         });

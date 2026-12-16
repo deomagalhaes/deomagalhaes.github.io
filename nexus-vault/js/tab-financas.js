@@ -72,6 +72,7 @@
             ? (netPerSession / passivePerSingleContribution)
             : null;
         const currentPassiveMonthly = initPatrimony * monthlyRate;
+        const swrMonthlySafe = initPatrimony * (swr / 100) / 12;
         const sessionsPaidToday = netPerSession > 0 ? (currentPassiveMonthly / netPerSession) : 0;
         const currentCoveragePct = netRevenue > 0 ? ((currentPassiveMonthly / netRevenue) * 100) : 0;
 
@@ -170,6 +171,7 @@
             effectiveHoursBoughtPerContribution,
             contributionsForOneMonthlySession,
             currentPassiveMonthly,
+            swrMonthlySafe,
             sessionsPaidToday,
             currentCoveragePct,
             targetLeanFire,
@@ -308,6 +310,8 @@
             const hoursNeeded = netPerHour > 0 ? (t.cost / netPerHour) : 0;
             const survivalBufferDays = (t.cost > 0 && passive > 0) ? Math.round((passive / t.cost) * 30) : (t.cost <= 0 ? 30 : 0);
             const monthsToCoverTier = calcMonthsToPassive(endAcc);
+            const remainingMonthlyPassiveToCover = Math.max(0, endAcc - passive);
+            const remainingCapitalToCover = monthlyRate > 0 ? (remainingMonthlyPassiveToCover / monthlyRate) : 0;
 
             return Object.assign({}, t, {
                 accumulatedCost: endAcc,
@@ -317,7 +321,9 @@
                 sessionsNeeded,
                 hoursNeeded,
                 survivalBufferDays,
-                monthsToCoverTier
+                monthsToCoverTier,
+                remainingMonthlyPassiveToCover,
+                remainingCapitalToCover
             });
         });
 
@@ -609,20 +615,65 @@
         };
         const portfolioStressedCascade = buildCascadeWithPassive(stressedCascade, portfolioStressedMonthlyPassive);
 
-        // Decomposição por Macroclasse no Choque + Índice de Resiliência (0-100) + Runway
+        // Decomposição por Macroclasse no Choque + Imunidade de Cupom RF + Caixa Tático + Índice de Resiliência
+        const divShockRatio = dividendShockPct / 100;
+        const classDivShockRatios = {
+            FII: divShockRatio,
+            RF: 0,
+            Acoes: Math.min(0.50, divShockRatio * 1.1),
+            Global: divShockRatio * 0.5
+        };
+        let portfolioIncomeShieldedMonthly = 0;
         const classBreakdown = [
-            { key: 'FII', name: 'FIIs', baseVal: allocFII, dropPct: classDrops.FII * 100 },
-            { key: 'RF', name: 'Renda Fixa IPCA+', baseVal: allocRF, dropPct: classDrops.RF * 100 },
-            { key: 'Acoes', name: 'Ações Brasil', baseVal: allocAcoes, dropPct: classDrops.Acoes * 100 },
-            { key: 'Global', name: 'Global / Dólar', baseVal: allocGlobal, dropPct: classDrops.Global * 100 }
+            { key: 'FII', name: 'FIIs', baseVal: allocFII, dropPct: classDrops.FII * 100, divShockRatio: classDivShockRatios.FII },
+            { key: 'RF', name: 'Renda Fixa IPCA+', baseVal: allocRF, dropPct: classDrops.RF * 100, divShockRatio: classDivShockRatios.RF },
+            { key: 'Acoes', name: 'Ações Brasil', baseVal: allocAcoes, dropPct: classDrops.Acoes * 100, divShockRatio: classDivShockRatios.Acoes },
+            { key: 'Global', name: 'Global / Dólar', baseVal: allocGlobal, dropPct: classDrops.Global * 100, divShockRatio: classDivShockRatios.Global }
         ].map((c) => {
             const stressedVal = Math.max(0, c.baseVal * (1 - c.dropPct / 100));
+            const weightPct = totalAllocBase > 0 ? (c.baseVal / totalAllocBase) * 100 : 25;
+            const classIncomeBase = (basePatrimony * (weightPct / 100)) * baseMonthlyRate;
+            const classIncomeStressed = classIncomeBase * (1 - c.dropPct / 100) * (1 - c.divShockRatio);
+            portfolioIncomeShieldedMonthly += classIncomeStressed;
             return Object.assign({}, c, {
                 stressedVal,
                 lossVal: c.baseVal - stressedVal,
-                weightPct: totalAllocBase > 0 ? (c.baseVal / totalAllocBase) * 100 : 25
+                weightPct,
+                classIncomeStressed
             });
         });
+        if (totalAllocBase <= 0) {
+            portfolioIncomeShieldedMonthly = stressedMonthlyPassive;
+        }
+        portfolioIncomeShieldedMonthly = Math.max(portfolioIncomeShieldedMonthly, portfolioStressedMonthlyPassive);
+
+        // Simulação de Caixa Tático de Oportunidade aportado no fundo do choque
+        const tacticalCashAmount = Math.max(0, numOr(raw.stressTacticalCash, 0));
+        const discountDivisor = Math.max(0.25, 1 - dropPatrimonyPct / 100);
+        const tacticalYieldOnCostBoostPct = dropPatrimonyPct > 0 ? ((1 / discountDivisor) - 1) * 100 : 0;
+        const tacticalEffectivePatrimonyAdded = tacticalCashAmount > 0 ? tacticalCashAmount : 0;
+        const tacticalRecoveryValueTarget = tacticalCashAmount > 0 ? (tacticalCashAmount / discountDivisor) : 0;
+        let monthsToRecoverWithTactical = null;
+        let monthsSavedByTacticalCash = null;
+        if (tacticalCashAmount > 0) {
+            let simTac = stressedPatrimony + tacticalEffectivePatrimonyAdded;
+            let mTac = 0;
+            if (simTac < basePatrimony && effectiveAporte <= 0 && stressedMonthlyRate <= 0) {
+                mTac = null;
+            } else {
+                while (simTac < basePatrimony && mTac < maxScan) {
+                    simTac = simTac * (1 + stressedMonthlyRate) + effectiveAporte;
+                    mTac++;
+                }
+                if (simTac < basePatrimony && mTac >= maxScan) {
+                    mTac = effectiveAporte > 0 ? Math.round(Math.max(0, basePatrimony - (stressedPatrimony + tacticalEffectivePatrimonyAdded)) / effectiveAporte) : null;
+                }
+            }
+            monthsToRecoverWithTactical = mTac;
+            if (monthsToRecoverDynamic !== null && mTac !== null) {
+                monthsSavedByTacticalCash = Math.max(0, monthsToRecoverDynamic - mTac);
+            }
+        }
 
         const essentialPlusClinic = Math.max(1, (numOr(raw.expenseEssential, 2500)) + stressedClinicCosts);
         const monthlyNetBurn = Math.max(0, essentialPlusClinic - portfolioStressedMonthlyPassive);
@@ -682,8 +733,14 @@
             portfolioWeightedDropPct,
             portfolioStressedPatrimony,
             portfolioStressedMonthlyPassive,
+            portfolioIncomeShieldedMonthly,
             portfolioClinicCoveragePct,
             diversificationShieldPct,
+            tacticalCashAmount,
+            tacticalYieldOnCostBoostPct,
+            tacticalRecoveryValueTarget,
+            monthsToRecoverWithTactical,
+            monthsSavedByTacticalCash,
             lostCapital,
             baseMonthlyPassive,
             stressedMonthlyPassive,
@@ -2773,6 +2830,90 @@
             formula: 'P_sucesso + P_ruína ≡ 100% ∧ P10 ≤ P50 ≤ P90',
             passed: Boolean(testMc90),
             detail: `Sucesso: ${mcAudit90.successRate.toFixed(1)}% | P10: R$ ${Math.round(mcAudit90.p10).toLocaleString('pt-BR')} ≤ P50: R$ ${Math.round(mcAudit90.p50).toLocaleString('pt-BR')} ≤ P90: R$ ${Math.round(mcAudit90.p90).toLocaleString('pt-BR')}.`
+        });
+
+        // 91. Teste de Equivalência da Retirada Mensal Segura (SWR Trinity)
+        const swrModel91 = computeFinancialModel({ currentPatrimony: 600000, safeWithdrawalRate: 4.0, realAnnualReturn: 7.5 });
+        const expectedSwr91 = 600000 * 0.04 / 12; // 2000
+        const testSwr91 = Math.abs(swrModel91.swrMonthlySafe - expectedSwr91) < 1e-6 && swrModel91.swrMonthlySafe < swrModel91.currentPassiveMonthly;
+        tests.push({
+            name: 'Renda Mensal Segura pela Taxa de Retirada Trinity (SWR)',
+            formula: 'SWR_Mensal = (Patrimônio × SWR%) ÷ 12 < Renda_Acumulação_Real',
+            passed: Boolean(testSwr91),
+            detail: `Patrimônio R$ 600.000 @ SWR 4,0% = R$ ${swrModel91.swrMonthlySafe.toLocaleString('pt-BR')}/mês seguros (< R$ ${swrModel91.currentPassiveMonthly.toFixed(2)}/mês de acumulação).`
+        });
+
+        // 92. Teste de Imunidade de Cupom de Renda Fixa IPCA+ sob Choque de Dividendos
+        const rfShield92 = computeStressTest({
+            stressScenario: 'crash30',
+            currentPatrimony: 200000,
+            currentAllocFII: 50000,
+            currentAllocRF: 100000,
+            currentAllocAcoes: 30000,
+            currentAllocGlobal: 20000,
+            realAnnualReturn: 7.5
+        });
+        const testRfShield92 = rfShield92.portfolioIncomeShieldedMonthly >= rfShield92.portfolioStressedMonthlyPassive &&
+            rfShield92.portfolioIncomeShieldedMonthly > rfShield92.stressedMonthlyPassive;
+        tests.push({
+            name: 'Imunidade de Cupom IPCA+ na Renda Ponderada sob Choque de −30%',
+            formula: 'Renda_Blindada_Mix ≥ Renda_Stressed_Mix > Renda_Choque_Uniforme',
+            passed: Boolean(testRfShield92),
+            detail: `Uniforme: R$ ${rfShield92.stressedMonthlyPassive.toFixed(2)}/mês | Mix RF Blindado: R$ ${rfShield92.portfolioIncomeShieldedMonthly.toFixed(2)}/mês.`
+        });
+
+        // 93. Teste de Aceleração por Caixa Tático de Oportunidade no Fundo da Crise (−30%)
+        const tacStress93 = computeStressTest({
+            stressScenario: 'crash30',
+            currentPatrimony: 200000,
+            monthlyContribution: 3000,
+            realAnnualReturn: 7.5,
+            stressTacticalCash: 30000
+        });
+        const expectedYocBoost93 = ((1 / 0.70) - 1) * 100;
+        const testTac93 = tacStress93.monthsToRecoverWithTactical !== null &&
+            tacStress93.monthsToRecoverWithTactical < tacStress93.monthsToRecoverDynamic &&
+            Math.abs(tacStress93.tacticalYieldOnCostBoostPct - expectedYocBoost93) < 0.05;
+        tests.push({
+            name: 'Aceleração por Caixa Tático na Baixa (−30%) & Ganho de Yield-on-Cost',
+            formula: 'ΔYoC(−30%) = (1 ÷ 0,70) − 1 = +42,86% ∧ T_tático < T_base',
+            passed: Boolean(testTac93),
+            detail: `Injeção tática de R$ 30.000 gera +${tacStress93.tacticalYieldOnCostBoostPct.toFixed(2)}% de YoC e antecipa a recuperação em ${tacStress93.monthsSavedByTacticalCash} mês(es).`
+        });
+
+        // 94. Teste de Déficit Sequencial Exato por Degrau na Cascata Editável
+        const casc94 = computeExpenseCascade({
+            currentPatrimony: 300000,
+            realAnnualReturn: 7.5,
+            expenseEssential: 1000,
+            expenseClinic: 2000,
+            expenseFamily: 3000,
+            expenseLifestyle: 2000
+        });
+        const testCasc94 = casc94.tiers.every((t) =>
+            Math.abs(t.remainingMonthlyPassiveToCover - Math.max(0, t.accumulatedCost - casc94.passive)) < 1e-6
+        );
+        tests.push({
+            name: 'Déficit Sequencial Exato para Desbloqueio de Cada Degrau da Cascata',
+            formula: '∀k: Déficit_Mensal_k ≡ max(0, Acumulado_k − Passivo_Atual)',
+            passed: Boolean(testCasc94),
+            detail: `Todos os ${casc94.tiers.length} degraus possuem déficit residual e capital exato consistentes com o fluxo passivo atual.`
+        });
+
+        // 95. Teste de Multiplicador de Yield-on-Cost no Alocador em Desconto de Crise (−30%)
+        const yocAlloc95 = computeAporteByTickers(
+            [{ key: 'Acoes', name: 'Ações', recommendedAporte: 1400 }],
+            { Acoes: [{ ticker: 'BBSE3', name: 'BB Seg', price: 100, yield: 10, type: 'Ação' }] },
+            1,
+            { crisisDiscountPct: 30 }
+        );
+        const bbse95 = yocAlloc95.byClass[0].tickers[0];
+        const testYoc95 = bbse95 && bbse95.price === 70 && bbse95.shares === 20 && Math.abs(bbse95.yield - 14.3) < 0.1;
+        tests.push({
+            name: 'Multiplicador de Yield-on-Cost no Alocador Inteligente sob Crise (−30%)',
+            formula: 'Cotas_Crise = floor(Aporte ÷ 0,70P) ∧ Yield_Crise = Yield ÷ 0,70',
+            passed: Boolean(testYoc95),
+            detail: `Com −30%, R$ 1.400 compram ${bbse95.shares} cotas a R$ ${bbse95.price.toFixed(2)} com Yield-on-Cost de ${bbse95.yield}% a.a.`
         });
 
         const allPassed = tests.every(t => t.passed);

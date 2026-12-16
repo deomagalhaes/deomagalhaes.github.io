@@ -58,6 +58,7 @@
         stressCustomInf: 4,
         stressCustomDivShock: 15,
         stressBoostContribution: false,
+        stressTacticalCash: 0,
 
         // Tickers Customizados do Usuário no Alocador
         userTickers: [],
@@ -930,9 +931,10 @@
                         </div>
                     </div>
                 </div>
-                <span class="text-xs font-mono text-emerald-400 shrink-0">
-                    Renda Passiva Atual Hoje: <strong>${C.formatBRL(m.currentPassiveMonthly)}/mês</strong>
-                </span>
+                <div class="text-xs font-mono text-emerald-400 shrink-0 text-left sm:text-right space-y-0.5">
+                    <div>Renda Passiva Real Hoje: <strong>${C.formatBRL(m.currentPassiveMonthly)}/mês</strong></div>
+                    ${m.swrMonthlySafe !== undefined ? `<div class="text-[11px] text-purple-300">SWR Seguro (${C.formatNum(m.swr, 1)}% a.a.): <strong>${C.formatBRL(m.swrMonthlySafe)}/mês</strong></div>` : ''}
+                </div>
             </div>
 
             <!-- Barra Visual de Progresso pelos 4 Marcos FIRE (Lean / 50% / Full / Fat) -->
@@ -1421,8 +1423,21 @@
         const discAfter = res.classes.reduce((acc, c) => acc + Math.abs(c.postPct - c.targetPct), 0);
         const alignScoreBefore = Math.max(0, Math.min(100, Math.round(100 - (discBefore / 2))));
         const alignScoreAfter = Math.max(0, Math.min(100, Math.round(100 - (discAfter / 2))));
+        const simPatrimony = Number(inputs.currentPatrimony) || 0;
+        const patrimonyDrift = Math.abs(simPatrimony - res.totalCurrent);
+        const hasPatrimonyDrift = patrimonyDrift >= 1;
 
         return `
+                ${hasPatrimonyDrift ? `
+                    <div class="bg-amber-950/35 border border-amber-500/40 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-mono">
+                        <span class="text-amber-200">
+                            ⚠ Soma das macroclasses (<strong>${C.formatBRL(res.totalCurrent)}</strong>) difere do Patrimônio do Simulador (<strong>${C.formatBRL(simPatrimony)}</strong>).
+                        </span>
+                        <button type="button" id="btn-sync-patrimony-from-alloc" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-100 font-bold transition shrink-0">
+                            Sincronizar Simulador p/ ${C.formatBRL(res.totalCurrent)}
+                        </button>
+                    </div>
+                ` : ''}
                 <!-- Termômetro de Alinhamento da Carteira + Barra Comparativa Empilhada -->
                 <div class="bg-[#090d16] border border-slate-800 rounded-xl p-3.5 space-y-3 text-xs font-mono">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -2161,19 +2176,27 @@
                 </div>
 
                 <!-- Resumo Geral de Liberdade e Próximo Passo -->
-                <div class="bg-[#0f172a] border border-[#1e293b] rounded-xl p-5 space-y-3">
-                    <h4 class="text-xs font-mono font-bold uppercase tracking-wider text-slate-200">
-                        Diagnóstico Prático do Seu Momento Atual
-                    </h4>
-                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                        ${cascade.globalCoverage >= 100
-                            ? `Parabéns! Sua renda passiva já cobre <strong>100% de todos os ${cascade.tiers.length} níveis de despesas da sua vida</strong>. Você alcançou a autonomia plena e trabalha no consultório exclusivamente por vocação e escolha existencial.`
-                            : cascade.tiers[0].isFullyCovered
-                                ? `Você já tem a <strong>tranquilidade existencial do Nível 1 garantida</strong>: sua sobrevivência básica não depende de nenhum atendimento este mês. Seu foco atual de aportes deve ser consolidar a cobertura do <strong>${cascade.tiers.find(t => !t.isFullyCovered)?.name || 'próximo nível'}</strong>.`
-                                : `Seu objetivo prioritário número 1 é blindar o <strong>Nível 1 (${cascade.tiers[0].name})</strong>. Faltam aproximadamente <strong>${C.formatBRL(Math.max(0, cascade.tiers[0].cost - cascade.passive))} de renda passiva mensal</strong> para zerar o risco de sobrevivência básica.`
-                        }
-                    </p>
-                </div>
+                ${(() => {
+                    const nextTier = cascade.tiers.find(t => !t.isFullyCovered);
+                    return `
+                        <div class="bg-[#0f172a] border border-[#1e293b] rounded-xl p-5 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <h4 class="text-xs font-mono font-bold uppercase tracking-wider text-slate-200">
+                                    Diagnóstico Prático do Seu Momento Atual
+                                </h4>
+                                ${nextTier ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">Próximo Degrau: ${C.esc(nextTier.name)} (faltam ${C.formatBRL(nextTier.remainingMonthlyPassiveToCover !== undefined ? nextTier.remainingMonthlyPassiveToCover : Math.max(0, nextTier.accumulatedCost - cascade.passive))}/mês)</span>` : ''}
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                ${cascade.globalCoverage >= 100
+                                    ? `Parabéns! Sua renda passiva já cobre <strong>100% de todos os ${cascade.tiers.length} níveis de despesas da sua vida</strong>. Você alcançou a autonomia plena e trabalha no consultório exclusivamente por vocação e escolha existencial.`
+                                    : cascade.tiers[0].isFullyCovered
+                                        ? `Você já tem a <strong>tranquilidade existencial do Nível 1 garantida</strong>: sua sobrevivência básica não depende de nenhum atendimento este mês. Seu foco atual de aportes deve ser consolidar a cobertura do <strong>${C.esc(nextTier ? nextTier.name : 'próximo nível')}</strong>${nextTier && nextTier.remainingCapitalToCover > 0 ? ` (~<strong>${C.formatBRL(nextTier.remainingCapitalToCover)}</strong> em patrimônio adicional necessário)` : ''}.`
+                                        : `Seu objetivo prioritário número 1 é blindar o <strong>Nível 1 (${C.esc(cascade.tiers[0].name)})</strong>. Faltam aproximadamente <strong>${C.formatBRL(Math.max(0, cascade.tiers[0].cost - cascade.passive))} de renda passiva mensal</strong> para zerar o risco de sobrevivência básica.`
+                                }
+                            </p>
+                        </div>
+                    `;
+                })()}
             </div>
         `;
 
@@ -2373,6 +2396,9 @@
                 inputs.expenseClinic = DEFAULT_INPUTS.expenseClinic;
                 inputs.expenseFamily = DEFAULT_INPUTS.expenseFamily;
                 inputs.expenseLifestyle = DEFAULT_INPUTS.expenseLifestyle;
+                inputs.expenseCustom = 0;
+                inputs.nameCustom = '';
+                inputs.customExpenses = [];
                 delete inputs.nameEssential;
                 delete inputs.nameClinic;
                 delete inputs.nameFamily;
@@ -2380,7 +2406,7 @@
                 saveInputs();
                 lastModel = computeFinancialModel();
                 renderSubTabCascata(document.getElementById('ind-subtab-container'));
-                C.toast('Valores da cascata restaurados para o padrão sugerido.', 'info');
+                C.toast('Valores e degraus da cascata restaurados para o padrão sugerido.', 'info');
             });
         }
 
@@ -2751,15 +2777,34 @@
                         </div>
                     ` : ''}
 
-                    <!-- Alavanca Antidéficit: Aporte Contracíclico (+20% na Crise) -->
-                    <div class="pt-2 border-t border-rose-900/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <label class="flex items-center gap-2 cursor-pointer text-xs font-mono text-slate-200">
-                            <input type="checkbox" id="stress-boost-chk" ${st.boost ? 'checked' : ''} class="w-4 h-4 rounded border-slate-600 bg-slate-900 text-cyan-400 focus:ring-cyan-500">
-                            <span>Ativar Aporte Anticíclico na Baixa (+20%: ${C.formatBRL(st.effectiveAporte)})</span>
-                        </label>
-                        <span class="text-[11px] font-mono text-emerald-400">
-                            ${st.boost ? '✓ Aceleração ativada: recomposição de capital em ritmo acelerado.' : 'Ritmo normal mantido.'}
-                        </span>
+                    <!-- Alavanca Antidéficit: Aporte Contracíclico (+20% na Crise) & Caixa Tático -->
+                    <div class="pt-3 border-t border-rose-900/30 grid grid-cols-1 lg:grid-cols-2 gap-3 items-center">
+                        <div class="space-y-1">
+                            <label class="flex items-center gap-2 cursor-pointer text-xs font-mono text-slate-200">
+                                <input type="checkbox" id="stress-boost-chk" ${st.boost ? 'checked' : ''} class="w-4 h-4 rounded border-slate-600 bg-slate-900 text-cyan-400 focus:ring-cyan-500">
+                                <span>Ativar Aporte Anticíclico na Baixa (+20%: ${C.formatBRL(st.effectiveAporte)})</span>
+                            </label>
+                            <div class="text-[11px] font-mono text-emerald-400 pl-6">
+                                ${st.boost ? '✓ Aceleração ativada: recomposição de capital em ritmo acelerado.' : 'Ritmo normal mantido.'}
+                            </div>
+                        </div>
+
+                        <div class="bg-[#090d16] border border-slate-800 rounded-lg p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+                            <div class="flex items-center gap-2">
+                                <span class="text-slate-400">Caixa Tático (R$):</span>
+                                <input type="number" id="stress-tactical-cash-input" step="5000" min="0" value="${inputs.stressTacticalCash || 0}"
+                                    class="w-28 px-2 py-1 rounded bg-slate-900 border border-slate-700 text-cyan-300 font-bold text-right focus:outline-none focus:border-cyan-400">
+                            </div>
+                            <div class="flex items-center gap-1 text-[10px]">
+                                ${[0, 10000, 25000, 50000].map(v => `<button type="button" data-stress-tactical-preset="${v}" class="px-2 py-0.5 rounded border ${(Number(inputs.stressTacticalCash) || 0) === v ? 'bg-cyan-500/20 text-cyan-200 border-cyan-500/40 font-bold' : 'bg-slate-800 text-slate-300 border-slate-700'}">${v === 0 ? 'Zero' : `${v / 1000}k`}</button>`).join('')}
+                            </div>
+                            ${st.tacticalCashAmount > 0 ? `
+                                <div class="w-full text-[11px] text-emerald-300 pt-1 border-t border-slate-800/80 flex flex-wrap justify-between gap-2">
+                                    <span>YoC +${C.formatNum(st.tacticalYieldOnCostBoostPct, 1)}% (equiv. ${C.formatBRL(st.tacticalRecoveryValueTarget)} pré-crise)</span>
+                                    <strong>${st.monthsSavedByTacticalCash ? `−${st.monthsSavedByTacticalCash}m na recuperação (~${st.monthsToRecoverWithTactical}m)` : `Recup. ~${st.monthsToRecoverWithTactical}m`}</strong>
+                                </div>
+                            ` : ''}
+                        </div>
                     </div>
                 </div>
 
@@ -2846,6 +2891,12 @@
                                 <span class="text-slate-400">Renda Real Ponderada:</span>
                                 <strong class="text-emerald-300">${C.formatBRL(st.portfolioStressedMonthlyPassive !== undefined ? st.portfolioStressedMonthlyPassive : st.stressedMonthlyPassive)}/mês</strong>
                             </div>
+                            ${st.portfolioIncomeShieldedMonthly !== undefined ? `
+                                <div class="flex justify-between">
+                                    <span class="text-slate-400">Cupom IPCA+ Protegido:</span>
+                                    <strong class="text-cyan-300">${C.formatBRL(st.portfolioIncomeShieldedMonthly)}/mês</strong>
+                                </div>
+                            ` : ''}
                             <div class="flex justify-between">
                                 <span class="text-slate-400">Amortecimento IPCA+/Mix:</span>
                                 <strong class="text-cyan-300">+${C.formatNum(st.diversificationShieldPct || 0, 1)} p.p.</strong>
@@ -3090,6 +3141,23 @@
                 renderSubTabEstresse(document.getElementById('ind-subtab-container'));
             });
         }
+
+        const tacInput = document.getElementById('stress-tactical-cash-input');
+        if (tacInput) {
+            tacInput.addEventListener('change', (e) => {
+                inputs.stressTacticalCash = Math.max(0, Number(e.target.value) || 0);
+                saveInputs();
+                renderSubTabEstresse(document.getElementById('ind-subtab-container'));
+            });
+        }
+
+        document.querySelectorAll('[data-stress-tactical-preset]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                inputs.stressTacticalCash = Math.max(0, Number(btn.getAttribute('data-stress-tactical-preset')) || 0);
+                saveInputs();
+                renderSubTabEstresse(document.getElementById('ind-subtab-container'));
+            });
+        });
 
         const stressWrap = document.getElementById('ind-stress-chart-wrap');
         const stressTip = document.getElementById('ind-stress-chart-tooltip');
@@ -4528,6 +4596,17 @@
 
     function bindAlocadorBodyInputs() {
         const C = global.VaultCore;
+
+        const btnSyncPatAlloc = document.getElementById('btn-sync-patrimony-from-alloc');
+        if (btnSyncPatAlloc) {
+            btnSyncPatAlloc.addEventListener('click', () => {
+                const total = Math.round(((Number(inputs.currentAllocFII) || 0) + (Number(inputs.currentAllocRF) || 0) + (Number(inputs.currentAllocAcoes) || 0) + (Number(inputs.currentAllocGlobal) || 0)) * 100) / 100;
+                inputs.currentPatrimony = total;
+                saveInputs();
+                refreshAlocadorResults();
+                C.toast(`Patrimônio do Simulador sincronizado para ${C.formatBRL(total)}.`, 'success', 2200);
+            });
+        }
 
         const chkCrisisPrices = document.getElementById('ind-chk-crisis-prices');
         if (chkCrisisPrices) {

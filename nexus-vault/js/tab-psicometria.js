@@ -1521,7 +1521,13 @@
             return defCls;
         };
 
-        // WASI QIT
+        const wasiEval = computeWasiAll(prot);
+        const fdtEval = computeFdtAll(prot);
+        const srsEval = computeSrs2All(prot);
+        const bpaEval = computeBpa2All(prot);
+        const ravltEval = computeRavltAll(prot);
+
+        // WASI QIT (Report ou live fallback)
         const wRows = getRowsFor('WASI');
         const qitRow = wRows.find(r => r.measure && r.measure.includes('QIT'));
         if (qitRow && (qitRow.z !== undefined || qitRow.qi !== undefined)) {
@@ -1532,9 +1538,16 @@
                 label: `WASI: ${qitRow.measure.split('—')[0].trim()} = ${qiVal} (Z: ${zTxt} • ${qitRow.classification || 'Médio'})`,
                 badge: skillBadgeFromZ(qitRow.z, 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30')
             });
+        } else if (wasiEval.qit4 && wasiEval.qit4.metrics) {
+            const zTxt = (wasiEval.qit4.z >= 0 ? '+' : '') + C.formatNum(wasiEval.qit4.z, 2);
+            chips.push({
+                subtab: 'wasi',
+                label: `WASI (Live): QIT-4 = ${Math.round(wasiEval.qit4.finalQI)} (Z: ${zTxt} • ${wasiEval.qit4.metrics.classification.label})`,
+                badge: skillBadgeFromZ(wasiEval.qit4.z, 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30')
+            });
         }
 
-        // FDT Inibição
+        // FDT Inibição (Report ou live fallback)
         const fdtRows = getRowsFor('FDT');
         const fdtInib = fdtRows.find(r => r.measure && r.measure.includes('Inibição'));
         if (fdtInib && (fdtInib.z !== undefined || fdtInib.raw !== undefined)) {
@@ -1544,9 +1557,16 @@
                 label: `FDT Inibição: Z ${zTxt} (${fdtInib.classification || 'Médio'})`,
                 badge: skillBadgeFromZ(fdtInib.z, 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30')
             });
+        } else if (fdtEval.inibicao && fdtEval.inibicao.metrics) {
+            const zTxt = (fdtEval.inibicao.z >= 0 ? '+' : '') + C.formatNum(fdtEval.inibicao.z, 2);
+            chips.push({
+                subtab: 'fdt',
+                label: `FDT Inibição (Live): Z ${zTxt} (${fdtEval.inibicao.metrics.classification.label})`,
+                badge: skillBadgeFromZ(fdtEval.inibicao.z, 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30')
+            });
         }
 
-        // SRS-2 Total T
+        // SRS-2 Total T (Report ou live fallback)
         const srsRows = getRowsFor('SRS-2');
         const srsTot = srsRows.find(r => r.measure && (r.measure.includes('Total') || r.measure.includes('Escore Total')));
         if (srsTot) {
@@ -1560,9 +1580,19 @@
                 label: `SRS-2 Total: T = ${tTxt} (${srsTot.classification || 'Normal'})`,
                 badge: srsBadge
             });
+        } else if (srsEval.totalObj && srsEval.totalObj.t !== null) {
+            const tNum = Number(srsEval.totalObj.t);
+            const srsBadge = tNum >= 66
+                ? 'bg-rose-500/15 text-rose-300 border-rose-500/40'
+                : (tNum >= 60 ? 'bg-amber-500/15 text-amber-300 border-amber-500/40' : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30');
+            chips.push({
+                subtab: 'srs2',
+                label: `SRS-2 Total (Live): T = ${fmtPlain(tNum, 0)} (${srsEval.totalObj.sev.label})`,
+                badge: srsBadge
+            });
         }
 
-        // BPA-2 AG
+        // BPA-2 AG (Report ou live fallback)
         const bpaRows = getRowsFor('BPA-2');
         const bpaAg = bpaRows.find(r => r.measure && r.measure.includes('Atenção Geral'));
         if (bpaAg) {
@@ -1572,9 +1602,16 @@
                 label: `BPA-2 Atenção Geral: Z ${zTxt} (${bpaAg.classification || 'Médio'})`,
                 badge: skillBadgeFromZ(bpaAg.z, 'bg-sky-500/15 text-sky-300 border-sky-500/30')
             });
+        } else if (bpaEval.ag && bpaEval.ag.metrics) {
+            const zTxt = (bpaEval.ag.z >= 0 ? '+' : '') + C.formatNum(bpaEval.ag.z, 2);
+            chips.push({
+                subtab: 'bpa_ravlt',
+                label: `BPA-2 AG (Live): Z ${zTxt} (${bpaEval.ag.metrics.classification.label})`,
+                badge: skillBadgeFromZ(bpaEval.ag.z, 'bg-sky-500/15 text-sky-300 border-sky-500/30')
+            });
         }
 
-        // RAVLT A7
+        // RAVLT A7 (Report ou live fallback)
         const ravltRows = getRowsFor('RAVLT');
         const ravltA7 = ravltRows.find(r => r.measure && (r.measure.includes('A7') || r.measure.includes('Evocação Tardia')));
         if (ravltA7) {
@@ -1584,10 +1621,16 @@
                 label: `RAVLT Memória Tardia: Z ${zTxt} (${ravltA7.classification || 'Médio'})`,
                 badge: skillBadgeFromZ(ravltA7.z, 'bg-purple-500/15 text-purple-300 border-purple-500/30')
             });
+        } else if (ravltEval.norms && ravltEval.norms.a7) {
+            const zTxt = (ravltEval.norms.a7.z >= 0 ? '+' : '') + C.formatNum(ravltEval.norms.a7.z, 2);
+            chips.push({
+                subtab: 'bpa_ravlt',
+                label: `RAVLT A7 (Live): Z ${zTxt} (${ravltEval.norms.a7.classification.label})`,
+                badge: skillBadgeFromZ(ravltEval.norms.a7.z, 'bg-purple-500/15 text-purple-300 border-purple-500/30')
+            });
         }
 
         // Cross-Checks Clínicos Automáticos (WASI ΔQIV-QIE, Wechsler IAG-ICC, RAVLT Retenção)
-        const wasiEval = computeWasiAll(prot);
         if (wasiEval.deltaVE !== null && Math.abs(wasiEval.deltaVE) >= 15) {
             chips.push({
                 subtab: 'wasi',
@@ -1603,7 +1646,6 @@
                 badge: 'bg-amber-500/15 text-amber-300 border-amber-500/40'
             });
         }
-        const ravltEval = computeRavltAll(prot);
         if (ravltEval.velEsq !== null && ravltEval.velEsq < 0.75) {
             chips.push({
                 subtab: 'bpa_ravlt',
@@ -1622,7 +1664,7 @@
         bar.innerHTML = `
             <div class="flex items-center gap-1.5 text-slate-400">
                 <i data-lucide="gauge" class="w-4 h-4 text-cyan-400"></i>
-                <span class="font-bold text-slate-200 uppercase tracking-wider text-[11px]">Resumo Psicométrico da Bateria:</span>
+                <span class="font-bold text-slate-200 uppercase tracking-wider text-[11px]">Resumo Psicométrico (${(prot.report.rows || []).length} med. ABNT):</span>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
                 ${chips.map(c => `
@@ -1630,6 +1672,9 @@
                         ${C.esc(c.label)}
                     </button>
                 `).join('')}
+                <button type="button" id="btn-psy-quick-sync-abnt" class="px-2.5 py-1 rounded-md text-[11px] font-bold border bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border-cyan-500/35 transition" title="Sincronizar todos os instrumentos preenchidos para a Tabela ABNT">
+                    ↻ Sync ABNT
+                </button>
             </div>
         `;
 
@@ -1641,6 +1686,16 @@
                 renderAll();
             });
         });
+
+        const btnQuickSync = document.getElementById('btn-psy-quick-sync-abnt');
+        if (btnQuickSync) {
+            btnQuickSync.addEventListener('click', () => {
+                const synced = syncAllFilledInstrumentsToReport(prot);
+                saveState();
+                renderAll();
+                C.toast(`${synced} medida(s) sincronizada(s) para a Tabela ABNT.`, 'success', 2000);
+            });
+        }
 
         C.refreshIcons(bar);
     }
@@ -2669,9 +2724,10 @@ Criança de 9 anos, 4º ano fundamental, destro. Mãe e professora relatam muita
 
                 appState.protocols.unshift(demoProt);
                 appState.activeProtocolId = demoProt.id;
+                syncAllFilledInstrumentsToReport(demoProt);
                 saveState();
                 renderAll();
-                C.toast('Protocolo de Demonstração "DEMO-NEURO-TDAH" carregado com sucesso!', 'success', 3000);
+                C.toast('Protocolo de Demonstração "DEMO-NEURO-TDAH" carregado e sincronizado na Tabela ABNT!', 'success', 3000);
             });
         }
 
@@ -6522,6 +6578,10 @@ ${bodyRowsHtml}
         });
 
         window.addEventListener('beforeunload', () => {
+            saveState();
+        });
+
+        window.addEventListener('pagehide', () => {
             saveState();
         });
 

@@ -1620,6 +1620,9 @@
             const fertDiffAtTarget = m.nextFertIso ? daysBetweenISO(targetISO, m.nextFertIso) : m.fertDiff;
             const repotDiffAtTarget = m.nextRepotIso ? daysBetweenISO(targetISO, m.nextRepotIso) : m.repotDiff;
             const isRepotOverdueAtTarget = repotDiffAtTarget !== null && repotDiffAtTarget < 0;
+            const rawDaysSinceRepot = plant.lastRepot ? daysBetweenISO(plant.lastRepot, targetISO) : null;
+            const daysSinceLastRepot = (rawDaysSinceRepot !== null && rawDaysSinceRepot >= 0) ? rawDaysSinceRepot : null;
+            const isRecentlyRepotted = daysSinceLastRepot !== null && daysSinceLastRepot < 45;
             const wiringDiffAtTarget = plant.wiringDueDate ? daysBetweenISO(targetISO, plant.wiringDueDate) : m.wiringDiff;
 
             PROCEDURES_CATALOG.forEach((proc) => {
@@ -1693,11 +1696,13 @@
                     .filter((lg) => {
                         const low = String((lg && lg.type) || '').toLowerCase();
                         if (!low || low.includes('raíz') || low.includes('raiz')) return false;
+                        if (lg.date && lg.date > targetISO) return false;
                         return low.includes('poda') || low.includes('pinçagem') || low.includes('pinçamento') || low.includes('desfolha');
                     })
                     .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
                 const lastPruningLogDate = pruningLogs.length > 0 ? pruningLogs[0].date : '';
-                const effectivePruneDate = [plant.lastPruning || '', lastPruningLogDate || ''].filter(Boolean).sort().pop() || null;
+                const candPruneDates = [plant.lastPruning || '', lastPruningLogDate || ''].filter(d => d && d <= targetISO).sort();
+                const effectivePruneDate = candPruneDates.length > 0 ? candPruneDates.pop() : null;
                 const rawPruneDiff = effectivePruneDate ? daysBetweenISO(effectivePruneDate, targetISO) : null;
                 const daysSinceLastPrune = rawPruneDiff !== null ? Math.max(0, rawPruneDiff) : 999;
 
@@ -1710,6 +1715,17 @@
                         // Árvore vigorosa sem manejo recente se beneficia de refinamento apical e contenção
                         score += 18;
                         historyDelta += 18;
+                    }
+                }
+
+                // Proteção Fisiológica Pós-Transplante (<45 dias): bloqueia podas drásticas, desfolha total e aramação pesada antes da ancoragem radicular
+                if (isRecentlyRepotted) {
+                    if (proc.category === 'PODA_DRASTICA' || proc.category === 'DESFOLHA' || proc.id === 'ARAMACAO_ESTRUTURAL') {
+                        score -= 45;
+                        historyDelta -= 45;
+                    } else if (proc.id === 'ADUBACAO_FOLIAR') {
+                        score += 12;
+                        historyDelta += 12;
                     }
                 }
 
@@ -1934,7 +1950,9 @@
                     let pruneContext = daysSinceLastPrune < 999
                         ? ` • Última poda há ${daysSinceLastPrune}d.`
                         : ' • Sem podas recentes na copa.';
-                    let repotContext = isRepotOverdueAtTarget ? ' • [Transplante Atrasado: Janela Ideal]' : '';
+                    let repotContext = isRepotOverdueAtTarget
+                        ? ' • [Transplante Atrasado: Janela Ideal]'
+                        : (isRecentlyRepotted ? ` • [Pós-Transplante ${daysSinceLastRepot}d: raízes em ancoragem]` : '');
                     let moonShiftNote = moon.daysToNextPhase <= 1.5
                         ? ` • [Transição Lunar em ${moon.daysToNextPhase}d → ${moon.nextPhaseName}]`
                         : '';
@@ -3609,11 +3627,11 @@
                                 const wireCnt = plants.filter(pl => { const mw = computePlantMetrics(pl).wiringDiff; return mw !== null && mw <= 7; }).length;
                                 const readyPruneCnt = collectGlobalPruningTimeline('READY', '').length;
                                 const axes = [
-                                    { label: 'Transplante', status: s === 'Primavera' || s === 'Inverno' ? 'IDEAL' : 'CAUTELA', note: repotCnt > 0 ? `${repotCnt} p/ transpl.` : (s === 'Inverno' ? 'Caducas/Coníf.' : (isWarm ? 'Tropicais' : 'Raiz proteg.')) },
-                                    { label: 'Poda Drástica', status: isCold || s === 'Outono' ? 'IDEAL' : 'CAUTELA', note: isCold ? 'Baixa seiva' : 'Selar cortes' },
-                                    { label: 'Pinçagem', status: isWarm ? 'IDEAL' : (isMild ? 'MODERADA' : 'PAUSAR'), note: `${readyPruneCnt} prontas ≥60d` },
-                                    { label: 'Aramação', status: isMild || isCold ? 'IDEAL' : 'VIGIAR', note: wireCnt > 0 ? `${wireCnt} alerta(s)` : (isWarm ? 'Engrossa rápido' : 'Casca firme') },
-                                    { label: 'Adubação', status: isWarm || s === 'Outono' ? 'IDEAL' : 'REDUZIR', note: fertCnt > 0 ? `${fertCnt} atrasada(s)` : (isCold ? 'Dormência' : 'NPK/Bokashi') }
+                                    { label: 'Transplante', procCat: 'TRANSPLANTE', status: s === 'Primavera' || s === 'Inverno' ? 'IDEAL' : 'CAUTELA', note: repotCnt > 0 ? `${repotCnt} p/ transpl.` : (s === 'Inverno' ? 'Caducas/Coníf.' : (isWarm ? 'Tropicais' : 'Raiz proteg.')) },
+                                    { label: 'Poda Drástica', procCat: 'PODA_DRASTICA', status: isCold || s === 'Outono' ? 'IDEAL' : 'CAUTELA', note: isCold ? 'Baixa seiva' : 'Selar cortes' },
+                                    { label: 'Pinçagem', procCat: 'PODA_RAMIFICACAO', status: isWarm ? 'IDEAL' : (isMild ? 'MODERADA' : 'PAUSAR'), note: `${readyPruneCnt} prontas ≥60d` },
+                                    { label: 'Aramação', procCat: 'ESTRUTURA', status: isMild || isCold ? 'IDEAL' : 'VIGIAR', note: wireCnt > 0 ? `${wireCnt} alerta(s)` : (isWarm ? 'Engrossa rápido' : 'Casca firme') },
+                                    { label: 'Adubação', procCat: 'NUTRICAO', status: isWarm || s === 'Outono' ? 'IDEAL' : 'REDUZIR', note: fertCnt > 0 ? `${fertCnt} atrasada(s)` : (isCold ? 'Dormência' : 'NPK/Bokashi') }
                                 ];
                                 return axes.map((ax) => {
                                     const badge = ax.status === 'IDEAL'
@@ -3622,11 +3640,11 @@
                                             ? 'bg-rose-500/15 text-rose-300 border-rose-500/30'
                                             : 'bg-amber-500/15 text-amber-300 border-amber-500/30');
                                     return `
-                                        <div class="p-1.5 rounded-lg bg-[#0f172a] border border-slate-800">
+                                        <button type="button" data-seasonal-proc-cat="${ax.procCat}" title="Abrir Procedimento Ideal filtrado em ${ax.label}" class="text-left p-1.5 rounded-lg bg-[#0f172a] hover:border-cyan-500/50 border border-slate-800 transition">
                                             <div class="text-slate-400 truncate">${ax.label}</div>
                                             <div class="mt-0.5 inline-block px-1 py-0.2 rounded border text-[9px] font-bold ${badge}">${ax.status}</div>
                                             <div class="text-slate-500 truncate mt-0.5">${ax.note}</div>
-                                        </div>
+                                        </button>
                                     `;
                                 }).join('');
                             })()}
@@ -3655,7 +3673,7 @@
                     <div class="flex items-center justify-between">
                         <span class="text-[11px] font-mono uppercase tracking-wider text-amber-300 font-semibold flex items-center gap-1.5">
                             <i data-lucide="calendar-clock" class="w-3.5 h-3.5"></i>
-                            <span>Próximas Intervenções Agendadas do Acervo:</span>
+                            <span>${scheduledInMonth.length > 0 ? `Intervenções Agendadas em ${cal.name}/${selectedCalendarYear}:` : `Próximas Intervenções Agendadas do Acervo:`}</span>
                         </span>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -3724,6 +3742,14 @@
             btn.addEventListener('click', () => {
                 const iso = btn.getAttribute('data-open-lunar-iso');
                 openProcedureModal(iso);
+            });
+        });
+
+        container.querySelectorAll('[data-seasonal-proc-cat]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const cat = btn.getAttribute('data-seasonal-proc-cat') || 'ALL';
+                const targetMonthISO = `${selectedCalendarYear}-${String(cal.monthIndex + 1).padStart(2, '0')}-${isCurrentMonth ? String(nowDate.getDate()).padStart(2, '0') : '15'}`;
+                openProcedureModal(targetMonthISO, cat);
             });
         });
 
@@ -4172,14 +4198,14 @@
     // =========================================================================
     // 8.1. MODAL DO PROCEDIMENTO IDEAL (ASTROBOTÂNICA EM AÇÃO)
     // =========================================================================
-    function openProcedureModal(initialDateISO = null) {
+    function openProcedureModal(initialDateISO = null, initialCategory = 'ALL') {
         const modal = document.getElementById('bonsai-procedure-modal');
         if (!modal) return;
-        currentProcedureFilter = 'ALL';
+        currentProcedureFilter = initialCategory || 'ALL';
         selectedProcedureDateISO = (initialDateISO && /^\d{4}-\d{2}-\d{2}$/.test(initialDateISO))
             ? initialDateISO
             : global.VaultCore.todayISO();
-        renderProcedureModal('ALL');
+        renderProcedureModal(currentProcedureFilter);
         modal.classList.remove('hidden');
         global.VaultCore.refreshIcons(modal);
     }
@@ -4661,14 +4687,20 @@
                 const rawDiff = effDate ? C.daysDiffFromToday(effDate) : null;
                 const daysAgo = (rawDiff !== null && rawDiff <= 0) ? Math.abs(rawDiff) : 999;
                 if (daysAgo >= 60) {
+                    const repotRawDiff = p.lastRepot ? C.daysDiffFromToday(p.lastRepot) : null;
+                    const daysSinceRepot = (repotRawDiff !== null && repotRawDiff <= 0) ? Math.abs(repotRawDiff) : null;
+                    const recentRepot = daysSinceRepot !== null && daysSinceRepot < 45;
                     rows.push({
                         date: effDate || '',
                         plantId: p.id,
                         popularName: p.popularName,
                         bench: p.bench,
                         type: effDate ? `Sem poda há ${daysAgo}d` : 'Sem histórico recente',
-                        detail: `Reservas recompostas (${p.stage}) — apta para pinçagem apical ou refino de copa.`,
-                        isReadyForPrune: true,
+                        detail: recentRepot
+                            ? `Transplantada há ${daysSinceRepot}d (<45d) — aguardar consolidação radicular antes de podar forte.`
+                            : `Reservas recompostas (${p.stage}) — apta para pinçagem apical ou refino de copa.`,
+                        isReadyForPrune: !recentRepot,
+                        recentRepotDays: recentRepot ? daysSinceRepot : null,
                         daysAgo
                     });
                 }
@@ -4765,6 +4797,7 @@
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
                     <span class="text-[11px] font-mono text-slate-500">${C.esc(r.bench)}</span>
+                    ${r.recentRepotDays !== null && r.recentRepotDays !== undefined ? `<span class="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[10px] font-mono">🌱 Raízes ${r.recentRepotDays}d (&lt;45d)</span>` : ''}
                     ${r.isReadyForPrune ? `<button type="button" data-ph-quick-prune="${C.esc(r.plantId)}" class="px-2.5 py-1 rounded bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/40 text-emerald-300 text-[11px] font-mono font-bold">✂️ Registrar Pinçagem</button>` : ''}
                     <button type="button" data-ph-edit-plant="${C.esc(r.plantId)}" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 text-[11px] font-mono">
                         Abrir Ficha

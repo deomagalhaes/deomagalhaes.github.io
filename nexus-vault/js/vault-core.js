@@ -505,6 +505,11 @@
         reader.readAsText(file, 'utf-8');
     }
 
+    function exportJSON(filename, data) {
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json;charset=utf-8' });
+        triggerDownload(blob, filename);
+    }
+
     function exportCSV(filename, headers, rows) {
         const escapeCell = (val) => {
             const s = val === null || val === undefined ? '' : String(val);
@@ -1272,6 +1277,7 @@
         updateStorageMeter,
         exportFullDatabase,
         importFullDatabaseFromFile,
+        exportJSON,
         exportCSV,
         esc,
         todayISO,

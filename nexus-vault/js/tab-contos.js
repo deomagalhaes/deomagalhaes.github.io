@@ -4,8 +4,8 @@
  * 100% Client-Side • Zero-Backend • LGPD Compliant • Leitor Âmbar Offline Low-Blue-Light
  *
  * Módulos Integrados:
- * 1. Banco Expandido de 240 Metáforas Terapêuticas Comportamentais & Regulação Autonômica
- * 2. 18 Cenários Poéticos de Biomas Brasileiros e Céu Noturno
+ * 1. Banco Expandido de 280 Metáforas Terapêuticas Comportamentais & Regulação Autonômica
+ * 2. 20 Cenários Poéticos de Biomas Brasileiros e Céu Noturno
  * 3. Motor Modular Instantâneo de Geração Offline em 4 Atos Fluidos (Adaptado por Faixa Etária)
  * 4. Sintetizador Acústico Web Audio API Pré-Sono (Ruído Marrom, Chuva Mansa, Ondas, Grilos) com Sleep Timer
  * 5. Leitor Âmbar Imersivo com 6 Paletas Térmicas Melatonina, Dimmer Noturno, Wake Lock, Auto-Scroll Lento e Gestão de Favoritos Local
@@ -1836,6 +1836,146 @@
             defaultQuestion: 'Qual pergunta curiosa você quer deixar guardadinha na caixa mágica para conversarmos amanhã no café?',
             challengeAct: 'ficou rolando de um lado para o outro na cama fazendo dez perguntas seguidas sobre dinossauros e estrelas.',
             breathCue: 'guardou cada pensamento num envelope imaginário bem quietinho, inspirou fundo e deixou o cérebro descansar.'
+        },
+        medo_erro_prova_escolar: {
+            label: '261. O Jardineiro das Quatro Estações (Ansiedade com Provas e Notas)',
+            defaultMetaphor: 'Nenhuma semente precisa mostrar todas as flores no mesmo dia: uma nota ou atividade difícil mostra apenas qual canteiro precisa de mais água amanhã, nunca diminui o valor de quem você é.',
+            defaultQuestion: 'Qual aprendizado gostoso você colheu hoje mesmo nas partes que pareceram mais difíceis?',
+            challengeAct: 'ficou com o coração apertado olhando para o caderno antes de uma tarefa avaliativa na escola.',
+            breathCue: 'pousou a mão sobre o peito como um jardineiro sereno e soltou o ar deixando a pressão ir embora.'
+        },
+        dormir_no_proprio_quarto: {
+            label: '262. O Farol Sereno do Quarto Amigo (Autonomia para Dormir no Próprio Quarto)',
+            defaultMetaphor: 'Cada quarto tem uma luz invisível de proteção: mesmo quando as portas estão encostadas, o amor da família atravessa as paredes como o calor de um farol manso que nunca apaga.',
+            defaultQuestion: 'O que no seu cantinho de dormir deixa você mais aconchegado(a) e seguro(a) nesta noite?',
+            challengeAct: 'saiu da própria cama duas vezes procurando companhia no corredor silencioso.',
+            breathCue: 'sentiu o travesseiro macio abraçar a cabecinha e respirou fundo sabendo que a casa inteira zela pelo seu sono.'
+        },
+        inquietacao_viagens_longas: {
+            label: '263. O Trem das Nuvens que Observa Paisagens (Paciência em Viagens Longas)',
+            defaultMetaphor: 'Quando o caminho até um lugar bonito é comprido, a pressa não acelera a roda; olhar pela janela contando nuvens e árvores transforma a espera em passeio.',
+            defaultQuestion: 'Qual paisagem bonita ou nuvem engraçada você gostaria de imaginar passando pela janela?',
+            challengeAct: 'perguntou cinco vezes seguidas se já tinha chegado e mexeu os pés sem parar no banco.',
+            breathCue: 'encostou a cabeça macia no encosto, inspirou calma e deixou os pensamentos flutuarem como nuvens lentas.'
+        },
+        frustracao_coordenacao_motora: {
+            label: '264. O Rio que Contorna as Pedras (Persistência com Letra e Desenho)',
+            defaultMetaphor: 'A água jovem não nasce sabendo desenhar curvas perfeitas na montanha; cada vez que ela passa devagarinho pelas pedras, vai ficando mais firme, precisa e livre.',
+            defaultQuestion: 'Qual detalhe do seu traço ou desenho hoje ficou melhor do que na semana passada?',
+            challengeAct: 'apertou o lápis com tanta força que a ponta quebrou ao tentar escrever uma palavra comprida.',
+            breathCue: 'sacudiu devagarinho os dedos como gotinhas de chuva e relaxou as mãozinhas sobre o lençol.'
+        },
+        medo_medico_vacina: {
+            label: '265. O Escudo Gentil do Cuidado Corajoso (Receio de Médico, Dentista ou Vacina)',
+            defaultMetaphor: 'Sentir um friozinho na barriga antes de cuidar da saúde é sinal de que o corpo sabe se proteger — respirar fundo por cinco segundos é como vestir uma capa macia de coragem que passa rapidinho.',
+            defaultQuestion: 'Qual superpoder de calma você pode levar no bolso quando precisar cuidar da saúde?',
+            challengeAct: 'escondeu o rosto no abraço ao ouvir falar da consulta ou do exame de rotina.',
+            breathCue: 'segurou uma mão imaginária bem firme, inspirou coragem pelo nariz e soprou devagarinho todo o susto.'
+        },
+        apego_acumulo_doacao: {
+            label: '266. A Árvore que Abre Espaço para Novos Brotos (Desapego Gentil de Brinquedos)',
+            defaultMetaphor: 'Quando uma árvore solta folhas antigas que já cumpriram sua missão, não fica mais pobre — ela abre espaço limpo e luminoso para flores novas nascerem na primavera.',
+            defaultQuestion: 'Qual brinquedo que você já cresceu para usar poderia fazer outra criança sorrir amanhã?',
+            challengeAct: 'abraçou uma caixa cheia de peças quebradas e papéis antigos dizendo que não podia guardar nada fora dali.',
+            breathCue: 'abriu as mãos suavemente sobre o cobertor, inspirou leveza e sentiu paz em deixar ir o que não precisa mais.'
+        },
+        sensibilidade_barulhos_fortes: {
+            label: '267. Os Fones Macios de Algodão de Nuvem (Regulação Auditiva e Sensorial)',
+            defaultMetaphor: 'Ouvidos atentos escutam o mundo inteiro de uma vez, e quando um som vem alto demais podemos imaginar duas nuvens fofinhas abafando o barulho até virar sussurro distante.',
+            defaultQuestion: 'Qual é o som mais mansinho e gostoso que você gosta de ouvir antes de pegar no sono?',
+            challengeAct: 'tapou os ouvidos assustado quando um som agudo e repentino ecoou perto da janela.',
+            breathCue: 'escutou a própria respiração bem baixinha por dentro e sentiu o silêncio morno voltar ao quarto.'
+        },
+        impulsividade_fala_escuta: {
+            label: '268. O Semáforo Gentil da Escuta (Esperar a Vez de Falar)',
+            defaultMetaphor: 'Boas ideias são como passarinhos prontos para voar — segurar a ideia na palma da mão por três respirações enquanto o amigo termina sua frase deixa a conversa muito mais gostosa.',
+            defaultQuestion: 'O que você descobriu hoje quando esperou com calma para ouvir a história de alguém?',
+            challengeAct: 'cortou a fala dos colegas várias vezes porque teve medo de esquecer o que queria contar.',
+            breathCue: 'guardou um pensamento brilhante em silêncio no coração e soltou o ar num ritmo calmo e paciente.'
+        },
+        catastrofizacao_medo_perda: {
+            label: '269. A Âncora Firme do Abraço Presente (Segurança Contra Pensamentos Assustados)',
+            defaultMetaphor: 'Quando a mente inventa histórias grandes de perigo sobre o amanhã, os pés no chão e o abraço de agora funcionam como âncora firme que traz o barquinho de volta para o porto seguro.',
+            defaultQuestion: 'O que você sente aqui e agora que mostra que você está protegido(a) e muito bem cuidado(a)?',
+            challengeAct: 'ficou perguntando repetidas vezes se todo mundo estaria bem e perto no dia seguinte.',
+            breathCue: 'sentiu o peso confortável do corpo afundando no colchão seguro e inspirou confiança tranquila.'
+        },
+        regras_jogos_grupo: {
+            label: '270. O Combinado que Protege a Brincadeira (Aceitar Regras e Turnos no Grupo)',
+            defaultMetaphor: 'As regras de um jogo são como as margens de um rio: elas não prendem a água, apenas garantem que o rio continue correndo limpo para todo mundo brincar junto sem brigar.',
+            defaultQuestion: 'Qual brincadeira fica ainda mais divertida quando todo mundo combina e respeita a vez?',
+            challengeAct: 'ficou irritado e quis mudar as regras no meio da partida quando o resultado não favoreceu seu time.',
+            breathCue: 'soltou a tensão das mãozinhas, respirou tranquilo e lembrou que brincar junto vale mais que ganhar.'
+        },
+        vergonha_falar_publico: {
+            label: '271. A Voz que Começa Como Riacho Manso (Coragem de Se Expressar em Grupo)',
+            defaultMetaphor: 'Nenhuma cachoeira começa gigante — toda grande água nasce de um fiozinho sereno que encontra seu caminho pedra por pedra, falando primeiro para um rosto amigo.',
+            defaultQuestion: 'Sobre qual assunto que você ama você se sentiria feliz em contar para um amigo?',
+            challengeAct: 'sentiu a voz sumir na garganta e as bochechas esquentarem na hora de apresentar uma ideia na roda.',
+            breathCue: 'imaginou uma luz dourada aquecendo a garganta com calma e soltou um suspiro macio e confiante.'
+        },
+        ansiedade_roer_unhas_pele: {
+            label: '272. As Mãozinhas que Encontram Descanso (Substituir Tiques e Tensão Corporal)',
+            defaultMetaphor: 'Quando as mãos procuram algo para apertar porque a mente está inquieta, trocar o beliscão por acariciar o tecido macio da coberta ensina aos dedos um caminho gentil de calma.',
+            defaultQuestion: 'Como suas mãozinhas gostam de repousar bem quentinhas quando o corpo já está seguro?',
+            challengeAct: 'começou a mexer nos cantinhos dos dedos sem perceber enquanto assistia ou pensava em algo difícil.',
+            breathCue: 'abriu bem os dez dedos como estrelas, depois soltou as mãos moles e quentes sobre o lençol.'
+        },
+        seletividade_alimentar_novo: {
+            label: '273. O Explorador Gentil de Sabores Pequenos (Curiosidade Sem Pressão à Mesa)',
+            defaultMetaphor: 'Um explorador sábio não precisa comer a montanha inteira de uma vez: às vezes apenas olhar a cor, sentir o cheiro ou provar uma pontinha do tamanho de um grão de arroz já abre novos mundos.',
+            defaultQuestion: 'Qual cor bonita ou cheirinho gostoso de comida chamou sua atenção esta semana?',
+            challengeAct: 'fechou os lábios bem apertados e afastou o prato ao ver uma textura desconhecida.',
+            breathCue: 'sentiu o estômago quentinho e relaxado, sabendo que ninguém apressa o seu próprio ritmo de descobrir.'
+        },
+        luto_mudanca_lembrancas: {
+            label: '274. O Baú Dourado das Lembranças Vivas (Saudade em Mudanças ou Perdas)',
+            defaultMetaphor: 'Mesmo quando uma fase, uma casa ou uma presença querida muda de lugar, tudo o que vivemos juntos mora intacto num baú luminoso dentro do peito que ninguém nunca consegue apagar.',
+            defaultQuestion: 'Qual lembrança quentinha faz você sorrir por dentro quando guarda no seu baú do coração?',
+            challengeAct: 'olhou para os cantinhos vazios sentindo saudade de como as coisas costumavam ser antes da mudança.',
+            breathCue: 'pousou a mão no coração sentindo as lembranças guardadas em segurança e soltou um suspiro sereno.'
+        },
+        comparacao_colegas_escola: {
+            label: '275. Cada Árvore Floresta Tem Seu Tempo (Lidar com Comparações e Rivalidade)',
+            defaultMetaphor: 'Numa mata bonita, o ipê não tem inveja da jaqueira porque cada árvore dá sombra, flor e fruto na sua própria estação — o brilho de um amigo nunca apaga o seu.',
+            defaultQuestion: 'Qual talento ou jeito especial de ser você percebe que é bem seu?',
+            challengeAct: 'ficou triste achando que o desenho ou a corrida do colega era sempre melhor do que o seu.',
+            breathCue: 'inspirou fundo acolhendo a própria história única e soprou devagar qualquer comparação apressada.'
+        },
+        medo_trovoes_tempestade: {
+            label: '276. A Orquestra do Céu que Rega a Terra (Medo de Trovões e Chuva Forte)',
+            defaultMetaphor: 'O trovão é apenas o tambor grave das nuvens avisando que estão derramando água fresca para acordar as raízes; aqui dentro, o teto firme e o cobertor guardam todo mundo bem sequinho.',
+            defaultQuestion: 'Como é gostoso ouvir o barulhinho da chuva lá fora enquanto estamos protegidos e quentinhos aqui dentro?',
+            challengeAct: 'encolheu as perninhas debaixo do lençol a cada clarão ou estrondo distante no céu.',
+            breathCue: 'sentiu a firmeza quentinha da cama e acompanhou a respiração lenta como chuva mansa no telhado.'
+        },
+        procrastinacao_rotina_manha: {
+            label: '277. O Passinho Ritmado do Relógio Amigo (Ritmo Tranquilo nas Transições)',
+            defaultMetaphor: 'Quando uma tarefa parece enorme logo cedo, dividi-la em três passinhos pequeninos — vestir, calçar, sorrir — faz o corpo entrar no ritmo como quem dança uma música leve.',
+            defaultQuestion: 'Qual é o primeiro passinho fácil de fazer amanhã para começar o dia sem correria?',
+            challengeAct: 'ficou parado olhando para a roupa e para os sapatos enquanto o tempo passava sem conseguir começar.',
+            breathCue: 'soltou o peso dos ombros na cama sabendo que cada etapa tem seu começo simples e tranquilo.'
+        },
+        autocritica_tropeco_acidente: {
+            label: '278. A Mão que Limpa a Terra e Acolhe (Autocompaixão Após Um Acidente)',
+            defaultMetaphor: 'Derrubar um copo ou tropeçar no degrau acontece até com quem presta muita atenção — falar consigo mesmo com a mesma doçura que usaríamos com um filhotinho cura o susto na hora.',
+            defaultQuestion: 'Que frase carinhosa você diria para um amigo se ele tivesse derrubado algo sem querer?',
+            challengeAct: 'chamou a si mesmo de desastrado e quis se esconder depois de derramar água sem querer na mesa.',
+            breathCue: 'enviou um pensamento gentil para si mesmo, inspirou perdão tranquilo e relaxou o rosto.'
+        },
+        hiperfoco_pausar_brincadeira: {
+            label: '279. O Marcador Mágico de Aventura (Pausar Hiperfoco para Jantar ou Dormir)',
+            defaultMetaphor: 'Parar uma brincadeira incrível para descansar não apaga o castelo construído — colocar um marcador mágico de pausa guarda a aventura inteirinha esperando você voltar com energia nova.',
+            defaultQuestion: 'Onde você quer deixar o seu marcador mágico hoje para continuar essa aventura amanhã?',
+            challengeAct: 'fechou os ouvidos e protestou alto quando chegou a hora combinada de guardar os blocos e ir para o banho.',
+            breathCue: 'imaginou uma fitinha dourada marcando exatamente onde a história parou e entregou o corpo ao descanso.'
+        },
+        gratidao_tres_coisas_boas: {
+            label: '280. O Cobertor de Três Coisas Boas (Encerramento Positivo Antes de Sonhar)',
+            defaultMetaphor: 'Antes de fechar os olhos, escolher três momentos pequeninos que aqueceram o coração hoje é como tecer um cobertor de luz morna que acompanha os sonhos a noite inteira.',
+            defaultQuestion: 'Quais foram três coisinhas boas, mesmo bem pequeninas, que aconteceram no seu dia hoje?',
+            challengeAct: 'lembrou apenas do único momento chato da tarde mesmo tendo brincado e rido muitas vezes antes.',
+            breathCue: 'guardou três estrelinhas de gratidão no travesseiro, inspirou paz profunda e sorriu antes de dormir.'
         }
     };
 
@@ -2031,8 +2171,8 @@
         const C = global.VaultCore;
         if (!C || !C.store) return;
         const posKeys = Object.keys(amberReadingPositions);
-        if (posKeys.length > 20) {
-            posKeys.slice(0, posKeys.length - 20).forEach((k) => delete amberReadingPositions[k]);
+        if (posKeys.length > 40) {
+            posKeys.slice(0, posKeys.length - 40).forEach((k) => delete amberReadingPositions[k]);
         }
         C.store.set(AMBER_PREFS_KEY, {
             fontSizeRem: amberFontSizeRem,
@@ -3390,13 +3530,13 @@
                                     class="w-full min-h-[34px] px-3 py-1 mb-1.5 rounded-lg bg-[#090d16] border border-slate-800 focus:border-amber-500/60 focus:outline-none text-xs text-slate-200 placeholder-slate-500">
                                 <div class="flex flex-wrap gap-1 mb-1.5" id="ct-theme-cat-chips">
                                     <button type="button" data-ct-cat="" class="px-2 py-0.5 rounded text-[10px] font-mono bg-amber-500/20 text-amber-300 border border-amber-500/40">Todos</button>
-                                    <button type="button" data-ct-cat="sono|noite|escuro|pesadelo|cama" class="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-900 text-slate-400 border border-slate-800 hover:text-amber-300">Sono &amp; Medos</button>
-                                    <button type="button" data-ct-cat="raiva|frustra|birra|impulso|explos" class="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-900 text-slate-400 border border-slate-800 hover:text-amber-300">Raiva &amp; Birra</button>
-                                    <button type="button" data-ct-cat="escola|leitura|caderno|foco|amigo|timidez" class="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-900 text-slate-400 border border-slate-800 hover:text-amber-300">Escola &amp; Amigos</button>
-                                    <button type="button" data-ct-cat="sensorial|tdah|agit|barulho|tela|tique|mola" class="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-900 text-slate-400 border border-slate-800 hover:text-amber-300">Sensorial &amp; Foco</button>
-                                    <button type="button" data-ct-cat="saudade|família|irmão|ciúme|despedida|colo|ajuda" class="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-900 text-slate-400 border border-slate-800 hover:text-amber-300">Vínculo &amp; Família</button>
-                                    <button type="button" data-ct-cat="autoestima|perfeccionismo|coragem|crescer|gratidão|tesouro" class="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-900 text-slate-400 border border-slate-800 hover:text-amber-300">Autoestima &amp; Coragem</button>
-                                    <button type="button" data-ct-cat="rotina|banho|espera|mudança|troca|enurese" class="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-900 text-slate-400 border border-slate-800 hover:text-amber-300">Rotinas &amp; Transições</button>
+                                    <button type="button" data-ct-cat="sono|noite|escuro|pesadelo|cama|quarto|trovão" class="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-900 text-slate-400 border border-slate-800 hover:text-amber-300">Sono &amp; Medos</button>
+                                    <button type="button" data-ct-cat="raiva|frustra|birra|impulso|explos|interromp|regras" class="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-900 text-slate-400 border border-slate-800 hover:text-amber-300">Raiva &amp; Birra</button>
+                                    <button type="button" data-ct-cat="escola|leitura|caderno|foco|amigo|timidez|prova|público|colega" class="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-900 text-slate-400 border border-slate-800 hover:text-amber-300">Escola &amp; Amigos</button>
+                                    <button type="button" data-ct-cat="sensorial|tdah|agit|barulho|tela|tique|mola|unha|alimentar|hiperfoco" class="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-900 text-slate-400 border border-slate-800 hover:text-amber-300">Sensorial &amp; Foco</button>
+                                    <button type="button" data-ct-cat="saudade|família|irmão|ciúme|despedida|colo|ajuda|perda|lembrança" class="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-900 text-slate-400 border border-slate-800 hover:text-amber-300">Vínculo &amp; Família</button>
+                                    <button type="button" data-ct-cat="autoestima|perfeccionismo|coragem|crescer|gratidão|tesouro|médico|tropeço|autocompaixão" class="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-900 text-slate-400 border border-slate-800 hover:text-amber-300">Autoestima &amp; Coragem</button>
+                                    <button type="button" data-ct-cat="rotina|banho|espera|mudança|troca|enurese|viagem|manhã|desapego" class="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-900 text-slate-400 border border-slate-800 hover:text-amber-300">Rotinas &amp; Transições</button>
                                 </div>
                                 <select id="ct-theme" class="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[#090d16] border border-slate-700 text-xs text-amber-300">
                                     ${Object.entries(STORY_THEMES).map(([k, v]) => `
@@ -4021,6 +4161,22 @@
                 saveAmberPrefs();
             });
         }
+
+        // Tap duplo no título do Leitor Âmbar alterna Modo Foco em telas móveis
+        const readerTitle = document.getElementById('amber-reader-title');
+        if (readerTitle) {
+            readerTitle.addEventListener('dblclick', () => {
+                amberMinimalBar = !amberMinimalBar;
+                applyAmberFocusBarUI();
+                saveAmberPrefs();
+            });
+        }
+
+        // Limpeza segura de Web Speech / posição ao sair ou ocultar página offline
+        window.addEventListener('pagehide', () => {
+            saveAmberPrefs();
+            if (isSpeaking) stopSpeechNarration();
+        });
     }
 
     function init() {
