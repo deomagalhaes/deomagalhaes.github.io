@@ -20,6 +20,115 @@
 
 window.SESSAO_CATALOGO_EXTRA = [
     {
+        id: "EMPN_RD",
+        code: "T-67",
+        shortTitle: "EMPN-RD (Procrastinação do Sono)",
+        fullTitle: "Escala Multidimensional de Procrastinação Noturna do Sono, Rebelião Autonômica e Recusa ao Descanso (EMPN-RD / T-67)",
+        cardDescription: "20 itens (4 dimensões). Rebelião noturna por autonomia (Kroese/Young), fadiga inibitória do dlPFC (Baumeister/Arnsten), desacoplamento de adenosina (Borbély/Walker) e alienação temporal (Han/Rosa/Sêneca).",
+        category: "Regulação & Estresse",
+        icon: "moon",
+        accentColor: "teal",
+        protocolPrefix: "DM-PNS-",
+        instruction: "Leia cada afirmação abaixo e assinale o quanto ela reflete seu funcionamento nas <strong>últimas semanas</strong>.",
+        options: [
+            { value: 1, label: "Discordo Totalmente", desc: "Não reflete" },
+            { value: 2, label: "Discordo Parcialmente", desc: "Pouco frequente" },
+            { value: 3, label: "Concordo Parcialmente", desc: "Frequente" },
+            { value: 4, label: "Concordo Totalmente", desc: "Reflete muito" }
+        ],
+        subscales: [
+            {
+                id: "rebeliao_autonomia",
+                label: "Rebelião Noturna por Autonomia e Subjugação Diurna (Kroese / Young)",
+                desc: "Uso da madrugada como único território livre de demandas alheias e tentativa de reparar a falta de controle sobre o dia.",
+                color: "bg-teal-600"
+            },
+            {
+                id: "captura_dopaminergica",
+                label: "Captura Dopaminérgica Noturna e Falha Inibitória do dlPFC (Baumeister / Arnsten)",
+                desc: "Esgotamento do freio executivo pré-frontal ao fim da jornada e rendição a estímulos digitais de baixo atrito.",
+                color: "bg-indigo-600"
+            },
+            {
+                id: "desacoplamento_adenosina",
+                label: "Desacoplamento Interoceptivo de Adenosina e Pressão do Sono (Borbély / Walker)",
+                desc: "Atropelamento dos sinais corporais de sonolência pela luz azul e ativação simpática tardia.",
+                color: "bg-amber-600"
+            },
+            {
+                id: "alienacao_descanso",
+                label: "Alienação Temporal e Culpa no Ócio (Han / Rosa / Sêneca)",
+                desc: "Incapacidade de legitimar pausas livres durante o dia e tentativa tardia de ressonância existencial às custas do repouso.",
+                color: "bg-rose-600"
+            }
+        ],
+        items: [
+            { id: 1, text: "Sinto que a madrugada é o único momento em que ninguém pode me cobrar nada, por isso atraso a hora de dormir para ter um tempo 'só meu'.", domain: "rebeliao_autonomia", domainLabel: "Rebelião Autonomia", reverse: false },
+            { id: 2, text: "Quanto mais o meu dia foi ocupado por obrigações, favores ou metas impostas pelos outros, maior é a minha teimosia em ficar acordado(a) até tarde.", domain: "rebeliao_autonomia", domainLabel: "Rebelião Autonomia", reverse: false },
+            { id: 3, text: "Costumo sentir uma resistência emocional a ir para a cama porque dormir significa 'acelerar' a chegada de mais um dia cheio de responsabilidades.", domain: "rebeliao_autonomia", domainLabel: "Rebelião Autonomia", reverse: false },
+            { id: 4, text: "Mesmo quando não há nenhuma tarefa externa me impedindo de dormir, continuo adiando o momento de apagar a luz.", domain: "rebeliao_autonomia", domainLabel: "Rebelião Autonomia", reverse: false },
+            { id: 5, text: "Tenho a sensação de que ir dormir no horário certo seria 'entregar o meu último pedaço de liberdade' do dia.", domain: "rebeliao_autonomia", domainLabel: "Rebelião Autonomia", reverse: false },
+
+            { id: 6, text: "Durante o dia decido dormir cedo, mas depois das 23h minha capacidade de fechar o celular, a série ou o computador simplesmente desaba.", domain: "captura_dopaminergica", domainLabel: "Captura dlPFC", reverse: false },
+            { id: 7, text: "Acabo trocando o sono por consumo passivo e fragmentado (vídeos curtos, redes sociais, abas sem fim), mesmo sem estar me divertindo de verdade.", domain: "captura_dopaminergica", domainLabel: "Captura dlPFC", reverse: false },
+            { id: 8, text: "Digo repetidamente 'só mais cinco minutos' ou 'só mais um vídeo', mas quando olho o relógio já se passou mais de uma hora.", domain: "captura_dopaminergica", domainLabel: "Captura dlPFC", reverse: false },
+            { id: 9, text: "À noite sinto-me cansado(a) demais para fazer hobbies ativos (ler, escrever, conversar), então fico preso(a) a telas fáceis que não exigem esforço.", domain: "captura_dopaminergica", domainLabel: "Captura dlPFC", reverse: false },
+            { id: 10, text: "Mesmo sabendo com total clareza que vou sofrer com irritação e cansaço amanhã, não consigo interromper o fluxo de estímulos noturnos.", domain: "captura_dopaminergica", domainLabel: "Captura dlPFC", reverse: false },
+
+            { id: 11, text: "Ignoro sinais claros de sono do meu corpo — como bocejos, olhos pesados e queda de atenção — até passar do 'ponto do sono' e ganhar uma falsa segunda onda de energia.", domain: "desacoplamento_adenosina", domainLabel: "Desacopl. Adenosina", reverse: false },
+            { id: 12, text: "Mantenho telas brilhantes muito próximas do rosto na cama, no escuro, empurrando para mais tarde a sensação natural de sonolência.", domain: "desacoplamento_adenosina", domainLabel: "Desacopl. Adenosina", reverse: false },
+            { id: 13, text: "Não pratico nenhum ritual de desaceleração antes de deitar (baixar luzes, soltar telas ou encerrar pendências), tentando dormir de forma abrupta.", domain: "desacoplamento_adenosina", domainLabel: "Desacopl. Adenosina", reverse: false },
+            { id: 14, text: "Acordo com a sensação de névoa mental, dívida de sono e menor paciência emocional por ter dormido menos horas do que meu corpo precisa.", domain: "desacoplamento_adenosina", domainLabel: "Desacopl. Adenosina", reverse: false },
+            { id: 15, text: "Nos fins de semana ou folgas, tento compensar o déficit acumulado dormindo muito além do habitual, desregulando ainda mais meu relógio biológico.", domain: "desacoplamento_adenosina", domainLabel: "Desacopl. Adenosina", reverse: false },
+
+            { id: 16, text: "Sinto culpa quando tiro 20 ou 30 minutos para simplesmente não fazer nada útil durante o dia ou no início da noite.", domain: "alienacao_descanso", domainLabel: "Alienação Temporal", reverse: false },
+            { id: 17, text: "Só me sinto autorizado(a) a relaxar depois que todo o resto do mundo já foi dormir e não há mais nenhuma expectativa sobre mim.", domain: "alienacao_descanso", domainLabel: "Alienação Temporal", reverse: false },
+            { id: 18, text: "Termino o dia com a sensação de que estive ocupado(a) o tempo todo, mas não vivi nenhum momento que realmente parecesse meu.", domain: "alienacao_descanso", domainLabel: "Alienação Temporal", reverse: false },
+            { id: 19, text: "Quando finalmente desligo a luz muito tarde, sinto uma mistura de remorso pelo horário e vazio por não ter aproveitado aquelas horas extras como gostaria.", domain: "alienacao_descanso", domainLabel: "Alienação Temporal", reverse: false },
+            { id: 20, text: "Percebo que preciso aprender a proteger espaços de autonomia e descanso durante o dia para parar de roubar horas do meu sono à noite.", domain: "alienacao_descanso", domainLabel: "Alienação Temporal", reverse: false }
+        ],
+        cutoffs: [
+            {
+                max: 35,
+                label: "Soberania Circadiana Preservada / Fronteiras Diurnas Saudáveis",
+                badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-300",
+                summary: "Sustenta fronteiras claras entre obrigações diurnas, lazer consciente e repouso noturno, acolhendo a pressão fisiológica da adenosina sem roubar horas do sono."
+            },
+            {
+                max: 52,
+                label: "Procrastinação Noturna Moderada / Compensação Pontual de Autonomia",
+                badgeClass: "bg-yellow-100 text-yellow-800 border-yellow-300",
+                summary: "Em dias de maior sobrecarga ou subjugação emocional, atrasa a hora de dormir em busca de alívio imediato e sensação de posse sobre a própria noite."
+            },
+            {
+                max: 68,
+                label: "Procrastinação do Sono Elevada / Rebelião Noturna Estruturada",
+                badgeClass: "bg-orange-100 text-orange-800 border-orange-300",
+                summary: "Esgotamento pré-frontal (Baumeister/Arnsten) combinado à culpa no ócio diurno (Han/Rosa) transforma a madrugada em consumo passivo gerador de dívida de sono."
+            },
+            {
+                max: 80,
+                label: "Recusa Crônica ao Descanso / Exaustão Circadiana e Alienação Temporal",
+                badgeClass: "bg-red-100 text-red-800 border-red-300",
+                summary: "Ciclo severo de privação voluntária de sono com atropelamento interoceptivo e déficit executivo diurno. Recomenda-se TCC-I, Terapia do Esquema e reestruturação de limites."
+            }
+        ],
+        references: [
+            "Arnsten, A. F. T. (2009). Stress signalling pathways that impair prefrontal cortex structure and function. <em>Nature Reviews Neuroscience</em>, 10(6), 410-422.",
+            "Baumeister, R. F., & Vohs, K. D. (2007). Self-regulation, ego depletion, and motivation. <em>Social and Personality Psychology Compass</em>, 1(1), 115-128.",
+            "Borbély, A. A. (1982). A two process model of sleep regulation. <em>Human Neurobiology</em>, 1(3), 195-204.",
+            "Han, B.-C. (2015). <em>Sociedade do Cansaço</em>. Vozes.",
+            "Han, B.-C. (2021). <em>O Desaparecimento dos Rituais</em>. Vozes.",
+            "Kroese, F. M. et al. (2014). Bedtime procrastination: introducing a new area of procrastination. <em>Frontiers in Psychology</em>, 5, 611.",
+            "Kroese, F. M. et al. (2016). Bedtime procrastination: a self-regulation perspective. <em>Journal of Health Psychology</em>, 21(5), 853-862.",
+            "Rosa, H. (2019). <em>Aceleração: A Transformação das Estruturas Temporais na Modernidade</em>. Editora UNESP.",
+            "Sêneca, L. A. (2006). <em>Sobre a Brevidade da Vida</em>. L&amp;PM.",
+            "Sirois, F. M., & Pychyl, T. A. (2013). Procrastination and short-term mood regulation. <em>Social and Personality Psychology Compass</em>, 7(2), 115-127.",
+            "Walker, M. (2018). <em>Por Que Nós Dormimos</em>. Intrínseca.",
+            "Young, J. E., Klosko, J. S., & Weishaar, M. E. (2008). <em>Terapia do Esquema</em>. Artmed."
+        ]
+    },
+    {
         id: "EMDE_FC",
         code: "T-66",
         shortTitle: "EMDE-FC (Devaneio Excessivo)",

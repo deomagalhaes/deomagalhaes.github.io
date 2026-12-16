@@ -72,6 +72,7 @@ Este arquivo serve como fila de produção e controle para a criação automatiz
 | **Dia 63** | **Matriz de Desarme do Cinismo e Calibração da Esperança Lúcida** | Erro de Predição Positivo (Schultz/LHb), Correção de Previsão Afetiva (Gilbert & Wilson), Desarme do Esquema de Desconfiança (Young) e Docta Spes (Bloch/Marcel/Snyder) | `jogos/jogo-desarme-cinismo-esperanca-lucida.html` | ✅ **Publicado** |
 | **Dia 64** | **Matriz de Receptividade Afetiva e Desarme do Medo da Compaixão** | Neurocepção Vagal Ventral (Porges), Medos da Compaixão (Gilbert), Sistema CARE (Panksepp), Esquema de Defectividade (Young) e Encontro Eu-Tu (Buber/Levinas/hooks) | `jogos/jogo-receptividade-afetiva-desarme-compaixao.html` | ✅ **Publicado** |
 | **Dia 65** | **Matriz de Aterramento Executivo e Retorno ao Real** | Comutação DMN–CEN (Andrews-Hanna), Desarme de Devaneio Excessivo (Somer/Soffer-Dudek), Aterramento Somático (Schimmenti/Hayes) e Presença Encarnada (Kierkegaard/Sartre/Bachelard) | `jogos/jogo-aterramento-executivo-retorno-ao-real.html` | ✅ **Publicado** |
+| **Dia 66** | **Matriz de Soberania Circadiana e Desarme da Madrugada** | Rituais de Fechamento (Han), Proteção da Adenosina (Borbély/Walker), Controle Inibitório Pré-Frontal (Baumeister/Arnsten) e Desarme da Procrastinação do Sono (Kroese/Rosa/Sêneca) | `jogos/jogo-soberania-circadiana-desarme-madrugada.html` | ✅ **Publicado** |
 
 ---
 

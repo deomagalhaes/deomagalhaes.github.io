@@ -20,6 +20,7 @@ Adicione novos temas, referências ou reflexões que você queira abordar:
 ---
 
 ## ✅ Pautas Publicadas
+- [x] **A Neurobiologia da Procrastinação Noturna do Sono e da Recusa ao Descanso: Por Que Você Sabota o Próprio Sono Para Sentir Que Tem Autonomia** (Publicado em 15/12/2026)
 - [x] **A Neurobiologia do Devaneio Excessivo e da Fantasia Compensatória: Quando o Cérebro Substitui a Vida Imperfeita por Cenários Imaginários** (Publicado em 09/12/2026)
 - [x] **A Neurobiologia da Rejeição ao Afeto e do Medo da Compaixão: Por Que Receber Cuidado e Elogios Desperta Desconforto no Cérebro** (Publicado em 09/12/2026)
 - [x] **A Neurobiologia do Cinismo Defensivo e da Esperança Bloqueada: Como o Cérebro Endurece Para Não Sofrer Outra Decepção** (Publicado em 08/12/2026)
