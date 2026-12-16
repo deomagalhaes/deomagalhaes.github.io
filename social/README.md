@@ -24,6 +24,7 @@ Acesse a aplicação visual interativa diretamente no navegador:
 
 | Data | Artigo / Tema Base | Arquivo | Status |
 |---|---|---|---|
+| **16/12/2026** | **A Neurobiologia da Nostalgia Melancólica e da Fixação no Passado** | [social/2026-12-16-nostalgia-melancolica-fixacao-passado.md](2026-12-16-nostalgia-melancolica-fixacao-passado.md) | ✅ Pronto para postar |
 | **15/12/2026** | **A Neurobiologia da Procrastinação Noturna do Sono e da Recusa ao Descanso** | [social/2026-12-15-procrastinacao-noturna-do-sono.md](2026-12-15-procrastinacao-noturna-do-sono.md) | ✅ Pronto para postar |
 | **09/12/2026** | **A Neurobiologia do Devaneio Excessivo e da Fantasia Compensatória** | [social/2026-12-09-devaneio-excessivo-fantasia-compensatoria.md](2026-12-09-devaneio-excessivo-fantasia-compensatoria.md) | ✅ Pronto para postar |
 | **09/12/2026** | **A Neurobiologia da Rejeição ao Afeto e do Medo da Compaixão** | [social/2026-12-09-rejeicao-ao-afeto-medo-da-compaixao.md](2026-12-09-rejeicao-ao-afeto-medo-da-compaixao.md) | ✅ Pronto para postar |

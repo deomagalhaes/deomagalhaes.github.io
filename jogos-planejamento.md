@@ -73,6 +73,7 @@ Este arquivo serve como fila de produção e controle para a criação automatiz
 | **Dia 64** | **Matriz de Receptividade Afetiva e Desarme do Medo da Compaixão** | Neurocepção Vagal Ventral (Porges), Medos da Compaixão (Gilbert), Sistema CARE (Panksepp), Esquema de Defectividade (Young) e Encontro Eu-Tu (Buber/Levinas/hooks) | `jogos/jogo-receptividade-afetiva-desarme-compaixao.html` | ✅ **Publicado** |
 | **Dia 65** | **Matriz de Aterramento Executivo e Retorno ao Real** | Comutação DMN–CEN (Andrews-Hanna), Desarme de Devaneio Excessivo (Somer/Soffer-Dudek), Aterramento Somático (Schimmenti/Hayes) e Presença Encarnada (Kierkegaard/Sartre/Bachelard) | `jogos/jogo-aterramento-executivo-retorno-ao-real.html` | ✅ **Publicado** |
 | **Dia 66** | **Matriz de Soberania Circadiana e Desarme da Madrugada** | Rituais de Fechamento (Han), Proteção da Adenosina (Borbély/Walker), Controle Inibitório Pré-Frontal (Baumeister/Arnsten) e Desarme da Procrastinação do Sono (Kroese/Rosa/Sêneca) | `jogos/jogo-soberania-circadiana-desarme-madrugada.html` | ✅ **Publicado** |
+| **Dia 67** | **Matriz de Presença Temporal e Desarme da Nostalgia Paralisante** | Memória Reconstrutiva e Viés do Afeto Esmaecido (Schacter/Walker), Nostalgia Reflexiva vs. Restaurativa (Boym/Bauman), Esquiva no Estriado (Oba/Hayes) e Repetição Criativa (Kierkegaard/Bergson/Nietzsche) | `jogos/jogo-presenca-temporal-desarme-nostalgia.html` | ✅ **Publicado** |
 
 ---
 

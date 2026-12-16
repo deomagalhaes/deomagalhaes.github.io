@@ -20,6 +20,113 @@
 
 window.SESSAO_CATALOGO_EXTRA = [
     {
+        id: "EMNM_FP",
+        code: "T-68",
+        shortTitle: "EMNM-FP (Nostalgia Melancólica)",
+        fullTitle: "Escala Multidimensional de Nostalgia Melancólica, Idealização do Passado e Fuga do Presente (EMNM-FP / T-68)",
+        cardDescription: "20 itens (4 dimensões). Edulcoração mnêmica e Fading Affect Bias (Schacter/Walker), nostalgia restaurativa (Boym/Bauman), esquiva do risco presente (Hayes/Young) e paralisia do devir (Kierkegaard/Nietzsche/Bergson).",
+        category: "Regulação & Estresse",
+        icon: "history",
+        accentColor: "teal",
+        protocolPrefix: "DM-NMF-",
+        instruction: "Leia cada afirmação abaixo e assinale o quanto ela reflete seu funcionamento nas <strong>últimas semanas</strong>.",
+        options: [
+            { value: 1, label: "Discordo Totalmente", desc: "Não reflete" },
+            { value: 2, label: "Discordo Parcialmente", desc: "Pouco frequente" },
+            { value: 3, label: "Concordo Parcialmente", desc: "Frequente" },
+            { value: 4, label: "Concordo Totalmente", desc: "Reflete muito" }
+        ],
+        subscales: [
+            {
+                id: "edulcoracao_mnemica",
+                label: "Edulcoração Mnêmica e Viés do Afeto Esmaecido (Schacter / Walker et al.)",
+                desc: "Edição seletiva de lembranças antigas na Rede de Modo Padrão (DMN) com apagamento das dores e atritos reais daquela época.",
+                color: "bg-teal-600"
+            },
+            {
+                id: "nostalgia_restaurativa",
+                label: "Nostalgia Restaurativa e Retrotopia (Boym / Bauman / Sedikides)",
+                desc: "Comparação constante das experiências atuais com um mito retrospectivo inalcançável, desvalorizando vínculos e chances do agora.",
+                color: "bg-indigo-600"
+            },
+            {
+                id: "esquiva_presente",
+                label: "Esquiva do Risco Presente e Refúgio no Já-Terminado (Oba et al. / Hayes / Young)",
+                desc: "Uso da memória fechada como recompensa vicária segura para evitar incerteza, rejeição ou exposição real no agora.",
+                color: "bg-amber-600"
+            },
+            {
+                id: "paralisia_devir",
+                label: "Paralisia do Devir e Captura na Recordação (Kierkegaard / Bergson / Nietzsche)",
+                desc: "Substituição da repetição criativa e da ação presente pela contemplação imóvel do passado, com perda de força plástica.",
+                color: "bg-rose-600"
+            }
+        ],
+        items: [
+            { id: 1, text: "Quando penso em determinadas fases do meu passado, tenho a impressão de que quase tudo era mais luminoso, puro e fácil do que hoje.", domain: "edulcoracao_mnemica", domainLabel: "Edulcoração Mnêmica", reverse: false },
+            { id: 2, text: "Percebo que minha memória tende a apagar o tédio, as dúvidas e os conflitos que eu também vivia naquela época antiga, preservando só uma aura dourada.", domain: "edulcoracao_mnemica", domainLabel: "Edulcoração Mnêmica", reverse: false },
+            { id: 3, text: "Costumo sentir que 'o melhor capítulo da minha vida já aconteceu' e que o restante tende a ser uma versão menos vibrante dele.", domain: "edulcoracao_mnemica", domainLabel: "Edulcoração Mnêmica", reverse: false },
+            { id: 4, text: "Músicas, fotos ou lugares antigos despertam em mim uma dor doce tão intensa que chego a sentir estranheza diante da minha rotina atual.", domain: "edulcoracao_mnemica", domainLabel: "Edulcoração Mnêmica", reverse: false },
+            { id: 5, text: "Quanto mais cansado(a) ou frustrado(a) estou hoje, mais perfeito e sem falhas um período antigo parece na minha mente.", domain: "edulcoracao_mnemica", domainLabel: "Edulcoração Mnêmica", reverse: false },
+
+            { id: 6, text: "Tenho dificuldade em aceitar que uma etapa querida acabou de vez, mantendo o desejo secreto de recriar tudo exatamente como era antes.", domain: "nostalgia_restaurativa", domainLabel: "Nostalgia Restaurativa", reverse: false },
+            { id: 7, text: "Comparo novas pessoas, amizades ou ambientes de hoje com versões idealizadas do passado — e o presente quase sempre sai perdendo.", domain: "nostalgia_restaurativa", domainLabel: "Nostalgia Restaurativa", reverse: false },
+            { id: 8, text: "Sinto uma espécie de revolta silenciosa com a passagem do tempo e com o fato de as pessoas e os cenários mudarem.", domain: "nostalgia_restaurativa", domainLabel: "Nostalgia Restaurativa", reverse: false },
+            { id: 9, text: "Em vez de a lembrança afetiva me aquecer e me impulsionar para o dia de hoje, ela me deixa melancólico(a) e distante de quem está ao meu lado.", domain: "nostalgia_restaurativa", domainLabel: "Nostalgia Restaurativa", reverse: false },
+            { id: 10, text: "Quando penso no futuro próximo, sinto menos entusiasmo e mais saudade de épocas em que eu sentia saber exatamente quem era.", domain: "nostalgia_restaurativa", domainLabel: "Nostalgia Restaurativa", reverse: false },
+
+            { id: 11, text: "Sinto que revisitar histórias, mensagens ou memórias antigas traz um alívio confortável porque lá nada mais pode dar errado ou me rejeitar.", domain: "esquiva_presente", domainLabel: "Esquiva do Presente", reverse: false },
+            { id: 12, text: "Sempre que o presente exige de mim uma mudança arriscada ou me coloca como iniciante, minha mente escapa para lembranças de quando eu me sentia seguro(a).", domain: "esquiva_presente", domainLabel: "Esquiva do Presente", reverse: false },
+            { id: 13, text: "Evito me abrir plenamente para novos vínculos ou projetos atuais por medo de me decepcionar — e acabo me consolando com o que já vivi.", domain: "esquiva_presente", domainLabel: "Esquiva do Presente", reverse: false },
+            { id: 14, text: "Guardo objetos, arquivos ou rituais ligados a um tempo encerrado como forma de manter uma porta entreaberta para não encarar o luto daquela fase.", domain: "esquiva_presente", domainLabel: "Esquiva do Presente", reverse: false },
+            { id: 15, text: "Percebo que passo tempo considerável consumindo conteúdos, fotos ou narrativas do passado quando deveria estar tomando decisões concretas hoje.", domain: "esquiva_presente", domainLabel: "Esquiva do Presente", reverse: false },
+
+            { id: 16, text: "Tenho dificuldade em traduzir o que me fazia vibrar no passado (valores como espontaneidade, criação ou afeto) para formas novas no presente.", domain: "paralisia_devir", domainLabel: "Paralisia do Devir", reverse: false },
+            { id: 17, text: "Sinto que minha atenção fica dividida entre o corpo no agora e a cabeça presa em cenários de anos atrás, reduzindo minha presença real.", domain: "paralisia_devir", domainLabel: "Paralisia do Devir", reverse: false },
+            { id: 18, text: "Acredito que deixar para trás certas lembranças ou identidades antigas seria como 'trair' quem eu já fui.", domain: "paralisia_devir", domainLabel: "Paralisia do Devir", reverse: false },
+            { id: 19, text: "Mesmo quando o presente me oferece oportunidades reais de crescimento, sinto uma preguiça existencial de começar do zero.", domain: "paralisia_devir", domainLabel: "Paralisia do Devir", reverse: false },
+            { id: 20, text: "Percebo que preciso honrar minha história como raiz e me arriscar mais no chão imperfeito do hoje.", domain: "paralisia_devir", domainLabel: "Paralisia do Devir", reverse: false }
+        ],
+        cutoffs: [
+            {
+                max: 35,
+                label: "Nostalgia Reflexiva Integrada / Presença Temporal Saudável",
+                badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-300",
+                summary: "Preserva a memória afetiva como raiz simbólica e fonte de continuidade do Self, mantendo investimento ativo no risco, nos vínculos e na criação do presente."
+            },
+            {
+                max: 52,
+                label: "Nostalgia Moderada / Refúgio Pontual Diante da Incerteza",
+                badgeClass: "bg-yellow-100 text-yellow-800 border-yellow-300",
+                summary: "Em períodos de transição ou desgaste, a Rede de Modo Padrão tende a edulcorar o passado como porto emocional temporário, exigindo auditoria de realidade."
+            },
+            {
+                max: 68,
+                label: "Nostalgia Restaurativa Elevada / Desinvestimento do Presente",
+                badgeClass: "bg-orange-100 text-orange-800 border-orange-300",
+                summary: "Fixação retrospectiva consistente: a memória editada funciona como abrigo dopaminérgico seguro (Oba et al.), gerando comparação injusta e esquiva do agora."
+            },
+            {
+                max: 80,
+                label: "Fixação Melancólica Severa / Paralisia do Devir e Retrotopia",
+                badgeClass: "bg-red-100 text-red-800 border-red-300",
+                summary: "Captura intensa pela recordação com estranhamento diante do presente. Recomenda-se ACT, Terapia do Esquema e elaboração clínica do luto de transições."
+            }
+        ],
+        references: [
+            "Bauman, Z. (2017). <em>Retrotopia</em>. Zahar.",
+            "Bergson, H. (1999). <em>Matéria e Memória</em>. Martins Fontes.",
+            "Boym, S. (2001). <em>The Future of Nostalgia</em>. Basic Books.",
+            "Hayes, S. C., Strosahl, K. D., & Wilson, K. G. (2012). <em>Acceptance and Commitment Therapy</em> (2nd ed.). Guilford Press.",
+            "Kierkegaard, S. (2010). <em>A Repetição</em>. Relógio D'Água.",
+            "Nietzsche, F. (2003). <em>Segunda Consideração Intempestiva</em>. Relume Dumará.",
+            "Oba, K., et al. (2016). Memory and reward systems coproduce 'nostalgic' experiences in the brain. <em>Social Cognitive and Affective Neuroscience</em>, 11(7), 1069-1077.",
+            "Schacter, D. L., & Addis, D. R. (2007). The cognitive neuroscience of constructive memory. <em>Philosophical Transactions of the Royal Society B</em>, 362(1481), 773-786.",
+            "Sedikides, C., et al. (2015). To nostalgize: mixing memory with affect and desire. <em>Advances in Experimental Social Psychology</em>, 51, 189-273.",
+            "Walker, W. R., Skowronski, J. J., & Thompson, C. P. (2003). Life is pleasant—and memory helps to keep it that way! <em>Review of General Psychology</em>, 7(2), 203-210."
+        ]
+    },
+    {
         id: "EMPN_RD",
         code: "T-67",
         shortTitle: "EMPN-RD (Procrastinação do Sono)",
