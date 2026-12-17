@@ -4874,6 +4874,360 @@ const DEFAULT_BAIXARIA_STATE = {
     activeBarIdx: 0
 };
 
+// =========================================================================
+// FASE 25: ARPEJOS, DEDILHADOS CLÁSSICOS (P-I-M-A) & INDEPENDÊNCIA DE POLEGAR
+// =========================================================================
+const ARPEJO_FINGERS_META = {
+    p1: {
+        id: 'p1',
+        label: 'p₁',
+        tabRh: 'p',
+        fullName: 'Polegar (Bordão Principal)',
+        handGroup: 'thumb',
+        fingers: ['p1'],
+        color: '#10b981',
+        pillCls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+    },
+    p2: {
+        id: 'p2',
+        label: 'p₂',
+        tabRh: 'p',
+        fullName: 'Polegar (Bordão Alternado)',
+        handGroup: 'thumb',
+        fingers: ['p2'],
+        color: '#34d399',
+        pillCls: 'bg-teal-500/20 text-teal-300 border-teal-500/40'
+    },
+    p3: {
+        id: 'p3',
+        label: 'p₃',
+        tabRh: 'p',
+        fullName: 'Polegar (3º Bordão / Passagem)',
+        handGroup: 'thumb',
+        fingers: ['p3'],
+        color: '#2dd4bf',
+        pillCls: 'bg-teal-500/15 text-teal-200 border-teal-500/30'
+    },
+    i: {
+        id: 'i',
+        label: 'i',
+        tabRh: 'i',
+        fullName: 'Indicador (3ª / Turina)',
+        handGroup: 'fingers',
+        fingers: ['i'],
+        color: '#06b6d4',
+        pillCls: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40'
+    },
+    m: {
+        id: 'm',
+        label: 'm',
+        tabRh: 'm',
+        fullName: 'Médio (2ª / Segundinha)',
+        handGroup: 'fingers',
+        fingers: ['m'],
+        color: '#a855f7',
+        pillCls: 'bg-purple-500/20 text-purple-300 border-purple-500/40'
+    },
+    a: {
+        id: 'a',
+        label: 'a',
+        tabRh: 'a',
+        fullName: 'Anelar (1ª / Prima)',
+        handGroup: 'fingers',
+        fingers: ['a'],
+        color: '#f59e0b',
+        pillCls: 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+    },
+    p1_a: {
+        id: 'p1_a',
+        label: 'p+a',
+        tabRh: 'p+a',
+        fullName: 'Pinça Simultânea (Polegar + Anelar)',
+        handGroup: 'both',
+        fingers: ['p1', 'a'],
+        color: '#fbbf24',
+        pillCls: 'bg-amber-500/25 text-amber-200 border-amber-400/50'
+    },
+    p1_m: {
+        id: 'p1_m',
+        label: 'p+m',
+        tabRh: 'p+m',
+        fullName: 'Pinça Simultânea (Polegar + Médio)',
+        handGroup: 'both',
+        fingers: ['p1', 'm'],
+        color: '#c084fc',
+        pillCls: 'bg-purple-500/25 text-purple-200 border-purple-400/50'
+    },
+    p1_i: {
+        id: 'p1_i',
+        label: 'p+i',
+        tabRh: 'p+i',
+        fullName: 'Pinça Simultânea (Polegar + Indicador)',
+        handGroup: 'both',
+        fingers: ['p1', 'i'],
+        color: '#38bdf8',
+        pillCls: 'bg-sky-500/25 text-sky-200 border-sky-400/50'
+    },
+    m_a: {
+        id: 'm_a',
+        label: 'm+a',
+        tabRh: 'm+a',
+        fullName: 'Dueto Simultâneo (Médio + Anelar)',
+        handGroup: 'fingers',
+        fingers: ['m', 'a'],
+        color: '#f472b6',
+        pillCls: 'bg-pink-500/20 text-pink-200 border-pink-500/40'
+    },
+    rest: {
+        id: 'rest',
+        label: '—',
+        tabRh: '—',
+        fullName: 'Pausa / Sustentação Livre',
+        handGroup: 'rest',
+        fingers: [],
+        color: '#64748b',
+        pillCls: 'bg-slate-800 text-slate-500 border-slate-700'
+    }
+};
+
+const ARPEJO_PATTERNS_CATALOG = {
+    toada_arpejada: {
+        id: 'toada_arpejada',
+        title: 'Toada Arpejada Clássica (P-I-M-A-M-I)',
+        shortLabel: 'Toada Arpejada',
+        badge: '6/8 Seresta',
+        timeSignature: '6/8',
+        beatsPerBar: 2,
+        stepsPerBeat: 3,
+        defaultBpm: 76,
+        defaultMelodyVoice: 'a',
+        desc: 'Ondulação seresteira de seis colcheias (p – i – m – a – m – i) com realce melódico natural na prima.',
+        ergonomicTip: 'Mantenha o pulso arqueado e solto; após tocar a prima com o anelar (a), retorne sem tensão excessiva.',
+        steps: [
+            { role: 'p1', beat: '1', isMelodyDefault: false },
+            { role: 'i', beat: '2', isMelodyDefault: false },
+            { role: 'm', beat: '3', isMelodyDefault: false },
+            { role: 'a', beat: '4', isMelodyDefault: true },
+            { role: 'm', beat: '5', isMelodyDefault: false },
+            { role: 'i', beat: '6', isMelodyDefault: false }
+        ]
+    },
+    guarania_pima: {
+        id: 'guarania_pima',
+        title: 'Guarânia P-I-M-A com Baixo Alternado',
+        shortLabel: 'Guarânia P-I-M-A',
+        badge: '3/4 Lírico',
+        timeSignature: '3/4',
+        beatsPerBar: 3,
+        stepsPerBeat: 2,
+        defaultBpm: 84,
+        defaultMelodyVoice: 'a',
+        desc: 'Arpejo ternário romântico alternando bordão principal e 5ª (p₁ ↔ p₂) com dueto lírico no contratempo.',
+        ergonomicTip: 'O polegar marca o 1º tempo e o contratempo do 2º tempo, criando a ginga paraguaia sem apressar.',
+        steps: [
+            { role: 'p1', beat: '1', isMelodyDefault: false },
+            { role: 'i', beat: '1e', isMelodyDefault: false },
+            { role: 'm_a', beat: '2', isMelodyDefault: true },
+            { role: 'p2', beat: '2e', isMelodyDefault: false },
+            { role: 'm', beat: '3', isMelodyDefault: false },
+            { role: 'i', beat: '3e', isMelodyDefault: false }
+        ]
+    },
+    ponteio_bordao_alternado: {
+        id: 'ponteio_bordao_alternado',
+        title: 'Ponteio com Bordão Alternado (Travis Caipira)',
+        shortLabel: 'Bordão Alternado',
+        badge: '4/4 Independência',
+        timeSignature: '4/4',
+        beatsPerBar: 4,
+        stepsPerBeat: 2,
+        defaultBpm: 94,
+        defaultMelodyVoice: 'a',
+        desc: 'Treino de independência pura: polegar constante nos 4 tempos (p₁ – p₂ – p₁ – p₂) enquanto i-m-a tecem contratempos.',
+        ergonomicTip: 'Trave o pêndulo do polegar como um relógio independente antes de destacar a melodia nos dedos i-m-a.',
+        steps: [
+            { role: 'p1_a', beat: '1', isMelodyDefault: true },
+            { role: 'm', beat: '1e', isMelodyDefault: false },
+            { role: 'p2', beat: '2', isMelodyDefault: false },
+            { role: 'i', beat: '2e', isMelodyDefault: false },
+            { role: 'p1', beat: '3', isMelodyDefault: false },
+            { role: 'a', beat: '3e', isMelodyDefault: true },
+            { role: 'p2', beat: '4', isMelodyDefault: false },
+            { role: 'm', beat: '4e', isMelodyDefault: false }
+        ]
+    },
+    choro_arpejado: {
+        id: 'choro_arpejado',
+        title: 'Choro Arpejado & Baixo Caminhante',
+        shortLabel: 'Choro Arpejado',
+        badge: '2/4 Semicolcheias',
+        timeSignature: '2/4',
+        beatsPerBar: 2,
+        stepsPerBeat: 4,
+        defaultBpm: 76,
+        defaultMelodyVoice: 'm',
+        desc: 'Semicolcheias ágeis de choro brasileiro cruzando 3 bordões (p₁-p₂-p₃) e destacando voz oculta interna (m).',
+        ergonomicTip: 'Evite que o polegar esbarre nos dedos i-m durante as semicolcheias; use o polegar levemente à frente.',
+        steps: [
+            { role: 'p1', beat: '1', isMelodyDefault: false },
+            { role: 'i', beat: '1e', isMelodyDefault: false },
+            { role: 'm', beat: '1&', isMelodyDefault: true },
+            { role: 'p2', beat: '1a', isMelodyDefault: false },
+            { role: 'a', beat: '2', isMelodyDefault: false },
+            { role: 'i', beat: '2e', isMelodyDefault: false },
+            { role: 'p3', beat: '2&', isMelodyDefault: false },
+            { role: 'm', beat: '2a', isMelodyDefault: true }
+        ]
+    },
+    harpejo_cebolao: {
+        id: 'harpejo_cebolao',
+        title: 'Harpejo em Cebolão (Efeito Campanella)',
+        shortLabel: 'Harpejo Cebolão',
+        badge: '4/4 Campanella',
+        timeSignature: '4/4',
+        beatsPerBar: 4,
+        stepsPerBeat: 2,
+        defaultBpm: 92,
+        defaultMelodyVoice: 'i',
+        desc: 'Cascata tipo harpa cruzando bordões e turina oitavada com as primas agudas para máxima ressonância simpática.',
+        ergonomicTip: 'Deixe todas as notas soarem livremente (legato total) explorando o brilho natural das cordas oitavadas.',
+        steps: [
+            { role: 'p1', beat: '1', isMelodyDefault: false },
+            { role: 'a', beat: '1e', isMelodyDefault: false },
+            { role: 'p2', beat: '2', isMelodyDefault: false },
+            { role: 'i', beat: '2e', isMelodyDefault: true },
+            { role: 'p1', beat: '3', isMelodyDefault: false },
+            { role: 'm', beat: '3e', isMelodyDefault: false },
+            { role: 'a', beat: '4', isMelodyDefault: true },
+            { role: 'i', beat: '4e', isMelodyDefault: false }
+        ]
+    },
+    independencia_polimetrica: {
+        id: 'independencia_polimetrica',
+        title: 'Estudo Motor de Independência (p vs i-m-a)',
+        shortLabel: 'Independência p/ima',
+        badge: '4/4 Estudo Motor',
+        timeSignature: '4/4',
+        beatsPerBar: 4,
+        stepsPerBeat: 2,
+        defaultBpm: 88,
+        defaultMelodyVoice: 'a',
+        desc: 'Deslocamento polimétrico (ciclo de 3 dedos contra pulso binário de polegar) para libertar o polegar de reflexos espelhados.',
+        ergonomicTip: 'Treine primeiro com Solo no Polegar, depois Solo nos Dedos e finalmente misture aumentando o BPM aos poucos.',
+        steps: [
+            { role: 'p1', beat: '1', isMelodyDefault: false },
+            { role: 'i', beat: '1e', isMelodyDefault: false },
+            { role: 'p2', beat: '2', isMelodyDefault: false },
+            { role: 'm', beat: '2e', isMelodyDefault: false },
+            { role: 'p1_a', beat: '3', isMelodyDefault: true },
+            { role: 'i', beat: '3e', isMelodyDefault: false },
+            { role: 'p2', beat: '4', isMelodyDefault: false },
+            { role: 'm', beat: '4e', isMelodyDefault: false }
+        ]
+    }
+};
+
+const ARPEJO_PROGRESSIONS_CATALOG = {
+    cebolao_seresta: {
+        id: 'cebolao_seresta',
+        title: 'Seresta em Mi Maior (Cebolão)',
+        subtitle: 'E – C♯m – A – B7',
+        keyId: 'E_maj',
+        bars: [
+            { chord: 'E', chordCode: 'E_maj', roman: 'I', rootPc: 4, quality: 'maj', tones: [4, 8, 11], bassPc: 4 },
+            { chord: 'C#m', chordCode: 'C#_min', roman: 'vi', rootPc: 1, quality: 'min', tones: [1, 4, 8], bassPc: 1 },
+            { chord: 'A', chordCode: 'A_maj', roman: 'IV', rootPc: 9, quality: 'maj', tones: [9, 1, 4], bassPc: 9 },
+            { chord: 'B7', chordCode: 'B_dom7', roman: 'V7', rootPc: 11, quality: 'dom7', tones: [11, 3, 6, 9], bassPc: 11 }
+        ]
+    },
+    moda_sol: {
+        id: 'moda_sol',
+        title: 'Toada em Sol Maior',
+        subtitle: 'G – Em – C – D7',
+        keyId: 'G_maj',
+        bars: [
+            { chord: 'G', chordCode: 'G_maj', roman: 'I', rootPc: 7, quality: 'maj', tones: [7, 11, 2], bassPc: 7 },
+            { chord: 'Em', chordCode: 'E_min', roman: 'vi', rootPc: 4, quality: 'min', tones: [4, 7, 11], bassPc: 4 },
+            { chord: 'C', chordCode: 'C_maj', roman: 'IV', rootPc: 0, quality: 'maj', tones: [0, 4, 7], bassPc: 0 },
+            { chord: 'D7', chordCode: 'D_dom7', roman: 'V7', rootPc: 2, quality: 'dom7', tones: [2, 6, 9, 0], bassPc: 2 }
+        ]
+    },
+    guarania_bm: {
+        id: 'guarania_bm',
+        title: 'Guarânia em Si Menor',
+        subtitle: 'Bm – Em – F♯7 – Bm',
+        keyId: 'Bm_min',
+        bars: [
+            { chord: 'Bm', chordCode: 'B_min', roman: 'i', rootPc: 11, quality: 'min', tones: [11, 2, 6], bassPc: 11 },
+            { chord: 'Em', chordCode: 'E_min', roman: 'iv', rootPc: 4, quality: 'min', tones: [4, 7, 11], bassPc: 4 },
+            { chord: 'F#7', chordCode: 'F#_dom7', roman: 'V7', rootPc: 6, quality: 'dom7', tones: [6, 10, 1, 4], bassPc: 6 },
+            { chord: 'Bm', chordCode: 'B_min', roman: 'i', rootPc: 11, quality: 'min', tones: [11, 2, 6], bassPc: 11 }
+        ]
+    },
+    choro_menor: {
+        id: 'choro_menor',
+        title: 'Choro Seresteiro (Mi Menor)',
+        subtitle: 'Em – Am7 – B7 – Em',
+        keyId: 'Em_min',
+        bars: [
+            { chord: 'Em', chordCode: 'E_min', roman: 'i', rootPc: 4, quality: 'min', tones: [4, 7, 11], bassPc: 4 },
+            { chord: 'Am7', chordCode: 'A_min7', roman: 'iv7', rootPc: 9, quality: 'min7', tones: [9, 0, 4, 7], bassPc: 9 },
+            { chord: 'B7', chordCode: 'B_dom7', roman: 'V7', rootPc: 11, quality: 'dom7', tones: [11, 3, 6, 9], bassPc: 11 },
+            { chord: 'Em', chordCode: 'E_min', roman: 'i', rootPc: 4, quality: 'min', tones: [4, 7, 11], bassPc: 4 }
+        ]
+    },
+    modao_la: {
+        id: 'modao_la',
+        title: 'Ciclo Sertanejo em Lá Maior',
+        subtitle: 'A – F♯m – D – E7',
+        keyId: 'A_maj',
+        bars: [
+            { chord: 'A', chordCode: 'A_maj', roman: 'I', rootPc: 9, quality: 'maj', tones: [9, 1, 4], bassPc: 9 },
+            { chord: 'F#m', chordCode: 'F#_min', roman: 'vi', rootPc: 6, quality: 'min', tones: [6, 9, 1], bassPc: 6 },
+            { chord: 'D', chordCode: 'D_maj', roman: 'IV', rootPc: 2, quality: 'maj', tones: [2, 6, 9], bassPc: 2 },
+            { chord: 'E7', chordCode: 'E_dom7', roman: 'V7', rootPc: 4, quality: 'dom7', tones: [4, 8, 11, 2], bassPc: 4 }
+        ]
+    }
+};
+
+const DEFAULT_ARPEJO_STATE = {
+    patternId: 'toada_arpejada',
+    sourceMode: 'curated_prog',    // 'chord' | 'curated_prog' | 'harmonic_prog'
+    harmonicKeyId: 'E_maj',
+    degreeIdx: 0,
+    harmonicExtension: 'triad',
+    voicingIdx: 0,
+    curatedProgId: 'cebolao_seresta',
+    harmonicProgId: 'cururu_moda',
+    bpm: 76,
+    speedFactor: 1.0,              // 0.5 | 0.75 | 1.0 | 1.2
+    speedRampEnabled: false,
+    speedRampStep: 4,
+    speedRampMax: 140,
+    speedRampEvery: 1,
+    thumbDynamics: 100,            // 0..140%
+    fingersDynamics: 100,          // 0..140%
+    thumbMuted: false,
+    fingersMuted: false,
+    thumbSolo: false,
+    fingersSolo: false,
+    melodyHighlight: 'auto',       // 'auto' | 'a' | 'm' | 'i' | 'p' | 'off'
+    melodyBoostPct: 40,            // 0..80%
+    barsPerChord: 1,               // 1 | 2
+    isLooping: true,
+    countInEnabled: true,
+    guideClickEnabled: false,
+    looperTargetTrackIdx: 'split', // 'split' (p->3, ima->2) | '0' | '1' | '2' | '3'
+    adaptLooperBacking: false,
+    customPatterns: {},
+    selectedEditStepIdx: 0,
+    isPlaying: false,
+    isCountingIn: false,
+    countInBeat: 0,
+    activeStepIdx: 0,
+    activeBarIdx: 0
+};
+
 
 const DEFAULT_SOLFEGE_STATE = {
     subTab: 'interval', // 'interval' | 'dictation'
@@ -5260,7 +5614,8 @@ const CAIPIRA_DICTATION_PHRASES = [
         improvStudio: JSON.parse(JSON.stringify(DEFAULT_IMPROV_STUDIO_STATE)),
         expressiveLab: JSON.parse(JSON.stringify(DEFAULT_EXPRESSIVE_LAB_STATE)),
         rasqueadoLab: JSON.parse(JSON.stringify(DEFAULT_RASQUEADO_STATE)),
-        baixariaLab: JSON.parse(JSON.stringify(DEFAULT_BAIXARIA_STATE))
+        baixariaLab: JSON.parse(JSON.stringify(DEFAULT_BAIXARIA_STATE)),
+        arpejoLab: JSON.parse(JSON.stringify(DEFAULT_ARPEJO_STATE))
     };
 
     // Estado do Web Audio API e Metrônomo Lookahead
@@ -5448,6 +5803,24 @@ const CAIPIRA_DICTATION_PHRASES = [
         cachedKey: '',
         cachedSteps: [],
         liveStatus: 'Escolha um estilo contrapontístico ou progressão e clique em Tocar Baixaria.'
+    };
+
+    // Fase 25: Variáveis DSP de Arpejos, Dedilhados Clássicos (P-I-M-A) & Independência de Polegar
+    let arpejoAudioGraph = null;
+    let arpejoSchedulerTimer = null;
+    let arpejoRafId = null;
+    let arpejoVisualQueue = [];
+    let arpejoRuntime = {
+        nextStepAudioTime: 0,
+        nextTickStepIdx: 0,
+        isCountingIn: false,
+        countInStep: 0,
+        countInBeatsTotal: 2,
+        cycleCount: 0,
+        activeAnim: null,
+        cachedKey: '',
+        cachedSequence: null,
+        liveStatus: 'Selecione um padrão P-I-M-A, ajuste o mix Polegar vs Dedos e clique em Tocar Dedilhado.'
     };
 
     function ensureAudioContext() {
@@ -6889,6 +7262,10 @@ const CAIPIRA_DICTATION_PHRASES = [
 
     function playPonteioEvent(step) {
         if (!step) return;
+        if (step.arpejo && typeof playArpejoTabStep === 'function') {
+            playArpejoTabStep(step);
+            return;
+        }
         if (step.baixaria && typeof playBaixariaTabStep === 'function') {
             playBaixariaTabStep(step);
             return;
@@ -30056,6 +30433,1775 @@ function bindSolfegeEvents() {
         bindChk('chk-baixaria-adapt-looper', 'adaptLooperBacking', false);
     }
 
+    // =========================================================================
+    // FASE 25: ESTÚDIO DE ARPEJOS, DEDILHADOS P-I-M-A & INDEPENDÊNCIA DE POLEGAR
+    // =========================================================================
+    function getActiveArpejoPattern() {
+        const st = state.arpejoLab || DEFAULT_ARPEJO_STATE;
+        return ARPEJO_PATTERNS_CATALOG[st.patternId] || ARPEJO_PATTERNS_CATALOG.toada_arpejada;
+    }
+
+    function getActiveArpejoPatternSteps() {
+        const st = state.arpejoLab || DEFAULT_ARPEJO_STATE;
+        const pat = getActiveArpejoPattern();
+        const custom = st.customPatterns && st.customPatterns[pat.id];
+        if (Array.isArray(custom) && custom.length === pat.steps.length) {
+            return custom.map((cs, idx) => ({
+                role: ARPEJO_FINGERS_META[cs.role] ? cs.role : pat.steps[idx].role,
+                beat: pat.steps[idx].beat,
+                isMelodyDefault: pat.steps[idx].isMelodyDefault,
+                isMelodyOverride: cs.isMelodyOverride
+            }));
+        }
+        return pat.steps.map((s) => Object.assign({}, s));
+    }
+
+    function resolveArpeggioCourseSlots(inst, shape, chordObj) {
+        const courses = inst.courses || [];
+        const sounding = [];
+        courses.forEach((c, idx) => {
+            const fret = Array.isArray(shape) && typeof shape[idx] === 'number' ? shape[idx] : 0;
+            if (fret >= 0) {
+                sounding.push({
+                    c: idx,
+                    f: fret,
+                    midi: c.midi[0] + fret,
+                    pc: (c.pitchClass + fret) % 12
+                });
+            }
+        });
+
+        if (sounding.length === 0 && courses.length > 0) {
+            courses.forEach((c, idx) => {
+                sounding.push({ c: idx, f: 0, midi: c.midi[0], pc: c.pitchClass });
+            });
+        }
+
+        // Agudos para i-m-a (ordenados do 1º par/corda mais aguda para baixo)
+        const asc = sounding.slice().sort((a, b) => a.c - b.c);
+        const aSlot = asc[0];
+        const mSlot = asc[1] || asc[0];
+        const iSlot = asc[2] || asc[1] || asc[0];
+
+        // Graves para polegar p1, p2, p3 (preferência nos bordões inferiores)
+        const bassMinIdx = inst.isPaired ? 2 : 3;
+        let bassPool = sounding.filter((s) => s.c >= bassMinIdx).sort((a, b) => b.c - a.c);
+        if (bassPool.length === 0) {
+            bassPool = sounding.slice().sort((a, b) => b.c - a.c);
+        }
+
+        const rootPc = chordObj && typeof chordObj.bassPc === 'number'
+            ? chordObj.bassPc
+            : (chordObj && typeof chordObj.rootPc === 'number' ? chordObj.rootPc : bassPool[0].pc);
+        const fifthPc = chordObj && Array.isArray(chordObj.tones) && chordObj.tones[2] !== undefined
+            ? chordObj.tones[2]
+            : (rootPc + 7) % 12;
+
+        // p1: bordão na fundamental/baixo da cifra (preferindo corda mais grave quando houver empate)
+        const rootCandidates = bassPool.filter((s) => s.pc === rootPc);
+        let p1 = rootCandidates.length > 0 ? rootCandidates[0] : bassPool[0];
+
+        // p2: bordão alternado (preferindo 5ª do acorde ou outro bordão diferente de p1)
+        const altPool = sounding.filter((s) => s.c >= Math.max(1, bassMinIdx - 1) && s.c !== p1.c).sort((a, b) => b.c - a.c);
+        const fifthCand = altPool.find((s) => s.pc === fifthPc);
+        const p2 = fifthCand || altPool[0] || p1;
+
+        // p3: 3º bordão / passagem (diferente de p1 e p2 se possível)
+        const p3Cand = altPool.find((s) => s.c !== p2.c) || sounding.find((s) => s.c !== p1.c && s.c !== p2.c) || p2;
+
+        return {
+            p1,
+            p2,
+            p3: p3Cand,
+            i: iSlot,
+            m: mSlot,
+            a: aSlot,
+            sounding
+        };
+    }
+
+    function getArpejoActiveBars() {
+        const st = state.arpejoLab || DEFAULT_ARPEJO_STATE;
+        const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+
+        if (st.sourceMode === 'chord') {
+            const keyId = st.harmonicKeyId || state.selectedKeyId || 'E_maj';
+            const prevExt = state.harmonicExtension;
+            state.harmonicExtension = st.harmonicExtension === 'tetrad' ? 'tetrad' : 'triad';
+            const field = getHarmonicField(keyId);
+            state.harmonicExtension = prevExt;
+
+            const chordObj = field[Math.max(0, Math.min(field.length - 1, st.degreeIdx || 0))] || field[0];
+            const voicings = getChordVoicings(chordObj);
+            const vIdx = Math.max(0, (st.voicingIdx || 0) % Math.max(1, voicings.length));
+            const shape = voicings[vIdx] || inst.courses.map(() => 0);
+            const keyObj = HARMONIC_KEYS.find((k) => k.id === keyId) || HARMONIC_KEYS[0];
+
+            return {
+                title: `${chordObj.chordName} (${chordObj.roman}) — ${keyObj.label}`,
+                keyId,
+                voicingCount: voicings.length,
+                voicingIdx: vIdx,
+                chordObj,
+                bars: [{
+                    chord: chordObj.chordName,
+                    chordCode: chordObj.chordCode,
+                    roman: chordObj.roman,
+                    rootPc: chordObj.rootPc,
+                    quality: chordObj.quality,
+                    tones: chordObj.pitchClasses.slice(),
+                    bassPc: chordObj.rootPc,
+                    shape: shape.slice()
+                }]
+            };
+        }
+
+        if (st.sourceMode === 'harmonic_prog') {
+            const prog = HARMONIC_PROGRESSIONS.find((p) => p.id === st.harmonicProgId) || HARMONIC_PROGRESSIONS[0];
+            let keyId = st.harmonicKeyId || state.selectedKeyId || 'E_maj';
+            if (prog.forceMinor) {
+                const currKey = HARMONIC_KEYS.find((k) => k.id === keyId);
+                if (currKey && currKey.mode !== 'minor') {
+                    const relMinor = HARMONIC_KEYS.find((k) => k.mode === 'minor' && k.root === (currKey.root + 9) % 12);
+                    keyId = relMinor ? relMinor.id : 'C#m_min';
+                }
+            }
+            const prevExt = state.harmonicExtension;
+            const bars = [];
+            const repeatCount = st.barsPerChord === 2 ? 2 : 1;
+
+            prog.degrees.forEach((degIdx, stepIdx) => {
+                const wantTetrad = Boolean(prog.useTetrads && prog.useTetrads[stepIdx]);
+                state.harmonicExtension = wantTetrad ? 'tetrad' : 'triad';
+                const field = getHarmonicField(keyId);
+                let chordObj = field[degIdx] || field[0];
+                if (prog.forceMinor && degIdx === 4) {
+                    const domRoot = chordObj.rootPc;
+                    const domStr = NOTE_NAMES[domRoot];
+                    chordObj = {
+                        roman: 'V7',
+                        chordCode: `${domStr}_dom7`,
+                        chordName: `${domStr}7`,
+                        rootPc: domRoot,
+                        quality: 'dom7',
+                        pitchClasses: [0, 4, 7, 10].map((iv) => (domRoot + iv) % 12)
+                    };
+                }
+                const shape = (getChordVoicings(chordObj)[0] || inst.courses.map(() => 0)).slice();
+                for (let r = 0; r < repeatCount; r++) {
+                    bars.push({
+                        chord: chordObj.chordName,
+                        chordCode: chordObj.chordCode,
+                        roman: chordObj.roman,
+                        rootPc: chordObj.rootPc,
+                        quality: chordObj.quality,
+                        tones: chordObj.pitchClasses.slice(),
+                        bassPc: chordObj.rootPc,
+                        shape: shape.slice()
+                    });
+                }
+            });
+            state.harmonicExtension = prevExt;
+            const keyObj = HARMONIC_KEYS.find((k) => k.id === keyId) || HARMONIC_KEYS[0];
+            return {
+                title: `${prog.title} • ${keyObj.label}`,
+                keyId,
+                voicingCount: 1,
+                voicingIdx: 0,
+                bars
+            };
+        }
+
+        // 'curated_prog'
+        const prog = ARPEJO_PROGRESSIONS_CATALOG[st.curatedProgId] || ARPEJO_PROGRESSIONS_CATALOG.cebolao_seresta;
+        const repeatCount = st.barsPerChord === 2 ? 2 : 1;
+        const bars = [];
+        prog.bars.forEach((b) => {
+            const chordObj = {
+                chordCode: b.chordCode,
+                rootPc: b.rootPc,
+                quality: b.quality,
+                pitchClasses: b.tones.slice()
+            };
+            const shape = (getChordVoicings(chordObj)[0] || inst.courses.map(() => 0)).slice();
+            for (let r = 0; r < repeatCount; r++) {
+                bars.push(Object.assign({}, b, { shape: shape.slice() }));
+            }
+        });
+        return {
+            title: `${prog.title} (${prog.subtitle})`,
+            keyId: prog.keyId,
+            voicingCount: 1,
+            voicingIdx: 0,
+            bars
+        };
+    }
+
+    function computeStepIsHiddenMelody(step, meta, melodyHighlight) {
+        if (!meta || meta.handGroup === 'rest' || melodyHighlight === 'off') return false;
+        if (melodyHighlight === 'auto') {
+            return step.isMelodyOverride !== undefined ? Boolean(step.isMelodyOverride) : Boolean(step.isMelodyDefault);
+        }
+        if (melodyHighlight === 'p') {
+            return meta.fingers.some((f) => f === 'p1' || f === 'p2' || f === 'p3');
+        }
+        return meta.fingers.includes(melodyHighlight);
+    }
+
+    function generateArpejoSequence(inst, activeData, pattern, patternSteps, st) {
+        const bars = activeData.bars || [];
+        const steps = [];
+        const barsInfo = [];
+        const melodyMode = st.melodyHighlight || 'auto';
+
+        bars.forEach((bar, bIdx) => {
+            const slots = resolveArpeggioCourseSlots(inst, bar.shape, bar);
+            barsInfo.push({ barIdx: bIdx, measure: bIdx + 1, bar, slots });
+
+            patternSteps.forEach((pStep, patIdx) => {
+                const meta = ARPEJO_FINGERS_META[pStep.role] || ARPEJO_FINGERS_META.p1;
+                const isMelodyStep = computeStepIsHiddenMelody(pStep, meta, melodyMode);
+                const events = [];
+
+                meta.fingers.forEach((fKey) => {
+                    const slot = slots[fKey];
+                    if (!slot) return;
+                    const isThumb = fKey === 'p1' || fKey === 'p2' || fKey === 'p3';
+                    const isMelodyFinger = isMelodyStep && (
+                        melodyMode === 'p' ? isThumb :
+                        (melodyMode === 'a' || melodyMode === 'm' || melodyMode === 'i') ? fKey === melodyMode :
+                        (meta.fingers.length === 1 || !isThumb)
+                    );
+                    events.push({
+                        finger: fKey,
+                        fingerLabel: fKey === 'p1' ? 'p₁' : (fKey === 'p2' ? 'p₂' : (fKey === 'p3' ? 'p₃' : fKey)),
+                        c: slot.c,
+                        f: slot.f,
+                        midi: slot.midi,
+                        noteName: NOTE_NAMES[slot.pc],
+                        isThumb,
+                        isMelodyNote: isMelodyFinger
+                    });
+                });
+
+                const primaryEv = events.find((e) => e.isMelodyNote) || events[events.length - 1] || events[0] || null;
+                steps.push({
+                    idx: steps.length,
+                    barIdx: bIdx,
+                    measure: bIdx + 1,
+                    patIdx,
+                    beat: pStep.beat || String(patIdx + 1),
+                    chord: bar.chord,
+                    roman: bar.roman,
+                    role: meta.id,
+                    roleLabel: meta.label,
+                    tabRh: meta.tabRh,
+                    handGroup: meta.handGroup,
+                    color: isMelodyStep ? '#fbbf24' : meta.color,
+                    isMelodyStep,
+                    events,
+                    primaryCourse: primaryEv ? primaryEv.c : -1,
+                    primaryFret: primaryEv ? primaryEv.f : 0,
+                    primaryNoteName: primaryEv ? primaryEv.noteName : '—',
+                    ann: `${meta.fullName}${isMelodyStep ? ' ★ Melodia Oculta' : ''} (${bar.chord})`
+                });
+            });
+        });
+
+        return {
+            inst,
+            pattern,
+            activeData,
+            barsInfo,
+            steps
+        };
+    }
+
+    function getActiveArpejoSequence() {
+        const st = state.arpejoLab || DEFAULT_ARPEJO_STATE;
+        const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+        const pattern = getActiveArpejoPattern();
+        const patternSteps = getActiveArpejoPatternSteps();
+        const activeData = getArpejoActiveBars();
+
+        const cacheSig = JSON.stringify({
+            instId: inst.id,
+            patternId: pattern.id,
+            patSteps: patternSteps.map((s) => `${s.role}:${s.isMelodyOverride ?? 'd'}`),
+            sourceMode: st.sourceMode,
+            keyId: st.harmonicKeyId,
+            deg: st.degreeIdx,
+            ext: st.harmonicExtension,
+            voicing: st.voicingIdx,
+            curProg: st.curatedProgId,
+            harmProg: st.harmonicProgId,
+            barsPerChord: st.barsPerChord,
+            melodyHighlight: st.melodyHighlight
+        });
+
+        if (arpejoRuntime.cachedKey !== cacheSig || !arpejoRuntime.cachedSequence) {
+            arpejoRuntime.cachedKey = cacheSig;
+            arpejoRuntime.cachedSequence = generateArpejoSequence(inst, activeData, pattern, patternSteps, st);
+        }
+        return arpejoRuntime.cachedSequence;
+    }
+
+    function syncArpejoAudioBuses() {
+        if (!arpejoAudioGraph || !arpejoAudioGraph.ctx) return;
+        const st = state.arpejoLab || DEFAULT_ARPEJO_STATE;
+        const now = arpejoAudioGraph.ctx.currentTime;
+
+        const anySolo = Boolean(st.thumbSolo || st.fingersSolo);
+        const thumbActive = !st.thumbMuted && (!anySolo || st.thumbSolo);
+        const fingersActive = !st.fingersMuted && (!anySolo || st.fingersSolo);
+
+        const thumbVal = thumbActive ? Math.max(0, Math.min(1.4, (st.thumbDynamics ?? 100) / 100)) : 0;
+        const fingersVal = fingersActive ? Math.max(0, Math.min(1.4, (st.fingersDynamics ?? 100) / 100)) : 0;
+
+        arpejoAudioGraph.thumbGain.gain.setTargetAtTime(thumbVal, now, 0.015);
+        arpejoAudioGraph.fingersGain.gain.setTargetAtTime(fingersVal, now, 0.015);
+    }
+
+    function ensureArpejoAudioGraph() {
+        const ctx = ensureAudioContext();
+        if (!ctx) return null;
+        if (arpejoAudioGraph && arpejoAudioGraph.ctx === ctx) {
+            syncArpejoAudioBuses();
+            return arpejoAudioGraph;
+        }
+
+        const limiter = ctx.createDynamicsCompressor();
+        limiter.threshold.value = -4.0;
+        limiter.knee.value = 3.0;
+        limiter.ratio.value = 12.0;
+        limiter.attack.value = 0.002;
+        limiter.release.value = 0.085;
+
+        const masterGain = ctx.createGain();
+        masterGain.gain.value = 0.92;
+        limiter.connect(masterGain);
+        masterGain.connect(ctx.destination);
+
+        // Barramento independente Polegar (p) nos bordões
+        const thumbGain = ctx.createGain();
+        const thumbEq = ctx.createBiquadFilter();
+        thumbEq.type = 'peaking';
+        thumbEq.frequency.value = 135;
+        thumbEq.Q.value = 1.1;
+        thumbEq.gain.value = 3.0;
+        thumbGain.connect(thumbEq);
+
+        // Barramento independente Dedos (i-m-a) nas primas/turina
+        const fingersGain = ctx.createGain();
+        const fingersEq = ctx.createBiquadFilter();
+        fingersEq.type = 'peaking';
+        fingersEq.frequency.value = 2650;
+        fingersEq.Q.value = 1.25;
+        fingersEq.gain.value = 2.4;
+        fingersGain.connect(fingersEq);
+
+        if (typeof ctx.createStereoPanner === 'function') {
+            const thumbPan = ctx.createStereoPanner();
+            thumbPan.pan.value = -0.14;
+            thumbEq.connect(thumbPan);
+            thumbPan.connect(limiter);
+
+            const fingersPan = ctx.createStereoPanner();
+            fingersPan.pan.value = 0.14;
+            fingersEq.connect(fingersPan);
+            fingersPan.connect(limiter);
+        } else {
+            thumbEq.connect(limiter);
+            fingersEq.connect(limiter);
+        }
+
+        arpejoAudioGraph = { ctx, limiter, masterGain, thumbGain, fingersGain };
+        syncArpejoAudioBuses();
+        return arpejoAudioGraph;
+    }
+
+    function synthArpejoPluckWire(absTime, midi, durSec, opts) {
+        const g = ensureArpejoAudioGraph();
+        if (!g) return;
+        const ctx = g.ctx;
+        const t0 = Math.max(ctx.currentTime, absTime);
+        const dur = Math.max(0.28, durSec || 1.15);
+        const freq = midiToFreq(midi);
+        const isThumb = Boolean(opts && opts.isThumb);
+        const isMelody = Boolean(opts && opts.isMelody);
+        const detuneCents = (opts && typeof opts.detuneCents === 'number') ? opts.detuneCents : 0;
+        const baseGain = (opts && typeof opts.gainLevel === 'number') ? opts.gainLevel : 0.22;
+
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        osc1.type = 'triangle';
+        osc2.type = 'sawtooth';
+        osc1.frequency.setValueAtTime(freq, t0);
+        osc2.frequency.setValueAtTime(freq, t0);
+        osc1.detune.setValueAtTime(detuneCents, t0);
+        osc2.detune.setValueAtTime(detuneCents + (isMelody ? 1.8 : 1.1), t0);
+
+        const g1 = ctx.createGain();
+        const g2 = ctx.createGain();
+        g1.gain.value = isThumb ? 0.78 : (isMelody ? 0.62 : 0.70);
+        g2.gain.value = isThumb ? 0.22 : (isMelody ? 0.38 : 0.30);
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.Q.setValueAtTime(isMelody ? 1.75 : 1.25, t0);
+        const maxCut = isMelody
+            ? Math.min(7200, freq * 7.4)
+            : (isThumb ? Math.min(3600, freq * 4.2) : Math.min(5400, freq * 5.6));
+        const endCut = isMelody ? Math.max(520, freq * 2.2) : Math.max(260, freq * 1.5);
+        filter.frequency.setValueAtTime(Math.max(240, maxCut), t0);
+        filter.frequency.exponentialRampToValueAtTime(endCut, t0 + dur * 0.78);
+
+        const env = ctx.createGain();
+        const peak = Math.max(0.02, Math.min(0.46, baseGain));
+        const attack = isMelody ? 0.0035 : (isThumb ? 0.0075 : 0.005);
+        env.gain.setValueAtTime(0.0001, t0);
+        env.gain.linearRampToValueAtTime(peak, t0 + attack);
+        env.gain.exponentialRampToValueAtTime(peak * (isMelody ? 0.52 : 0.42), t0 + Math.min(0.22, dur * 0.35));
+        env.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+
+        osc1.connect(g1);
+        osc2.connect(g2);
+        g1.connect(filter);
+        g2.connect(filter);
+        filter.connect(env);
+        env.connect(isThumb ? g.thumbGain : g.fingersGain);
+
+        osc1.start(t0);
+        osc2.start(t0);
+        osc1.stop(t0 + dur + 0.03);
+        osc2.stop(t0 + dur + 0.03);
+    }
+
+    function playArpejoStepAudio(step, absTime, durSec, inst, arpState) {
+        const g = ensureArpejoAudioGraph();
+        if (!g || !step || !Array.isArray(step.events) || step.events.length === 0) return;
+        const ctx = g.ctx;
+        const st = arpState || state.arpejoLab || DEFAULT_ARPEJO_STATE;
+        const t0 = typeof absTime === 'number' ? Math.max(ctx.currentTime, absTime) : ctx.currentTime + 0.008;
+        const boostScale = 1 + Math.max(0, Math.min(80, st.melodyBoostPct ?? 40)) / 100;
+        const sustain = Math.max(0.55, (durSec || 0.3) * 3.1);
+
+        step.events.forEach((ev, eIdx) => {
+            const course = inst.courses[ev.c];
+            if (!course) return;
+            const melMul = ev.isMelodyNote ? boostScale : 1.0;
+            const noteTime = t0 + eIdx * 0.004;
+
+            if (inst.isPaired && course.midi.length === 2) {
+                const bassVol = (ev.isThumb ? 0.19 : 0.15) * melMul;
+                const octVol = (ev.isThumb ? 0.13 : 0.14) * melMul;
+                synthArpejoPluckWire(noteTime, course.midi[0] + ev.f, sustain, {
+                    isThumb: ev.isThumb,
+                    isMelody: ev.isMelodyNote,
+                    detuneCents: -1.5,
+                    gainLevel: bassVol
+                });
+                synthArpejoPluckWire(noteTime + (ev.isThumb ? 0.008 : 0.004), course.midi[1] + ev.f, sustain * 0.94, {
+                    isThumb: ev.isThumb,
+                    isMelody: ev.isMelodyNote,
+                    detuneCents: 1.5,
+                    gainLevel: octVol
+                });
+            } else {
+                const singleVol = (ev.isThumb ? 0.24 : 0.20) * melMul;
+                synthArpejoPluckWire(noteTime, course.midi[0] + ev.f, sustain * 1.05, {
+                    isThumb: ev.isThumb,
+                    isMelody: ev.isMelodyNote,
+                    detuneCents: 0,
+                    gainLevel: singleVol
+                });
+            }
+        });
+    }
+
+    function playArpejoTabStep(step) {
+        if (!step || !step.arpejo) return;
+        const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+        const g = ensureArpejoAudioGraph();
+        if (!g) return;
+        const meta = ARPEJO_FINGERS_META[step.arpejo.role] || ARPEJO_FINGERS_META.p1;
+        const notes = (step.notes || []).slice();
+        if (notes.length === 0) return;
+
+        const events = notes.map((nt, idx) => {
+            const fKey = meta.fingers[idx] || meta.fingers[0] || (nt.c >= 3 ? 'p1' : 'i');
+            const isThumb = fKey === 'p1' || fKey === 'p2' || fKey === 'p3';
+            return {
+                finger: fKey,
+                c: nt.c,
+                f: nt.f,
+                isThumb,
+                isMelodyNote: Boolean(step.arpejo.isMelody) && (notes.length === 1 || !isThumb)
+            };
+        });
+
+        playArpejoStepAudio({ events }, g.ctx.currentTime + 0.006, Math.max(0.28, step.d || 0.32), inst, state.arpejoLab);
+        notes.forEach((n) => flashFretCell(n.c, n.f, 0));
+    }
+
+    function getArpejoStepDurationSec(pattern, speedOverride) {
+        const st = state.arpejoLab || DEFAULT_ARPEJO_STATE;
+        const bpm = Math.max(40, Math.min(180, st.bpm || pattern.defaultBpm || 76));
+        const spd = Math.max(0.4, Math.min(1.3, speedOverride || st.speedFactor || 1.0));
+        const spb = pattern.stepsPerBeat || 2;
+        return Math.max(0.11, (60 / (bpm * spd)) / spb);
+    }
+
+    function scheduleArpejoGuideClick(absTime, isDownbeat) {
+        const g = ensureArpejoAudioGraph();
+        if (!g) return;
+        const ctx = g.ctx;
+        const osc = ctx.createOscillator();
+        const cg = ctx.createGain();
+        osc.type = isDownbeat ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(isDownbeat ? 1160 : 760, absTime);
+        cg.gain.setValueAtTime(0.0001, absTime);
+        cg.gain.linearRampToValueAtTime(isDownbeat ? 0.20 : 0.11, absTime + 0.002);
+        cg.gain.exponentialRampToValueAtTime(0.0001, absTime + 0.044);
+        osc.connect(cg);
+        cg.connect(g.limiter);
+        osc.start(absTime);
+        osc.stop(absTime + 0.05);
+    }
+
+    function stopArpejoLab() {
+        if (arpejoSchedulerTimer) {
+            clearInterval(arpejoSchedulerTimer);
+            arpejoSchedulerTimer = null;
+        }
+        if (arpejoRafId) {
+            cancelAnimationFrame(arpejoRafId);
+            arpejoRafId = null;
+        }
+        arpejoVisualQueue = [];
+        arpejoRuntime.isCountingIn = false;
+        arpejoRuntime.countInStep = 0;
+        arpejoRuntime.activeAnim = null;
+
+        if (state.arpejoLab) {
+            state.arpejoLab.isPlaying = false;
+            state.arpejoLab.isCountingIn = false;
+            state.arpejoLab.countInBeat = 0;
+        }
+        updateArpejoTransportDOM();
+    }
+
+    function updateArpejoSweepOnFretboard(nowAudioTime) {
+        const anim = arpejoRuntime.activeAnim;
+        if (!anim || state.displayMode !== 'ARPEJO') return;
+        const span = Math.max(0.08, anim.endAudioTime - anim.audioTime);
+        const progress = Math.max(0, Math.min(1, (nowAudioTime - anim.audioTime) / span));
+        const eased = 1 - Math.pow(1 - progress, 2);
+
+        document.querySelectorAll('[data-arpejo-cursor]').forEach((el) => {
+            const fx = parseFloat(el.getAttribute('data-from-x')) || 0;
+            const fy = parseFloat(el.getAttribute('data-from-y')) || 0;
+            const tx = parseFloat(el.getAttribute('data-to-x')) || 0;
+            const ty = parseFloat(el.getAttribute('data-to-y')) || 0;
+            el.setAttribute('cx', (fx + (tx - fx) * eased).toFixed(2));
+            el.setAttribute('cy', (fy + (ty - fy) * eased).toFixed(2));
+            el.setAttribute('opacity', progress < 0.96 ? '0.96' : '0.42');
+        });
+    }
+
+    function arpejoSchedulerTick() {
+        const st = state.arpejoLab;
+        if (!st || !st.isPlaying) return;
+        const g = ensureArpejoAudioGraph();
+        if (!g) return;
+        const ctx = g.ctx;
+        const seq = getActiveArpejoSequence();
+        const steps = seq.steps;
+        if (!steps || steps.length === 0) return;
+
+        const scheduleAheadSec = 0.11;
+        while (arpejoRuntime.nextStepAudioTime < ctx.currentTime + scheduleAheadSec) {
+            const tTime = arpejoRuntime.nextStepAudioTime;
+
+            if (arpejoRuntime.isCountingIn) {
+                const beatDur = 60 / (Math.max(40, st.bpm || 76) * Math.max(0.4, st.speedFactor || 1.0));
+                const bIdx = arpejoRuntime.countInStep;
+                scheduleArpejoGuideClick(tTime, bIdx === 0);
+                arpejoVisualQueue.push({ type: 'countin', beatIdx: bIdx, audioTime: tTime });
+                arpejoRuntime.nextStepAudioTime += beatDur;
+                arpejoRuntime.countInStep++;
+                if (arpejoRuntime.countInStep >= arpejoRuntime.countInBeatsTotal) {
+                    arpejoRuntime.isCountingIn = false;
+                    arpejoRuntime.nextTickStepIdx = 0;
+                }
+                continue;
+            }
+
+            let stepIdx = arpejoRuntime.nextTickStepIdx;
+            if (stepIdx >= steps.length) {
+                if (st.isLooping) {
+                    arpejoRuntime.cycleCount++;
+                    stepIdx = 0;
+                    arpejoRuntime.nextTickStepIdx = 0;
+
+                    const everyN = Math.max(1, st.speedRampEvery || 1);
+                    if (st.speedRampEnabled && (arpejoRuntime.cycleCount % everyN === 0) && st.bpm < (st.speedRampMax || 140)) {
+                        st.bpm = Math.min(st.speedRampMax || 140, (st.bpm || 76) + (st.speedRampStep || 4));
+                        arpejoVisualQueue.push({ type: 'bpm_ramp', bpm: st.bpm, audioTime: tTime });
+                    }
+                } else {
+                    arpejoVisualQueue.push({ type: 'stop_end', audioTime: tTime });
+                    if (arpejoSchedulerTimer) {
+                        clearInterval(arpejoSchedulerTimer);
+                        arpejoSchedulerTimer = null;
+                    }
+                    break;
+                }
+            }
+
+            const step = steps[stepIdx];
+            const prevStep = steps[(stepIdx - 1 + steps.length) % steps.length];
+            const durSec = getArpejoStepDurationSec(seq.pattern);
+
+            if (st.guideClickEnabled && (step.patIdx % (seq.pattern.stepsPerBeat || 2) === 0)) {
+                scheduleArpejoGuideClick(tTime, step.patIdx === 0);
+            }
+
+            playArpejoStepAudio(step, tTime, durSec, seq.inst, st);
+
+            arpejoVisualQueue.push({
+                type: 'step',
+                stepIdx,
+                step,
+                prevStep,
+                audioTime: tTime,
+                endAudioTime: tTime + durSec
+            });
+
+            arpejoRuntime.nextStepAudioTime += durSec;
+            arpejoRuntime.nextTickStepIdx = stepIdx + 1;
+        }
+    }
+
+    function arpejoRafLoop() {
+        const st = state.arpejoLab;
+        if (!st || !st.isPlaying) {
+            arpejoRafId = null;
+            return;
+        }
+        const ctx = audioCtx;
+        const now = ctx ? ctx.currentTime : 0;
+
+        while (arpejoVisualQueue.length > 0 && arpejoVisualQueue[0].audioTime <= now + 0.015) {
+            const ev = arpejoVisualQueue.shift();
+            if (ev.type === 'countin') {
+                st.isCountingIn = true;
+                st.countInBeat = ev.beatIdx + 1;
+                arpejoRuntime.liveStatus = `Contagem de entrada: ${ev.beatIdx + 1}/${arpejoRuntime.countInBeatsTotal}...`;
+                updateArpejoActiveStepDOM();
+            } else if (ev.type === 'bpm_ramp') {
+                const bpmLbl = document.getElementById('viola-arpejo-bpm-lbl');
+                const bpmSl = document.getElementById('viola-arpejo-bpm-slider');
+                if (bpmLbl) bpmLbl.textContent = `${ev.bpm} BPM`;
+                if (bpmSl) bpmSl.value = String(ev.bpm);
+                arpejoRuntime.liveStatus = `Aceleração Progressiva: novo ciclo a ${ev.bpm} BPM!`;
+                updateArpejoActiveStepDOM();
+            } else if (ev.type === 'stop_end') {
+                stopArpejoLab();
+                st.activeStepIdx = 0;
+                st.activeBarIdx = 0;
+                arpejoRuntime.liveStatus = 'Ciclo de arpejo concluído! Ative o Loop ou Aceleração Progressiva.';
+                updateArpejoActiveStepDOM();
+                if (state.displayMode === 'ARPEJO') renderFretboardSVG();
+                return;
+            } else if (ev.type === 'step') {
+                st.isCountingIn = false;
+                st.activeStepIdx = ev.stepIdx;
+                st.activeBarIdx = ev.step.barIdx;
+                arpejoRuntime.activeAnim = {
+                    stepIdx: ev.stepIdx,
+                    step: ev.step,
+                    prevStep: ev.prevStep,
+                    audioTime: ev.audioTime,
+                    endAudioTime: ev.endAudioTime
+                };
+                const melBadge = ev.step.isMelodyStep ? ' • ★ Melodia Oculta' : '';
+                arpejoRuntime.liveStatus = `C${ev.step.measure} (${ev.step.chord}) • Dedo ${ev.step.roleLabel} → ${ev.step.primaryNoteName}${melBadge}`;
+                updateArpejoActiveStepDOM();
+                if (state.displayMode === 'ARPEJO') renderFretboardSVG();
+            }
+        }
+
+        updateArpejoSweepOnFretboard(now);
+        arpejoRafId = requestAnimationFrame(arpejoRafLoop);
+    }
+
+    function startArpejoPlayback() {
+        const st = state.arpejoLab;
+        if (!st) return;
+        if (st.isPlaying) {
+            stopArpejoLab();
+            return;
+        }
+
+        stopAllAudio();
+        const g = ensureArpejoAudioGraph();
+        if (!g) return;
+
+        const seq = getActiveArpejoSequence();
+        st.isPlaying = true;
+        st.activeStepIdx = 0;
+        st.activeBarIdx = 0;
+        state.displayMode = 'ARPEJO';
+
+        arpejoVisualQueue = [];
+        arpejoRuntime.cycleCount = 0;
+        arpejoRuntime.nextTickStepIdx = 0;
+        arpejoRuntime.countInBeatsTotal = seq.pattern.beatsPerBar || 2;
+        arpejoRuntime.isCountingIn = Boolean(st.countInEnabled);
+        arpejoRuntime.countInStep = 0;
+        arpejoRuntime.nextStepAudioTime = g.ctx.currentTime + 0.06;
+
+        updateArpejoTransportDOM();
+        if (isFretboardVisibleInFocus()) renderFretboardSVG();
+
+        arpejoSchedulerTick();
+        arpejoSchedulerTimer = setInterval(arpejoSchedulerTick, 25);
+        arpejoRafId = requestAnimationFrame(arpejoRafLoop);
+    }
+
+    function previewArpejoStep(stepIdx) {
+        const st = state.arpejoLab;
+        const seq = getActiveArpejoSequence();
+        const step = seq.steps[stepIdx];
+        if (!step) return;
+
+        if (st.isPlaying) stopArpejoLab();
+
+        st.activeStepIdx = stepIdx;
+        st.activeBarIdx = step.barIdx;
+        st.selectedEditStepIdx = step.patIdx;
+        state.displayMode = 'ARPEJO';
+
+        const prevStep = seq.steps[(stepIdx - 1 + seq.steps.length) % seq.steps.length];
+        const g = ensureArpejoAudioGraph();
+        const tNow = g ? g.ctx.currentTime + 0.01 : 0;
+        const durSec = getArpejoStepDurationSec(seq.pattern);
+
+        arpejoRuntime.activeAnim = {
+            stepIdx,
+            step,
+            prevStep,
+            audioTime: tNow,
+            endAudioTime: tNow + Math.max(0.18, durSec)
+        };
+        arpejoRuntime.liveStatus = `Preview C${step.measure} (${step.chord}): Dedo ${step.roleLabel} — ${step.primaryNoteName}${step.isMelodyStep ? ' ★' : ''}`;
+
+        playArpejoStepAudio(step, tNow, Math.max(0.35, durSec), seq.inst, st);
+        step.events.forEach((ev) => flashFretCell(ev.c, ev.f, 0));
+
+        saveViolaState();
+        renderArpejoLabSection();
+        if (isFretboardVisibleInFocus()) renderFretboardSVG();
+    }
+
+    function updateArpejoTransportDOM() {
+        const btn = document.getElementById('btn-arpejo-play-toggle');
+        if (!btn) return;
+        const playing = Boolean(state.arpejoLab && state.arpejoLab.isPlaying);
+        btn.className = `min-h-[42px] px-4 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 transition shadow-lg ${
+            playing ? 'bg-rose-600 hover:bg-rose-500 text-white ring-2 ring-rose-400' : 'bg-amber-500 hover:bg-amber-400 text-slate-950'
+        }`;
+        btn.innerHTML = `<i data-lucide="${playing ? 'square' : 'play'}" class="w-4 h-4"></i><span>${playing ? 'Parar Dedilhado' : 'Tocar Dedilhado'}</span>`;
+        if (window.lucide && window.lucide.createIcons) window.lucide.createIcons();
+    }
+
+    function updateArpejoActiveStepDOM() {
+        const st = state.arpejoLab;
+        const ledEl = document.getElementById('viola-arpejo-beat-led');
+        const statusEl = document.getElementById('viola-arpejo-status-text');
+        if (statusEl) statusEl.textContent = arpejoRuntime.liveStatus;
+
+        const seq = getActiveArpejoSequence();
+        const cur = seq.steps[st.activeStepIdx] || seq.steps[0];
+
+        if (ledEl) {
+            if (st.isCountingIn) {
+                ledEl.textContent = `COUNT ${st.countInBeat}`;
+                ledEl.className = 'px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 font-mono text-[11px] font-bold animate-pulse';
+            } else if (st.isPlaying && cur) {
+                ledEl.textContent = `C${cur.measure} • ${cur.chord} • ${cur.roleLabel}`;
+                ledEl.className = 'px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400 text-amber-300 font-mono text-[11px] font-bold';
+            } else {
+                ledEl.textContent = 'PRONTO';
+                ledEl.className = 'px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-400 font-mono text-[11px]';
+            }
+        }
+
+        document.querySelectorAll('[data-arpejo-lane-cell]').forEach((cell) => {
+            const patIdx = parseInt(cell.getAttribute('data-arpejo-lane-cell'), 10);
+            const active = st.isPlaying && !st.isCountingIn && cur && cur.patIdx === patIdx;
+            cell.classList.toggle('ring-2', active);
+            cell.classList.toggle('ring-amber-400', active);
+            cell.classList.toggle('scale-[1.04]', active);
+        });
+
+        document.querySelectorAll('[data-arpejo-thumb-cell]').forEach((cell) => {
+            const patIdx = parseInt(cell.getAttribute('data-arpejo-thumb-cell'), 10);
+            const active = st.isPlaying && !st.isCountingIn && cur && cur.patIdx === patIdx;
+            cell.classList.toggle('ring-2', active);
+            cell.classList.toggle('ring-emerald-400', active);
+            cell.classList.toggle('scale-[1.04]', active);
+        });
+
+        document.querySelectorAll('[data-arpejo-step-card]').forEach((card) => {
+            const sIdx = parseInt(card.getAttribute('data-arpejo-step-card'), 10);
+            const active = sIdx === st.activeStepIdx;
+            card.classList.toggle('ring-2', active);
+            card.classList.toggle('ring-amber-400', active);
+            card.classList.toggle('bg-amber-500/15', active);
+        });
+
+        document.querySelectorAll('[data-arpejo-bar-card]').forEach((card) => {
+            const bIdx = parseInt(card.getAttribute('data-arpejo-bar-card'), 10);
+            const active = bIdx === st.activeBarIdx;
+            card.classList.toggle('border-amber-400', active);
+            card.classList.toggle('bg-amber-500/10', active);
+        });
+    }
+
+    function exportArpejoToTabEditor() {
+        stopArpejoLab();
+        const st = state.arpejoLab;
+        const seq = getActiveArpejoSequence();
+        if (!seq.steps || seq.steps.length === 0) return;
+
+        // Calibra d para a base de 96 BPM do Tab Editor (scheduleNextTabEditorStep multiplica por 96/proj.bpm)
+        const baseDurAt96 = (60 / 96) / (seq.pattern.stepsPerBeat || 2);
+        const tabSteps = seq.steps.map((step, idx) => {
+            const notes = (step.events || []).map((ev) => ({ c: ev.c, f: ev.f }));
+            notes.sort((a, b) => a.c - b.c);
+            const isNewBar = idx === 0 || seq.steps[idx - 1].barIdx !== step.barIdx;
+            return {
+                measure: step.measure,
+                beat: step.beat,
+                notes,
+                d: Number(baseDurAt96.toFixed(3)),
+                rh: step.tabRh || 'p',
+                lh: notes.length > 0 ? notes.map((n) => n.f).join('-') : '—',
+                chord: isNewBar ? step.chord : '',
+                ann: step.ann,
+                arpejo: {
+                    role: step.role,
+                    isMelody: Boolean(step.isMelodyStep)
+                }
+            };
+        });
+
+        if (!Array.isArray(state.tabEditor.projects)) state.tabEditor.projects = [];
+        const newProjId = 'arpejo_' + Date.now();
+        state.tabEditor.projects.unshift({
+            id: newProjId,
+            title: `[Arpejo] ${seq.pattern.shortLabel} — ${seq.activeData.title}`,
+            author: 'Viola Studio • Fase 25',
+            instrumentId: seq.inst.id,
+            timeSignature: seq.pattern.timeSignature || '4/4',
+            bpm: st.bpm || seq.pattern.defaultBpm || 76,
+            key: seq.activeData.keyId || 'E_maj',
+            updatedAt: new Date().toISOString(),
+            steps: tabSteps
+        });
+        state.tabEditor.activeProjectId = newProjId;
+        state.tabEditor.currentStepIdx = 0;
+
+        state.displayMode = 'TAB_EDITOR';
+        state.activeCategoryId = 'repertorio';
+        state.activeToolId = 'editor-tab';
+        saveViolaState();
+        renderAll();
+        if (window.showToast) window.showToast(`Arpejo "${seq.pattern.shortLabel}" exportado para o Editor de Tablaturas!`);
+    }
+
+    function exportArpejoToLooper() {
+        stopArpejoLab();
+        const st = state.arpejoLab;
+        const looper = state.improvStudio;
+        if (!looper || !Array.isArray(looper.tracks)) return;
+
+        const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+        const pattern = getActiveArpejoPattern();
+        const patternSteps = getActiveArpejoPatternSteps();
+        const backing = getActiveImprovTrack();
+        const loopBars = looper.loopBars || 8;
+        const tpb = backing.ticksPerBar || 8;
+        const totalTicks = Math.max(1, loopBars * tpb);
+
+        let sourceSeq;
+        if (st.adaptLooperBacking && backing && Array.isArray(backing.bars)) {
+            const backingBars = backing.bars.map((b) => {
+                const chordObj = {
+                    chordCode: b.chordCode,
+                    rootPc: b.rootPc,
+                    quality: getImprovChordQualityFromCode(b.chordCode),
+                    pitchClasses: b.tones || [b.rootPc]
+                };
+                const shape = (getChordVoicings(chordObj)[0] || inst.courses.map(() => 0)).slice();
+                return {
+                    chord: b.chord,
+                    chordCode: b.chordCode,
+                    roman: b.roman,
+                    rootPc: b.rootPc,
+                    quality: chordObj.quality,
+                    tones: chordObj.pitchClasses,
+                    bassPc: b.rootPc,
+                    shape
+                };
+            });
+            const backingData = {
+                title: backing.title,
+                keyId: 'E_maj',
+                bars: backingBars
+            };
+            sourceSeq = generateArpejoSequence(inst, backingData, pattern, patternSteps, st);
+        } else {
+            sourceSeq = getActiveArpejoSequence();
+        }
+
+        const targetMode = st.looperTargetTrackIdx || 'split';
+        const isSplit = targetMode === 'split';
+        const fingersTrackIdx = isSplit ? 1 : Math.max(0, Math.min(3, parseInt(targetMode, 10) || 1));
+        const thumbTrackIdx = isSplit ? 2 : fingersTrackIdx;
+
+        if (isSplit) {
+            looper.tracks[fingersTrackIdx].events = [];
+            looper.tracks[thumbTrackIdx].events = [];
+        } else {
+            looper.tracks[fingersTrackIdx].events = [];
+        }
+
+        const stepsByBar = new Map();
+        sourceSeq.steps.forEach((step) => {
+            if (!stepsByBar.has(step.barIdx)) stepsByBar.set(step.barIdx, []);
+            stepsByBar.get(step.barIdx).push(step);
+        });
+        const numSourceBars = Math.max(1, sourceSeq.barsInfo.length);
+
+        for (let b = 0; b < loopBars; b++) {
+            const srcBarIdx = b % numSourceBars;
+            const barSteps = stepsByBar.get(srcBarIdx) || [];
+            const barStartTick = b * tpb;
+
+            barSteps.forEach((step, sIdx) => {
+                if (!step.events || step.events.length === 0) return;
+                const tickPos = barStartTick + (sIdx / Math.max(1, barSteps.length)) * tpb;
+                const wrappedTick = Number(Math.min(totalTicks - 0.01, ((tickPos % totalTicks) + totalTicks) % totalTicks).toFixed(3));
+                const durTicks = Math.max(1, Math.round(tpb / Math.max(1, barSteps.length)));
+
+                if (isSplit) {
+                    const thumbNotes = step.events.filter((e) => e.isThumb).map((e) => ({ c: e.c, f: e.f }));
+                    const fingerNotes = step.events.filter((e) => !e.isThumb).map((e) => ({ c: e.c, f: e.f }));
+                    if (thumbNotes.length > 0) {
+                        looper.tracks[thumbTrackIdx].events.push({
+                            id: `arp_p_${b}_${sIdx}`,
+                            tick: wrappedTick,
+                            durTicks,
+                            notes: thumbNotes,
+                            perc: null,
+                            passId: 1,
+                            velocity: 0.90
+                        });
+                    }
+                    if (fingerNotes.length > 0) {
+                        looper.tracks[fingersTrackIdx].events.push({
+                            id: `arp_f_${b}_${sIdx}`,
+                            tick: wrappedTick,
+                            durTicks,
+                            notes: fingerNotes,
+                            perc: null,
+                            passId: 1,
+                            velocity: step.isMelodyStep ? 0.98 : 0.78
+                        });
+                    }
+                } else {
+                    looper.tracks[fingersTrackIdx].events.push({
+                        id: `arp_${b}_${sIdx}`,
+                        tick: wrappedTick,
+                        durTicks,
+                        notes: step.events.map((e) => ({ c: e.c, f: e.f })),
+                        perc: null,
+                        passId: 1,
+                        velocity: step.isMelodyStep ? 0.96 : 0.82
+                    });
+                }
+            });
+        }
+
+        const touched = isSplit ? [fingersTrackIdx, thumbTrackIdx] : [fingersTrackIdx];
+        touched.forEach((idx) => {
+            const tr = looper.tracks[idx];
+            tr.events.sort((a, b) => a.tick - b.tick);
+            tr.passCounter = 1;
+            tr.mode = tr.events.length > 0 ? 'playing' : 'idle';
+        });
+
+        improvRuntime.liveStatus = isSplit
+            ? `Arpejo "${pattern.shortLabel}" dividido no Looper: Polegar na Pista 3 + Dedos (i-m-a) na Pista 2!`
+            : `Arpejo "${pattern.shortLabel}" enviado à Pista ${fingersTrackIdx + 1} do Looper!`;
+
+        state.displayMode = 'IMPROVISO';
+        state.activeCategoryId = 'ritmos';
+        state.activeToolId = 'improviso-looper';
+        saveViolaState();
+        renderAll();
+        if (window.showToast) window.showToast(improvRuntime.liveStatus);
+    }
+
+    function renderArpejoLabSection() {
+        const container = document.getElementById('viola-arpejo-lab-container');
+        if (!container) return;
+
+        const st = state.arpejoLab || DEFAULT_ARPEJO_STATE;
+        const seq = getActiveArpejoSequence();
+        const { inst, pattern, activeData, barsInfo, steps } = seq;
+        const patternSteps = getActiveArpejoPatternSteps();
+        const selEditIdx = Math.max(0, Math.min(patternSteps.length - 1, st.selectedEditStepIdx || 0));
+        const selPatStep = patternSteps[selEditIdx] || patternSteps[0];
+        const selPatMeta = ARPEJO_FINGERS_META[selPatStep.role] || ARPEJO_FINGERS_META.p1;
+        const hasCustomOverride = Boolean(st.customPatterns && st.customPatterns[pattern.id]);
+        const activeStep = steps[st.activeStepIdx] || steps[0];
+
+        const prevExt = state.harmonicExtension;
+        state.harmonicExtension = st.harmonicExtension === 'tetrad' ? 'tetrad' : 'triad';
+        const harmonicField = getHarmonicField(st.harmonicKeyId || 'E_maj');
+        state.harmonicExtension = prevExt;
+
+        const curSlots = (barsInfo[st.activeBarIdx] || barsInfo[0]).slots;
+        const gridColsCls = patternSteps.length === 6 ? 'grid-cols-6' : 'grid-cols-4 sm:grid-cols-8';
+
+        container.innerHTML = `
+            <div class="bg-[#0f172a] border border-amber-500/30 rounded-xl p-4 sm:p-5 space-y-4 shadow-2xl">
+                <!-- 1. Cabeçalho & Transporte -->
+                <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3 pb-3 border-b border-slate-800">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <i data-lucide="feather" class="w-5 h-5 text-amber-400"></i>
+                            <h3 class="text-sm sm:text-base font-bold text-slate-100 uppercase tracking-wider font-mono">Estúdio de Arpejos, Dedilhados (P-I-M-A) &amp; Independência de Polegar</h3>
+                            <span class="px-2 py-0.5 text-[10px] font-mono rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">Fase 25</span>
+                            <span class="px-2 py-0.5 text-[10px] font-mono rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">${inst.shortName}</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-1">Padrões clássicos e caipiras adaptáveis a qualquer acorde/progressão, mix independente Polegar (p) ↔ Dedos (i-m-a), realce de melodia oculta, aceleração progressiva e animação SVG (${state.isLeftHanded ? 'Canhoto' : 'Destro'}).</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" id="btn-arpejo-play-toggle" class="min-h-[42px] px-4 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 transition shadow-lg ${st.isPlaying ? 'bg-rose-600 hover:bg-rose-500 text-white ring-2 ring-rose-400' : 'bg-amber-500 hover:bg-amber-400 text-slate-950'}">
+                            <i data-lucide="${st.isPlaying ? 'square' : 'play'}" class="w-4 h-4"></i>
+                            <span>${st.isPlaying ? 'Parar Dedilhado' : 'Tocar Dedilhado'}</span>
+                        </button>
+                        <button type="button" id="btn-arpejo-export-tab" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-violet-600/20 hover:bg-violet-600/30 border border-violet-500/40 text-violet-200 text-xs font-semibold flex items-center gap-1.5 transition">
+                            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-violet-300"></i>
+                            <span>Exportar p/ Tab</span>
+                        </button>
+                        <button type="button" id="btn-arpejo-export-looper" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-200 text-xs font-semibold flex items-center gap-1.5 transition">
+                            <i data-lucide="disc-3" class="w-3.5 h-3.5 text-emerald-300"></i>
+                            <span>Enviar p/ Looper</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 2. Catálogo de 6 Padrões Clássicos & Caipiras -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2">
+                    ${Object.values(ARPEJO_PATTERNS_CATALOG).map((pat) => {
+                        const isSel = pat.id === pattern.id;
+                        return `
+                            <button type="button" data-arpejo-pattern="${pat.id}"
+                                class="text-left p-2.5 rounded-xl border transition ${isSel ? 'bg-amber-500/15 border-amber-400 ring-1 ring-amber-400/50' : 'bg-[#090d16] border-slate-800 hover:border-slate-700'}">
+                                <div class="flex items-center justify-between gap-1 text-[9px] font-mono">
+                                    <span class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 font-bold">${pat.badge}</span>
+                                    <span class="text-slate-500">${pat.defaultBpm} BPM</span>
+                                </div>
+                                <div class="text-xs font-bold text-slate-100 mt-1 truncate">${pat.shortLabel}</div>
+                                <div class="text-[10px] text-slate-400 line-clamp-2 mt-0.5 leading-snug">${pat.desc}</div>
+                            </button>
+                        `;
+                    }).join('')}
+                </div>
+
+                <!-- 3. Origem Harmônica (Qualquer Acorde | Cadências Curadas | Progressões & 21 Tons) -->
+                <div class="bg-[#090d16] border border-slate-800 rounded-xl p-3 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="inline-flex flex-wrap rounded-lg bg-[#070b12] border border-slate-800 p-0.5 text-[11px] font-mono">
+                            ${[
+                                { id: 'curated_prog', label: 'Progressões Caipiras (5)' },
+                                { id: 'chord', label: 'Acorde do Campo Harmônico' },
+                                { id: 'harmonic_prog', label: 'Qualquer Progressão & Tom' }
+                            ].map((m) => `
+                                <button type="button" data-arpejo-source="${m.id}" class="px-2.5 py-1 rounded-md transition ${st.sourceMode === m.id ? 'bg-amber-500 text-slate-950 font-bold' : 'text-slate-400 hover:text-white'}">${m.label}</button>
+                            `).join('')}
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono">
+                            <span id="viola-arpejo-beat-led" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-400">PRONTO</span>
+                            <span id="viola-arpejo-status-text" class="text-amber-300 truncate max-w-md">${arpejoRuntime.liveStatus}</span>
+                        </div>
+                    </div>
+
+                    ${st.sourceMode === 'curated_prog' ? `
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+                            ${Object.values(ARPEJO_PROGRESSIONS_CATALOG).map((pr) => {
+                                const act = pr.id === st.curatedProgId;
+                                return `
+                                    <button type="button" data-arpejo-curated="${pr.id}"
+                                        class="text-left p-2 rounded-lg border transition ${act ? 'bg-emerald-500/15 border-emerald-400 text-emerald-100' : 'bg-[#070b12] border-slate-800 hover:border-slate-700 text-slate-300'}">
+                                        <div class="text-[10px] font-mono text-emerald-300 font-bold">${pr.subtitle}</div>
+                                        <div class="text-xs font-bold mt-0.5 truncate">${pr.title}</div>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    ` : ''}
+
+                    ${st.sourceMode === 'chord' ? `
+                        <div class="space-y-2.5 text-xs font-mono">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <select id="viola-arpejo-key-select" class="px-2.5 py-1.5 rounded-lg bg-[#070b12] border border-slate-700 text-emerald-300">
+                                    ${HARMONIC_KEYS.map((k) => `<option value="${k.id}" ${k.id === st.harmonicKeyId ? 'selected' : ''}>${k.label}</option>`).join('')}
+                                </select>
+                                <div class="inline-flex rounded-lg bg-[#070b12] border border-slate-800 p-0.5">
+                                    <button type="button" data-arpejo-ext="triad" class="px-2.5 py-1 rounded ${st.harmonicExtension !== 'tetrad' ? 'bg-emerald-500 text-slate-950 font-bold' : 'text-slate-400'}">Tríades</button>
+                                    <button type="button" data-arpejo-ext="tetrad" class="px-2.5 py-1 rounded ${st.harmonicExtension === 'tetrad' ? 'bg-purple-500 text-white font-bold' : 'text-slate-400'}">Tétrades 7ª</button>
+                                </div>
+                                ${activeData.voicingCount > 1 ? `
+                                    <button type="button" id="btn-arpejo-cycle-voicing" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 transition">
+                                        Shape ${(activeData.voicingIdx || 0) + 1}/${activeData.voicingCount} ↻
+                                    </button>
+                                ` : ''}
+                            </div>
+                            <div class="grid grid-cols-7 gap-1.5">
+                                ${harmonicField.map((deg, idx) => {
+                                    const isSel = idx === (st.degreeIdx || 0);
+                                    return `
+                                        <button type="button" data-arpejo-degree="${idx}"
+                                            class="py-1.5 px-1 rounded-lg border text-center transition ${isSel ? 'bg-amber-500/20 border-amber-400 text-amber-200 font-bold' : 'bg-[#070b12] border-slate-800 text-slate-300 hover:border-slate-600'}">
+                                            <div class="text-[10px] text-slate-400">${deg.roman}</div>
+                                            <div class="text-xs font-extrabold">${deg.chordName}</div>
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+
+                    ${st.sourceMode === 'harmonic_prog' ? `
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs font-mono">
+                            <div>
+                                <span class="block text-[10px] text-slate-400 mb-1">Tonalidade (21 Campos Harmônicos):</span>
+                                <select id="viola-arpejo-key-select" class="w-full px-2.5 py-1.5 rounded-lg bg-[#070b12] border border-slate-700 text-emerald-300">
+                                    ${HARMONIC_KEYS.map((k) => `<option value="${k.id}" ${k.id === st.harmonicKeyId ? 'selected' : ''}>${k.label}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div>
+                                <span class="block text-[10px] text-slate-400 mb-1">Progressão Harmônica:</span>
+                                <select id="viola-arpejo-prog-select" class="w-full px-2.5 py-1.5 rounded-lg bg-[#070b12] border border-slate-700 text-amber-300">
+                                    ${HARMONIC_PROGRESSIONS.map((p) => `<option value="${p.id}" ${p.id === st.harmonicProgId ? 'selected' : ''}>${p.title}</option>`).join('')}
+                                </select>
+                            </div>
+                        </div>
+                    ` : ''}
+                </div>
+
+                <!-- 4. Bancada Principal: Monitor de Independência P vs I-M-A + Controles Dinâmicos -->
+                <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+                    <!-- Coluna Esquerda (8 cols): Pistas de Independência & Sequenciador -->
+                    <div class="xl:col-span-8 space-y-3">
+                        <!-- A. Monitor Visual de Independência Polegar (p) vs Dedos (i-m-a) + Editor de Fórmula -->
+                        <div class="bg-[#090d16] border border-slate-800 rounded-xl p-3.5 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <span class="text-xs font-bold font-mono uppercase tracking-wider text-slate-200">Matriz de Independência Polegar (p) ↔ Dedos (i-m-a)</span>
+                                    <p class="text-[11px] text-slate-400">Mapeamento automático em <strong class="text-cyan-300">${activeData.bars[st.activeBarIdx]?.chord || activeData.bars[0].chord}</strong>: p₁=${curSlots.p1.c + 1}º${inst.isPaired ? 'P' : 'C'}, p₂=${curSlots.p2.c + 1}º${inst.isPaired ? 'P' : 'C'} • i=${curSlots.i.c + 1}º, m=${curSlots.m.c + 1}º, a=${curSlots.a.c + 1}º</p>
+                                </div>
+                                ${hasCustomOverride ? `
+                                    <button type="button" id="btn-arpejo-reset-pattern" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-mono text-amber-300 transition">
+                                        Restaurar Padrão Original
+                                    </button>
+                                ` : ''}
+                            </div>
+
+                            <!-- Faixas Separadas de Independência: Dedos Agudos (i-m-a) vs Polegar (p) -->
+                            <div class="space-y-1.5 font-mono">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-24 shrink-0 text-[10px] text-cyan-300 font-bold uppercase">Dedos i-m-a</span>
+                                    <div class="flex-1 grid ${gridColsCls} gap-1.5">
+                                        ${patternSteps.map((ps, pIdx) => {
+                                            const meta = ARPEJO_FINGERS_META[ps.role] || ARPEJO_FINGERS_META.p1;
+                                            const fingerList = meta.fingers.filter((f) => f === 'i' || f === 'm' || f === 'a');
+                                            const isMel = computeStepIsHiddenMelody(ps, meta, st.melodyHighlight || 'auto');
+                                            const isCur = st.isPlaying && activeStep && activeStep.patIdx === pIdx;
+                                            const isEditSel = pIdx === selEditIdx;
+                                            return `
+                                                <div data-arpejo-lane-cell="${pIdx}" class="cursor-pointer py-1.5 px-1 rounded-lg border text-center transition ${
+                                                    fingerList.length > 0
+                                                        ? (isMel ? 'bg-amber-500/20 border-amber-400 text-amber-200 font-extrabold' : 'bg-cyan-500/10 border-cyan-500/35 text-cyan-200 font-bold')
+                                                        : 'bg-[#070b12] border-slate-800/60 text-slate-600'
+                                                } ${isCur ? 'ring-2 ring-amber-400' : (isEditSel ? 'ring-1 ring-slate-400/70' : '')}">
+                                                    <div class="text-[9px] text-slate-500">${ps.beat}</div>
+                                                    <div class="text-xs">${fingerList.length > 0 ? fingerList.join('+') : '·'}${isMel && fingerList.length > 0 ? '★' : ''}</div>
+                                                </div>
+                                            `;
+                                        }).join('')}
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="w-24 shrink-0 text-[10px] text-emerald-300 font-bold uppercase">Polegar (p)</span>
+                                    <div class="flex-1 grid ${gridColsCls} gap-1.5">
+                                        ${patternSteps.map((ps, pIdx) => {
+                                            const meta = ARPEJO_FINGERS_META[ps.role] || ARPEJO_FINGERS_META.p1;
+                                            const thumbList = meta.fingers.filter((f) => f === 'p1' || f === 'p2' || f === 'p3');
+                                            const isCur = st.isPlaying && activeStep && activeStep.patIdx === pIdx;
+                                            const isEditSel = pIdx === selEditIdx;
+                                            return `
+                                                <div data-arpejo-thumb-cell="${pIdx}" class="cursor-pointer py-1.5 px-1 rounded-lg border text-center transition ${
+                                                    thumbList.length > 0
+                                                        ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-200 font-bold'
+                                                        : 'bg-[#070b12] border-slate-800/60 text-slate-600'
+                                                } ${isCur ? 'ring-2 ring-emerald-400' : (isEditSel ? 'ring-1 ring-slate-400/70' : '')}">
+                                                    <div class="text-xs">${thumbList.length > 0 ? thumbList.map((t) => t === 'p1' ? 'p₁' : (t === 'p2' ? 'p₂' : 'p₃')).join('+') : '·'}</div>
+                                                </div>
+                                            `;
+                                        }).join('')}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Editor de Célula do Padrão P-I-M-A -->
+                            <div class="p-2.5 rounded-xl bg-[#070b12] border border-slate-800/90 space-y-2 text-xs font-mono">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <span class="text-slate-300">Editando Pulso <strong class="text-amber-300">${selPatStep.beat} (#${selEditIdx + 1})</strong>: <span class="text-cyan-300">${selPatMeta.fullName}</span></span>
+                                    <button type="button" id="btn-arpejo-toggle-melody-step"
+                                        class="px-2.5 py-1 rounded-lg border text-[11px] font-bold transition ${
+                                            computeStepIsHiddenMelody(selPatStep, selPatMeta, 'auto')
+                                                ? 'bg-amber-500/20 border-amber-400 text-amber-200'
+                                                : 'bg-slate-800 border-slate-700 text-slate-400 hover:text-white'
+                                        }">
+                                        ★ ${computeStepIsHiddenMelody(selPatStep, selPatMeta, 'auto') ? 'Melodia Oculta Ativa' : 'Marcar Melodia Oculta'}
+                                    </button>
+                                </div>
+                                <div class="flex flex-wrap gap-1">
+                                    ${Object.values(ARPEJO_FINGERS_META).map((fm) => `
+                                        <button type="button" data-arpejo-edit-role="${fm.id}"
+                                            class="px-2 py-1 rounded border text-[11px] transition ${
+                                                selPatStep.role === fm.id
+                                                    ? 'bg-amber-500 text-slate-950 border-amber-400 font-bold'
+                                                    : 'bg-[#0f172a] border-slate-800 text-slate-300 hover:border-slate-600'
+                                            }">${fm.label}</button>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- B. Sequência Completa por Compasso & Acorde -->
+                        <div class="bg-[#090d16] border border-slate-800 rounded-xl p-3.5 space-y-2.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-xs font-bold font-mono uppercase tracking-wider text-slate-200">Mapa Passo a Passo por Compasso (${steps.length} Ataques)</span>
+                                ${st.sourceMode !== 'chord' ? `
+                                    <div class="inline-flex rounded-lg bg-[#070b12] border border-slate-800 p-0.5 text-[10px] font-mono">
+                                        <button type="button" data-arpejo-bpc="1" class="px-2 py-0.5 rounded ${st.barsPerChord !== 2 ? 'bg-amber-500 text-slate-950 font-bold' : 'text-slate-400'}">1 Comp/Acorde</button>
+                                        <button type="button" data-arpejo-bpc="2" class="px-2 py-0.5 rounded ${st.barsPerChord === 2 ? 'bg-amber-500 text-slate-950 font-bold' : 'text-slate-400'}">2 Comp/Acorde</button>
+                                    </div>
+                                ` : ''}
+                            </div>
+
+                            <div class="grid grid-cols-1 ${barsInfo.length > 1 ? 'md:grid-cols-2' : ''} gap-2.5">
+                                ${barsInfo.map((bi) => {
+                                    const barSteps = steps.filter((s) => s.barIdx === bi.barIdx);
+                                    const activeBar = bi.barIdx === st.activeBarIdx;
+                                    return `
+                                        <div data-arpejo-bar-card="${bi.barIdx}" class="p-2.5 rounded-xl border transition ${activeBar ? 'bg-amber-500/10 border-amber-400' : 'bg-[#070b12] border-slate-800'} space-y-2">
+                                            <div class="flex items-center justify-between text-xs font-mono">
+                                                <div class="flex items-center gap-1.5">
+                                                    <span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 text-[10px]">C${bi.measure}</span>
+                                                    <strong class="text-amber-300 text-sm">${bi.bar.chord}</strong>
+                                                    <span class="text-[10px] text-emerald-400">${bi.bar.roman}</span>
+                                                </div>
+                                                <span class="text-[10px] text-slate-500">${pattern.timeSignature}</span>
+                                            </div>
+                                            <div class="grid ${barSteps.length <= 6 ? 'grid-cols-6' : 'grid-cols-4 sm:grid-cols-8'} gap-1">
+                                                ${barSteps.map((sp) => {
+                                                    const isAct = sp.idx === st.activeStepIdx;
+                                                    const courseTxt = sp.events.map((e) => `${e.c + 1}º:${e.f}`).join(' ');
+                                                    return `
+                                                        <button type="button" data-arpejo-step-card="${sp.idx}"
+                                                            class="p-1.5 rounded-lg border text-center font-mono transition ${isAct ? 'bg-amber-500/20 border-amber-400 ring-2 ring-amber-400' : 'bg-[#0f172a] border-slate-800 hover:border-slate-600'}">
+                                                            <div class="text-[9px] text-slate-500">${sp.beat}</div>
+                                                            <div class="text-xs font-extrabold mt-0.5" style="color:${sp.color}">${sp.roleLabel}${sp.isMelodyStep ? '★' : ''}</div>
+                                                            <div class="text-[9px] text-slate-300 truncate">${sp.primaryNoteName}</div>
+                                                            <div class="text-[8px] text-slate-500 truncate">${courseTxt || '—'}</div>
+                                                        </button>
+                                                    `;
+                                                }).join('')}
+                                            </div>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Coluna Direita (4 cols): Mix Polegar vs Dedos, Melodia Oculta & Aceleração Progressiva -->
+                    <div class="xl:col-span-4 space-y-3">
+                        <div class="bg-[#090d16] border border-slate-800 rounded-xl p-3.5 space-y-3 text-xs font-mono">
+                            <div class="pb-2 border-b border-slate-800">
+                                <span class="text-[10px] uppercase tracking-wider text-amber-400 font-bold">Independência Dinâmica Web Audio</span>
+                                <h4 class="text-sm font-bold text-slate-100">Polegar (p) ↔ Dedos (i-m-a)</h4>
+                            </div>
+
+                            <!-- Polegar (p) -->
+                            <div class="p-2.5 rounded-lg bg-[#070b12] border border-emerald-500/25 space-y-1.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-emerald-300 font-bold">Polegar (p): <strong id="viola-arpejo-thumb-lbl">${st.thumbDynamics ?? 100}%</strong></span>
+                                    <div class="flex gap-1">
+                                        <button type="button" id="btn-arpejo-thumb-mute" class="px-2 py-0.5 rounded border text-[10px] font-bold ${st.thumbMuted ? 'bg-rose-600 text-white border-rose-400' : 'bg-slate-800 text-slate-300 border-slate-700'}">M</button>
+                                        <button type="button" id="btn-arpejo-thumb-solo" class="px-2 py-0.5 rounded border text-[10px] font-bold ${st.thumbSolo ? 'bg-emerald-500 text-slate-950 border-emerald-300' : 'bg-slate-800 text-slate-300 border-slate-700'}">S</button>
+                                    </div>
+                                </div>
+                                <input type="range" id="viola-arpejo-thumb-slider" min="0" max="140" step="5" value="${st.thumbDynamics ?? 100}" class="w-full accent-emerald-400 cursor-pointer">
+                            </div>
+
+                            <!-- Dedos (i-m-a) -->
+                            <div class="p-2.5 rounded-lg bg-[#070b12] border border-cyan-500/25 space-y-1.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-cyan-300 font-bold">Dedos (i-m-a): <strong id="viola-arpejo-fingers-lbl">${st.fingersDynamics ?? 100}%</strong></span>
+                                    <div class="flex gap-1">
+                                        <button type="button" id="btn-arpejo-fingers-mute" class="px-2 py-0.5 rounded border text-[10px] font-bold ${st.fingersMuted ? 'bg-rose-600 text-white border-rose-400' : 'bg-slate-800 text-slate-300 border-slate-700'}">M</button>
+                                        <button type="button" id="btn-arpejo-fingers-solo" class="px-2 py-0.5 rounded border text-[10px] font-bold ${st.fingersSolo ? 'bg-cyan-400 text-slate-950 border-cyan-300' : 'bg-slate-800 text-slate-300 border-slate-700'}">S</button>
+                                    </div>
+                                </div>
+                                <input type="range" id="viola-arpejo-fingers-slider" min="0" max="140" step="5" value="${st.fingersDynamics ?? 100}" class="w-full accent-cyan-400 cursor-pointer">
+                            </div>
+
+                            <!-- Realce de Melodia Oculta -->
+                            <div class="pt-2 border-t border-slate-800 space-y-2">
+                                <div class="flex items-center justify-between text-[11px]">
+                                    <span class="text-amber-300 font-bold">★ Realce Melodia Oculta:</span>
+                                    <strong id="viola-arpejo-melody-lbl" class="text-amber-200">+${st.melodyBoostPct ?? 40}%</strong>
+                                </div>
+                                <div class="grid grid-cols-6 gap-1">
+                                    ${[
+                                        { id: 'auto', lbl: 'Auto' },
+                                        { id: 'p', lbl: 'p' },
+                                        { id: 'i', lbl: 'i' },
+                                        { id: 'm', lbl: 'm' },
+                                        { id: 'a', lbl: 'a' },
+                                        { id: 'off', lbl: 'Off' }
+                                    ].map((mh) => `
+                                        <button type="button" data-arpejo-melody="${mh.id}"
+                                            class="py-1 rounded border text-[10px] font-bold transition ${(st.melodyHighlight || 'auto') === mh.id ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-[#070b12] border-slate-800 text-slate-300 hover:text-white'}">${mh.lbl}</button>
+                                    `).join('')}
+                                </div>
+                                <input type="range" id="viola-arpejo-melody-slider" min="0" max="80" step="5" value="${st.melodyBoostPct ?? 40}" class="w-full accent-amber-400 cursor-pointer">
+                            </div>
+
+                            <!-- Andamento & Aceleração Progressiva -->
+                            <div class="pt-2 border-t border-slate-800 space-y-2">
+                                <div class="flex justify-between text-slate-300 text-[11px]">
+                                    <span>Andamento (BPM):</span>
+                                    <strong id="viola-arpejo-bpm-lbl" class="text-cyan-300">${st.bpm} BPM</strong>
+                                </div>
+                                <input type="range" id="viola-arpejo-bpm-slider" min="40" max="180" step="1" value="${st.bpm}" class="w-full accent-cyan-400 cursor-pointer">
+
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-[11px] text-slate-400">Velocidade:</span>
+                                    <div class="inline-flex rounded-lg bg-[#070b12] border border-slate-800 p-0.5">
+                                        ${[0.5, 0.75, 1.0, 1.2].map((sp) => `
+                                            <button type="button" data-arpejo-speed="${sp}" class="px-2 py-0.5 rounded text-[10px] ${Math.abs((st.speedFactor || 1) - sp) < 0.05 ? 'bg-cyan-500 text-slate-950 font-bold' : 'text-slate-400'}">${Math.round(sp * 100)}%</button>
+                                        `).join('')}
+                                    </div>
+                                </div>
+
+                                <div class="p-2 rounded-lg bg-[#070b12] border border-slate-800 space-y-1.5">
+                                    <label class="inline-flex items-center gap-1.5 text-[11px] text-amber-300 font-bold cursor-pointer">
+                                        <input type="checkbox" id="chk-arpejo-ramp" ${st.speedRampEnabled ? 'checked' : ''} class="accent-amber-400">
+                                        <span>Aceleração Progressiva Automática</span>
+                                    </label>
+                                    <div class="grid grid-cols-2 gap-2 text-[10px]">
+                                        <label class="text-slate-400">
+                                            Incremento:
+                                            <select id="viola-arpejo-ramp-step" class="w-full mt-0.5 px-1.5 py-1 rounded bg-[#0f172a] border border-slate-700 text-slate-200">
+                                                ${[2, 4, 6, 8].map((inc) => `<option value="${inc}" ${(st.speedRampStep || 4) === inc ? 'selected' : ''}>+${inc} BPM/ciclo</option>`).join('')}
+                                            </select>
+                                        </label>
+                                        <label class="text-slate-400">
+                                            Meta BPM:
+                                            <select id="viola-arpejo-ramp-max" class="w-full mt-0.5 px-1.5 py-1 rounded bg-[#0f172a] border border-slate-700 text-slate-200">
+                                                ${[100, 120, 140, 160, 180].map((mx) => `<option value="${mx}" ${(st.speedRampMax || 140) === mx ? 'selected' : ''}>Até ${mx} BPM</option>`).join('')}
+                                            </select>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-3 gap-1.5 text-[11px] text-slate-300 pt-1">
+                                    <label class="inline-flex items-center gap-1 cursor-pointer">
+                                        <input type="checkbox" id="chk-arpejo-loop" ${st.isLooping ? 'checked' : ''} class="accent-amber-400">
+                                        <span>Loop</span>
+                                    </label>
+                                    <label class="inline-flex items-center gap-1 cursor-pointer">
+                                        <input type="checkbox" id="chk-arpejo-countin" ${st.countInEnabled ? 'checked' : ''} class="accent-rose-400">
+                                        <span>Count-In</span>
+                                    </label>
+                                    <label class="inline-flex items-center gap-1 cursor-pointer">
+                                        <input type="checkbox" id="chk-arpejo-click" ${st.guideClickEnabled ? 'checked' : ''} class="accent-cyan-400">
+                                        <span>Clique</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Opções do Looper 4P + Guia Ergonômico Canhoto/Destro -->
+                            <div class="pt-2 border-t border-slate-800 space-y-1.5 text-[10px]">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-slate-400">Destino Looper:</span>
+                                    <select id="viola-arpejo-looper-target" class="px-2 py-1 rounded bg-[#070b12] border border-slate-700 text-emerald-300">
+                                        <option value="split" ${(st.looperTargetTrackIdx || 'split') === 'split' ? 'selected' : ''}>Split: p→P3 + ima→P2</option>
+                                        <option value="1" ${st.looperTargetTrackIdx === '1' ? 'selected' : ''}>Pista 2 (Base/Arpejo)</option>
+                                        <option value="0" ${st.looperTargetTrackIdx === '0' ? 'selected' : ''}>Pista 1 (Solo/Melodia)</option>
+                                        <option value="2" ${st.looperTargetTrackIdx === '2' ? 'selected' : ''}>Pista 3 (Bordão)</option>
+                                    </select>
+                                </div>
+                                <label class="inline-flex items-center gap-1.5 text-emerald-300 cursor-pointer">
+                                    <input type="checkbox" id="chk-arpejo-adapt-looper" ${st.adaptLooperBacking ? 'checked' : ''} class="accent-emerald-400">
+                                    <span>Adaptar acordes à Base ativa do Looper</span>
+                                </label>
+                                <p class="text-slate-400 leading-snug pt-1">
+                                    <strong class="text-amber-300">${state.isLeftHanded ? 'Canhoto' : 'Destro'}:</strong> ${state.isLeftHanded ? 'Mão esquerda executa P-I-M-A na boca (polegar p à frente para não colidir com i-m); mão direita sustenta a fôrma na escala.' : 'Mão direita executa P-I-M-A na boca (polegar p à frente para não colidir com i-m); mão esquerda sustenta a fôrma na escala.'} ${pattern.ergonomicTip}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        if (window.lucide && window.lucide.createIcons) window.lucide.createIcons();
+        bindArpejoLabEvents();
+    }
+
+    function bindArpejoLabEvents() {
+        const st = state.arpejoLab;
+
+        const playBtn = document.getElementById('btn-arpejo-play-toggle');
+        if (playBtn) playBtn.addEventListener('click', startArpejoPlayback);
+
+        const expTabBtn = document.getElementById('btn-arpejo-export-tab');
+        if (expTabBtn) expTabBtn.addEventListener('click', exportArpejoToTabEditor);
+
+        const expLoopBtn = document.getElementById('btn-arpejo-export-looper');
+        if (expLoopBtn) expLoopBtn.addEventListener('click', exportArpejoToLooper);
+
+        document.querySelectorAll('[data-arpejo-pattern]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const pat = ARPEJO_PATTERNS_CATALOG[btn.getAttribute('data-arpejo-pattern')];
+                if (!pat) return;
+                stopArpejoLab();
+                st.patternId = pat.id;
+                st.bpm = pat.defaultBpm;
+                st.activeStepIdx = 0;
+                st.activeBarIdx = 0;
+                st.selectedEditStepIdx = 0;
+                arpejoRuntime.cachedKey = '';
+                state.displayMode = 'ARPEJO';
+                arpejoRuntime.liveStatus = `Padrão selecionado: ${pat.title} (${pat.timeSignature}).`;
+                saveViolaState();
+                renderArpejoLabSection();
+                if (isFretboardVisibleInFocus()) renderFretboardSVG();
+            });
+        });
+
+        document.querySelectorAll('[data-arpejo-source]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                stopArpejoLab();
+                st.sourceMode = btn.getAttribute('data-arpejo-source');
+                st.activeStepIdx = 0;
+                st.activeBarIdx = 0;
+                arpejoRuntime.cachedKey = '';
+                saveViolaState();
+                renderArpejoLabSection();
+                if (isFretboardVisibleInFocus()) renderFretboardSVG();
+            });
+        });
+
+        document.querySelectorAll('[data-arpejo-curated]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                stopArpejoLab();
+                st.curatedProgId = btn.getAttribute('data-arpejo-curated');
+                st.activeStepIdx = 0;
+                st.activeBarIdx = 0;
+                arpejoRuntime.cachedKey = '';
+                saveViolaState();
+                renderArpejoLabSection();
+                if (isFretboardVisibleInFocus()) renderFretboardSVG();
+            });
+        });
+
+        const keySel = document.getElementById('viola-arpejo-key-select');
+        if (keySel) {
+            keySel.addEventListener('change', () => {
+                stopArpejoLab();
+                st.harmonicKeyId = keySel.value;
+                st.voicingIdx = 0;
+                st.activeStepIdx = 0;
+                st.activeBarIdx = 0;
+                arpejoRuntime.cachedKey = '';
+                saveViolaState();
+                renderArpejoLabSection();
+                if (isFretboardVisibleInFocus()) renderFretboardSVG();
+            });
+        }
+
+        const progSel = document.getElementById('viola-arpejo-prog-select');
+        if (progSel) {
+            progSel.addEventListener('change', () => {
+                stopArpejoLab();
+                st.harmonicProgId = progSel.value;
+                st.activeStepIdx = 0;
+                st.activeBarIdx = 0;
+                arpejoRuntime.cachedKey = '';
+                saveViolaState();
+                renderArpejoLabSection();
+                if (isFretboardVisibleInFocus()) renderFretboardSVG();
+            });
+        }
+
+        document.querySelectorAll('[data-arpejo-ext]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                st.harmonicExtension = btn.getAttribute('data-arpejo-ext');
+                st.voicingIdx = 0;
+                st.activeStepIdx = 0;
+                arpejoRuntime.cachedKey = '';
+                saveViolaState();
+                renderArpejoLabSection();
+                if (isFretboardVisibleInFocus()) renderFretboardSVG();
+            });
+        });
+
+        document.querySelectorAll('[data-arpejo-degree]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                st.degreeIdx = parseInt(btn.getAttribute('data-arpejo-degree'), 10) || 0;
+                st.voicingIdx = 0;
+                st.activeStepIdx = 0;
+                arpejoRuntime.cachedKey = '';
+                saveViolaState();
+                renderArpejoLabSection();
+                if (isFretboardVisibleInFocus()) renderFretboardSVG();
+            });
+        });
+
+        const cycleVoicingBtn = document.getElementById('btn-arpejo-cycle-voicing');
+        if (cycleVoicingBtn) {
+            cycleVoicingBtn.addEventListener('click', () => {
+                st.voicingIdx = ((st.voicingIdx || 0) + 1) % 8;
+                arpejoRuntime.cachedKey = '';
+                saveViolaState();
+                renderArpejoLabSection();
+                if (isFretboardVisibleInFocus()) renderFretboardSVG();
+            });
+        }
+
+        document.querySelectorAll('[data-arpejo-bpc]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                stopArpejoLab();
+                st.barsPerChord = parseInt(btn.getAttribute('data-arpejo-bpc'), 10) || 1;
+                st.activeStepIdx = 0;
+                st.activeBarIdx = 0;
+                arpejoRuntime.cachedKey = '';
+                saveViolaState();
+                renderArpejoLabSection();
+                if (isFretboardVisibleInFocus()) renderFretboardSVG();
+            });
+        });
+
+        document.querySelectorAll('[data-arpejo-step-card]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const idx = parseInt(btn.getAttribute('data-arpejo-step-card'), 10);
+                previewArpejoStep(idx);
+            });
+        });
+
+        document.querySelectorAll('[data-arpejo-lane-cell], [data-arpejo-thumb-cell]').forEach((cell) => {
+            cell.addEventListener('click', () => {
+                const raw = cell.getAttribute('data-arpejo-lane-cell') || cell.getAttribute('data-arpejo-thumb-cell');
+                st.selectedEditStepIdx = parseInt(raw, 10) || 0;
+                saveViolaState();
+                renderArpejoLabSection();
+            });
+        });
+
+        const ensureEditableCustomPattern = () => {
+            const pat = getActiveArpejoPattern();
+            if (!st.customPatterns || typeof st.customPatterns !== 'object') st.customPatterns = {};
+            if (!Array.isArray(st.customPatterns[pat.id]) || st.customPatterns[pat.id].length !== pat.steps.length) {
+                st.customPatterns[pat.id] = pat.steps.map((s) => ({
+                    role: s.role,
+                    isMelodyOverride: Boolean(s.isMelodyDefault)
+                }));
+            }
+            return st.customPatterns[pat.id];
+        };
+
+        document.querySelectorAll('[data-arpejo-edit-role]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const role = btn.getAttribute('data-arpejo-edit-role');
+                const arr = ensureEditableCustomPattern();
+                const idx = Math.max(0, Math.min(arr.length - 1, st.selectedEditStepIdx || 0));
+                arr[idx].role = role;
+                arpejoRuntime.cachedKey = '';
+                saveViolaState();
+                renderArpejoLabSection();
+                if (isFretboardVisibleInFocus()) renderFretboardSVG();
+            });
+        });
+
+        const melToggleBtn = document.getElementById('btn-arpejo-toggle-melody-step');
+        if (melToggleBtn) {
+            melToggleBtn.addEventListener('click', () => {
+                const arr = ensureEditableCustomPattern();
+                const idx = Math.max(0, Math.min(arr.length - 1, st.selectedEditStepIdx || 0));
+                arr[idx].isMelodyOverride = !arr[idx].isMelodyOverride;
+                st.melodyHighlight = 'auto';
+                arpejoRuntime.cachedKey = '';
+                saveViolaState();
+                renderArpejoLabSection();
+                if (isFretboardVisibleInFocus()) renderFretboardSVG();
+            });
+        }
+
+        const resetPatBtn = document.getElementById('btn-arpejo-reset-pattern');
+        if (resetPatBtn) {
+            resetPatBtn.addEventListener('click', () => {
+                const pat = getActiveArpejoPattern();
+                if (st.customPatterns) delete st.customPatterns[pat.id];
+                arpejoRuntime.cachedKey = '';
+                saveViolaState();
+                renderArpejoLabSection();
+                if (isFretboardVisibleInFocus()) renderFretboardSVG();
+                if (window.showToast) window.showToast('Padrão restaurado para a digitação clássica.');
+            });
+        }
+
+        const thumbSl = document.getElementById('viola-arpejo-thumb-slider');
+        if (thumbSl) {
+            thumbSl.addEventListener('input', () => {
+                st.thumbDynamics = parseInt(thumbSl.value, 10);
+                const lbl = document.getElementById('viola-arpejo-thumb-lbl');
+                if (lbl) lbl.textContent = `${st.thumbDynamics}%`;
+                syncArpejoAudioBuses();
+            });
+            thumbSl.addEventListener('change', saveViolaState);
+        }
+
+        const fingersSl = document.getElementById('viola-arpejo-fingers-slider');
+        if (fingersSl) {
+            fingersSl.addEventListener('input', () => {
+                st.fingersDynamics = parseInt(fingersSl.value, 10);
+                const lbl = document.getElementById('viola-arpejo-fingers-lbl');
+                if (lbl) lbl.textContent = `${st.fingersDynamics}%`;
+                syncArpejoAudioBuses();
+            });
+            fingersSl.addEventListener('change', saveViolaState);
+        }
+
+        const bindLaneToggle = (btnId, key) => {
+            const el = document.getElementById(btnId);
+            if (!el) return;
+            el.addEventListener('click', () => {
+                st[key] = !st[key];
+                if (key === 'thumbSolo' && st.thumbSolo) st.thumbMuted = false;
+                if (key === 'fingersSolo' && st.fingersSolo) st.fingersMuted = false;
+                syncArpejoAudioBuses();
+                saveViolaState();
+                renderArpejoLabSection();
+            });
+        };
+        bindLaneToggle('btn-arpejo-thumb-mute', 'thumbMuted');
+        bindLaneToggle('btn-arpejo-thumb-solo', 'thumbSolo');
+        bindLaneToggle('btn-arpejo-fingers-mute', 'fingersMuted');
+        bindLaneToggle('btn-arpejo-fingers-solo', 'fingersSolo');
+
+        document.querySelectorAll('[data-arpejo-melody]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                st.melodyHighlight = btn.getAttribute('data-arpejo-melody');
+                arpejoRuntime.cachedKey = '';
+                saveViolaState();
+                renderArpejoLabSection();
+                if (isFretboardVisibleInFocus()) renderFretboardSVG();
+            });
+        });
+
+        const melSl = document.getElementById('viola-arpejo-melody-slider');
+        if (melSl) {
+            melSl.addEventListener('input', () => {
+                st.melodyBoostPct = parseInt(melSl.value, 10);
+                const lbl = document.getElementById('viola-arpejo-melody-lbl');
+                if (lbl) lbl.textContent = `+${st.melodyBoostPct}%`;
+            });
+            melSl.addEventListener('change', saveViolaState);
+        }
+
+        const bpmSl = document.getElementById('viola-arpejo-bpm-slider');
+        if (bpmSl) {
+            bpmSl.addEventListener('input', () => {
+                st.bpm = parseInt(bpmSl.value, 10) || 76;
+                const lbl = document.getElementById('viola-arpejo-bpm-lbl');
+                if (lbl) lbl.textContent = `${st.bpm} BPM`;
+            });
+            bpmSl.addEventListener('change', saveViolaState);
+        }
+
+        document.querySelectorAll('[data-arpejo-speed]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                st.speedFactor = parseFloat(btn.getAttribute('data-arpejo-speed')) || 1.0;
+                saveViolaState();
+                renderArpejoLabSection();
+            });
+        });
+
+        const rampStepSel = document.getElementById('viola-arpejo-ramp-step');
+        if (rampStepSel) {
+            rampStepSel.addEventListener('change', () => {
+                st.speedRampStep = parseInt(rampStepSel.value, 10) || 4;
+                saveViolaState();
+            });
+        }
+
+        const rampMaxSel = document.getElementById('viola-arpejo-ramp-max');
+        if (rampMaxSel) {
+            rampMaxSel.addEventListener('change', () => {
+                st.speedRampMax = parseInt(rampMaxSel.value, 10) || 140;
+                saveViolaState();
+            });
+        }
+
+        const looperTargetSel = document.getElementById('viola-arpejo-looper-target');
+        if (looperTargetSel) {
+            looperTargetSel.addEventListener('change', () => {
+                st.looperTargetTrackIdx = looperTargetSel.value;
+                saveViolaState();
+            });
+        }
+
+        const bindArpChk = (id, key) => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.addEventListener('change', () => {
+                st[key] = el.checked;
+                saveViolaState();
+            });
+        };
+        bindArpChk('chk-arpejo-ramp', 'speedRampEnabled');
+        bindArpChk('chk-arpejo-loop', 'isLooping');
+        bindArpChk('chk-arpejo-countin', 'countInEnabled');
+        bindArpChk('chk-arpejo-click', 'guideClickEnabled');
+        bindArpChk('chk-arpejo-adapt-looper', 'adaptLooperBacking');
+    }
+
     let tunerOsc = null;
     let tunerGain = null;
     let activeTunerCourse = null;
@@ -32989,6 +35135,66 @@ function bindSolfegeEvents() {
                         });
                     }
                 }
+            } else if (state.displayMode === 'ARPEJO') {
+                // FASE 25: Arpejos, Dedilhados Clássicos (P-I-M-A) & Independência de Polegar
+                const seqA = getActiveArpejoSequence();
+                const stA = state.arpejoLab || DEFAULT_ARPEJO_STATE;
+                const stepsA = seqA.steps || [];
+                const animA = arpejoRuntime.activeAnim;
+                const curStepA = (animA && animA.step) ? animA.step : (stepsA[stA.activeStepIdx] || stepsA[0]);
+                const barInfoA = (curStepA && seqA.barsInfo[curStepA.barIdx]) ? seqA.barsInfo[curStepA.barIdx] : seqA.barsInfo[0];
+                const shapeA = (barInfoA && barInfoA.bar && barInfoA.bar.shape) ? barInfoA.bar.shape : [];
+                const chordObjA = barInfoA && barInfoA.bar ? {
+                    chordCode: barInfoA.bar.chordCode,
+                    rootPc: barInfoA.bar.rootPc,
+                    quality: barInfoA.bar.quality,
+                    pitchClasses: barInfoA.bar.tones || [barInfoA.bar.rootPc]
+                } : null;
+
+                const activeCourseMap = new Map();
+                if (curStepA && Array.isArray(curStepA.events)) {
+                    curStepA.events.forEach((ev) => {
+                        activeCourseMap.set(`${ev.c}_${ev.f}`, ev);
+                    });
+                }
+
+                shapeA.forEach((fret, cIdx) => {
+                    if (cIdx >= numCourses) return;
+                    if (fret < 0) {
+                        mutedCourses.add(cIdx);
+                    } else if (!activeCourseMap.has(`${cIdx}_${fret}`)) {
+                        const pc = (inst.courses[cIdx].pitchClass + fret) % 12;
+                        const role = chordObjA ? getIntervalRole(pc, chordObjA) : '';
+                        activeMarkers.push({
+                            courseIdx: cIdx,
+                            fret,
+                            label: NOTE_NAMES[pc],
+                            sub: role || `${cIdx + 1}º`,
+                            color: role === 'T' ? '#10b981' : '#334155',
+                            stroke: role === 'T' ? '#34d399' : '#64748b',
+                            strokeWidth: 1.4,
+                            opacity: '0.46'
+                        });
+                    }
+                });
+
+                if (curStepA && Array.isArray(curStepA.events)) {
+                    curStepA.events.forEach((ev) => {
+                        if (ev.c >= numCourses || ev.f > maxFret) return;
+                        const fMeta = ARPEJO_FINGERS_META[ev.finger] || ARPEJO_FINGERS_META.p1;
+                        const col = ev.isMelodyNote ? '#fbbf24' : fMeta.color;
+                        activeMarkers.push({
+                            courseIdx: ev.c,
+                            fret: ev.f,
+                            label: ev.noteName,
+                            sub: `${ev.fingerLabel}${ev.isMelodyNote ? '★' : ''}`,
+                            color: col,
+                            stroke: '#ffffff',
+                            strokeWidth: 3.2,
+                            opacity: '1'
+                        });
+                    });
+                }
             }
 
         // Construção SVG
@@ -32996,7 +35202,7 @@ function bindSolfegeEvents() {
         let capoDeadZoneSvg = '';
         let capoClampSvg = '';
         const capoK = state.capoDuo.capoFret || 0;
-        if (capoK > 0 && capoK <= maxFret && state.displayMode !== 'IMPROVISO' && state.displayMode !== 'EXPRESSIVE' && state.displayMode !== 'RASQUEADO' && state.displayMode !== 'BAIXARIA') {
+        if (capoK > 0 && capoK <= maxFret && state.displayMode !== 'IMPROVISO' && state.displayMode !== 'EXPRESSIVE' && state.displayMode !== 'RASQUEADO' && state.displayMode !== 'BAIXARIA' && state.displayMode !== 'ARPEJO') {
             const fretX = getFretLineX(capoK);
             let deadX, deadW, clampX, knobX;
 
@@ -33330,6 +35536,85 @@ function bindSolfegeEvents() {
             }
         }
 
+        // Camada Vetorial Animada para Arpejos & Dedilhados P-I-M-A (Fase 25)
+        let arpejoOverlaySvg = '';
+        let arpejoArrowColor = '#f59e0b';
+        if (state.displayMode === 'ARPEJO') {
+            const seqA = getActiveArpejoSequence();
+            const stA = state.arpejoLab || DEFAULT_ARPEJO_STATE;
+            const stepsA = seqA.steps || [];
+            const animA = arpejoRuntime.activeAnim;
+            const curStepA = (animA && animA.step) ? animA.step : (stepsA[stA.activeStepIdx] || stepsA[0]);
+            const prevStepA = (animA && animA.prevStep) ? animA.prevStep : (stepsA.length > 1 ? stepsA[(stA.activeStepIdx - 1 + stepsA.length) % stepsA.length] : null);
+            const barInfoA = (curStepA && seqA.barsInfo[curStepA.barIdx]) ? seqA.barsInfo[curStepA.barIdx] : seqA.barsInfo[0];
+
+            // 1. Mapa de dedos (p1/p2/i/m/a) na borda da boca (Canhoto à esquerda / Destro à direita)
+            if (barInfoA && barInfoA.slots) {
+                const slots = barInfoA.slots;
+                const badgeX = state.isLeftHanded ? (bodyEndX - 28) : (bodyEndX + 28);
+                const courseFingerLabels = new Map();
+                const addLbl = (slot, lbl, col) => {
+                    if (!slot || slot.c >= numCourses) return;
+                    if (!courseFingerLabels.has(slot.c)) courseFingerLabels.set(slot.c, { lbls: [], col });
+                    const entry = courseFingerLabels.get(slot.c);
+                    if (!entry.lbls.includes(lbl)) entry.lbls.push(lbl);
+                };
+                addLbl(slots.a, 'a', '#f59e0b');
+                addLbl(slots.m, 'm', '#a855f7');
+                addLbl(slots.i, 'i', '#06b6d4');
+                addLbl(slots.p1, 'p₁', '#10b981');
+                if (slots.p2 && slots.p2.c !== slots.p1.c) addLbl(slots.p2, 'p₂', '#34d399');
+
+                const activeCourseSet = new Set((curStepA && curStepA.events ? curStepA.events : []).map((e) => e.c));
+                courseFingerLabels.forEach((info, cIdx) => {
+                    const cy = getRowY(cIdx);
+                    const isAct = activeCourseSet.has(cIdx);
+                    const txt = info.lbls.join('/');
+                    arpejoOverlaySvg += `
+                        <g class="pointer-events-none" opacity="${isAct ? '1' : '0.52'}">
+                            <rect x="${badgeX - 18}" y="${cy - 9}" width="36" height="18" rx="5" fill="${isAct ? info.col : '#090d16'}" stroke="${info.col}" stroke-width="${isAct ? '1.8' : '1.1'}"/>
+                            <text x="${badgeX}" y="${cy + 3.5}" text-anchor="middle" fill="${isAct ? '#090d16' : info.col}" font-family="JetBrains Mono, monospace" font-size="9" font-weight="800">${txt}</text>
+                        </g>
+                    `;
+                });
+
+                // Conector vertical quando há pinça simultânea (p+a, m+a, etc.)
+                if (curStepA && curStepA.events && curStepA.events.length > 1) {
+                    const ys = curStepA.events.map((e) => getRowY(e.c)).sort((a, b) => a - b);
+                    const braceX = state.isLeftHanded ? (badgeX - 24) : (badgeX + 24);
+                    arpejoOverlaySvg += `
+                        <line x1="${braceX}" y1="${ys[0]}" x2="${braceX}" y2="${ys[ys.length - 1]}" stroke="#fbbf24" stroke-width="2.4" stroke-dasharray="3 2" opacity="0.9"/>
+                    `;
+                }
+            }
+
+            // 2. Trajetória animada entre a corda anterior e o dedo ativo
+            if (curStepA && Array.isArray(curStepA.events) && curStepA.events.length > 0) {
+                const toEv = curStepA.events.find((e) => e.isMelodyNote) || curStepA.events[curStepA.events.length - 1];
+                const prevEv = prevStepA && Array.isArray(prevStepA.events) && prevStepA.events.length > 0
+                    ? prevStepA.events[prevStepA.events.length - 1]
+                    : null;
+                arpejoArrowColor = curStepA.color || '#f59e0b';
+
+                if (toEv && toEv.c < numCourses && toEv.f <= maxFret && prevEv && prevEv.c < numCourses && prevEv.f <= maxFret && (prevEv.c !== toEv.c || prevEv.f !== toEv.f)) {
+                    const fromX = getCellCenterX(prevEv.f);
+                    const fromY = getRowY(prevEv.c);
+                    const toX = getCellCenterX(toEv.f);
+                    const toY = getRowY(toEv.c);
+                    const arcShift = state.isLeftHanded ? -20 : 20;
+                    const midX = (fromX + toX) / 2 + (fromX === toX ? arcShift : 0);
+                    const midY = (fromY + toY) / 2 + (fromY === toY ? -20 : 0);
+                    arpejoOverlaySvg += `
+                        <g class="pointer-events-none">
+                            <path d="M ${fromX} ${fromY} Q ${midX} ${midY} ${toX} ${toY}" fill="none" stroke="#090d16" stroke-width="5" stroke-linecap="round" opacity="0.65"/>
+                            <path d="M ${fromX} ${fromY} Q ${midX} ${midY} ${toX} ${toY}" fill="none" stroke="${arpejoArrowColor}" stroke-width="2.4" stroke-dasharray="4 3" stroke-linecap="round" marker-end="url(#arpejoArrowHead)"/>
+                            <circle data-arpejo-cursor="0" data-from-x="${fromX}" data-to-x="${toX}" data-from-y="${fromY}" data-to-y="${toY}" cx="${fromX}" cy="${fromY}" r="7" fill="${arpejoArrowColor}" stroke="#ffffff" stroke-width="2" opacity="0.94"/>
+                        </g>
+                    `;
+                }
+            }
+        }
+
         // Camada interativa clicável em TODAS as cordas x casas (0..14)
         let hitAreasSvg = '';
         inst.courses.forEach((c, cIdx) => {
@@ -33377,6 +35662,9 @@ function bindSolfegeEvents() {
                     <marker id="baixariaArrowHead" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
                         <polygon points="0 0, 7 3.5, 0 7" fill="${baixariaArrowColor}"/>
                     </marker>
+                    <marker id="arpejoArrowHead" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+                        <polygon points="0 0, 7 3.5, 0 7" fill="${arpejoArrowColor}"/>
+                    </marker>
                 </defs>
                 <rect x="${rectX}" y="${topY - 10}" width="${rectW}" height="${botY - topY + 20}" rx="4" fill="url(#woodGrad)" stroke="#1e293b" stroke-width="1.5"/>
                 ${inlaysSvg}
@@ -33389,6 +35677,7 @@ function bindSolfegeEvents() {
                 ${expressiveOverlaySvg}
                 ${rasqueadoOverlaySvg}
                 ${baixariaOverlaySvg}
+                ${arpejoOverlaySvg}
                 ${hitAreasSvg}
                 <text x="${svgW / 2}" y="${svgH - 10}" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="10.5">${dirText}</text>
             </svg>
@@ -33448,6 +35737,26 @@ function bindSolfegeEvents() {
                         const statusEl = document.getElementById('viola-baixaria-status-text');
                         if (statusEl) {
                             statusEl.textContent = `Audição manual: ${course.num}º ${inst.isPaired ? 'Par' : 'Corda'} • Casa ${f} (${NOTE_NAMES[pc]})`;
+                        }
+                    }
+                    return;
+                }
+                if (state.displayMode === 'ARPEJO') {
+                    const course = inst.courses[cIdx];
+                    if (course) {
+                        const g = ensureArpejoAudioGraph();
+                        const tNow = g ? g.ctx.currentTime : 0;
+                        const stA = state.arpejoLab || DEFAULT_ARPEJO_STATE;
+                        const pc = (course.pitchClass + f) % 12;
+                        const isThumb = cIdx >= (inst.isPaired ? 3 : 3);
+                        const fingerGuess = isThumb ? 'p₁' : (cIdx === 0 ? 'a' : (cIdx === 1 ? 'm' : 'i'));
+                        playArpejoStepAudio({
+                            events: [{ c: cIdx, f, isThumb, isMelodyNote: false }]
+                        }, tNow + 0.005, 0.55, inst, stA);
+                        flashFretCell(cIdx, f, 0);
+                        const statusEl = document.getElementById('viola-arpejo-status-text');
+                        if (statusEl) {
+                            statusEl.textContent = `Audição (${fingerGuess}): ${course.num}º ${inst.isPaired ? 'Par' : 'Corda'} • Casa ${f} (${NOTE_NAMES[pc]})`;
                         }
                     }
                     return;
@@ -34171,6 +36480,22 @@ function bindSolfegeEvents() {
             } else {
                 state.baixariaLab = JSON.parse(JSON.stringify(DEFAULT_BAIXARIA_STATE));
             }
+
+            if (saved.arpejoLab && typeof saved.arpejoLab === 'object') {
+                const savedCustomPat = (saved.arpejoLab.customPatterns && typeof saved.arpejoLab.customPatterns === 'object')
+                    ? saved.arpejoLab.customPatterns
+                    : {};
+                state.arpejoLab = Object.assign({}, DEFAULT_ARPEJO_STATE, saved.arpejoLab, {
+                    isPlaying: false,
+                    isCountingIn: false,
+                    countInBeat: 0,
+                    activeStepIdx: 0,
+                    activeBarIdx: 0,
+                    customPatterns: savedCustomPat
+                });
+            } else {
+                state.arpejoLab = JSON.parse(JSON.stringify(DEFAULT_ARPEJO_STATE));
+            }
         }
     }
 
@@ -34320,11 +36645,20 @@ function bindSolfegeEvents() {
                 activeBarIdx: 0
             });
         }
+        if (copy.arpejoLab) {
+            copy.arpejoLab = Object.assign({}, copy.arpejoLab, {
+                isPlaying: false,
+                isCountingIn: false,
+                countInBeat: 0,
+                activeStepIdx: 0,
+                activeBarIdx: 0
+            });
+        }
         C.store.set(C.STORAGE_KEYS.VIOLA, copy);
     }
 
     // =========================================================================
-    // ARQUITETURA DE ESTAÇÕES & MODO FOCO SEM ROLAGEM (26 FERRAMENTAS / 5 ABAS)
+    // ARQUITETURA DE ESTAÇÕES & MODO FOCO SEM ROLAGEM (27 FERRAMENTAS / 5 ABAS)
     // =========================================================================
     const VIOLA_STUDIO_CATEGORIES = [
         {
@@ -34361,7 +36695,7 @@ function bindSolfegeEvents() {
             shortLabel: 'Ritmos & Estúdio',
             icon: 'activity',
             accent: 'rose',
-            desc: 'Caixa de ritmos caipiras, rasqueados & levadas regionais, metrônomo lookahead, escalas modais, backing tracks, looper 4 pistas e técnicas expressivas.'
+            desc: 'Caixa de ritmos caipiras, rasqueados & levadas, arpejos P-I-M-A & independência de polegar, metrônomo lookahead, escalas modais, looper 4 pistas e técnicas expressivas.'
         },
         {
             id: 'lutheria',
@@ -34568,7 +36902,18 @@ function bindSolfegeEvents() {
             desc: 'Síntese vocal com formantes F1/F2, 12 intervalos do sertão e ditado melódico com 10 clássicos.'
         },
 
-        // 4. RITMOS, MODOS & IMPROVISO (5)
+        // 4. RITMOS, MODOS & IMPROVISO (6)
+        {
+            id: 'arpejos-pima',
+            categoryId: 'ritmos',
+            title: 'Estúdio de Arpejos, Dedilhados (P-I-M-A) & Independência de Polegar',
+            shortTitle: 'Arpejos & P-I-M-A',
+            badge: 'Fase 25',
+            icon: 'feather',
+            fretboardMode: 'ARPEJO',
+            defaultShowFretboard: true,
+            desc: 'Toada, Guarânia, Bordão Alternado, Choro e Harpejo Cebolão adaptáveis a qualquer acorde/progressão, mix Polegar ↔ Dedos, melodia oculta e aceleração progressiva.'
+        },
         {
             id: 'improviso-looper',
             categoryId: 'ritmos',
@@ -34693,7 +37038,8 @@ function bindSolfegeEvents() {
         IMPROVISO: 'improviso-looper',
         EXPRESSIVE: 'tecnicas-expressivas',
         RASQUEADO: 'rasqueados-repiques',
-        BAIXARIA: 'baixarias-contraponto'
+        BAIXARIA: 'baixarias-contraponto',
+        ARPEJO: 'arpejos-pima'
     };
 
     let lastSyncedDisplayMode = null;
@@ -34790,6 +37136,9 @@ function bindSolfegeEvents() {
                 break;
             case 'rasqueados-repiques':
                 renderRasqueadoLabSection();
+                break;
+            case 'arpejos-pima':
+                renderArpejoLabSection();
                 break;
         }
     }
@@ -35185,6 +37534,7 @@ function bindSolfegeEvents() {
                                     <button type="button" id="btn-viola-mode-expressive" class="px-2 py-0.5 text-[11px] font-mono rounded font-semibold transition text-slate-400 hover:text-slate-200">⚡ Expressivas</button>
                                     <button type="button" id="btn-viola-mode-rasqueado" class="px-2 py-0.5 text-[11px] font-mono rounded font-semibold transition text-slate-400 hover:text-slate-200">🖐️ Rasqueados</button>
                                     <button type="button" id="btn-viola-mode-baixaria" class="px-2 py-0.5 text-[11px] font-mono rounded font-semibold transition text-slate-400 hover:text-slate-200">🎸 Baixarias</button>
+                                    <button type="button" id="btn-viola-mode-arpejo" class="px-2 py-0.5 text-[11px] font-mono rounded font-semibold transition text-slate-400 hover:text-slate-200">🪶 Arpejos PIMA</button>
                                 </div>
                             </div>
                             ${isStandalonePage ? `
@@ -35555,6 +37905,11 @@ function bindSolfegeEvents() {
                     <div data-viola-tool-panel="baixarias-contraponto">
                         <div id="viola-baixaria-lab-container" class="space-y-4"></div>
                     </div>
+
+                    <!-- [27] Estúdio de Arpejos, Dedilhados Clássicos (P-I-M-A) & Independência de Polegar (Fase 25) -->
+                    <div data-viola-tool-panel="arpejos-pima">
+                        <div id="viola-arpejo-lab-container" class="space-y-4"></div>
+                    </div>
                 </div>
 
                 <!-- 3. MODAL DE CATÁLOGO RÁPIDO DAS ${VIOLA_STUDIO_TOOLS.length} FERRAMENTAS (Ctrl+K) -->
@@ -35676,7 +38031,8 @@ function bindSolfegeEvents() {
             { id: 'btn-viola-mode-improviso', mode: 'IMPROVISO', activeClass: 'bg-amber-500 text-slate-950 shadow' },
             { id: 'btn-viola-mode-expressive', mode: 'EXPRESSIVE', activeClass: 'bg-emerald-500 text-slate-950 shadow' },
             { id: 'btn-viola-mode-rasqueado', mode: 'RASQUEADO', activeClass: 'bg-amber-500 text-slate-950 shadow' },
-            { id: 'btn-viola-mode-baixaria', mode: 'BAIXARIA', activeClass: 'bg-cyan-500 text-slate-950 shadow' }
+            { id: 'btn-viola-mode-baixaria', mode: 'BAIXARIA', activeClass: 'bg-cyan-500 text-slate-950 shadow' },
+            { id: 'btn-viola-mode-arpejo', mode: 'ARPEJO', activeClass: 'bg-amber-500 text-slate-950 shadow' }
         ];
 
         modeButtons.forEach((b) => {
@@ -35725,6 +38081,7 @@ function bindSolfegeEvents() {
         stopRasqueadoLab();
         stopRasqMicCapture();
         stopBaixariaLab();
+        stopArpejoLab();
     }
 
     function bindEvents() {
@@ -35909,7 +38266,8 @@ function bindSolfegeEvents() {
             { id: 'btn-viola-mode-improviso', mode: 'IMPROVISO' },
             { id: 'btn-viola-mode-expressive', mode: 'EXPRESSIVE' },
             { id: 'btn-viola-mode-rasqueado', mode: 'RASQUEADO' },
-            { id: 'btn-viola-mode-baixaria', mode: 'BAIXARIA' }
+            { id: 'btn-viola-mode-baixaria', mode: 'BAIXARIA' },
+            { id: 'btn-viola-mode-arpejo', mode: 'ARPEJO' }
         ];
 
         modeList.forEach((item) => {
@@ -36209,6 +38567,14 @@ function bindSolfegeEvents() {
                 startBaixariaPlayback();
                 return;
             }
+            if (state.activeToolId === 'arpejos-pima' && k === ' ') {
+                e.preventDefault();
+                if (tag === 'button' && e.target && typeof e.target.blur === 'function') {
+                    e.target.blur();
+                }
+                startArpejoPlayback();
+                return;
+            }
             if (state.activeToolId !== 'improviso-looper') return;
 
             if (k >= '1' && k <= '8') {
@@ -36311,6 +38677,7 @@ function bindSolfegeEvents() {
         renderExpressiveLabSection();
         renderRasqueadoLabSection();
         renderBaixariaLabSection();
+        renderArpejoLabSection();
         renderMetronomeControls();
     }
 

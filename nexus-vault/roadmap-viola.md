@@ -7,13 +7,13 @@ Este documento registra o backlog de projetos, histórico de implementações e 
 
 ---
 
-## 🎯 Projeto Prioritário Atual: Fase 25 — Arpejos, Dedilhados Clássicos (P-I-M-A) & Treinador de Independência de Polegar (Viola & Violão)
+## 🎯 Projeto Prioritário Atual: Fase 26 — Laboratório de Leitura Rítmica, Partitura ↔ Tablatura & Compassos Compostos (Viola & Violão)
 
 - **Status:** ⏳ Próximo na esteira diária
 - **Objetivos Técnicos:**
-  1. Catálogo de padrões tradicionais de dedilhado e arpejos caipiras (Toada arpejada, Guarânia P-I-M-A, Ponteio com Bordão Alternado, Choro Arpejado e Harpejo em Cebolão) adaptáveis dinamicamente a qualquer acorde do Campo Harmônico ou progressão.
-  2. Motor Lookahead Web Audio com independência dinâmica entre polegar (`p` nos bordões) e dedos (`i-m-a` nas primas/turina), realce de nota melódica oculta e modo de aceleração progressiva.
-  3. Animação sequencial por corda/dedo no braço SVG (Canhoto/Destro) e exportação direta para o Editor de Tablaturas (Fase 7) e Looper 4 Pistas (Fase 21).
+  1. Renderizador vetorial SVG sincronizado de partitura tradicional (clave de sol oitavada), tablatura numérica e células rítmicas (semínimas, colcheias, semicolcheias, tercinas e ligaduras de prolongamento) para compassos simples (`2/4`, `3/4`, `4/4`) e compostos/hemiolas caipiras (`6/8`, `9/8`, `12/8`).
+  2. Gerador procedural de leitura à primeira vista com metrônomo Lookahead Web Audio, modo ditado rítmico interativo por toque/teclado/microfone e avaliação de precisão temporal.
+  3. Conversão bidirecional entre notação rítmica e o Editor de Tablaturas (Fase 7), com total compatibilidade Canhoto/Destro no braço SVG.
 ---
 
 ## 📋 Backlog de Inovações Futuras (Projetos Proativos)
@@ -64,12 +64,35 @@ O agente autônomo selecionará diariamente o próximo projeto prioritário dest
     - Síntese multi-cordas direcional (`p-i-m-a`) com micro-latência paramétrica, repique de bordão (`p⇄`), estalo de caixa e abafamento seco (`CHOCK`) para *Pagode*, *Cururu*, *Cana-Verde*, *Guarânia*, *Chamamé* e *Catira*; sequenciador editável de sub-pulsos, trajetória vetorial animada em 60 FPS no braço SVG (Canhoto/Destro), analisador acústico RMS via microfone (+ simulador) e exportação direta para Tablaturas e Looper 4P.
 22. **[x] Estúdio de Baixarias, Caminhos de Baixo & Condução Contrapontística (Viola & Violão) (Fase 24 Concluída):**
     - Aproximações cromáticas e inversões de bordão entre acordes, síntese Web Audio diferenciada (bordão/cantadeira) no braço SVG (Canhoto/Destro) e exportação para Tablaturas e Looper (Pista 3).
-23. **[ ] Arpejos, Dedilhados Clássicos (P-I-M-A) & Treinador de Independência de Polegar (Viola & Violão) (Fase 25):**
-    - Padrões arpejados com independência rítmica de polegar (`p`) vs dedos (`i-m-a`), projeção animada no braço SVG (Canhoto/Destro) e exportação para Tablaturas e Looper.
+23. **[x] Arpejos, Dedilhados Clássicos (P-I-M-A) & Treinador de Independência de Polegar (Viola & Violão) (Fase 25 Concluída):**
+    - Padrões arpejados com independência dinâmica de polegar (`p`) vs dedos (`i-m-a`), realce de melodia oculta, aceleração progressiva, projeção animada no braço SVG (Canhoto/Destro) e exportação para Tablaturas e Looper 4 Pistas.
+24. **[ ] Laboratório de Leitura Rítmica, Partitura ↔ Tablatura & Compassos Compostos (6/8, 9/8, 12/8 e Hemiolas) (Fase 26):**
+    - Renderização vetorial sincronizada partitura + tablatura, gerador de leitura à primeira vista com metrônomo Lookahead e exportação para o Editor de Tablaturas.
+25. **[ ] Caderno de Cifras, Setlist & Teleprompter de Palco com Transposição Instantânea (Fase 27):**
+    - Repertório organizado em setlists de apresentação com rolagem automática calibrada por BPM, cifras e diagramas instantâneos em Cebolão/Violão (Canhoto/Destro) e modo alto contraste para palco.
 
 ---
 
 ## 📝 Histórico de Implementações Diárias
+
+- **17/12/2026 — Sessão 25** (Fase 25 Concluída):
+  - **Estúdio de Arpejos, Dedilhados Clássicos (P-I-M-A) & Independência de Polegar (`/viola/index.html` + `nexus-vault/js/tab-viola.js`)**:
+    - **Catálogo de Padrões & Mapeador Adaptativo de Cordas (`ARPEJO_FINGERS_META`, `ARPEJO_PATTERNS_CATALOG`, `ARPEJO_PROGRESSIONS_CATALOG`, `resolveArpeggioCourseSlots`, `getArpejoActiveBars`, `generateArpejoSequence`)**:
+      - 6 padrões clássicos e caipiras completos: *Toada Arpejada Clássica (`6/8` `p-i-m-a-m-i`)*, *Guarânia P-I-M-A com Baixo Alternado (`3/4`)*, *Ponteio com Bordão Alternado / Travis Caipira (`4/4`)*, *Choro Arpejado & Baixo Caminhante (`2/4` semicolcheias)*, *Harpejo em Cebolão / Efeito Campanella (`4/4`)* e *Estudo Motor de Independência (`p` vs `i-m-a`)*.
+      - Mapeador inteligente `resolveArpeggioCourseSlots()` que adapta dinamicamente `p₁`, `p₂`, `p₃`, `i`, `m`, `a` e pinças simultâneas (`p+a`, `p+m`, `p+i`, `m+a`) a qualquer acorde em todas as 8 afinações de Viola Caipira e no Violão Padrão 6 cordas, ignorando automaticamente cordas abafadas (`-1`) e priorizando fundamental e quinta nos bordões.
+      - Três origens harmônicas integradas: *Progressões Caipiras Curadas (5 ciclos)*, *Acorde do Campo Harmônico* (21 tonalidades, Tríades e Tétrades, rotação de shapes) e *Qualquer Progressão & Tom* (conectado a `HARMONIC_PROGRESSIONS` com 1 ou 2 compassos por acorde).
+      - Matriz visual separando a faixa de **Dedos (`i-m-a`)** e a faixa de **Polegar (`p`)** com editor de fórmula passo a passo, alternância de marcação de melodia oculta (`★`) e restauração do padrão original.
+    - **Motor Web Audio com Independência Dinâmica, Melodia Oculta & Aceleração Progressiva (`ensureArpejoAudioGraph`, `syncArpejoAudioBuses`, `synthArpejoPluckWire`, `playArpejoStepAudio`, `arpejoSchedulerTick`, `arpejoRafLoop`)**:
+      - Barramentos estéreo separados antes do limiter (`DynamicsCompressorNode` em −4 dB): **Polegar (`p`)** (`135 Hz` peaking warmth, pan `-0.14`) e **Dedos (`i-m-a`)** (`2650 Hz` presence, pan `+0.14`), com sliders contínuos `0%–140%` e controles independentes de **Mute (`M`)** e **Solo (`S`)** em tempo real.
+      - **Realce de Nota Melódica Oculta (`computeStepIsHiddenMelody`)**: destaque *apoyando* (`+0%` a `+80%` de ganho e brilho superior) configurável para `Auto`, `p`, `i`, `m`, `a` ou `Off`.
+      - Scheduler Lookahead de 25 ms (`scheduleAheadSec = 0.11`) com **Count-In**, **Clique Guia**, **Loop**, velocidades didáticas (`50%`, `75%`, `100%`, `120%`) e **Aceleração Progressiva Automática** (`+2`/`+4`/`+6`/`+8` BPM por ciclo até `100–180` BPM).
+    - **Animação Sequencial no Braço SVG (`displayMode: 'ARPEJO'`, `updateArpejoSweepOnFretboard`)**:
+      - Projeção das notas do acorde ativo, badges individuais de dedos (`p₁`, `p₂`, `i`, `m`, `a`) na borda da boca espelhados nativamente para **Canhoto** (margem esquerda) e **Destro** (margem direita), conector vertical de pinças simultâneas, arco direcional com cursor animado em 60 FPS (`data-arpejo-cursor`) e destaque dourado (`★`) na melodia oculta.
+    - **Exportação para Tablaturas e Looper 4 Pistas (`exportArpejoToTabEditor`, `exportArpejoToLooper`, `playArpejoTabStep`)**:
+      - Exportação para o **Editor de Tablaturas (Fase 7)** com suporte em `playPonteioEvent` preservando a articulação `p-i-m-a` e o realce da melodia oculta.
+      - Exportação para o **Looper Polifônico de 4 Pistas (Fase 21)** com modo *Split* (`p` na Pista 3 + `i-m-a` na Pista 2) ou pista única e opção *Adaptar acordes à Base ativa do Looper*.
+    - **Integração em `/viola/index.html` e Persistência (`loadViolaState`/`saveViolaState`)**:
+      - Registrada como recurso #27 (`arpejos-pima`) na Estação 4 (*Ritmos, Modos & Improviso*) com `defaultShowFretboard: true`, botão de acesso rápido na Visão Geral (`Arpejos & P-I-M-A`), atalho `[Espaço]` para Play/Stop e parada limpa em `stopAllAudio()`, mantendo `nexus-vault/index.html` intacto.
 
 - **16/12/2026 — Sessão 24** (Fase 24 Concluída):
   - **Estúdio de Baixarias, Caminhos de Baixo & Condução Contrapontística (`/viola/index.html` + `nexus-vault/js/tab-viola.js`)**:
