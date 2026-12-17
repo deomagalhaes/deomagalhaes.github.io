@@ -2141,4 +2141,228 @@ main > section.contact-section-home:not(.hero) {
     border-radius: 6px;
 }
 
+/* ==================================================
+   NAVEGAÇÃO CONTEXTUAL DE TRILHA NOS ARTIGOS
+   ================================================== */
+.article-track-banner {
+    background: linear-gradient(135deg, #001219 0%, #003444 100%);
+    color: #ffffff;
+    border-radius: 14px;
+    padding: 16px 20px;
+    margin: 0 0 26px 0;
+    border: 1px solid rgba(148, 210, 189, 0.28);
+    box-shadow: 0 8px 24px rgba(0, 18, 25, 0.12);
+}
+
+.article-track-banner-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.article-track-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(10, 147, 150, 0.28);
+    color: #94d2bd;
+    border: 1px solid rgba(148, 210, 189, 0.4);
+    padding: 4px 11px;
+    border-radius: 20px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.article-track-link {
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.96rem;
+    display: inline-block;
+    margin-bottom: 10px;
+    line-height: 1.35;
+}
+
+.article-track-link:hover {
+    color: #ffca63;
+}
+
+.article-track-progress-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.article-track-bar {
+    flex: 1;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.16);
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.article-track-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #0a9396, #ee9b00);
+    border-radius: 6px;
+    transition: width 0.3s ease;
+}
+
+.article-track-pct {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #94d2bd;
+    white-space: nowrap;
+}
+
+.article-track-toggle-btn {
+    background: rgba(255, 255, 255, 0.08);
+    color: #e2e8f0;
+    border: 1px solid rgba(203, 213, 225, 0.35);
+    padding: 6px 13px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.article-track-toggle-btn:hover {
+    border-color: #94d2bd;
+    color: #ffffff;
+}
+
+.article-track-toggle-btn.is-done {
+    background: rgba(16, 185, 129, 0.2);
+    border-color: #34d399;
+    color: #a7f3d0;
+}
+
+.article-track-footer {
+    background: linear-gradient(135deg, #f0fdfa 0%, #f8fafc 100%);
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid #005f73;
+    border-radius: 14px;
+    padding: 24px 26px;
+    margin: 38px 0 12px 0;
+    box-shadow: 0 6px 20px rgba(0, 95, 115, 0.07);
+}
+
+.article-track-footer-eyebrow {
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #0a9396;
+    margin-bottom: 6px;
+}
+
+.article-track-footer h3 {
+    margin: 0 0 10px 0;
+    font-size: 1.2rem;
+    color: #001219;
+    line-height: 1.35;
+}
+
+.article-track-bridge {
+    margin: 0 0 18px 0;
+    color: #334155;
+    font-size: 0.94rem;
+    line-height: 1.6;
+}
+
+.article-track-nav-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.article-track-btn-primary {
+    background: #005f73;
+    color: #ffffff !important;
+    text-decoration: none;
+    padding: 11px 20px;
+    border-radius: 25px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+}
+
+.article-track-btn-primary:hover {
+    background: #0a9396;
+    transform: translateY(-1px);
+}
+
+.article-track-btn-secondary {
+    background: #ffffff;
+    color: #005f73 !important;
+    border: 1px solid #cbd5e1;
+    text-decoration: none;
+    padding: 9px 16px;
+    border-radius: 25px;
+    font-weight: 600;
+    font-size: 0.86rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+}
+
+.article-track-btn-secondary:hover {
+    border-color: #005f73;
+    background: #f0fdfa;
+}
+
+.article-track-footer-toggle {
+    background: #ffffff;
+    color: #334155;
+    border: 1px solid #cbd5e1;
+    padding: 9px 16px;
+    border-radius: 25px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.article-track-footer-toggle:hover {
+    border-color: #0a9396;
+    color: #005f73;
+}
+
+.article-track-footer-toggle.is-done {
+    background: #ecfdf5;
+    border-color: #10b981;
+    color: #047857;
+}
+
+@media (max-width: 640px) {
+    .article-track-banner {
+        padding: 14px 16px;
+    }
+    .article-track-footer {
+        padding: 18px 16px;
+    }
+    .article-track-nav-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .article-track-btn-primary,
+    .article-track-btn-secondary,
+    .article-track-footer-toggle {
+        justify-content: center;
+        text-align: center;
+    }
+}
+
 /* --- Fim do CSS --- */

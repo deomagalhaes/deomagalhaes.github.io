@@ -36,7 +36,8 @@
     const DEFAULT_IGNORED_KEYWORDS = [
         'apae', 'psiquiatra', 'consultoria ladoso', 'serelepe', 'reunião',
         'supervisão', 'almoço', 'pessoal', 'feriado', 'compromisso', 'estudo',
-        'parabéns', 'agenda de atendimentos', 'reserva', 'sbnp'
+        'parabéns', 'agenda de atendimentos', 'reserva', 'sbnp',
+        'formatura', 'tdah sem mitos'
     ];
 
     // Mapa de reparo de Mojibake (UTF-8 lido como CP850 / Windows-1252, usando escapes \uXXXX para passar no Quality Gate)

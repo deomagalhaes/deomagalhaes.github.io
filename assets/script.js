@@ -440,6 +440,142 @@ if (contentBlocks.length > 0) {
     });
 })();
 
+// ==================================================
+// 9. NAVEGAÇÃO CONTEXTUAL DE TRILHA NOS ARTIGOS
+// ==================================================
+(function initArticleTrackNavigation() {
+    const articleContainer = document.querySelector('.article-container');
+    const articleBody = document.querySelector('.article-body');
+    if (!articleContainer || !articleBody) return;
+
+    const normPath = window.location.pathname.replace(/\\/g, '/');
+    if (normPath.indexOf('/artigos/') === -1) return;
+
+    function resolveRootAsset(relPath) {
+        if (window.location.protocol !== 'file:') {
+            return '/' + relPath.replace(/^\/+/, '');
+        }
+        const idx = normPath.indexOf('/artigos/');
+        const after = normPath.slice(idx + '/artigos/'.length);
+        const depth = after.split('/').length;
+        return '../'.repeat(depth) + relPath.replace(/^\/+/, '');
+    }
+
+    function mountTrackWidgets() {
+        if (!window.DeoTrilhas || typeof window.DeoTrilhas.findTrackByArticleUrl !== 'function') return;
+
+        const params = new URLSearchParams(window.location.search);
+        const preferredTrackId = params.get('trilha');
+        const match = window.DeoTrilhas.findTrackByArticleUrl(normPath, preferredTrackId);
+        if (!match) return;
+
+        const track = match.track;
+        const stepIndex = match.stepIndex;
+        const total = track.steps.length;
+        const step = track.steps[stepIndex];
+        const prevStep = stepIndex > 0 ? track.steps[stepIndex - 1] : null;
+        const nextStep = stepIndex < total - 1 ? track.steps[stepIndex + 1] : null;
+        const trackHubUrl = resolveRootAsset('trilha.html') + '?id=' + encodeURIComponent(track.id);
+
+        let topBanner = document.getElementById('article-track-banner');
+        if (!topBanner) {
+            topBanner = document.createElement('aside');
+            topBanner.id = 'article-track-banner';
+            topBanner.className = 'article-track-banner';
+            topBanner.setAttribute('aria-label', 'Navegação da Trilha de Leitura');
+            articleContainer.insertBefore(topBanner, articleContainer.firstChild);
+        }
+
+        let footerBox = document.getElementById('article-track-footer');
+        if (!footerBox) {
+            footerBox = document.createElement('section');
+            footerBox.id = 'article-track-footer';
+            footerBox.className = 'article-track-footer';
+            footerBox.setAttribute('aria-label', 'Continuidade da Trilha de Leitura');
+            articleBody.insertAdjacentElement('afterend', footerBox);
+        }
+
+        function renderWidgets() {
+            const completed = window.DeoTrilhas.getTrackProgress(track.id);
+            const isDone = completed.indexOf(stepIndex) !== -1;
+            const pct = Math.round((completed.length / total) * 100);
+
+            topBanner.innerHTML =
+                '<div class="article-track-banner-top">' +
+                    '<span class="article-track-pill">🧭 Trilha Guiada • Etapa ' + (stepIndex + 1) + ' de ' + total + ' • ' + step.role + '</span>' +
+                    '<button type="button" class="article-track-toggle-btn' + (isDone ? ' is-done' : '') + '" data-track-toggle="1">' +
+                        (isDone ? '✓ Etapa concluída' : '○ Marcar como lida') +
+                    '</button>' +
+                '</div>' +
+                '<a href="' + trackHubUrl + '" class="article-track-link">' + track.title + ' ↗</a>' +
+                '<div class="article-track-progress-row">' +
+                    '<div class="article-track-bar"><div class="article-track-bar-fill" style="width:' + pct + '%;"></div></div>' +
+                    '<span class="article-track-pct">' + completed.length + '/' + total + ' (' + pct + '%)</span>' +
+                '</div>';
+
+            const prevBtnHtml = prevStep
+                ? '<a href="' + resolveRootAsset(prevStep.url) + '?trilha=' + encodeURIComponent(track.id) + '" class="article-track-btn-secondary">← Etapa ' + stepIndex + '</a>'
+                : '<a href="' + trackHubUrl + '" class="article-track-btn-secondary">← Ver trilha completa</a>';
+
+            let nextBtnHtml = '';
+            if (nextStep) {
+                nextBtnHtml =
+                    '<a href="' + resolveRootAsset(nextStep.url) + '?trilha=' + encodeURIComponent(track.id) + '" class="article-track-btn-primary" data-mark-on-next="1">' +
+                        'Próxima leitura (Etapa ' + (stepIndex + 2) + ') →' +
+                    '</a>';
+            } else {
+                nextBtnHtml =
+                    '<a href="' + trackHubUrl + '#ecossistema" class="article-track-btn-primary" data-mark-on-next="1">' +
+                        '✓ Concluir trilha e abrir testes & ferramentas →' +
+                    '</a>';
+            }
+
+            const footerHeading = nextStep
+                ? 'Próxima etapa: ' + nextStep.title
+                : 'Você chegou à etapa final desta trilha!';
+
+            footerBox.innerHTML =
+                '<div class="article-track-footer-eyebrow">Continuidade da Trilha • ' + track.title + '</div>' +
+                '<h3>' + footerHeading + '</h3>' +
+                '<p class="article-track-bridge"><strong>Conexão Lógica:</strong> ' + step.bridgeNote + '</p>' +
+                '<div class="article-track-nav-actions">' +
+                    '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">' +
+                        prevBtnHtml +
+                        '<button type="button" class="article-track-footer-toggle' + (isDone ? ' is-done' : '') + '" data-track-toggle="1">' +
+                            (isDone ? '✓ Etapa concluída' : '○ Marcar etapa como lida') +
+                        '</button>' +
+                    '</div>' +
+                    nextBtnHtml +
+                '</div>';
+
+            [topBanner, footerBox].forEach(function (rootEl) {
+                rootEl.querySelectorAll('[data-track-toggle]').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        window.DeoTrilhas.toggleStepProgress(track.id, stepIndex);
+                        renderWidgets();
+                    });
+                });
+                rootEl.querySelectorAll('[data-mark-on-next]').forEach(function (link) {
+                    link.addEventListener('click', function () {
+                        window.DeoTrilhas.markStepCompleted(track.id, stepIndex);
+                    });
+                });
+            });
+        }
+
+        renderWidgets();
+    }
+
+    if (window.DeoTrilhas) {
+        mountTrackWidgets();
+    } else {
+        const scriptEl = document.createElement('script');
+        scriptEl.src = resolveRootAsset('assets/trilhas-dados.js');
+        scriptEl.onload = mountTrackWidgets;
+        document.head.appendChild(scriptEl);
+    }
+})();
+
 });
 
 // Fim do 'DOMContentLoaded'

@@ -730,6 +730,8 @@
                 const toggleClass = 'btn-toggle-complete' + (isDone ? ' done' : '');
                 const toggleText = isDone ? '✓ Etapa Concluída' : '○ Marcar como Lida';
 
+                const stepUrlWithTrack = step.url + '?trilha=' + encodeURIComponent(track.id);
+
                 return (
                     '<article class="' + cardClass + '" id="etapa-' + (idx + 1) + '">' +
                         '<div class="step-marker">' + markerContent + '</div>' +
@@ -737,11 +739,11 @@
                             '<span class="step-role-pill">' + roleLabel + '</span>' +
                             '<span class="step-read-time">⏱ ' + step.readTime + ' de leitura</span>' +
                         '</div>' +
-                        '<h3 class="step-title"><a href="' + step.url + '" data-step-read="' + idx + '">' + step.title + '</a></h3>' +
+                        '<h3 class="step-title"><a href="' + stepUrlWithTrack + '" data-step-read="' + idx + '">' + step.title + '</a></h3>' +
                         '<p class="step-summary">' + step.summary + '</p>' +
                         '<div class="step-bridge"><strong>Conexão Lógica:</strong> ' + step.bridgeNote + '</div>' +
                         '<div class="step-actions">' +
-                            '<a href="' + step.url + '" class="btn-read-step" data-step-read="' + idx + '">Ler Ensaio Completo →</a>' +
+                            '<a href="' + stepUrlWithTrack + '" class="btn-read-step" data-step-read="' + idx + '">Ler Ensaio Completo →</a>' +
                             '<button type="button" class="' + toggleClass + '" data-step-toggle="' + idx + '">' + toggleText + '</button>' +
                         '</div>' +
                     '</article>'
@@ -823,7 +825,7 @@
 
                         '<div class="journey-timeline">' + stepsHtml + '</div>' +
 
-                        '<div class="ecosystem-section">' +
+                        '<div class="ecosystem-section" id="ecossistema">' +
                             '<span style="color: #ee9b00; font-size: 0.8em; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;">Ponte Prática do Ecossistema</span>' +
                             '<h2>Da Compreensão Teórica à Autoavaliação & Prática</h2>' +
                             '<p>Complemente os conceitos estudados nesta trilha com instrumentos psicométricos interativos, laboratórios cognitivos e ferramentas clínicas gratuitas do portal:</p>' +

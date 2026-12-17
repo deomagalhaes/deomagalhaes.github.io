@@ -113,14 +113,21 @@ Sempre que um novo artigo for criado:
   - `desenvolvimento-pessoal`
 - Inclua data atual e de 1 a 3 tags no formato `<span class="tag-item">...</span>`.
 
-## 4. Fluxo de Publicação e Git
+## 4. Trilhas de Leitura Guiadas (`assets/trilhas-dados.js`)
+Sempre que publicar um novo artigo (ou um bloco temático de artigos):
+- Avalie se o ensaio se encaixa em uma das trilhas existentes em `assets/trilhas-dados.js` (inserindo a etapa na posição lógica correta, atualizando `bridgeNote` da etapa anterior/atual e o `estimatedTime` da trilha) ou se forma um novo eixo coerente para inaugurar uma nova trilha (idealmente com 5 a 8 etapas e pontes em `ecosystem` para testes, jogos ou recursos correlatos).
+- Ao vincular o artigo a `assets/trilhas-dados.js`, o banner superior e o card de continuidade no rodapé do artigo são renderizados automaticamente via `assets/script.js` (não é necessário alterar manualmente o HTML de cada artigo).
+- Mantenha `DESTAQUES_EDITORIAIS` com exatamente 4 itens (grade de 4 abas em `artigos.html`), renovando-os periodicamente com ensaios seminais recentes.
+
+## 5. Fluxo de Publicação e Git
 1. Ler o arquivo `pautas.md` e selecionar o primeiro item pendente `[ ]`.
 2. Criar o arquivo HTML do artigo em `deomagalhaes.github.io/artigos/slug.html` (usando exclusivamente Unicode nativo + tags HTML para símbolos lógicos/matemáticos; zero LaTeX `$ ... $`).
 3. Inserir o card no topo de `cards-artigos.html`.
-4. Atualizar o `pautas.md` marcando a pauta como `[x]` com a data da publicação.
-5. Executar obrigatoriamente o Quality Gate antes do commit:
+4. Atualizar `assets/trilhas-dados.js` vinculando o artigo à trilha pertinente (ou criando nova trilha quando houver massa crítica temática) e, se aplicável, adicionar o teste/jogo correlato em `ecosystem`.
+5. Atualizar o `pautas.md` marcando a pauta como `[x]` com a data da publicação.
+6. Executar obrigatoriamente o Quality Gate antes do commit:
    - `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-quality-gate.ps1`
-6. Executar:
-   - `git add cards-artigos.html pautas.md artigos/slug.html`
+7. Executar:
+   - `git add cards-artigos.html pautas.md artigos/slug.html assets/trilhas-dados.js`
    - `git commit -m "Publica artigo: Nome do Artigo"`
    - `git push origin main`

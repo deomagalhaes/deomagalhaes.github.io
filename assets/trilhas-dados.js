@@ -14,8 +14,8 @@
             shortDesc: 'Da neuroquímica da dopamina à superação da paralisia de ação, sobrecarga mental e construção sustentável de rotinas.',
             subtitle: 'Uma jornada neuropsicológica para compreender por que procrastinar ou travar diante de tarefas importantes não é falha moral, mas um fenômeno dos circuitos fronto-estriatais.',
             coverImage: 'assets/imagens/hero-2.jpg',
-            estimatedTime: '48 min de leitura total',
-            clinicalRationale: 'Muitos adultos tentam corrigir a desorganização apenas com cobrança e força de vontade, agravando a exaustão pré-frontal. Esta trilha foi desenhada de baixo para cima: primeiro compreendemos o combustível neuroquímico da motivação (dopamina tônica e fásica), depois mapeamos a arquitetura executiva e o travamento do TDAH, investigamos como as trocas de tarefa e pendências abertas drenam a memória de trabalho e, por fim, consolidamos hábitos nos gânglios da base para poupar energia consciente.',
+            estimatedTime: '56 min de leitura total',
+            clinicalRationale: 'Muitos adultos tentam corrigir a desorganização apenas com cobrança e força de vontade, agravando a exaustão pré-frontal. Esta trilha foi desenhada de baixo para cima: primeiro compreendemos o combustível neuroquímico da motivação (dopamina tônica e fásica), depois mapeamos a arquitetura executiva e o travamento do TDAH, investigamos como as trocas de tarefa, pendências abertas e o masking social drenam a energia cognitiva e, por fim, consolidamos hábitos nos gânglios da base para poupar esforço consciente.',
             steps: [
                 {
                     role: 'Base Neuroquímica',
@@ -55,7 +55,15 @@
                     title: 'A Neurobiologia do Efeito Zeigarnik e a Carga Cognitiva das Tarefas Inacabadas',
                     url: 'artigos/a-neurobiologia-do-efeito-zeigarnik-e-a-carga-cognitiva.html',
                     summary: 'Por que o cérebro mantém alarmes acesos para ciclos abertos mesmo na hora do descanso e como externalizar planos acalma a rede frontoparietal.',
-                    bridgeNote: 'Para não depender da memória de trabalho a cada ação do dia, encerramos a trilha transferindo comportamentos para a automação subcortical.'
+                    bridgeNote: 'Somado à carga das tarefas abertas, muitos adultos neurodivergentes gastam reserva metabólica ocultando seus traços no convívio social.'
+                },
+                {
+                    role: 'Custo Metabólico',
+                    readTime: '8 min',
+                    title: 'A Neurobiologia do Masking Social e do Burnout Neurodivergente: O Custo da Camuflagem no TEA e TDAH',
+                    url: 'artigos/a-neurobiologia-do-masking-e-burnout-neurodivergente.html',
+                    summary: 'Por que monitorar constantemente expressões, postura e fala para parecer típico sobrecarrega o córtex pré-frontal e precipita o colapso neurodivergente.',
+                    bridgeNote: 'Para não depender da memória de trabalho e da hipervigilância social o dia inteiro, encerramos transferindo rotinas essenciais para os gânglios da base.'
                 },
                 {
                     role: 'Integração & Autonomia',
@@ -98,8 +106,8 @@
             shortDesc: 'Da base segura de Bowlby e da biologia da ocitocina aos padrões adultos de insegurança, conflito e elaboração do luto.',
             subtitle: 'Compreenda como os primeiros mapas relacionais moldam a regulação afetiva a dois, a busca por validação e a reconstrução após rupturas.',
             coverImage: 'assets/imagens/hero-7.jpg',
-            estimatedTime: '50 min de leitura total',
-            clinicalRationale: 'Relações adultas raramente entram em crise por falta de afeto racional; elas colidem quando sistemas arcaicos de ameaça e apego assumem o volante. Esta sequência parte da fundação evolutiva da Base Segura, mergulha na neuroquímica que diferencia paixão efêmera de vínculo duradouro, examina como estilos inseguros buscam dopamina na aprovação alheia, analisa dinâmicas relacionais de alta reatividade e culmina na neurociência da reconstrução diante da perda.',
+            estimatedTime: '66 min de leitura total',
+            clinicalRationale: 'Relações adultas raramente entram em crise por falta de afeto racional; elas colidem quando sistemas arcaicos de ameaça e apego assumem o volante. Esta sequência parte da fundação evolutiva da Base Segura, mergulha na neuroquímica que diferencia paixão efêmera de vínculo duradouro, examina como estilos inseguros buscam dopamina na aprovação alheia, investiga o ciúme hipervigilante, a rejeição ao afeto e dinâmicas de culpa, e culmina na neurociência da reconstrução diante da perda.',
             steps: [
                 {
                     role: 'Fundação Evolutiva',
@@ -131,6 +139,22 @@
                     title: 'Insegurança de Apego, Validação Externa e o Circuito da Dopamina Social',
                     url: 'artigos/inseguranca-apego-validacao-externa-dopamina-social.html',
                     summary: 'Como o medo sutil de rejeição sequestra o sistema de recompensa e transforma aprovação alheia em necessidade compulsiva.',
+                    bridgeNote: 'Quando o pavor da perda sequestra a imaginação, o cérebro entra em vigilância afetiva contínua — fenômeno do ciúme obsessivo.'
+                },
+                {
+                    role: 'Hipervigilância Afetiva',
+                    readTime: '8 min',
+                    title: 'A Neurobiologia do Ciúme Obsessivo e da Hipervigilância Afetiva: Quando o Medo da Perda Corrói a Intimidade',
+                    url: 'artigos/a-neurobiologia-do-ciume-obsessivo-e-hipervigilancia-afetiva.html',
+                    summary: 'Como o sistema de ameaça transforma sinais ambíguos em certeza de traição e por que o controle compulsivo destrói a confiança que tenta proteger.',
+                    bridgeNote: 'No extremo oposto da busca ansiosa, quem aprendeu que intimidade machuca pode reagir com desconforto até diante do carinho genuíno.'
+                },
+                {
+                    role: 'Defesa Contra o Cuidado',
+                    readTime: '8 min',
+                    title: 'A Neurobiologia da Rejeição ao Afeto e do Medo da Compaixão: Por Que Receber Cuidado Desperta Desconforto',
+                    url: 'artigos/a-neurobiologia-da-rejeicao-ao-afeto-e-medo-da-compaixao.html',
+                    summary: 'Entenda por que elogios, ternura e acolhimento podem acionar alarmes de desconfiança na amígdala quando a história vincular associou cuidado a vulnerabilidade.',
                     bridgeNote: 'Em relações marcadas por feridas narcísicas ou hipersensibilidade, essas defesas podem assumir formas crônicas de culpa e vitimização.'
                 },
                 {
@@ -175,7 +199,7 @@
             shortDesc: 'Como o cérebro lê sinais viscerais, por que somatizamos quando faltam palavras e a ciência da regulação autonômica.',
             subtitle: 'Uma travessia pela ínsula anterior, marcadores somáticos de Damasio e nervos vagais para reconectar sensação física, palavra e equilíbrio afetivo.',
             coverImage: 'assets/imagens/hero-16.jpg',
-            estimatedTime: '42 min de leitura total',
+            estimatedTime: '50 min de leitura total',
             clinicalRationale: 'Toda emoção começa como uma alteração fisiológica no corpo antes de se tornar um sentimento consciente. Quando bloqueamos a escuta visceral ou não possuímos vocabulário afetivo (alexitimia), o sofrimento não desaparece: ele transborda em tensão muscular, dor crônica e exaustão autonômica. Esta trilha guia você desde a percepção interoceptiva até a nomeação refinada das emoções e a ativação da segurança vagal.',
             steps: [
                 {
@@ -200,6 +224,14 @@
                     title: 'Regulação Emocional vs. Supressão: O Custo Neurofisiológico de Engolir o Choro',
                     url: 'artigos/regulacao-emocional-vs-supressao-engolir-choro.html',
                     summary: 'A diferença clínica entre reavaliação cognitiva (que acalma a amígdala) e supressão expressiva (que eleva a pressão simpática e o cortisol).',
+                    bridgeNote: 'Um dos exemplos mais frequentes e silenciosos dessa supressão ocorre com a raiva: quando reprimida, ela vaza pelo corpo e pela agressividade passiva.'
+                },
+                {
+                    role: 'Bloqueio da Assertividade',
+                    readTime: '8 min',
+                    title: 'A Neurobiologia da Raiva Reprimida e da Agressividade Passiva: Como o Silêncio Sequestra o Sistema Autonômico',
+                    url: 'artigos/a-neurobiologia-da-raiva-reprimida-e-agressividade-passiva.html',
+                    summary: 'Por que engolir limites gera ressentimento crônico, sobrecarga cardiovascular e hostilidade indireta nos vínculos mais próximos.',
                     bridgeNote: 'A supressão crônica e as expectativas de ameaça também modulam diretamente os circuitos cerebrais da dor física.'
                 },
                 {
@@ -251,7 +283,7 @@
             shortDesc: 'Do neurodesenvolvimento sob estresse precoce e colapso alostático à reativação da agência e neuroplasticidade.',
             subtitle: 'Entenda como adversidades prolongadas esculpem o eixo HPA, por que surgem a dissociação e a anedonia, e os caminhos científicos de reconstrução.',
             coverImage: 'assets/imagens/hero-12.jpg',
-            estimatedTime: '52 min de leitura total',
+            estimatedTime: '68 min de leitura total',
             clinicalRationale: 'Quando um organismo atravessa estresse inescapável, respostas que hoje parecem sintomas — hipervigilância, anestesia afetiva, exaustão profunda — foram originalmente adaptações vitais de sobrevivência. Esta trilha percorre a linha do tempo neurobiológica do estresse crônico: das marcas precoces e do Trauma Complexo (CPTSD) ao desgaste do Burnout, passando pelo freio do desamparo e da habênula lateral, até alcançar os mecanismos ativos da resiliência psíquica.',
             steps: [
                 {
@@ -276,6 +308,22 @@
                     title: 'Carga Alostática, Burnout e a Erosão da Plasticidade Sináptica',
                     url: 'artigos/carga-alostatica-burnout-plasticidade-sinaptica.html',
                     summary: 'Por que o esgotamento ocupacional e existencial não se cura em um fim de semana e como o estresse crônico retrai dendritos pré-frontais.',
+                    bridgeNote: 'Em cuidadores, profissionais da saúde e pessoas hiperempáticas, essa sobrecarga ganha uma assinatura específica: a fadiga por compaixão.'
+                },
+                {
+                    role: 'Desgaste do Cuidador',
+                    readTime: '8 min',
+                    title: 'A Neurobiologia da Fadiga Empática e do Desgaste por Compaixão: Por Que Cuidar Pode Esgotar Seu Cérebro',
+                    url: 'artigos/a-neurobiologia-da-fadiga-empatica-e-desgaste-por-compaixao.html',
+                    summary: 'A diferença neural entre contágio emocional (que ativa redes de dor própria) e compaixão regulada (que sustenta presença sem colapso).',
+                    bridgeNote: 'Para tentar impedir que o caos ou a dor se repitam, o cérebro traumatizado frequentemente recorre à hiper-responsabilidade e ao controle rígido.'
+                },
+                {
+                    role: 'Armadura do Controle',
+                    readTime: '8 min',
+                    title: 'A Neurobiologia da Compulsão por Controle e da Hiper-Responsabilidade: Prever Tudo Para Não Sentir Impotência',
+                    url: 'artigos/a-neurobiologia-da-compulsao-por-controle-e-hiper-responsabilidade.html',
+                    summary: 'Por que assumir o peso do mundo inteiro funciona como estratégia ansiolítica de curto prazo que acelera o esgotamento do eixo HPA.',
                     bridgeNote: 'Sob estresse incontrolável prolongado, o cérebro ativa um mecanismo evolutivo de conservação passiva: o desamparo aprendido.'
                 },
                 {
@@ -328,7 +376,7 @@
             shortDesc: 'Por que a mente entra em loop ruminativo à noite e como o sono REM e o sistema glinfático limpam e reorganizam o cérebro.',
             subtitle: 'Conecte o funcionamento da Rede de Modo Padrão (Default Mode Network), o controle da ansiedade crônica e a neurobiologia profunda do descanso.',
             coverImage: 'assets/imagens/hero-5.jpg',
-            estimatedTime: '41 min de leitura total',
+            estimatedTime: '49 min de leitura total',
             clinicalRationale: 'Ansiedade diurna e insônia noturna formam uma via de mão dupla: uma mente hiperconectada à Rede de Modo Padrão rumina o passado e antecipa catástrofes, impedindo a descida para as ondas lentas do sono; sem sono profundo e sono REM, a amígdala amanhece até 60% mais reativa no dia seguinte. Esta jornada ensina a desengajar o loop ruminativo e restaurar a higiene neurobiológica noturna.',
             steps: [
                 {
@@ -369,7 +417,15 @@
                     title: 'Sistema Glinfático e Sono Profundo: A Limpeza Metabólica Essencial do Cérebro',
                     url: 'artigos/sistema-glinfatico-sono-profundo-limpeza-cerebral.html',
                     summary: 'Como a glia e o líquido cefalorraquidiano removem subprodutos neurotóxicos durante a noite, protegendo a memória e a longevidade cognitiva.',
-                    bridgeNote: 'Aplique o aprendizado mapeando sua tendência ruminativa e utilizando o registro estruturado de pensamentos.'
+                    bridgeNote: 'Mesmo sabendo o valor do descanso, por que tantos adultos sabotam deliberadamente a hora de dormir? Exploramos esse paradoxo na etapa final.'
+                },
+                {
+                    role: 'Rebelião Circadiana',
+                    readTime: '8 min',
+                    title: 'A Neurobiologia da Procrastinação Noturna do Sono e da Recusa ao Descanso',
+                    url: 'artigos/a-neurobiologia-da-procrastinacao-noturna-do-sono.html',
+                    summary: 'Entenda a procrastinação de vingança na hora de dormir: por que o cérebro esgotado rouba horas da madrugada para recuperar sensação de autonomia.',
+                    bridgeNote: 'Aplique o aprendizado mapeando sua tendência ruminativa, sua qualidade de sono e o registro estruturado de pensamentos.'
                 }
             ],
             ecosystem: [
@@ -473,7 +529,7 @@
             shortDesc: 'Um diálogo entre Bauman, Byung-Chul Han, psicologia existencial e Viktor Frankl para atravessar o vazio contemporâneo.',
             subtitle: 'Quando o mal-estar não é apenas um desequilíbrio individual, mas o sintoma de uma cultura hiperprodutiva carente de significado.',
             coverImage: 'assets/imagens/hero-14.jpg',
-            estimatedTime: '44 min de leitura total',
+            estimatedTime: '60 min de leitura total',
             clinicalRationale: 'Nem toda angústia deve ser medicalizada ou tratada como defeito cognitivo: muitas vezes ela é a resposta lúcida de uma consciência diante da aceleração vazia. Esta trilha articula o diagnóstico sociológico contemporâneo (a liquidez dos vínculos em Bauman, a autoexploração em Byung-Chul Han e a indústria da insatisfação) com a resposta clínica da Psicologia Existencial e da Logoterapia de Viktor Frankl.',
             steps: [
                 {
@@ -506,6 +562,22 @@
                     title: 'Psicologia Existencial e os Dados da Existência: Liberdade, Finitude, Isolamento e Sentido',
                     url: 'artigos/psicologia-existencial-dados-da-existencia.html',
                     summary: 'Como encarar com coragem os quatro pilares inevitáveis da condição humana transforma angústia difusa em presença autêntica.',
+                    bridgeNote: 'Quando esse chamado existencial encontra barreiras invisíveis de pertencimento familiar, prosperar pode paradoxalmente gerar culpa.'
+                },
+                {
+                    role: 'Lealdades Invisíveis',
+                    readTime: '8 min',
+                    title: 'A Neurobiologia da Culpa do Sobrevivente e das Lealdades Invisíveis: Por Que Prosperar Pode Doer',
+                    url: 'artigos/a-neurobiologia-da-culpa-do-sobrevivente-e-lealdades-invisiveis.html',
+                    summary: 'Como o cérebro social processa o sucesso individual como ameaça de rompimento com o clã de origem e como diferenciar-se sem perder raízes.',
+                    bridgeNote: 'Diante da perda de horizontes simbólicos, emerge o vazio existencial que examinamos à luz da neurociência e da logoterapia.'
+                },
+                {
+                    role: 'Crise de Propósito',
+                    readTime: '8 min',
+                    title: 'A Neurobiologia do Vazio Existencial e da Busca de Sentido: Como a Falta de Propósito Afeta o Cérebro',
+                    url: 'artigos/a-neurobiologia-do-vazio-existencial-e-busca-de-sentido.html',
+                    summary: 'Da rede de saliência ao córtex pré-frontal: por que a ausência de significado desregula motivação e humor e como reconstruir direção vital.',
                     bridgeNote: 'Para ancorar essa liberdade no cotidiano concreto, encerramos com a obra clínica e filosófica de Viktor Frankl.'
                 },
                 {
@@ -610,6 +682,342 @@
                     cta: 'Brincar Agora →'
                 }
             ]
+        },
+        {
+            id: 'defesas-cognitivas-decisao',
+            areaBadge: 'Metacognição & Decisão',
+            categorySlug: 'reabilitacao-cognitiva',
+            title: 'Defesas Cognitivas, Paralisia Decisória & Desfusão Mental',
+            shortDesc: 'Da catastrofização e paralisia diante de escolhas à autoilusão, hiper-racionalização e liberdade metacognitiva.',
+            subtitle: 'Entenda como a mente cria armadilhas sofisticadas para evitar erro e incerteza — e como observar seus pensamentos sem ficar aprisionado por eles.',
+            coverImage: 'assets/imagens/hero-8.jpg',
+            estimatedTime: '49 min de leitura total',
+            clinicalRationale: 'Quanto maior a inteligência analítica, mais convincentes tendem a ser as armadilhas cognitivas que usamos para escapar da vulnerabilidade. Esta trilha mapeia seis mecanismos de aprisionamento mental: começa pela simulação catastrófica de ameaças, avança para a paralisia decisória movida pelo arrependimento antecipado, expõe como a dissonância cognitiva e a hiper-racionalização mascaram a dor corporal, analisa a autópsia social após conversas e culmina na desfusão cognitiva e na metacognição.',
+            steps: [
+                {
+                    role: 'Simulação de Ameaça',
+                    readTime: '8 min',
+                    title: 'A Neurobiologia da Catastrofização e da Simulação Aversiva: Quando Hipóteses Viram Certezas',
+                    url: 'artigos/a-neurobiologia-da-catastrofizacao-e-simulacao-aversiva.html',
+                    summary: 'Por que o cérebro preditivo trata cenários imaginários extremos como fatos iminentes e como calibrar probabilidades reais.',
+                    bridgeNote: 'Quando toda escolha parece carregar o risco de uma catástrofe ou perda irreversível, instala-se a paralisia decisória.'
+                },
+                {
+                    role: 'Bloqueio de Escolha',
+                    readTime: '8 min',
+                    title: 'A Neurobiologia da Paralisia Decisória e do Arrependimento Antecipado',
+                    url: 'artigos/a-neurobiologia-da-paralisia-decisoria-e-arrependimento-antecipado.html',
+                    summary: 'Como o córtex orbitofrontal amplifica a dor da renúncia e por que buscar a opção perfeita impede a ação concreta.',
+                    bridgeNote: 'Depois que uma escolha contraria nossa autoimagem ou valores, o cérebro aciona justificativas automáticas para reduzir o desconforto.'
+                },
+                {
+                    role: 'Autoilusão Defensiva',
+                    readTime: '8 min',
+                    title: 'A Neurobiologia da Dissonância Cognitiva e da Autoilusão Defensiva',
+                    url: 'artigos/a-neurobiologia-da-dissonancia-cognitiva-e-autoilusao-defensiva.html',
+                    summary: 'Por que o córtex cingulado anterior reescreve fatos e cria narrativas convenientes para proteger a coerência da identidade.',
+                    bridgeNote: 'Em perfis altamente analíticos, essa defesa frequentemente assume a forma de explicar perfeitamente a própria dor sem jamais senti-la.'
+                },
+                {
+                    role: 'Escudo Intelectual',
+                    readTime: '9 min',
+                    title: 'A Neurobiologia da Hiper-Racionalização e da Intelectualização Defensiva',
+                    url: 'artigos/a-neurobiologia-da-hiper-racionalizacao-e-intelectualizacao-defensiva.html',
+                    summary: 'Por que compreender teoricamente cada trauma não dissolve o estado fisiológico de alerta enquanto a experiência somática segue evitada.',
+                    bridgeNote: 'Na esfera interpessoal, esse excesso de análise se manifesta como o replay exaustivo de cada frase dita em interações sociais.'
+                },
+                {
+                    role: 'Autópsia Social',
+                    readTime: '8 min',
+                    title: 'A Neurobiologia da Ruminação Pós-Evento e da Autópsia Social',
+                    url: 'artigos/a-neurobiologia-da-ruminacao-pos-evento-e-autopsia-social.html',
+                    summary: 'Por que o cérebro reencena conversas e pequenos deslizes em loop buscando falhas imaginárias e como encerrar o tribunal interno.',
+                    bridgeNote: 'A saída definitiva desses loops não é debater infinitamente cada pensamento, mas mudar a relação com ele por meio da desfusão.'
+                },
+                {
+                    role: 'Liberdade Metacognitiva',
+                    readTime: '8 min',
+                    title: 'A Neurobiologia da Desfusão Cognitiva e da Metacognição',
+                    url: 'artigos/a-neurobiologia-da-desfusao-cognitiva-e-metacognicao.html',
+                    summary: 'Como ativar o observador pré-frontal para diferenciar um evento mental passageiro da realidade objetiva e retomar a flexibilidade.',
+                    bridgeNote: 'Avalie seu grau de desfusão e paralisia decisória e treine a calibração metacognitiva nos instrumentos abaixo.'
+                }
+            ],
+            ecosystem: [
+                {
+                    type: 'Escala Psicométrica',
+                    title: 'Escala de Consciência Metacognitiva e Desfusão (ECM-DC)',
+                    desc: 'Mapeie seu nível de fusão com pensamentos automáticos e flexibilidade cognitiva.',
+                    url: 'testes/teste-desfusao-metacognicao.html',
+                    cta: 'Realizar Escala →'
+                },
+                {
+                    type: 'Escala Psicométrica',
+                    title: 'Escala de Paralisia Decisória e Arrependimento (EMPD-AM)',
+                    desc: 'Avalie maximização, medo da renúncia e travamento diante de escolhas.',
+                    url: 'testes/teste-paralisia-decisoria-arrependimento-antecipado.html',
+                    cta: 'Avaliar Perfil Decisório →'
+                },
+                {
+                    type: 'Treino Cognitivo',
+                    title: 'Matriz de Desfusão Metacognitiva',
+                    desc: 'Exercite o distanciamento consciente e a calibração de certeza em cenários práticos.',
+                    url: 'jogos/jogo-desfusao-metacognitiva.html',
+                    cta: 'Iniciar Treino →'
+                }
+            ]
+        },
+        {
+            id: 'apego-defensivo-vinculos-complexos',
+            areaBadge: 'Relações & Limites',
+            categorySlug: 'orientacao-familiar',
+            title: 'Vínculo Traumático, Limerência & Armadilhas Relacionais',
+            shortDesc: 'Do reforço intermitente e obsessão romântica ao gaslighting, apaziguamento compulsivo (fawning), codependência e hiperindependência.',
+            subtitle: 'Um mapa neuropsicológico das dinâmicas de poder, dependência afetiva e autoproteção extrema que se formam em relações marcadas por imprevisibilidade.',
+            coverImage: 'assets/imagens/hero-11.jpg',
+            estimatedTime: '50 min de leitura total',
+            clinicalRationale: 'Por que pessoas lúcidas permanecem presas a relações que drenam sua saúde psíquica — ou, no extremo oposto, erguem muralhas impenetráveis contra qualquer dependência saudável? Esta trilha examina a neurobiologia do aprisionamento e da defesa relacional: do reforço intermitente e da limerência à corrosão da confiança perceptiva no gaslighting, passando pelas respostas de sobrevivência do fawning e do papel de salvador até o fechamento blindado da hiperindependência.',
+            steps: [
+                {
+                    role: 'Reforço Intermitente',
+                    readTime: '9 min',
+                    title: 'A Neurobiologia do Vínculo Traumático e do Reforço Intermitente',
+                    url: 'artigos/a-neurobiologia-do-vinculo-traumatico-reforco-intermitente.html',
+                    summary: 'Como a alternância imprevisível entre migalhas de afeto e frieza sequestra o circuito dopaminérgico de recompensa de forma semelhante a uma adicção.',
+                    bridgeNote: 'Quando essa incerteza alimenta fantasia incessante por vínculos ambíguos ou indisponíveis, surge o fenômeno da limerência.'
+                },
+                {
+                    role: 'Obsessão Afetiva',
+                    readTime: '8 min',
+                    title: 'A Neurobiologia da Limerência e da Idealização Romântica Compulsiva',
+                    url: 'artigos/a-neurobiologia-da-limerencia-e-idealizacao-compulsiva.html',
+                    summary: 'Diferencie amor maduro de fixação cognitiva involuntária e entenda por que a ambiguidade do outro amplifica o desejo obsessivo.',
+                    bridgeNote: 'Em relações abusivas ou cronicamente invalidantes, a própria confiança na percepção da realidade passa a ser corroída.'
+                },
+                {
+                    role: 'Invalidação Epistêmica',
+                    readTime: '9 min',
+                    title: 'A Neurobiologia do Gaslighting Epistêmico e da Invalidação Emocional',
+                    url: 'artigos/a-neurobiologia-do-gaslighting-epistemico-e-invalidacao-emocional.html',
+                    summary: 'Como a distorção sistemática dos fatos enfraquece a agência metacognitiva e gera autodúvida crônica sobre memória e sentimentos.',
+                    bridgeNote: 'Diante da ameaça constante de conflito ou rejeição, o sistema nervoso aprende uma quarta resposta de trauma: agradar compulsivamente.'
+                },
+                {
+                    role: 'Resposta de Fawning',
+                    readTime: '8 min',
+                    title: 'A Neurobiologia da Resposta de Fawning e o Apaziguamento Social Compulsivo',
+                    url: 'artigos/a-neurobiologia-do-fawning-e-apaziguamento-social.html',
+                    summary: 'Como a hiper-agradabilidade e a anulação dos próprios limites surgem como estratégia inteligente de sobrevivência diante de ambientes hostis.',
+                    bridgeNote: 'Quando esse apaziguamento se cristaliza em identidade, assume a forma clínica da codependência e da compulsão por resgatar o outro.'
+                },
+                {
+                    role: 'Papel de Salvador',
+                    readTime: '8 min',
+                    title: 'A Neurobiologia da Codependência e do Papel de Salvador',
+                    url: 'artigos/a-neurobiologia-da-codependencia-e-papel-de-salvador.html',
+                    summary: 'Por que tentar consertar a vida alheia mascara o pavor do abandono, perpetua o desgaste e desconecta o sujeito das próprias necessidades.',
+                    bridgeNote: 'No pêndulo oposto, após sucessivas decepções, o cérebro pode declarar que depender de alguém nunca mais é seguro.'
+                },
+                {
+                    role: 'Solidão Defensiva',
+                    readTime: '8 min',
+                    title: 'A Neurobiologia da Autossuficiência Compulsiva e da Hiperindependência',
+                    url: 'artigos/a-neurobiologia-da-autossuficiencia-compulsiva-e-hiperindependencia.html',
+                    summary: 'Entenda a desativação defensiva do apego: por que recusar toda ajuda parece força, mas aprisiona o sistema nervoso em sobrecarga solitária.',
+                    bridgeNote: 'Explore as escalas psicométricas e o laboratório de assertividade e limites abaixo para transformar compreensão em autonomia.'
+                }
+            ],
+            ecosystem: [
+                {
+                    type: 'Escala Psicométrica',
+                    title: 'Escala de Vínculo Traumático e Reforço Intermitente (EVT-DRI)',
+                    desc: 'Avalie ciclos de dependência afetiva, abstinência relacional e clareza de limites.',
+                    url: 'testes/teste-vinculo-traumatico-dependencia-afetiva.html',
+                    cta: 'Realizar Autoavaliação →'
+                },
+                {
+                    type: 'Escala Psicométrica',
+                    title: 'Escala de Fawning e Apaziguamento Social (EFASA)',
+                    desc: 'Identifique padrões de supressão da autenticidade e hiper-adaptação ao outro.',
+                    url: 'testes/teste-fawning-apaziguamento-social.html',
+                    cta: 'Avaliar Padrão Relacional →'
+                },
+                {
+                    type: 'Treino Relacional',
+                    title: 'Matriz de Assertividade e Calibração de Limites',
+                    desc: 'Pratique respostas firmes e respeitosas diante de pressões e invasões de fronteira.',
+                    url: 'jogos/jogo-calibracao-limites-assertividade.html',
+                    cta: 'Praticar Limites →'
+                }
+            ]
+        },
+        {
+            id: 'sistema-nervoso-alerta-exaustao',
+            areaBadge: 'Regulação Autonômica',
+            categorySlug: 'saude-mental',
+            title: 'Hipervigilância, Congelamento Funcional & Medo da Calmaria',
+            shortDesc: 'Da janela de tolerância e sensibilização central à adicção à adrenalina, congelamento mascarado, anestesia afetiva e auto-sabotagem.',
+            subtitle: 'Uma cartografia do sistema nervoso autônomo quando o organismo esquece como sair do modo de guerra e passa a estranhar a própria paz.',
+            coverImage: 'assets/imagens/hero-6.jpg',
+            estimatedTime: '49 min de leitura total',
+            clinicalRationale: 'Muitas pessoas oscilam entre viver aceleradas em estado de emergência e colapsar em apatia silenciosa — sem perceber que ambos os polos pertencem à mesma desregulação autonômica. Esta trilha começa apresentando o mapa da Janela de Tolerância, investiga a falha do filtro talâmico na hipervigilância e a dependência de adrenalina, revela o congelamento funcional por trás da alta produtividade, analisa a anestesia afetiva e encerra explicando por que o cérebro traumatizado teme a serenidade.',
+            steps: [
+                {
+                    role: 'Mapa Autonômico',
+                    readTime: '9 min',
+                    title: 'A Neurobiologia da Janela de Tolerância e da Regulação Autonômica',
+                    url: 'artigos/a-neurobiologia-da-janela-de-tolerancia-e-regulacao-autonomica.html',
+                    summary: 'Compreenda as três zonas do sistema nervoso — segurança ventral, hiperativação simpática e colapso dorsal — e como ampliar sua margem regulatória.',
+                    bridgeNote: 'Quando o organismo permanece tempo demais acima da janela, o filtro sensorial perde precisão e tudo passa a soar como perigo.'
+                },
+                {
+                    role: 'Sensibilização Central',
+                    readTime: '8 min',
+                    title: 'A Neurobiologia da Hipervigilância Crônica e a Falha do Filtro Talâmico',
+                    url: 'artigos/a-neurobiologia-da-hipervigilancia-cronica-sensibilizacao-central.html',
+                    summary: 'Por que sons, expressões faciais e imprevistos triviais disparam descargas de alarme contínuas e exaurem a reserva atencional.',
+                    bridgeNote: 'Com o tempo, essa descarga catecolaminérgica vira o único combustível conhecido para produzir, gerando a urgência crônica.'
+                },
+                {
+                    role: 'Modo de Emergência',
+                    readTime: '8 min',
+                    title: 'A Neurobiologia da Urgência Crônica e da Adicção à Adrenalina',
+                    url: 'artigos/a-neurobiologia-da-urgencia-cronica-e-adiccao-a-adrenalina.html',
+                    summary: 'Por que o cérebro acostumado à pressão só consegue agir na véspera do prazo e sente desconforto quando a agenda desacelera.',
+                    bridgeNote: 'Quando o motor simpático e o freio dorsal ficam pressionados ao mesmo tempo, nasce o congelamento funcional.'
+                },
+                {
+                    role: 'Exaustão Mascarada',
+                    readTime: '8 min',
+                    title: 'A Neurobiologia do Congelamento Funcional e da Exaustão Mascarada',
+                    url: 'artigos/a-neurobiologia-do-congelamento-funcional-e-exaustao-mascarada.html',
+                    summary: 'Como é possível continuar cumprindo metas profissionais no piloto automático enquanto a vitalidade, o desejo e a presença paralisam por dentro.',
+                    bridgeNote: 'Para suportar esse descompasso, a mente tenta silenciar o desconforto emocional por meio da esquiva e do entorpecimento.'
+                },
+                {
+                    role: 'Anestesia Afetiva',
+                    readTime: '8 min',
+                    title: 'A Neurobiologia da Esquiva Experiencial e da Anestesia Afetiva',
+                    url: 'artigos/a-neurobiologia-da-esquiva-experiencial-e-anestesia-afetiva.html',
+                    summary: 'Por que lutar contra emoções desagradáveis amplifica o sofrimento crônico e embota também a capacidade de sentir alegria.',
+                    bridgeNote: 'No desfecho da trilha, compreendemos por que, mesmo quando a vida finalmente se estabiliza, o cérebro pode sabotar a própria paz.'
+                },
+                {
+                    role: 'Reeducação da Segurança',
+                    readTime: '8 min',
+                    title: 'A Neurobiologia da Auto-Sabotagem e do Medo da Serenidade',
+                    url: 'artigos/a-neurobiologia-da-auto-sabotagem-e-medo-da-serenidade.html',
+                    summary: 'Por que a calmaria soa suspeita para um sistema nervoso moldado no caos e como treinar gradualmente a tolerância ao bem-estar.',
+                    bridgeNote: 'Mapeie sua janela autonômica e pratique a regulação fisiológica nas ferramentas interativas abaixo.'
+                }
+            ],
+            ecosystem: [
+                {
+                    type: 'Escala Psicométrica',
+                    title: 'Escala da Janela de Tolerância e Regulação Autonômica (EJTRA)',
+                    desc: 'Avalie padrões de hiperativação, colapso dorsal e flexibilidade vagal no cotidiano.',
+                    url: 'testes/teste-janela-tolerancia-regulacao-autonomica.html',
+                    cta: 'Avaliar Regulação →'
+                },
+                {
+                    type: 'Escala Psicométrica',
+                    title: 'Escala de Congelamento Funcional e Exaustão Mascarada (EMCF-EM)',
+                    desc: 'Identifique sinais de alta performance externa combinada a paralisia interna.',
+                    url: 'testes/teste-congelamento-funcional-exaustao-mascarada.html',
+                    cta: 'Fazer Rastreio →'
+                },
+                {
+                    type: 'Treino Autonômico',
+                    title: 'Matriz de Regulação Autonômica e Equilíbrio Homeostático',
+                    desc: 'Exercite decisões de autorregulação em cenários de sobrecarga simpática e dorsal.',
+                    url: 'jogos/jogo-regulacao-autonomica.html',
+                    cta: 'Iniciar Treino →'
+                }
+            ]
+        },
+        {
+            id: 'identidade-presenca-tempo-interior',
+            areaBadge: 'Self & Presença',
+            categorySlug: 'desenvolvimento-pessoal',
+            title: 'Identidade, Comparação Social, Silêncio & Presença no Real',
+            shortDesc: 'Da dor do status relativo e fenômeno do impostor ao cinismo defensivo, devaneio compensatório, nostalgia e tolerância ao silêncio.',
+            subtitle: 'Uma investigação sobre como o cérebro fabrica ilusões de insuficiência ou fugas temporais — e como reconquistar enraizamento no presente.',
+            coverImage: 'assets/imagens/hero-9.jpg',
+            estimatedTime: '48 min de leitura total',
+            clinicalRationale: 'Quando o valor próprio depende de rankings externos e o presente parece árido ou ameaçador, o cérebro recorre a defesas identitárias e temporais: compara-se compulsivamente, desconfia das próprias conquistas, blinda-se no cinismo ou refugia-se na fantasia e no passado idealizado. Esta trilha desmonta cada uma dessas fugas até devolver ao leitor a capacidade contemplativa de habitar o silêncio e a realidade imperfeita.',
+            steps: [
+                {
+                    role: 'Status Relativo',
+                    readTime: '8 min',
+                    title: 'A Neurobiologia da Comparação Social Compulsiva e da Dor do Status Relativo',
+                    url: 'artigos/a-neurobiologia-da-comparacao-social-e-status-relativo.html',
+                    summary: 'Como o estriado ventral mede valor próprio por contraste hierárquico e por que a comparação incessante descalibra a autoestima.',
+                    bridgeNote: 'Mesmo diante de conquistas objetivas, essa régua distorcida frequentemente impede o cérebro de internalizar a própria competência.'
+                },
+                {
+                    role: 'Calibração Atribucional',
+                    readTime: '8 min',
+                    title: 'A Neurobiologia do Fenômeno do Impostor e a Descalibração Atribucional',
+                    url: 'artigos/a-neurobiologia-do-fenomeno-do-impostor.html',
+                    summary: 'Por que o cérebro atribui sucessos à sorte e falhas à identidade — e como recalibrar o reconhecimento realista das próprias habilidades.',
+                    bridgeNote: 'Para não sofrer mais com frustrações e expectativas frustradas, muitos adotam uma couraça de descrença antecipada.'
+                },
+                {
+                    role: 'Couraça da Descrença',
+                    readTime: '8 min',
+                    title: 'A Neurobiologia do Cinismo Defensivo e da Esperança Bloqueada',
+                    url: 'artigos/a-neurobiologia-do-cinismo-defensivo-e-esperanca-bloqueada.html',
+                    summary: 'Como a previsão afetiva negativa tenta amortecer decepções futuras, mas acaba bloqueando a abertura para experiências transformadoras.',
+                    bridgeNote: 'Quando a realidade parece hostil ou insuficiente, a imaginação pode deixar de ser criativa para virar rota de fuga compulsiva.'
+                },
+                {
+                    role: 'Fuga Imaginativa',
+                    readTime: '8 min',
+                    title: 'A Neurobiologia do Devaneio Excessivo e da Fantasia Compensatória',
+                    url: 'artigos/a-neurobiologia-do-devaneio-excessivo-e-fantasia-compensatoria.html',
+                    summary: 'Entenda os circuitos da rede de modo padrão na absorção imaginativa e por que roteiros mentais perfeitos roubam energia da vida real.',
+                    bridgeNote: 'Outra forma sutil de escapar do risco do agora é congelar o afeto na idealização seletiva de tempos que já se foram.'
+                },
+                {
+                    role: 'Fixação no Passado',
+                    readTime: '8 min',
+                    title: 'A Neurobiologia da Nostalgia Melancólica e da Fixação no Passado',
+                    url: 'artigos/a-neurobiologia-da-nostalgia-melancolica-e-fixacao-no-passado.html',
+                    summary: 'Como a memória episódica edita lembranças antigas para produzir conforto regressivo e como transformar saudade em impulso para o presente.',
+                    bridgeNote: 'Encerramos a trilha enfrentando o teste mais honesto da presença: sustentar o tédio e o silêncio interior sem anestesia digital.'
+                },
+                {
+                    role: 'Tolerância ao Silêncio',
+                    readTime: '8 min',
+                    title: 'A Neurobiologia do Tédio Crônico e da Intolerância ao Silêncio Interior',
+                    url: 'artigos/a-neurobiologia-do-tedio-cronico-e-intolerancia-ao-silencio.html',
+                    summary: 'Por que ficar a sós consigo mesmo dispara inquietação dopaminérgica e como o silêncio contemplativo restaura a criatividade e a integração do self.',
+                    bridgeNote: 'Avalie seus padrões de impostor e intolerância ao tédio e exercite a atenção contemplativa nos recursos abaixo.'
+                }
+            ],
+            ecosystem: [
+                {
+                    type: 'Escala Psicométrica',
+                    title: 'Escala de Fenômeno do Impostor e Calibração Atribucional (EFICA)',
+                    desc: 'Mapeie distorções na atribuição de mérito, medo de exposição e perfeccionismo.',
+                    url: 'testes/teste-fenomeno-impostor-calibracao.html',
+                    cta: 'Realizar Escala →'
+                },
+                {
+                    type: 'Escala Psicométrica',
+                    title: 'Escala de Intolerância ao Tédio e Fome de Estímulos (EMIT-FE)',
+                    desc: 'Avalie dependência de hiperestimulação e capacidade de sustentar pausas contemplativas.',
+                    url: 'testes/teste-tedio-cronico-fome-estimulos.html',
+                    cta: 'Avaliar Relação com o Silêncio →'
+                },
+                {
+                    type: 'Treino Contemplativo',
+                    title: 'Matriz de Tolerância ao Silêncio e Atenção Contemplativa',
+                    desc: 'Treine desaceleração atencional e presença sem recorrer a estímulos compensatórios.',
+                    url: 'jogos/jogo-tolerancia-silencio-atencao-contemplativa.html',
+                    cta: 'Iniciar Prática →'
+                }
+            ]
         }
     ];
 
@@ -626,26 +1034,26 @@
             tags: ['Alexitimia', 'Ínsula Anterior', 'Psicossomática']
         },
         {
-            badge: 'Funções Executivas • Destaque Clínico',
-            title: 'O Efeito Zeigarnik e a Carga Cognitiva das Tarefas Inacabadas',
-            thesis: '“O cérebro não se cansa apenas pelo trabalho que você executa, mas sobretudo pelas dezenas de laços abertos que sua memória operacional tenta vigiar simultaneamente no escuro.”',
-            summary: 'Compreenda os mecanismos frontoparietais da tensão psíquica de ciclos não concluídos, o resíduo atencional e o protocolo prático de fechamento cognitivo para restaurar o descanso mental.',
-            url: 'artigos/a-neurobiologia-do-efeito-zeigarnik-e-a-carga-cognitiva.html',
-            trackId: 'foco-execucao-tdah',
-            trackLabel: 'Trilha: Atenção & TDAH no Adulto',
-            coverImage: 'assets/imagens/hero-2.jpg',
-            tags: ['Efeito Zeigarnik', 'Memória de Trabalho', 'Foco']
+            badge: 'Regulação Autonômica • Novo Destaque',
+            title: 'A Neurobiologia da Janela de Tolerância e da Regulação Autonômica',
+            thesis: '“Oscilar entre a hiperativação ansiosa e o congelamento silencioso não é fraqueza de caráter: é o sistema nervoso tentando sobreviver fora da sua zona de segurança fisiológica.”',
+            summary: 'Um mapa clínico claro das três zonas autonômicas — segurança ventral, luta/fuga simpática e colapso dorsal — com caminhos práticos para ampliar a resiliência do sistema nervoso.',
+            url: 'artigos/a-neurobiologia-da-janela-de-tolerancia-e-regulacao-autonomica.html',
+            trackId: 'sistema-nervoso-alerta-exaustao',
+            trackLabel: 'Trilha: Hipervigilância & Congelamento',
+            coverImage: 'assets/imagens/hero-6.jpg',
+            tags: ['Janela de Tolerância', 'Sistema Nervoso', 'Teoria Polivagal']
         },
         {
-            badge: 'Trauma & Plasticidade • Ensaio de Profundidade',
-            title: 'A Arquitetura Neural do Desamparo Aprendido e a Reativação da Agência',
-            thesis: '“A descoberta revolucionária da neurociência contemporânea revelou que a passividade diante da dor é o reflexo primitivo padrão; o que aprendemos, na verdade, é a coragem ativa de exercer controle.”',
-            summary: 'Da revisão histórica de Maier e Seligman sobre o núcleo dorsal da rafe às estratégias psicoterapêuticas para religar o córtex pré-frontal ventromedial após períodos de estresse inescapável.',
-            url: 'artigos/a-arquitetura-neural-do-desamparo-aprendido.html',
-            trackId: 'trauma-estresse-resiliencia',
-            trackLabel: 'Trilha: Trauma & Resiliência',
-            coverImage: 'assets/imagens/hero-12.jpg',
-            tags: ['Desamparo Aprendido', 'Agência', 'Neuroplasticidade']
+            badge: 'Metacognição • Destaque Clínico',
+            title: 'A Neurobiologia da Desfusão Cognitiva e da Metacognição',
+            thesis: '“A liberdade psíquica não começa quando você consegue silenciar todos os pensamentos difíceis, mas no instante em que deixa de confundir um evento mental com uma sentença da realidade.”',
+            summary: 'Como o córtex pré-frontal atua como observador metacognitivo para quebrar loops de catastrofização, hiper-racionalização e ruminação pós-evento.',
+            url: 'artigos/a-neurobiologia-da-desfusao-cognitiva-e-metacognicao.html',
+            trackId: 'defesas-cognitivas-decisao',
+            trackLabel: 'Trilha: Defesas Cognitivas & Decisão',
+            coverImage: 'assets/imagens/hero-8.jpg',
+            tags: ['Desfusão Cognitiva', 'Metacognição', 'Flexibilidade']
         },
         {
             badge: 'Filosofia & Cultura • Reflexão Crítica',
@@ -714,12 +1122,46 @@
         } catch (e) {}
     }
 
+    function normalizeArticleKey(urlOrPath) {
+        if (!urlOrPath) return '';
+        const clean = String(urlOrPath).split('?')[0].split('#')[0].replace(/\\/g, '/');
+        const idx = clean.indexOf('artigos/');
+        if (idx !== -1) return clean.slice(idx);
+        const parts = clean.split('/');
+        return 'artigos/' + parts[parts.length - 1];
+    }
+
+    function findTrackByArticleUrl(urlOrPath, preferredTrackId) {
+        const key = normalizeArticleKey(urlOrPath);
+        if (!key) return null;
+
+        if (preferredTrackId) {
+            const pref = TRILHAS_LEITURA.find(function (t) { return t.id === preferredTrackId; });
+            if (pref) {
+                const prefIdx = pref.steps.findIndex(function (s) { return normalizeArticleKey(s.url) === key; });
+                if (prefIdx !== -1) {
+                    return { track: pref, stepIndex: prefIdx };
+                }
+            }
+        }
+
+        for (let i = 0; i < TRILHAS_LEITURA.length; i++) {
+            const t = TRILHAS_LEITURA[i];
+            const idx = t.steps.findIndex(function (s) { return normalizeArticleKey(s.url) === key; });
+            if (idx !== -1) {
+                return { track: t, stepIndex: idx };
+            }
+        }
+        return null;
+    }
+
     window.DeoTrilhas = {
         tracks: TRILHAS_LEITURA,
         highlights: DESTAQUES_EDITORIAIS,
         getTrackById: function (id) {
             return TRILHAS_LEITURA.find(function (t) { return t.id === id; }) || null;
         },
+        findTrackByArticleUrl: findTrackByArticleUrl,
         getTrackProgress: getTrackProgress,
         toggleStepProgress: toggleStepProgress,
         markStepCompleted: markStepCompleted,

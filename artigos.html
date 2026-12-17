@@ -633,9 +633,9 @@
         <section class="hero">
             <div class="container">
                 <div class="hero-metrics-strip">
-                    <span>📚 <strong id="hero-total-articles">74+</strong> Ensaios Científicos</span>
+                    <span>📚 <strong id="hero-total-articles">146+</strong> Ensaios Científicos</span>
                     <span>•</span>
-                    <span>🧭 <strong>8</strong> Trilhas Sequenciais Guiadas</span>
+                    <span>🧭 <strong id="hero-total-tracks">12</strong> Trilhas Sequenciais Guiadas</span>
                 </div>
                 <h1>Artigos e Trilhas de Leitura</h1>
                 <p>Conhecimento científico rigoroso e acessível integrando neuropsicologia clínica, neurociência comportamental e filosofia da existência.</p>
@@ -764,10 +764,15 @@
     <script>
     document.addEventListener("DOMContentLoaded", function () {
 
-        // 1. Renderiza as 8 Trilhas de Leitura Guiadas
+        // 1. Renderiza as Trilhas de Leitura Guiadas
         function setupGuidedTracks() {
             const container = document.getElementById('guided-tracks-container');
             if (!container || !window.DeoTrilhas) return;
+
+            const tracksCounter = document.getElementById('hero-total-tracks');
+            if (tracksCounter) {
+                tracksCounter.textContent = String(window.DeoTrilhas.tracks.length);
+            }
 
             container.innerHTML = window.DeoTrilhas.tracks.map(function (t) {
                 const doneCount = window.DeoTrilhas.getTrackProgress(t.id).length;
