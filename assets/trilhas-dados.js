@@ -529,8 +529,8 @@
             shortDesc: 'Um diálogo entre Bauman, Byung-Chul Han, psicologia existencial e Viktor Frankl para atravessar o vazio contemporâneo.',
             subtitle: 'Quando o mal-estar não é apenas um desequilíbrio individual, mas o sintoma de uma cultura hiperprodutiva carente de significado.',
             coverImage: 'assets/imagens/hero-14.jpg',
-            estimatedTime: '60 min de leitura total',
-            clinicalRationale: 'Nem toda angústia deve ser medicalizada ou tratada como defeito cognitivo: muitas vezes ela é a resposta lúcida de uma consciência diante da aceleração vazia. Esta trilha articula o diagnóstico sociológico contemporâneo (a liquidez dos vínculos em Bauman, a autoexploração em Byung-Chul Han e a indústria da insatisfação) com a resposta clínica da Psicologia Existencial e da Logoterapia de Viktor Frankl.',
+            estimatedTime: '69 min de leitura total',
+            clinicalRationale: 'Nem toda angústia deve ser medicalizada ou tratada como defeito cognitivo: muitas vezes ela é a resposta lúcida de uma consciência diante da aceleração vazia. Esta trilha articula o diagnóstico sociológico contemporâneo (a liquidez dos vínculos em Bauman, a autoexploração em Byung-Chul Han, a indústria da insatisfação e a sociedade paliativa) com a resposta clínica da Psicologia Existencial e da Logoterapia de Viktor Frankl.',
             steps: [
                 {
                     role: 'Diagnóstico Cultural I',
@@ -554,7 +554,15 @@
                     title: 'A Fábrica de Insatisfeitos: Consumo, Comparação e a Erosão do Contentamento',
                     url: 'artigos/fabrica-insatisfeitos.html',
                     summary: 'Por que a adaptação hedônica e a vitrine digital perpetuam a sensação crônica de estar sempre atrasado em relação à própria vida.',
-                    bridgeNote: 'Desfeitas as ilusões de controle absoluto e consumo redentor, ficamos frente a frente com as condições reais da existência.'
+                    bridgeNote: 'Essa engrenagem também impõe uma regra silenciosa: esconder o cansaço sob um sorriso obrigatório — a sociedade paliativa.'
+                },
+                {
+                    role: 'Sociedade Paliativa',
+                    readTime: '9 min',
+                    title: 'A Neurobiologia da Positividade Compulsiva e da Fobia à Dor: Por Que a Obrigação de Estar Sempre Bem Produz Adoecimento Silencioso',
+                    url: 'artigos/a-neurobiologia-da-positividade-compulsiva-e-fobia-a-dor.html',
+                    summary: 'Como a busca compulsiva por euforia ativa o paradoxo hedônico, eleva a carga simpática e silencia o freio da rotulação afetiva no rVLPFC.',
+                    bridgeNote: 'Desfeitas as ilusões de controle absoluto, consumo redentor e felicidade obrigatória, ficamos frente a frente com as condições reais da existência.'
                 },
                 {
                     role: 'Clínica Existencial',
@@ -603,6 +611,20 @@
                     desc: 'Avalie exaustão emocional, distanciamento cínico e realização pessoal.',
                     url: 'testes/teste-burnout.html',
                     cta: 'Avaliar Nível de Desgaste →'
+                },
+                {
+                    type: 'Escala Psicométrica',
+                    title: 'Escala de Positividade Compulsiva & Algofobia (EMPC-AE / T-69)',
+                    desc: 'Mapeie o paradoxo da felicidade, supressão expressiva e déficit de otimismo trágico.',
+                    url: 'testes/teste-positividade-compulsiva-algofobia.html',
+                    cta: 'Realizar Escala →'
+                },
+                {
+                    type: 'Treino Neurocognitivo',
+                    title: 'Matriz de Rotulação Afetiva e Desarme da Positividade (Dia 68)',
+                    desc: 'Exercite a nomeação emocional precisa no rVLPFC para modular a amígdala sem máscaras paliativas.',
+                    url: 'jogos/jogo-rotulacao-afetiva-desarme-positividade.html',
+                    cta: 'Iniciar Prática →'
                 }
             ]
         },
