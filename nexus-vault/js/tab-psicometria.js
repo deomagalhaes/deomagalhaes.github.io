@@ -788,15 +788,22 @@
     function saveState() {
         const C = global.VaultCore;
         appState.universalState = Object.assign({}, universalState);
-        if (C && C.store) {
-            C.store.set(C.STORAGE_KEYS.PSICOMETRIA, appState);
-            if (typeof C.updateStorageMeter === 'function') {
-                C.updateStorageMeter();
+        try {
+            if (C && C.store) {
+                C.store.set(C.STORAGE_KEYS.PSICOMETRIA, appState);
+                if (typeof C.updateStorageMeter === 'function') {
+                    C.updateStorageMeter();
+                }
             }
-        }
-        const badge = document.getElementById('psy-save-status-badge');
-        if (badge) {
-            badge.textContent = `✓ Salvo às ${new Date().toLocaleTimeString('pt-BR')}`;
+            const badge = document.getElementById('psy-save-status-badge');
+            if (badge) {
+                badge.textContent = `✓ Salvo às ${new Date().toLocaleTimeString('pt-BR')}`;
+            }
+        } catch (err) {
+            console.error('[Psicometria] Erro ao persistir no LocalStorage:', err);
+            if (C && C.toast) {
+                C.toast('Atenção: espaço local quase cheio ao salvar protocolo. Exporte um backup .JSON.', 'warning', 4000);
+            }
         }
     }
 
@@ -5222,7 +5229,8 @@ Criança de 9 anos, 4º ano fundamental, destro. Mãe e professora relatam muita
                 const id = btn.getAttribute('data-del-norm');
                 appState.normLibrary = appState.normLibrary.filter((x) => x.id !== id);
                 saveState();
-                renderNormLibraryList();
+                const qNow = document.getElementById('univ-norm-search')?.value || '';
+                renderNormLibraryList(qNow);
                 C.refreshIcons(box);
             });
         });
@@ -6113,6 +6121,12 @@ ${bodyRowsHtml}
                             <p class="text-xs text-slate-400">Personalize colunas, reordene medidas, copie com estilo ABNT nativo para Word/Docs ou imprima em Folha A4.</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" id="btn-abnt-add-custom-row"
+                                class="min-h-[40px] px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-cyan-500/35 text-cyan-200 font-semibold text-xs flex items-center gap-1.5 transition" title="Inserir subteste externo (ex: Rey, Torre de Londres, WCST) diretamente na Tabela ABNT via Escore Z ou Percentil">
+                                <i data-lucide="plus-circle" class="w-4 h-4 text-cyan-400"></i>
+                                <span>+ Medida Avulsa</span>
+                            </button>
+
                             <button type="button" id="btn-abnt-sync-battery"
                                 class="min-h-[40px] px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 font-semibold text-xs flex items-center gap-1.5 transition" title="Coletar automaticamente todos os testes preenchidos (WASI, FDT, SRS-2, BPA-2, RAVLT) para a Tabela ABNT">
                                 <i data-lucide="refresh-cw" class="w-4 h-4"></i>
@@ -6194,11 +6208,14 @@ ${bodyRowsHtml}
                         const preservedCnt = skills.filter(r => r.z >= -0.67).length;
                         const deficitCnt = skills.filter(r => r.z < -1.0).length;
                         const sympElevatedCnt = rep.rows.filter(r => r.isSymptom && ((Number.isFinite(r.t) && r.t >= 60) || (Number.isFinite(r.z) && r.z <= -1.0))).length;
+                        const zMean = skills.length > 0 ? (skills.reduce((a, r) => a + r.z, 0) / skills.length) : null;
+                        const zSpread = skills.length >= 2 ? (Math.max(...skills.map(r => r.z)) - Math.min(...skills.map(r => r.z))) : null;
                         return `
                         <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono">
                             <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-slate-300">Total: <strong class="text-cyan-300">${rep.rows.length}</strong> medida(s)</span>
                             <span class="px-2.5 py-1 rounded-lg bg-emerald-950/40 border border-emerald-500/30 text-emerald-300">Preservadas / Médias+ (Z ≥ −0,67): <strong>${preservedCnt}</strong></span>
                             <span class="px-2.5 py-1 rounded-lg bg-amber-950/40 border border-amber-500/30 text-amber-300">Fragilidades Cognitivas (Z &lt; −1,0): <strong>${deficitCnt}</strong></span>
+                            ${zMean !== null ? `<span class="px-2.5 py-1 rounded-lg bg-cyan-950/40 border border-cyan-500/30 text-cyan-200">Z Médio: <strong>${fmtSigned(zMean, 2)}</strong>${zSpread !== null ? ` • Dispersão ΔZ: <strong>${fmtPlain(zSpread, 2)}</strong>` : ''}</span>` : ''}
                             ${sympElevatedCnt > 0 ? `<span class="px-2.5 py-1 rounded-lg bg-rose-950/40 border border-rose-500/30 text-rose-300">Escalas Sintomáticas Elevadas: <strong>${sympElevatedCnt}</strong></span>` : ''}
                         </div>`;
                     })() + `
@@ -6432,6 +6449,57 @@ ${bodyRowsHtml}
                 renderHeaderAndSubtabs();
                 renderSubTabLaudo(viewport);
                 C.refreshIcons(viewport);
+            });
+        }
+
+        const btnAddCustomRow = document.getElementById('btn-abnt-add-custom-row');
+        if (btnAddCustomRow) {
+            btnAddCustomRow.addEventListener('click', () => {
+                const inst = window.prompt('Nome do Instrumento (ex.: Figura de Rey, Torre de Londres, WCST):', 'Figura Complexa de Rey');
+                if (inst === null || !inst.trim()) return;
+                const meas = window.prompt('Subteste / Medida (ex.: Cópia, Evocação Imediata, Erros Perseverativos):', 'Evocação de Memória');
+                if (meas === null || !meas.trim()) return;
+                const dom = window.prompt('Domínio Cognitivo (ex.: Visuoconstrução e Percepção, Memória e Aprendizagem Episódica, Funções Executivas):', 'Memória e Aprendizagem Episódica');
+                if (dom === null) return;
+                const rawVal = window.prompt('Pontuação Bruta (opcional, ex.: 18,5):', '—');
+                if (rawVal === null) return;
+                const scoreInput = window.prompt('Informe o Escore Z (ex.: -1.25) OU Percentil seguido de % (ex.: 10%):', '0.00');
+                if (scoreInput === null) return;
+                const sTrim = String(scoreInput).trim().replace(',', '.');
+                let zVal = null;
+                if (sTrim.endsWith('%')) {
+                    const pct = parseFloat(sTrim.slice(0, -1));
+                    zVal = percentileToZ(pct);
+                } else {
+                    const n = parseFloat(sTrim);
+                    if (Number.isFinite(n)) zVal = n;
+                }
+                if (zVal === null || !Number.isFinite(zVal)) {
+                    C.toast('Valor de Z ou Percentil inválido.', 'warning');
+                    return;
+                }
+                const m = buildMetricsFromZ(zVal, { rxx: 0.88, isSymptom: false });
+                upsertReportRow({
+                    uid: 'ext_' + Date.now(),
+                    domain: (dom || '').trim() || 'Funções Cognitivas Complementares',
+                    instrument: inst.trim(),
+                    measure: meas.trim(),
+                    raw: (rawVal || '').trim() || '—',
+                    z: m.z,
+                    ep: m.ep,
+                    t: m.t,
+                    qi: Math.round(m.qi),
+                    ci95: m.ciT ? m.ciT.label95 + ' (T)' : '—',
+                    pct: m.pctFormatted,
+                    classification: m.classification.label,
+                    isSymptom: false,
+                    plotInCurve: true
+                });
+                saveState();
+                renderHeaderAndSubtabs();
+                renderSubTabLaudo(viewport);
+                C.refreshIcons(viewport);
+                C.toast(`${inst.trim()} — ${meas.trim()} adicionado à Tabela ABNT!`, 'success');
             });
         }
 

@@ -63,13 +63,18 @@
         // Tickers Customizados do Usuário no Alocador
         userTickers: [],
         excludedTickers: [],
+        tickerOverrides: {},
         tickersPerClass: 2,
+        allocationMode: 'equal',
         simulateCrisisPrices: false,
+        crisisDiscountPct: 30,
 
         // Parâmetros de Monte Carlo
         mcVolatility: 13.0,     // Desvio padrão anual da carteira (%)
         mcYears: 30,           // Horizonte de aposentadoria (anos)
         mcSimulations: 1000,    // Número de cenários
+        mcWithdrawalMode: 'costs',
+        mcCustomWithdrawal: 3500,
 
         // Sub-aba ativa
         activeSubTab: 'simulador' // 'simulador', 'mercado', 'alocador', 'montecarlo', 'cascata'
@@ -557,6 +562,9 @@
     // 5. SIMULAÇÃO ESTOCÁSTICA DE MONTE CARLO & STRESS TEST (Box-Muller)
     // =========================================================================
     function runMonteCarloSimulation(customInputs) {
+        if (global.VaultTabFinancas && typeof global.VaultTabFinancas.runMonteCarloSimulation === 'function') {
+            return global.VaultTabFinancas.runMonteCarloSimulation(customInputs || inputs);
+        }
         const raw = customInputs || inputs;
         const initPatrimony = Math.max(1000, Number(raw.currentPatrimony) || 120000);
         const meanReturn = (Number(raw.realAnnualReturn) || 7.5) / 100;
@@ -1510,18 +1518,41 @@
                                 <p class="text-[11px] text-slate-400">Simulação de compra prática fracionada baseada na cotação de mercado para o dia do aporte.</p>
                             </div>
                             <div class="flex items-center gap-2 flex-wrap">
-                                <label class="inline-flex items-center gap-1.5 text-[11px] font-mono px-2 py-1 rounded border cursor-pointer transition ${inputs.simulateCrisisPrices ? 'bg-rose-500/20 border-rose-500/40 text-rose-200 font-bold' : 'bg-slate-900 border-slate-800 text-slate-300'}" title="Simula cotações de RV/FIIs com 30% de desconto de crise mantendo o aporte constante">
+                                <label class="inline-flex items-center gap-1.5 text-[11px] font-mono px-2 py-1 rounded border cursor-pointer transition ${inputs.simulateCrisisPrices ? 'bg-rose-500/20 border-rose-500/40 text-rose-200 font-bold' : 'bg-slate-900 border-slate-800 text-slate-300'}" title="Simula cotações de RV/FIIs com desconto de crise mantendo o aporte constante">
                                     <input type="checkbox" id="ind-chk-crisis-prices" ${inputs.simulateCrisisPrices ? 'checked' : ''} class="w-3.5 h-3.5 rounded border-slate-600 bg-slate-950 text-rose-400">
-                                    <span>Desconto Crise −30%</span>
+                                    <span>Desconto Crise</span>
+                                </label>
+                                ${inputs.simulateCrisisPrices ? `
+                                    <select id="ind-crisis-discount-pct" class="px-2 py-1 rounded bg-rose-950/60 border border-rose-500/40 text-[11px] font-mono text-rose-200 font-bold focus:outline-none" title="Percentual de desconto aplicado em FIIs, Ações e Global">
+                                        <option value="20" ${(Number(inputs.crisisDiscountPct) || 30) === 20 ? 'selected' : ''}>−20%</option>
+                                        <option value="30" ${(Number(inputs.crisisDiscountPct) || 30) === 30 ? 'selected' : ''}>−30%</option>
+                                        <option value="40" ${(Number(inputs.crisisDiscountPct) || 30) === 40 ? 'selected' : ''}>−40%</option>
+                                        <option value="50" ${(Number(inputs.crisisDiscountPct) || 30) === 50 ? 'selected' : ''}>−50%</option>
+                                    </select>
+                                ` : ''}
+                                <label class="inline-flex items-center gap-1.5 text-[11px] font-mono text-slate-300 bg-slate-900 border border-slate-800 rounded px-2 py-1" title="Estratégia de distribuição dentro de cada macroclasse">
+                                    <span>Estratégia:</span>
+                                    <select id="ind-alloc-mode" class="bg-transparent text-emerald-300 font-bold focus:outline-none">
+                                        <option value="equal" ${(inputs.allocationMode || 'equal') === 'equal' ? 'selected' : ''}>Peso Igual</option>
+                                        <option value="yield_weighted" ${inputs.allocationMode === 'yield_weighted' ? 'selected' : ''}>Priorizar Yield</option>
+                                        <option value="min_residual" ${inputs.allocationMode === 'min_residual' ? 'selected' : ''}>Mínimo Troco</option>
+                                    </select>
                                 </label>
                                 <label class="inline-flex items-center gap-1.5 text-[11px] font-mono text-slate-300 bg-slate-900 border border-slate-800 rounded px-2 py-1">
                                     <span>Ativos/Classe:</span>
                                     <select id="ind-tickers-per-class" class="bg-transparent text-cyan-300 font-bold focus:outline-none">
+                                        <option value="1" ${(inputs.tickersPerClass || 2) == 1 ? 'selected' : ''}>1</option>
                                         <option value="2" ${(inputs.tickersPerClass || 2) == 2 ? 'selected' : ''}>2</option>
                                         <option value="3" ${(inputs.tickersPerClass || 2) == 3 ? 'selected' : ''}>3</option>
                                         <option value="4" ${(inputs.tickersPerClass || 2) == 4 ? 'selected' : ''}>4</option>
+                                        <option value="5" ${(inputs.tickersPerClass || 2) == 5 ? 'selected' : ''}>5</option>
                                     </select>
                                 </label>
+                                ${inputs.tickerOverrides && Object.keys(inputs.tickerOverrides).length > 0 ? `
+                                    <button type="button" id="btn-reset-ticker-overrides" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-mono text-cyan-200 transition" title="Restaurar cotações padrão dos ativos editados">
+                                        ↺ Cotações (${Object.keys(inputs.tickerOverrides).length})
+                                    </button>
+                                ` : ''}
                                 ${Array.isArray(inputs.excludedTickers) && inputs.excludedTickers.length > 0 ? `
                                     <button type="button" id="btn-reactivate-all-tickers" class="px-2 py-1 rounded bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-[11px] font-mono text-amber-200 transition" title="Reativar ativos pausados na compra">
                                         ▶ Reativar ${inputs.excludedTickers.length} pausado(s)
@@ -1576,6 +1607,8 @@
                                                             <strong class="font-mono text-slate-100 text-sm">${C.esc(t.ticker)}</strong>
                                                             <span class="px-1.5 py-0.2 rounded text-[10px] bg-slate-800 text-slate-300 font-mono">${C.esc(t.type)}</span>
                                                             ${t.yield > 0 ? `<span class="text-[10px] font-mono text-emerald-400">${C.formatNum(t.yield, 1)}% a.a.</span>` : ''}
+                                                            ${t.hasOverride ? `<span class="px-1 rounded text-[9px] font-mono bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">editado</span>` : ''}
+                                                            <button type="button" data-override-ticker="${C.esc(t.ticker)}" data-override-price="${t.basePrice || t.price}" data-override-yield="${t.baseYield !== undefined ? t.baseYield : t.yield}" title="Ajustar cotação / yield de referência de ${C.esc(t.ticker)}" class="px-1.5 py-0.2 rounded text-[10px] font-mono bg-slate-900 hover:bg-cyan-950/60 border border-slate-700 text-slate-400 hover:text-cyan-300 transition">✎</button>
                                                             <button type="button" data-toggle-pause-ticker="${C.esc(t.ticker)}" title="Pausar este ativo nesta compra sem removê-lo do catálogo" class="px-1.5 py-0.2 rounded text-[10px] font-mono bg-slate-900 hover:bg-amber-950/60 border border-slate-700 text-slate-400 hover:text-amber-300 transition">⏸</button>
                                                         </div>
                                                         <div class="text-[11px] text-slate-400 truncate mt-0.5">${C.esc(t.name)} • Ref.: ${C.formatBRL(t.price)}${t.basePrice && t.basePrice !== t.price ? ` <span class="text-rose-300 line-through text-[10px]">${C.formatBRL(t.basePrice)}</span>` : ''}</div>
@@ -1801,7 +1834,7 @@
                 </div>
 
                 <!-- Controles Interativos de Monte Carlo -->
-                <div class="bg-[#0f172a] border border-slate-800 rounded-xl p-4 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs font-mono">
+                <div class="bg-[#0f172a] border border-slate-800 rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs font-mono">
                     <div>
                         <div class="flex justify-between text-slate-300 mb-1">
                             <span>Volatilidade Anual:</span>
@@ -1815,6 +1848,23 @@
                             <strong id="mc-years-lbl" class="text-cyan-300">${inputs.mcYears} anos</strong>
                         </div>
                         <input type="range" id="mc-years-slider" min="10" max="40" step="1" value="${inputs.mcYears}" class="w-full accent-cyan-400 cursor-pointer">
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-slate-300 mb-1">
+                            <span>Alvo de Retirada Anual:</span>
+                            <strong class="text-amber-300">${C.formatBRL(mc.annualWithdrawal)}</strong>
+                        </div>
+                        <select id="mc-withdrawal-mode" class="w-full px-2.5 py-1.5 rounded bg-[#090d16] border border-slate-700 text-slate-200">
+                            <option value="costs" ${(inputs.mcWithdrawalMode || 'costs') === 'costs' ? 'selected' : ''}>Custos Consultório</option>
+                            <option value="essential" ${inputs.mcWithdrawalMode === 'essential' ? 'selected' : ''}>Nível 1 (Essencial)</option>
+                            <option value="essential_clinic" ${inputs.mcWithdrawalMode === 'essential_clinic' ? 'selected' : ''}>Nível 1 + Consultório</option>
+                            <option value="cascade_full" ${inputs.mcWithdrawalMode === 'cascade_full' ? 'selected' : ''}>Cascata Completa</option>
+                            <option value="custom" ${inputs.mcWithdrawalMode === 'custom' ? 'selected' : ''}>Personalizado (R$/mês)</option>
+                        </select>
+                        ${inputs.mcWithdrawalMode === 'custom' ? `
+                            <input type="number" id="mc-custom-withdrawal" step="250" min="0" value="${inputs.mcCustomWithdrawal !== undefined ? inputs.mcCustomWithdrawal : 3500}"
+                                class="w-full mt-1.5 px-2.5 py-1 rounded bg-[#090d16] border border-amber-500/40 text-amber-200 font-bold text-right" placeholder="R$/mês">
+                        ` : ''}
                     </div>
                     <div>
                         <div class="flex justify-between text-slate-300 mb-1">
@@ -1904,6 +1954,24 @@
         if (simsSel) {
             simsSel.addEventListener('change', (e) => {
                 inputs.mcSimulations = parseInt(e.target.value, 10) || 1000;
+                saveInputs();
+                renderSubTabContent();
+            });
+        }
+
+        const wModeSel = document.getElementById('mc-withdrawal-mode');
+        if (wModeSel) {
+            wModeSel.addEventListener('change', (e) => {
+                inputs.mcWithdrawalMode = e.target.value;
+                saveInputs();
+                renderSubTabContent();
+            });
+        }
+
+        const wCustomInp = document.getElementById('mc-custom-withdrawal');
+        if (wCustomInp) {
+            wCustomInp.addEventListener('change', (e) => {
+                inputs.mcCustomWithdrawal = Math.max(0, Number(e.target.value) || 0);
                 saveInputs();
                 renderSubTabContent();
             });
@@ -2050,9 +2118,17 @@
 
                 <!-- Painel de Dicas Práticas & Ações -->
                 <div class="flex flex-wrap items-center justify-between gap-3 bg-[#0f172a] border border-[#1e293b] rounded-xl px-4 py-3 text-xs font-mono">
-                    <div class="text-slate-400 flex items-center gap-2">
-                        <i data-lucide="edit-3" class="w-4 h-4 text-cyan-400"></i>
-                        <span>Altere valores ou nomes diretamente. Você pode adicionar novas despesas customizadas livremente.</span>
+                    <div class="space-y-1.5">
+                        <div class="text-slate-400 flex items-center gap-2">
+                            <i data-lucide="edit-3" class="w-4 h-4 text-cyan-400"></i>
+                            <span>Altere valores ou nomes diretamente. Adicione camadas personalizadas com 1 toque:</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
+                            <button type="button" data-cascade-preset="Educação & Formação Contínua|1400|Cursos, supervisão clínica, livros e especializações." class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-200">+ Educação (R$ 1.400)</button>
+                            <button type="button" data-cascade-preset="Plano de Saúde & Reserva Médica|1800|Cobertura familiar ampliada e fundo de saúde." class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-200">+ Saúde (R$ 1.800)</button>
+                            <button type="button" data-cascade-preset="Fundo Sabático & Viagens|1200|Recarga anual fora da rotina e viagens em família." class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-200">+ Sabático (R$ 1.200)</button>
+                            <button type="button" data-cascade-preset="Oficina, Bonsai & Música|600|Ferramentas, substratos, vasos artesanais e partituras." class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-purple-200">+ Hobbies (R$ 600)</button>
+                        </div>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <button type="button" id="btn-sync-clinic-tier" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/30 transition" title="Sincronizar Nível 2 com os Custos do Consultório do Simulador">
@@ -2153,8 +2229,9 @@
                             <!-- Métricas Clínicas de Equivalência deste Degrau -->
                             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-3 border-t border-slate-800/80 text-xs font-mono text-slate-400">
                                 <div class="bg-[#090d16] border border-slate-800/80 rounded-lg p-2.5">
-                                    <div class="text-[10px] text-slate-500">Patrimônio Exclusivo Necessário</div>
+                                    <div class="text-[10px] text-slate-500">Patrimônio (Acum. / SWR ${C.formatNum(inputs.safeWithdrawalRate || 4, 1)}%)</div>
                                     <div class="text-sm font-bold text-slate-200 mt-0.5">${C.formatBRL(t.capitalNeeded)}</div>
+                                    <div class="text-[10px] text-purple-300 mt-0.5">SWR: ${C.formatBRL((inputs.safeWithdrawalRate || 4) > 0 ? ((t.cost * 12) / ((inputs.safeWithdrawalRate || 4) / 100)) : 0)}</div>
                                 </div>
                                 <div class="bg-[#090d16] border border-slate-800/80 rounded-lg p-2.5">
                                     <div class="text-[10px] text-slate-500">Sessões Clínicas/Mês para Pagar</div>
@@ -2329,6 +2406,28 @@
                     renderSubTabCascata(document.getElementById('ind-subtab-container'));
                     C.toast(`Despesa "${removedName}" removida.`, 'info');
                 }
+            });
+        });
+
+        // Botões Presets Rápidos de Despesa Customizada
+        document.querySelectorAll('[data-cascade-preset]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                if (!Array.isArray(inputs.customExpenses)) inputs.customExpenses = [];
+                const parts = String(btn.getAttribute('data-cascade-preset') || '').split('|');
+                const label = parts[0] || 'Despesa Adicional';
+                const cost = Math.max(0, Number(parts[1]) || 800);
+                const desc = parts[2] || 'Camada personalizada de emancipação.';
+                inputs.customExpenses.push({
+                    id: 'custom_' + Date.now(),
+                    name: `Nível ${5 + inputs.customExpenses.length} • ${label}`,
+                    cost,
+                    category: label,
+                    desc
+                });
+                saveInputs();
+                lastModel = computeFinancialModel();
+                renderSubTabCascata(document.getElementById('ind-subtab-container'));
+                C.toast(`Camada "${label}" adicionada à cascata.`, 'success', 1800);
             });
         });
 
@@ -2596,7 +2695,7 @@
         const padB = 30;
         const plotW = svgW - padL - padR;
         const plotH = svgH - padT - padB;
-        const maxVal = Math.max(...series.map(p => Math.max(p.normal, p.boost, p.crash, p.mix !== undefined ? p.mix : p.crash)), st.basePatrimony * 1.1, 1000);
+        const maxVal = Math.max(...series.map(p => Math.max(p.normal, p.boost, p.crash, p.mix !== undefined ? p.mix : p.crash, p.tactical !== undefined ? p.tactical : p.crash)), st.basePatrimony * 1.1, 1000);
         const minVal = Math.min(...series.map(p => Math.min(p.crash, p.mix !== undefined ? p.mix : p.crash))) * 0.9;
         const span = Math.max(100, maxVal - minVal);
         const maxM = series[series.length - 1].month || 1;
@@ -2608,6 +2707,8 @@
         const ptsBoost = series.map(p => `${getX(p.month).toFixed(1)},${getY(p.boost).toFixed(1)}`).join(' ');
         const hasMix = series.some(p => p.mix !== undefined);
         const ptsMix = hasMix ? series.map(p => `${getX(p.month).toFixed(1)},${getY(p.mix !== undefined ? p.mix : p.crash).toFixed(1)}`).join(' ') : '';
+        const hasTactical = (st.tacticalCashAmount || 0) > 0 && series.some(p => p.tactical !== undefined);
+        const ptsTac = hasTactical ? series.map(p => `${getX(p.month).toFixed(1)},${getY(p.tactical).toFixed(1)}`).join(' ') : '';
         const yBase = getY(st.basePatrimony);
 
         let recPinSvg = '';
@@ -2618,6 +2719,10 @@
         if (st.portfolioMonthsToRecoverDynamic !== null && st.portfolioMonthsToRecoverDynamic > 0 && st.portfolioMonthsToRecoverDynamic <= maxM) {
             const mx = getX(st.portfolioMonthsToRecoverDynamic);
             recPinSvg += `<circle cx="${mx.toFixed(1)}" cy="${yBase.toFixed(1)}" r="4.5" fill="#22d3ee" stroke="#090d16" stroke-width="1.5"/>`;
+        }
+        if (hasTactical && st.monthsToRecoverWithTactical !== null && st.monthsToRecoverWithTactical > 0 && st.monthsToRecoverWithTactical <= maxM) {
+            const tx = getX(st.monthsToRecoverWithTactical);
+            recPinSvg += `<circle cx="${tx.toFixed(1)}" cy="${yBase.toFixed(1)}" r="4.5" fill="#fbbf24" stroke="#090d16" stroke-width="1.5"/>`;
         }
 
         let gridSvg = '';
@@ -2652,6 +2757,7 @@
                 <polyline points="${ptsNorm}" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="5 4"/>
                 <polyline points="${ptsCrash}" fill="none" stroke="#f43f5e" stroke-width="2.5"/>
                 ${hasMix ? `<polyline points="${ptsMix}" fill="none" stroke="#22d3ee" stroke-width="2.2" stroke-dasharray="6 3"/>` : ''}
+                ${hasTactical ? `<polyline points="${ptsTac}" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-dasharray="4 3"/>` : ''}
                 <polyline points="${ptsBoost}" fill="none" stroke="#10b981" stroke-width="2.5"/>
                 ${recPinSvg}
                 ${hitBands}
@@ -2800,11 +2906,18 @@
                             </div>
                             ${st.tacticalCashAmount > 0 ? `
                                 <div class="w-full text-[11px] text-emerald-300 pt-1 border-t border-slate-800/80 flex flex-wrap justify-between gap-2">
-                                    <span>YoC +${C.formatNum(st.tacticalYieldOnCostBoostPct, 1)}% (equiv. ${C.formatBRL(st.tacticalRecoveryValueTarget)} pré-crise)</span>
+                                    <span>YoC +${C.formatNum(st.tacticalYieldOnCostBoostPct, 1)}% (equiv. ${C.formatBRL(st.tacticalRecoveryValueTarget)} pré-crise${st.tacticalSessionsBought ? ` • +${C.formatNum(st.tacticalSessionsBought, 2)} sess./mês` : ''})</span>
                                     <strong>${st.monthsSavedByTacticalCash ? `−${st.monthsSavedByTacticalCash}m na recuperação (~${st.monthsToRecoverWithTactical}m)` : `Recup. ~${st.monthsToRecoverWithTactical}m`}</strong>
                                 </div>
                             ` : ''}
                         </div>
+                    </div>
+
+                    <div class="pt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+                        <span class="text-slate-400">Quer testar quantas cotas extras o seu aporte compra com este desconto?</span>
+                        <button type="button" id="btn-stress-to-alocador" class="px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-200 font-bold transition">
+                            Simular Compra (−${Math.round(st.dropPatrimonyPct)}%) no Alocador →
+                        </button>
                     </div>
                 </div>
 
@@ -2931,6 +3044,7 @@
                                 <span class="text-slate-400">--- Sem Choque</span>
                                 <span class="text-rose-400">━━ Choque Base</span>
                                 <span class="text-cyan-300">- - Escudo RF (Mix)</span>
+                                ${st.tacticalCashAmount > 0 ? `<span class="text-amber-300">- - Caixa Tático</span>` : ''}
                                 <span class="text-emerald-400">━━ Choque +20% Anticíclico</span>
                             </div>
                         </div>
@@ -3159,6 +3273,20 @@
             });
         });
 
+        const btnStressToAlloc = document.getElementById('btn-stress-to-alocador');
+        if (btnStressToAlloc) {
+            btnStressToAlloc.addEventListener('click', () => {
+                const stNow = computeStressTest();
+                const disc = Math.max(10, Math.min(60, Math.round(stNow.dropPatrimonyPct || 30)));
+                inputs.simulateCrisisPrices = true;
+                inputs.crisisDiscountPct = disc;
+                inputs.activeSubTab = 'alocador';
+                saveInputs();
+                renderSubTabContent();
+                C.toast(`Alocador aberto com desconto de crise de −${disc}%!`, 'info', 2200);
+            });
+        }
+
         const stressWrap = document.getElementById('ind-stress-chart-wrap');
         const stressTip = document.getElementById('ind-stress-chart-tooltip');
         if (stressWrap && stressTip) {
@@ -3169,7 +3297,7 @@
                 if (!pt) return;
                 stressTip.innerHTML = `
                     <span><strong class="text-cyan-300">Mês +${pt.month}</strong> • Sem Choque: <strong class="text-slate-200">${C.formatBRL(pt.normal)}</strong></span>
-                    <span>Choque Base: <strong class="text-rose-300">${C.formatBRL(pt.crash)}</strong> • Mix RF: <strong class="text-cyan-300">${C.formatBRL(pt.mix !== undefined ? pt.mix : pt.crash)}</strong> • +20%: <strong class="text-emerald-300">${C.formatBRL(pt.boost)}</strong></span>
+                    <span>Choque Base: <strong class="text-rose-300">${C.formatBRL(pt.crash)}</strong> • Mix RF: <strong class="text-cyan-300">${C.formatBRL(pt.mix !== undefined ? pt.mix : pt.crash)}</strong>${st.tacticalCashAmount > 0 && pt.tactical !== undefined ? ` • Tático: <strong class="text-amber-300">${C.formatBRL(pt.tactical)}</strong>` : ''} • +20%: <strong class="text-emerald-300">${C.formatBRL(pt.boost)}</strong></span>
                 `;
                 stressWrap.querySelectorAll('[data-stress-vline]').forEach((ln) => {
                     ln.setAttribute('stroke-opacity', ln.getAttribute('data-stress-vline') === String(idx) ? '0.65' : '0');
@@ -4614,9 +4742,57 @@
                 inputs.simulateCrisisPrices = Boolean(e.target.checked);
                 saveInputs();
                 refreshAlocadorResults();
-                C.toast(inputs.simulateCrisisPrices ? 'Simulação de cotas em crise (−30%) ativada!' : 'Preços normais restaurados no Alocador.', 'info', 1800);
+                C.toast(inputs.simulateCrisisPrices ? `Simulação de cotas em crise (−${inputs.crisisDiscountPct || 30}%) ativada!` : 'Preços normais restaurados no Alocador.', 'info', 1800);
             });
         }
+
+        const crisisPctSel = document.getElementById('ind-crisis-discount-pct');
+        if (crisisPctSel) {
+            crisisPctSel.addEventListener('change', (e) => {
+                inputs.crisisDiscountPct = Math.max(10, Math.min(60, parseInt(e.target.value, 10) || 30));
+                saveInputs();
+                refreshAlocadorResults();
+            });
+        }
+
+        const allocModeSel = document.getElementById('ind-alloc-mode');
+        if (allocModeSel) {
+            allocModeSel.addEventListener('change', (e) => {
+                inputs.allocationMode = e.target.value || 'equal';
+                saveInputs();
+                refreshAlocadorResults();
+            });
+        }
+
+        const btnResetOv = document.getElementById('btn-reset-ticker-overrides');
+        if (btnResetOv) {
+            btnResetOv.addEventListener('click', () => {
+                inputs.tickerOverrides = {};
+                saveInputs();
+                refreshAlocadorResults();
+                C.toast('Cotações dos ativos restauradas para os valores padrão.', 'info', 1800);
+            });
+        }
+
+        document.querySelectorAll('[data-override-ticker]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const tk = String(btn.getAttribute('data-override-ticker') || '').trim().toUpperCase();
+                if (!tk) return;
+                const curPrice = btn.getAttribute('data-override-price') || '100';
+                const curYield = btn.getAttribute('data-override-yield') || '0';
+                const pStr = window.prompt(`Nova cotação de referência (R$) para ${tk}:`, curPrice);
+                if (pStr === null) return;
+                const yStr = window.prompt(`Novo Dividend Yield (% a.a.) para ${tk}:`, curYield);
+                if (yStr === null) return;
+                const newP = Math.max(0.01, Number(String(pStr).replace(',', '.')) || Number(curPrice));
+                const newY = Math.max(0, Number(String(yStr).replace(',', '.')) || 0);
+                if (!inputs.tickerOverrides || typeof inputs.tickerOverrides !== 'object') inputs.tickerOverrides = {};
+                inputs.tickerOverrides[tk] = { price: newP, yield: newY };
+                saveInputs();
+                refreshAlocadorResults();
+                C.toast(`${tk} calibrado: ${C.formatBRL(newP)} (${newY}% a.a.).`, 'success', 2000);
+            });
+        });
 
         document.querySelectorAll('[data-toggle-pause-ticker]').forEach((btn) => {
             btn.addEventListener('click', () => {
@@ -4690,6 +4866,22 @@
                     badge.textContent = `Soma das Metas: ${C.formatNum(sum, 0)}% ${ok ? '✓' : '(!= 100%)'}`;
                     badge.className = `px-2 py-0.5 rounded border ${ok ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' : 'bg-rose-500/20 text-rose-300 border-rose-500/40'}`;
                 }
+            });
+        });
+
+        const balMap = {
+            'ind-curr-fii': 'currentAllocFII',
+            'ind-curr-rf': 'currentAllocRF',
+            'ind-curr-acoes': 'currentAllocAcoes',
+            'ind-curr-global': 'currentAllocGlobal'
+        };
+        Object.entries(balMap).forEach(([domId, prop]) => {
+            const el = document.getElementById(domId);
+            if (!el) return;
+            el.addEventListener('change', (e) => {
+                inputs[prop] = Math.max(0, Number(e.target.value) || 0);
+                saveInputs();
+                refreshAlocadorResults();
             });
         });
 

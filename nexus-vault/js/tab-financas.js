@@ -517,6 +517,15 @@
             ? Math.max(0, monthsToRecoverDynamic - portfolioMonthsToRecoverDynamic)
             : null;
 
+        const tacticalCashAmount = Math.max(0, numOr(raw.stressTacticalCash, 0));
+        const discountDivisor = Math.max(0.25, 1 - dropPatrimonyPct / 100);
+        const tacticalYieldOnCostBoostPct = dropPatrimonyPct > 0 ? ((1 / discountDivisor) - 1) * 100 : 0;
+        const tacticalEffectivePatrimonyAdded = tacticalCashAmount > 0 ? tacticalCashAmount : 0;
+        const tacticalRecoveryValueTarget = tacticalCashAmount > 0 ? (tacticalCashAmount / discountDivisor) : 0;
+        const tacticalMonthlyIncomeAdded = tacticalCashAmount * stressedMonthlyRate;
+        const tacticalRecoveryMonthlyIncome = tacticalRecoveryValueTarget * baseMonthlyRate;
+        const tacticalSessionsBought = netPerSession > 0 ? (tacticalRecoveryMonthlyIncome / netPerSession) : 0;
+
         // Trajetória comparativa de recuperação (mês a mês) para gráfico SVG
         const recoveryHorizon = Math.min(60, Math.max(24, (monthsToRecoverDynamic || 24) + 6));
         const recoverySeries = [];
@@ -524,12 +533,14 @@
         let pCrash = stressedPatrimony;
         let pBoost = stressedPatrimony;
         let pMix = portfolioStressedPatrimony;
+        let pTac = stressedPatrimony + tacticalEffectivePatrimonyAdded;
         for (let m = 0; m <= recoveryHorizon; m++) {
-            recoverySeries.push({ month: m, normal: pNorm, crash: pCrash, boost: pBoost, mix: pMix });
+            recoverySeries.push({ month: m, normal: pNorm, crash: pCrash, boost: pBoost, mix: pMix, tactical: pTac });
             pNorm = pNorm * (1 + baseMonthlyRate) + currentAporte;
             pCrash = pCrash * (1 + stressedMonthlyRate) + currentAporte;
             pBoost = pBoost * (1 + stressedMonthlyRate) + boostedAporte;
             pMix = pMix * (1 + stressedMonthlyRate) + effectiveAporte;
+            pTac = pTac * (1 + stressedMonthlyRate) + effectiveAporte;
         }
 
         // Impacto no prazo de Full FIRE (atraso ou aceleração sob aporte anticíclico)
@@ -550,43 +561,6 @@
             : null;
 
         // Avaliação de impacto na Cascata de Despesas sob estresse sincronizada com stressedMonthlyPassive
-        const stressedAnnualRatePct = (Math.pow(1 + stressedMonthlyRate, 12) - 1) * 100;
-        const stressedCascade = computeExpenseCascade(Object.assign({}, raw, {
-            currentPatrimony: stressedPatrimony,
-            realAnnualReturn: stressedAnnualRatePct
-        }));
-        if (stressedCascade && Array.isArray(stressedCascade.tiers)) {
-            let accStress = 0;
-            stressedCascade.passive = stressedMonthlyPassive;
-            stressedCascade.tiers = stressedCascade.tiers.map((t) => {
-                const startAcc = accStress;
-                accStress += t.cost;
-                const endAcc = accStress;
-                let cov = 0;
-                if (t.cost <= 0) {
-                    cov = stressedMonthlyPassive >= startAcc ? 100 : 0;
-                } else if (stressedMonthlyPassive >= endAcc) {
-                    cov = 100;
-                } else if (stressedMonthlyPassive > startAcc) {
-                    cov = ((stressedMonthlyPassive - startAcc) / t.cost) * 100;
-                }
-                return Object.assign({}, t, {
-                    coveragePct: Math.min(100, Math.max(0, cov)),
-                    isFullyCovered: cov >= 100
-                });
-            });
-            stressedCascade.globalCoverage = stressedCascade.totalCost > 0
-                ? (stressedMonthlyPassive / stressedCascade.totalCost) * 100
-                : 0;
-        }
-
-        const fullyCoveredTiersStressed = stressedCascade.tiers.filter(t => t.isFullyCovered).length;
-        const totalTiersCount = stressedCascade.tiers.length;
-        const monthsSavedByBoost = (monthsToRecoverDynamic !== null && monthsToRecoverWithBoost !== null)
-            ? Math.max(0, monthsToRecoverDynamic - monthsToRecoverWithBoost)
-            : null;
-
-        // Cascata sob choque ponderada pelo escudo real da carteira (Mix RF/FII/Ações/Global)
         const buildCascadeWithPassive = (baseCas, passiveVal) => {
             if (!baseCas || !Array.isArray(baseCas.tiers)) return baseCas;
             let acc = 0;
@@ -602,9 +576,15 @@
                 } else if (passiveVal > startAcc) {
                     cov = ((passiveVal - startAcc) / t.cost) * 100;
                 }
+                const remainingMonthlyPassiveToCover = Math.max(0, endAcc - passiveVal);
+                const remainingCapitalToCover = stressedMonthlyRate > 0 ? (remainingMonthlyPassiveToCover / stressedMonthlyRate) : 0;
+                const survivalBufferDays = (t.cost > 0 && passiveVal > 0) ? Math.round((passiveVal / t.cost) * 30) : (t.cost <= 0 ? 30 : 0);
                 return Object.assign({}, t, {
                     coveragePct: Math.min(100, Math.max(0, cov)),
-                    isFullyCovered: cov >= 100
+                    isFullyCovered: cov >= 100,
+                    remainingMonthlyPassiveToCover,
+                    remainingCapitalToCover,
+                    survivalBufferDays
                 });
             });
             return Object.assign({}, baseCas, {
@@ -613,6 +593,21 @@
                 globalCoverage: baseCas.totalCost > 0 ? (passiveVal / baseCas.totalCost) * 100 : 0
             });
         };
+
+        const stressedAnnualRatePct = (Math.pow(1 + stressedMonthlyRate, 12) - 1) * 100;
+        const rawStressedCascade = computeExpenseCascade(Object.assign({}, raw, {
+            currentPatrimony: stressedPatrimony,
+            realAnnualReturn: stressedAnnualRatePct
+        }));
+        const stressedCascade = buildCascadeWithPassive(rawStressedCascade, stressedMonthlyPassive);
+
+        const fullyCoveredTiersStressed = stressedCascade.tiers.filter(t => t.isFullyCovered).length;
+        const totalTiersCount = stressedCascade.tiers.length;
+        const monthsSavedByBoost = (monthsToRecoverDynamic !== null && monthsToRecoverWithBoost !== null)
+            ? Math.max(0, monthsToRecoverDynamic - monthsToRecoverWithBoost)
+            : null;
+
+        // Cascata sob choque ponderada pelo escudo real da carteira (Mix RF/FII/Ações/Global)
         const portfolioStressedCascade = buildCascadeWithPassive(stressedCascade, portfolioStressedMonthlyPassive);
 
         // Decomposição por Macroclasse no Choque + Imunidade de Cupom RF + Caixa Tático + Índice de Resiliência
@@ -648,11 +643,6 @@
         portfolioIncomeShieldedMonthly = Math.max(portfolioIncomeShieldedMonthly, portfolioStressedMonthlyPassive);
 
         // Simulação de Caixa Tático de Oportunidade aportado no fundo do choque
-        const tacticalCashAmount = Math.max(0, numOr(raw.stressTacticalCash, 0));
-        const discountDivisor = Math.max(0.25, 1 - dropPatrimonyPct / 100);
-        const tacticalYieldOnCostBoostPct = dropPatrimonyPct > 0 ? ((1 / discountDivisor) - 1) * 100 : 0;
-        const tacticalEffectivePatrimonyAdded = tacticalCashAmount > 0 ? tacticalCashAmount : 0;
-        const tacticalRecoveryValueTarget = tacticalCashAmount > 0 ? (tacticalCashAmount / discountDivisor) : 0;
         let monthsToRecoverWithTactical = null;
         let monthsSavedByTacticalCash = null;
         if (tacticalCashAmount > 0) {
@@ -739,6 +729,9 @@
             tacticalCashAmount,
             tacticalYieldOnCostBoostPct,
             tacticalRecoveryValueTarget,
+            tacticalMonthlyIncomeAdded,
+            tacticalRecoveryMonthlyIncome,
+            tacticalSessionsBought,
             monthsToRecoverWithTactical,
             monthsSavedByTacticalCash,
             lostCapital,
@@ -883,10 +876,12 @@
         const options = opts && typeof opts === 'object' ? opts : {};
         const rawDiscountPct = options.crisisDiscountPct !== undefined
             ? Number(options.crisisDiscountPct)
-            : (!customTickers && baseInputs.simulateCrisisPrices ? 30 : 0);
+            : (!customTickers && baseInputs.simulateCrisisPrices ? numOr(baseInputs.crisisDiscountPct, 30) : 0);
         const crisisDiscountPct = Math.max(0, Math.min(60, Number.isFinite(rawDiscountPct) ? rawDiscountPct : 0));
         const rawExcluded = options.excludedTickers || (!customTickers ? baseInputs.excludedTickers : null);
         const excludedSet = new Set(Array.isArray(rawExcluded) ? rawExcluded.map(x => String(x || '').trim().toUpperCase()) : []);
+        const allocationMode = String(options.allocationMode || (!customTickers && baseInputs.allocationMode) || 'equal');
+        const tickerOverrides = (!customTickers && (options.tickerOverrides || baseInputs.tickerOverrides)) || options.tickerOverrides || {};
 
         classesArr.forEach((cls) => {
             const classAporte = cls.recommendedAporte || 0;
@@ -914,33 +909,55 @@
             }
 
             const targetTickers = tickers.slice(0, sliceLimit);
-            const perTickerBudget = targetTickers.length > 0 ? (classAporte / targetTickers.length) : 0;
             let classSpent = 0;
             let classAnnualDiv = 0;
             const applyDiscount = crisisDiscountPct > 0 && cls.key !== 'RF';
             const discountFactor = applyDiscount ? (1 - crisisDiscountPct / 100) : 1;
 
-            const tickerAlloc = targetTickers.map((t) => {
-                const basePrice = Number(t.price) || 0;
+            const enrichedTickers = targetTickers.map((t) => {
+                const ovKey = String(t.ticker || '').trim().toUpperCase();
+                const ov = tickerOverrides && tickerOverrides[ovKey];
+                const basePrice = (ov && Number(ov.price) > 0) ? Number(ov.price) : (Number(t.price) || 0);
                 const effPrice = applyDiscount ? Math.max(0.01, Math.round(basePrice * discountFactor * 100) / 100) : basePrice;
-                const baseYield = Number(t.yield) || 0;
+                const baseYield = (ov && ov.yield !== undefined && Number(ov.yield) >= 0) ? Number(ov.yield) : (Number(t.yield) || 0);
                 const effYield = applyDiscount && baseYield > 0 ? Math.round((baseYield / discountFactor) * 10) / 10 : baseYield;
-                const shares = effPrice > 0 && perTickerBudget > 0 ? Math.floor(perTickerBudget / effPrice) : 0;
-                const totalSpent = shares * effPrice;
-                const annualDiv = totalSpent * (effYield / 100);
+                return { t, basePrice, effPrice, baseYield, effYield, hasOverride: Boolean(ov) };
+            });
+
+            let budgets = enrichedTickers.map(() => (enrichedTickers.length > 0 ? classAporte / enrichedTickers.length : 0));
+            if (allocationMode === 'yield_weighted' && enrichedTickers.length > 1) {
+                const weights = enrichedTickers.map(item => Math.max(1, item.effYield));
+                const sumW = weights.reduce((a, b) => a + b, 0);
+                if (sumW > 0) {
+                    budgets = weights.map(w => (w / sumW) * classAporte);
+                }
+            } else if (allocationMode === 'min_residual' && enrichedTickers.length > 1) {
+                const invWeights = enrichedTickers.map(item => (item.effPrice > 0 ? 1 / Math.sqrt(item.effPrice) : 1));
+                const sumIW = invWeights.reduce((a, b) => a + b, 0);
+                if (sumIW > 0) {
+                    budgets = invWeights.map(w => (w / sumIW) * classAporte);
+                }
+            }
+
+            const tickerAlloc = enrichedTickers.map((item, idx) => {
+                const budget = budgets[idx] || 0;
+                const shares = item.effPrice > 0 && budget > 0 ? Math.floor(budget / item.effPrice) : 0;
+                const totalSpent = shares * item.effPrice;
+                const annualDiv = totalSpent * (item.effYield / 100);
                 classSpent += totalSpent;
                 classAnnualDiv += annualDiv;
                 return {
-                    ticker: t.ticker,
-                    name: t.name,
-                    price: effPrice,
-                    basePrice,
-                    yield: effYield,
-                    baseYield,
-                    type: t.type,
+                    ticker: item.t.ticker,
+                    name: item.t.name,
+                    price: item.effPrice,
+                    basePrice: item.basePrice,
+                    yield: item.effYield,
+                    baseYield: item.baseYield,
+                    hasOverride: item.hasOverride,
+                    type: item.t.type,
                     shares,
                     totalSpent,
-                    budget: perTickerBudget,
+                    budget,
                     estimatedMonthlyDiv: annualDiv / 12
                 };
             });
@@ -954,6 +971,11 @@
                 const candidates = tickerAlloc
                     .filter((item) => item.price > 0 && item.price <= classRemaining + 1e-6)
                     .sort((a, b) => {
+                        if (allocationMode === 'min_residual') {
+                            const pDiff = a.price - b.price;
+                            if (Math.abs(pDiff) > 0.01) return pDiff;
+                            return (Number(b.yield) || 0) - (Number(a.yield) || 0);
+                        }
                         if (a.shares === 0 && b.shares > 0) return -1;
                         if (b.shares === 0 && a.shares > 0) return 1;
                         const yDiff = (Number(b.yield) || 0) - (Number(a.yield) || 0);
@@ -1063,14 +1085,34 @@
             return global.VaultTabIndependencia._runMonteCarloSimulationInternal(customInputs);
         }
         const raw = customInputs || (global.VaultTabIndependencia && global.VaultTabIndependencia.getInputs ? global.VaultTabIndependencia.getInputs() : {});
-        const initPatrimony = raw.currentPatrimony !== undefined ? Math.max(0, Number(raw.currentPatrimony)) : 120000;
-        const meanReturn = (raw.realAnnualReturn !== undefined ? Number(raw.realAnnualReturn) : 7.5) / 100;
-        const volatility = (raw.mcVolatility !== undefined ? Number(raw.mcVolatility) : 13.0) / 100;
-        const years = Math.max(5, Math.min(40, Number(raw.mcYears) || 30));
-        const numSims = Math.max(100, Math.min(2000, Number(raw.mcSimulations) || 1000));
-        const annualWithdrawal = raw.annualWithdrawal !== undefined
-            ? Math.max(0, Number(raw.annualWithdrawal))
-            : (raw.monthlyCosts !== undefined ? Math.max(0, Number(raw.monthlyCosts) * 12) : 31200);
+        const initPatrimony = Math.max(0, numOr(raw.currentPatrimony, 120000));
+        const meanReturn = numOr(raw.realAnnualReturn, 7.5) / 100;
+        const volatility = Math.max(0, numOr(raw.mcVolatility, 13.0)) / 100;
+        const years = Math.max(5, Math.min(40, parseInt(numOr(raw.mcYears, 30), 10) || 30));
+        const numSims = Math.max(100, Math.min(2000, parseInt(numOr(raw.mcSimulations, 1000), 10) || 1000));
+        const wMode = String(raw.mcWithdrawalMode || 'costs');
+        let annualWithdrawal = 31200;
+        let withdrawalLabel = 'Custos Consultório';
+        if (raw.annualWithdrawal !== undefined && raw.annualWithdrawal !== null && raw.annualWithdrawal !== '') {
+            annualWithdrawal = Math.max(0, Number(raw.annualWithdrawal) || 0);
+            withdrawalLabel = 'Retirada Específica';
+        } else if (wMode === 'essential') {
+            annualWithdrawal = Math.max(0, numOr(raw.expenseEssential, 2500)) * 12;
+            withdrawalLabel = 'Nível 1 (Essencial)';
+        } else if (wMode === 'essential_clinic') {
+            annualWithdrawal = (Math.max(0, numOr(raw.expenseEssential, 2500)) + Math.max(0, numOr(raw.expenseClinic, numOr(raw.monthlyCosts, 2600)))) * 12;
+            withdrawalLabel = 'Nível 1 + Consultório';
+        } else if (wMode === 'cascade_full') {
+            const casc = computeExpenseCascade(raw);
+            annualWithdrawal = Math.max(0, casc.totalCost) * 12;
+            withdrawalLabel = `Cascata Completa (${casc.tiers.length}N)`;
+        } else if (wMode === 'custom') {
+            annualWithdrawal = Math.max(0, numOr(raw.mcCustomWithdrawal, 3500)) * 12;
+            withdrawalLabel = 'Personalizada';
+        } else {
+            annualWithdrawal = Math.max(0, numOr(raw.monthlyCosts, 2600)) * 12;
+            withdrawalLabel = 'Custos Consultório';
+        }
 
         function gaussianRandom() {
             let u = 0, v = 0;
@@ -1081,9 +1123,11 @@
 
         let ruinCount = 0;
         const finalPatrimonies = [];
+        const trajectoriesSample = [];
         for (let sim = 0; sim < numSims; sim++) {
             let pat = initPatrimony;
             let ruined = false;
+            const path = [pat];
             for (let y = 1; y <= years; y++) {
                 const randZ = gaussianRandom();
                 const yearReturn = Math.exp((meanReturn - 0.5 * volatility * volatility) + volatility * randZ) - 1;
@@ -1091,11 +1135,13 @@
                 if (pat <= 0) {
                     ruined = true;
                     pat = 0;
-                    break;
                 }
+                if (sim < 12) path.push(pat);
+                if (ruined && sim >= 12) break;
             }
             if (ruined) ruinCount++;
             finalPatrimonies.push(pat);
+            if (sim < 12) trajectoriesSample.push(path);
         }
         finalPatrimonies.sort((a, b) => a - b);
         const p10 = finalPatrimonies[Math.floor(numSims * 0.10)] || 0;
@@ -1108,6 +1154,8 @@
             numSims,
             years,
             annualWithdrawal,
+            monthlyWithdrawal: annualWithdrawal / 12,
+            withdrawalLabel,
             ruinedCount: ruinCount,
             ruinProbability,
             ruinRate: ruinProbability,
@@ -1115,7 +1163,8 @@
             p10,
             p50,
             p90,
-            finalPatrimonies
+            finalPatrimonies,
+            trajectoriesSample
         };
     }
 
@@ -2914,6 +2963,92 @@
             formula: 'Cotas_Crise = floor(Aporte ÷ 0,70P) ∧ Yield_Crise = Yield ÷ 0,70',
             passed: Boolean(testYoc95),
             detail: `Com −30%, R$ 1.400 compram ${bbse95.shares} cotas a R$ ${bbse95.price.toFixed(2)} com Yield-on-Cost de ${bbse95.yield}% a.a.`
+        });
+
+        // 96. Teste de Trajetória Tática em recoverySeries & Sessões Compradas com Desconto
+        const tacSeries96 = computeStressTest({
+            stressScenario: 'crash30',
+            currentPatrimony: 200000,
+            monthlyContribution: 3000,
+            realAnnualReturn: 7.5,
+            stressTacticalCash: 30000,
+            weeklySessions: 16,
+            weeksPerMonth: 4.2,
+            avgTicket: 250,
+            monthlyCosts: 2600
+        });
+        const testTacSeries96 = Array.isArray(tacSeries96.recoverySeries) &&
+            tacSeries96.recoverySeries.length >= 2 &&
+            tacSeries96.recoverySeries.every(pt => pt.tactical >= pt.crash) &&
+            tacSeries96.tacticalSessionsBought > 0;
+        tests.push({
+            name: 'Dominância da Curva Tática em recoverySeries & Sessões Compradas na Crise',
+            formula: '∀m: Patrimônio_Tático(m) ≥ Patrimônio_Choque(m) ∧ Sessões_Táticas > 0',
+            passed: Boolean(testTacSeries96),
+            detail: `Caixa tático de R$ 30.000 compra ${tacSeries96.tacticalSessionsBought.toFixed(2)} sessões/mês após recuperação da crise.`
+        });
+
+        // 97. Teste de Consistência Residual em stressedCascade e portfolioStressedCascade
+        const testStressCasc97 = tacSeries96.stressedCascade && tacSeries96.portfolioStressedCascade &&
+            tacSeries96.stressedCascade.tiers.every(t => Math.abs(t.remainingMonthlyPassiveToCover - Math.max(0, t.accumulatedCost - tacSeries96.stressedMonthlyPassive)) < 1e-6) &&
+            tacSeries96.portfolioStressedCascade.tiers.every(t => Math.abs(t.remainingMonthlyPassiveToCover - Math.max(0, t.accumulatedCost - tacSeries96.portfolioStressedMonthlyPassive)) < 1e-6);
+        tests.push({
+            name: 'Déficit Residual Exato nas Cascatas Uniforme e Blindada sob Estresse',
+            formula: '∀k: Déficit_Estresse_k ≡ max(0, Acumulado_k − Passivo_Estresse)',
+            passed: Boolean(testStressCasc97),
+            detail: `Todas as camadas da cascata uniforme e do mix RF mantêm invariante exato de déficit residual sob choque.`
+        });
+
+        // 98. Teste de Estratégia yield_weighted no Alocador Inteligente por Ativo
+        const ywAlloc98 = computeAporteByTickers(
+            [{ key: 'FII', name: 'FIIs', recommendedAporte: 2000 }],
+            { FII: [{ ticker: 'LOWY11', name: 'Low', price: 100, yield: 4, type: 'FII' }, { ticker: 'HIGH11', name: 'High', price: 100, yield: 12, type: 'FII' }] },
+            2,
+            { allocationMode: 'yield_weighted' }
+        );
+        const fii98 = ywAlloc98.byClass[0];
+        const low98 = fii98.tickers.find(t => t.ticker === 'LOWY11');
+        const high98 = fii98.tickers.find(t => t.ticker === 'HIGH11');
+        const testYw98 = low98 && high98 && high98.shares > low98.shares && Math.abs((fii98.classSpent + fii98.residual) - 2000) < 1e-6;
+        tests.push({
+            name: 'Estratégia Ponderada por Yield (yield_weighted) com Conservação de Caixa',
+            formula: 'Cotas(Yield_Maior) > Cotas(Yield_Menor) ∧ Gasto + Residual ≡ Orçamento',
+            passed: Boolean(testYw98),
+            detail: `Alocação priorizou HIGH11 (${high98 ? high98.shares : 0} cotas) vs LOWY11 (${low98 ? low98.shares : 0} cotas), gasto total R$ ${fii98.classSpent.toFixed(2)}.`
+        });
+
+        // 99. Teste de Sobrescrita Dinâmica de Cotação/Yield (tickerOverrides)
+        const ovAlloc99 = computeAporteByTickers(
+            [{ key: 'Acoes', name: 'Ações', recommendedAporte: 1000 }],
+            { Acoes: [{ ticker: 'ITUB4', name: 'Itaú', price: 35, yield: 7, type: 'Ação' }] },
+            1,
+            { tickerOverrides: { ITUB4: { price: 25, yield: 10 } } }
+        );
+        const itub99 = ovAlloc99.byClass[0].tickers[0];
+        const testOv99 = itub99 && itub99.price === 25 && itub99.yield === 10 && itub99.shares === 40 && itub99.hasOverride;
+        tests.push({
+            name: 'Sobrescrita Dinâmica de Cotação e Yield (tickerOverrides)',
+            formula: 'Preço_Efetivo = Override(ITUB4) = R$ 25 ⇒ floor(1000 ÷ 25) = 40 cotas',
+            passed: Boolean(testOv99),
+            detail: `Override aplicado: ${itub99.shares} cotas @ R$ ${itub99.price.toFixed(2)} (${itub99.yield}% a.a.).`
+        });
+
+        // 100. Teste de Caso Limite Zero-Retirada e Trajetórias em Monte Carlo
+        const mcZero100 = runMonteCarloSimulation({
+            currentPatrimony: 100000,
+            realAnnualReturn: 7.5,
+            mcVolatility: 12.0,
+            mcYears: 20,
+            mcSimulations: 200,
+            annualWithdrawal: 0
+        });
+        const testMcZero100 = mcZero100.annualWithdrawal === 0 && mcZero100.ruinProbability === 0 &&
+            Array.isArray(mcZero100.trajectoriesSample) && mcZero100.trajectoriesSample.length === 12;
+        tests.push({
+            name: 'Caso Limite Zero-Retirada & Amostragem de Trajetórias Monte Carlo',
+            formula: 'Retirada = 0 ∧ Patrimônio > 0 ⇒ P(Ruína) ≡ 0% ∧ |Amostras| = 12',
+            passed: Boolean(testMcZero100),
+            detail: `Retirada R$ 0/ano: Sucesso ${mcZero100.successRate.toFixed(1)}% com ${mcZero100.trajectoriesSample.length} trajetórias renderizáveis.`
         });
 
         const allPassed = tests.every(t => t.passed);

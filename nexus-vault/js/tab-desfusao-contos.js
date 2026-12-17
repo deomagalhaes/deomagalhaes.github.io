@@ -13,6 +13,7 @@
     // ABA 3 — PROTOCOLO DE DESFUSÃO COGNITIVA E TOMADA DE DECISÃO ESTRATÉGICA
     // =========================================================================
     let desfusaoHistory = [];
+    let sighTimerHandle = null;
 
     function loadDesfusaoHistory() {
         const C = global.VaultCore;
@@ -22,9 +23,14 @@
 
     function saveDesfusaoHistory() {
         const C = global.VaultCore;
-        if (C && C.store) {
-            C.store.set(C.STORAGE_KEYS.DESFUSAO, desfusaoHistory);
-            if (typeof C.updateStorageMeter === 'function') C.updateStorageMeter();
+        try {
+            if (C && C.store) {
+                C.store.set(C.STORAGE_KEYS.DESFUSAO, desfusaoHistory);
+                if (typeof C.updateStorageMeter === 'function') C.updateStorageMeter();
+            }
+        } catch (err) {
+            console.error('[Desfusao] Erro ao salvar histórico no LocalStorage:', err);
+            if (C && C.toast) C.toast('Aviso: espaço local limitado ao gravar histórico. Exporte em JSON.', 'warning', 3500);
         }
     }
 
@@ -58,6 +64,10 @@
     }
 
     function mountDesfusaoShell() {
+        if (sighTimerHandle) {
+            clearInterval(sighTimerHandle);
+            sighTimerHandle = null;
+        }
         const panel = document.getElementById('tab-panel-desfusao');
         if (!panel) return;
         const C = global.VaultCore;
@@ -611,11 +621,13 @@
                 });
                 const topCat = Object.entries(catFreq).sort((a, b) => b[1] - a[1])[0];
                 const topCatLabel = topCat ? `${topCat[0]} (${topCat[1]}×)` : '—';
+                const sumAdv = desfusaoHistory.reduce((acc, i) => acc + (Number(i.netAdvantage) || 0), 0);
+                const avgAdv = (sumAdv / totalCount).toFixed(1);
                 const pendingReviewCount = desfusaoHistory.filter(i => !i.outcomeStatus && (!i.createdAtMs || (nowBannerMs - Number(i.createdAtMs)) >= 86400000)).length;
                 metricsEl.innerHTML = `
                     <div class="bg-[#090d16] border border-slate-800 rounded-lg p-2 text-center">
                         <div class="text-[10px] text-slate-400">Vereditos Registrados</div>
-                        <div class="text-sm font-bold text-cyan-300">${totalCount}</div>
+                        <div class="text-sm font-bold text-cyan-300">${totalCount} <span class="text-[10px] font-normal text-amber-300">(Saldo méd. ${Number(avgAdv) >= 0 ? '+' : ''}${avgAdv})</span></div>
                         <div class="text-[9px] text-slate-500 truncate mt-0.5">Domínio: ${C.esc(topCatLabel)}</div>
                     </div>
                     <div class="bg-[#090d16] border border-slate-800 rounded-lg p-2 text-center">
@@ -626,7 +638,7 @@
                     <div class="bg-[#090d16] border border-slate-800 rounded-lg p-2 text-center">
                         <div class="text-[10px] text-slate-400">Blindagem Familiar</div>
                         <div class="text-sm font-bold text-emerald-300">${shieldRate}% preservada</div>
-                        <div class="text-[9px] text-amber-300/80 mt-0.5">${pendingReviewCount > 0 ? `${pendingReviewCount} pendente(s) rev. 24h` : 'Revisões em dia'}</div>
+                        <div class="text-[9px] text-amber-300/80 mt-0.5">${pendingReviewCount > 0 ? `<button type="button" id="btn-df-jump-pending24" class="underline hover:text-amber-200">${pendingReviewCount} pendente(s) rev. 24h</button>` : 'Revisões em dia'}</div>
                     </div>
                     <div class="bg-[#090d16] border border-slate-800 rounded-lg p-2 text-center">
                         <div class="text-[10px] text-slate-400">Eficácia Pós-24h</div>
@@ -634,6 +646,14 @@
                         <div class="text-[9px] text-slate-500 truncate mt-0.5" title="Distorção mais recorrente">Padrão: ${C.esc(topDistLabel)}</div>
                     </div>
                 `;
+                const btnJumpPend = document.getElementById('btn-df-jump-pending24');
+                if (btnJumpPend) {
+                    btnJumpPend.addEventListener('click', () => {
+                        const sel = document.getElementById('df-history-filter');
+                        if (sel) sel.value = 'PENDING_24H';
+                        renderDesfusaoHistory(document.getElementById('df-history-search')?.value || '', 'PENDING_24H');
+                    });
+                }
             }
         }
 
@@ -665,7 +685,17 @@
         });
 
         if (filtered.length === 0) {
-            listEl.innerHTML = `<p class="text-xs text-slate-500 italic py-2">Nenhum veredito encontrado para este filtro.</p>`;
+            listEl.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2 py-2"><p class="text-xs text-slate-500 italic">Nenhum veredito encontrado para este filtro.</p><button type="button" id="btn-df-clear-hist-filter" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono text-cyan-300">Limpar Filtros</button></div>`;
+            const btnClrFilt = document.getElementById('btn-df-clear-hist-filter');
+            if (btnClrFilt) {
+                btnClrFilt.addEventListener('click', () => {
+                    const sel = document.getElementById('df-history-filter');
+                    const inp = document.getElementById('df-history-search');
+                    if (sel) sel.value = 'ALL';
+                    if (inp) inp.value = '';
+                    renderDesfusaoHistory('', 'ALL');
+                });
+            }
             return;
         }
 
@@ -1046,7 +1076,6 @@
             });
         });
 
-        let sighTimerHandle = null;
         let activeTimerKind = null;
         const btnSigh = document.getElementById('btn-df-sigh-timer');
         const btn90s = document.getElementById('btn-df-90s-timer');
@@ -1318,9 +1347,14 @@
                 if (el) checks[chkId] = el.checked;
             });
             draft.checks = checks;
-            C.store.set(DRAFT_KEY, draft);
-            const badge = document.getElementById('df-draft-status-badge');
-            if (badge) badge.textContent = `✓ Rascunho salvo às ${new Date().toLocaleTimeString('pt-BR')}`;
+            try {
+                C.store.set(DRAFT_KEY, draft);
+                const badge = document.getElementById('df-draft-status-badge');
+                if (badge) badge.textContent = `✓ Rascunho salvo às ${new Date().toLocaleTimeString('pt-BR')}`;
+            } catch (_) {
+                const badge = document.getElementById('df-draft-status-badge');
+                if (badge) badge.textContent = '⚠ Limite LocalStorage atingido';
+            }
         }
 
         const btnClearDraft = document.getElementById('btn-df-clear-draft');
