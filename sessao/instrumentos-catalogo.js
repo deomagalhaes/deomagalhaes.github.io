@@ -20,6 +20,114 @@
 
 window.SESSAO_CATALOGO_EXTRA = [
     {
+        id: "EMPC_AE",
+        code: "T-69",
+        shortTitle: "EMPC-AE (Positividade Compulsiva)",
+        fullTitle: "Escala Multidimensional de Positividade Compulsiva, Algofobia Emocional e Otimismo Trágico (EMPC-AE / T-69)",
+        cardDescription: "20 itens (4 dimensões). Monitoramento hedônico (Mauss/Gruber), algofobia emocional (Han/Ford/Young), máscara performática e supressão expressiva (Gross/Lieberman) e déficit de otimismo trágico (Frankl/Nietzsche).",
+        category: "Regulação & Estresse",
+        icon: "sun",
+        accentColor: "teal",
+        protocolPrefix: "DM-PCA-",
+        instruction: "Leia cada afirmação abaixo e assinale o quanto ela reflete seu funcionamento nas <strong>últimas semanas</strong>.",
+        options: [
+            { value: 1, label: "Discordo Totalmente", desc: "Não reflete" },
+            { value: 2, label: "Discordo Parcialmente", desc: "Pouco frequente" },
+            { value: 3, label: "Concordo Parcialmente", desc: "Frequente" },
+            { value: 4, label: "Concordo Totalmente", desc: "Reflete muito" }
+        ],
+        subscales: [
+            {
+                id: "monitoramento_hedonico",
+                label: "Monitoramento Hedônico e Paradoxo da Felicidade (Mauss / Gruber)",
+                desc: "Vigilância constante sobre o próprio estado de humor com erro de predição negativo no dACC diante de dias neutros ou difíceis.",
+                color: "bg-teal-600"
+            },
+            {
+                id: "algofobia_emocional",
+                label: "Algofobia Emocional e Rejeição da Dor Normal (Han / Ford / Young)",
+                desc: "Julgamento moral do sofrimento legítimo como defeito técnico e produção de culpa secundária ('dor suja') por estar mal.",
+                color: "bg-indigo-600"
+            },
+            {
+                id: "mascara_supressao",
+                label: "Máscara Performática e Supressão Expressiva (Gross / Lieberman)",
+                desc: "Ocultamento social do mal-estar com ativação simpática silenciosa e ausência de rotulação afetiva honesta no rVLPFC.",
+                color: "bg-amber-600"
+            },
+            {
+                id: "deficit_otimismo_tragico",
+                label: "Déficit de Otimismo Trágico e Negação da Finitude (Frankl / Nietzsche / Hayes)",
+                desc: "Dificuldade em integrar limites, perdas e frustrações com sentido real sem apelar para ilusões anestésicas.",
+                color: "bg-rose-600"
+            }
+        ],
+        items: [
+            { id: 1, text: "Sinto uma cobrança interna quase constante de que eu deveria estar me sentindo mais feliz, leve ou entusiasmado(a) do que realmente estou.", domain: "monitoramento_hedonico", domainLabel: "Monitoramento Hedônico", reverse: false },
+            { id: 2, text: "Fico avaliando o tempo todo se um passeio, conquista ou fim de semana está sendo 'incrível o suficiente', o que paradoxalmente estraga a experiência.", domain: "monitoramento_hedonico", domainLabel: "Monitoramento Hedônico", reverse: false },
+            { id: 3, text: "Quando atravesso um dia comum, cinzento ou sem grandes emoções positivas, interpreto rapidamente que há algo de errado comigo.", domain: "monitoramento_hedonico", domainLabel: "Monitoramento Hedônico", reverse: false },
+            { id: 4, text: "Quanto mais me esforço para me animar à força durante uma fase difícil, mais frustrado(a) e esgotado(a) acabo me sentindo depois.", domain: "monitoramento_hedonico", domainLabel: "Monitoramento Hedônico", reverse: false },
+            { id: 5, text: "Tenho dificuldade em aceitar que a serenidade cotidiana inclui tédio, cansaço e oscilações normais de humor sem precisar de euforia.", domain: "monitoramento_hedonico", domainLabel: "Monitoramento Hedônico", reverse: false },
+
+            { id: 6, text: "Quando sinto tristeza, raiva ou desânimo por algo real, logo me condeno por 'não estar sendo grato(a)' pelo que tenho.", domain: "algofobia_emocional", domainLabel: "Algofobia Emocional", reverse: false },
+            { id: 7, text: "Acredito, mesmo sem perceber, que pessoas emocionalmente maduras e competentes não deveriam desabar ou sentir insegurança prolongada.", domain: "algofobia_emocional", domainLabel: "Algofobia Emocional", reverse: false },
+            { id: 8, text: "Sinto urgência em 'encontrar o lado bom' ou uma lição edificante logo no primeiro dia de uma perda ou injustiça, antes mesmo de digerir o impacto.", domain: "algofobia_emocional", domainLabel: "Algofobia Emocional", reverse: false },
+            { id: 9, text: "O simples surgimento de uma emoção desconfortável me deixa ansioso(a) e em estado de alerta para eliminá-la o mais rápido possível.", domain: "algofobia_emocional", domainLabel: "Algofobia Emocional", reverse: false },
+            { id: 10, text: "Sinto vergonha de admitir que estou atravessando uma fase pesada, como se sofrer fosse sinônimo de fraqueza de mentalidade.", domain: "algofobia_emocional", domainLabel: "Algofobia Emocional", reverse: false },
+
+            { id: 11, text: "Mesmo quando estou exausto(a) ou ferido(a) por dentro, visto automaticamente um sorriso e respondo 'está tudo ótimo' para não pesar o ambiente.", domain: "mascara_supressao", domainLabel: "Máscara & Supressão", reverse: false },
+            { id: 12, text: "Em vez de nomear com clareza o que me machucou ('senti decepção e impotência'), costumo engolir com clichês como 'deixa pra lá, faz parte'.", domain: "mascara_supressao", domainLabel: "Máscara & Supressão", reverse: false },
+            { id: 13, text: "As pessoas ao meu redor frequentemente me veem como alguém sempre forte, resolvido(a) e positivo(a), sem fazer ideia do peso que carrego em silêncio.", domain: "mascara_supressao", domainLabel: "Máscara & Supressão", reverse: false },
+            { id: 14, text: "Após passar horas sustentando uma postura calma e agradável enquanto me sentia mal por dentro, sinto tensão muscular, dor de cabeça ou exaustão física.", domain: "mascara_supressao", domainLabel: "Máscara & Supressão", reverse: false },
+            { id: 15, text: "Evito pedir apoio ou mostrar vulnerabilidade com medo de parecer negativo(a), dramático(a) ou um fardo para quem convive comigo.", domain: "mascara_supressao", domainLabel: "Máscara & Supressão", reverse: false },
+
+            { id: 16, text: "Quando algo foge ao meu controle ou dá errado, oscilo entre fingir que 'foi ótimo assim' ou sentir que nada faz sentido — com dificuldade de sustentar um meio-termo lúcido.", domain: "deficit_otimismo_tragico", domainLabel: "Déficit Otimismo Trágico", reverse: false },
+            { id: 17, text: "Costumo adiar conversas difíceis ou mudanças necessárias repetindo discursos otimistas de que 'vai se resolver sozinho com pensamento positivo'.", domain: "deficit_otimismo_tragico", domainLabel: "Déficit Otimismo Trágico", reverse: false },
+            { id: 18, text: "Sinto-me profundamente solitário(a) mesmo cercado(a) de pessoas porque quase ninguém conhece o que realmente me dói ou me assusta.", domain: "deficit_otimismo_tragico", domainLabel: "Déficit Otimismo Trágico", reverse: false },
+            { id: 19, text: "Tenho dificuldade em dar espaço ao luto por planos perdidos, tentando pular direto para a 'superação' sem atravessar a tristeza.", domain: "deficit_otimismo_tragico", domainLabel: "Déficit Otimismo Trágico", reverse: false },
+            { id: 20, text: "Percebo que preciso me dar mais permissão para nomear emoções difíceis com verdade, em vez de me anestesiar atrás de frases prontas.", domain: "deficit_otimismo_tragico", domainLabel: "Déficit Otimismo Trágico", reverse: false }
+        ],
+        cutoffs: [
+            {
+                max: 35,
+                label: "Agilidade Emocional Integrada / Otimismo Trágico Saudável",
+                badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-300",
+                summary: "Acolhe emoções desconfortáveis como informação legítima sem mascará-las atrás de positividade forçada, mantendo equilíbrio entre realismo e sentido vital."
+            },
+            {
+                max: 52,
+                label: "Positividade Compulsiva Moderada / Esforço de Ocultamento Pontual",
+                badgeClass: "bg-yellow-100 text-yellow-800 border-yellow-300",
+                summary: "Em fases de maior exigência social ou desgaste, tende a vigiar o próprio humor e sustentar calma externa para não pesar no ambiente, gerando fadiga silenciosa."
+            },
+            {
+                max: 68,
+                label: "Algofobia Emocional Elevada / Tirania do Bem-Estar Obrigatório",
+                badgeClass: "bg-orange-100 text-orange-800 border-orange-300",
+                summary: "Padrão consistente de rejeição ao mal-estar e máscara otimista: o paradoxo hedônico (Mauss) e a supressão expressiva (Gross) amplificam tensão simpática e exaustão."
+            },
+            {
+                max: 80,
+                label: "Positividade Compulsiva Severa / Supressão Crônica e Solidão Somática",
+                badgeClass: "bg-red-100 text-red-800 border-red-300",
+                summary: "Ciclo intenso de Sociedade Paliativa internalizada com hiperativação simpática oculta e isolamento afetivo. Recomenda-se ACT, Terapia do Esquema e Logoterapia."
+            }
+        ],
+        references: [
+            "David, S. (2018). <em>Agilidade Emocional</em>. Cultrix.",
+            "Ford, B. Q., et al. (2018). The psychological health benefits of accepting negative emotions and thoughts. <em>Journal of Personality and Social Psychology</em>, 115(6), 1075-1092.",
+            "Frankl, V. E. (2008). <em>Em Busca de Sentido</em>. Vozes / Sinodal.",
+            "Gross, J. J. (2002). Emotion regulation: affective, cognitive, and social consequences. <em>Psychophysiology</em>, 39(3), 281-291.",
+            "Gruber, J., Mauss, I. B., & Tamir, M. (2011). A dark side of happiness? <em>Perspectives on Psychological Science</em>, 6(3), 222-233.",
+            "Han, B.-C. (2021). <em>Sociedade Paliativa: A Dor Hoje</em>. Vozes.",
+            "Hayes, S. C., Strosahl, K. D., & Wilson, K. G. (2012). <em>Acceptance and Commitment Therapy</em> (2nd ed.). Guilford Press.",
+            "Lieberman, M. D., et al. (2007). Putting feelings into words: affect labeling disrupts amygdala activity. <em>Psychological Science</em>, 18(5), 421-428.",
+            "Mauss, I. B., et al. (2011). Can seeking happiness make people unhappy? <em>Emotion</em>, 11(4), 807-815.",
+            "Nietzsche, F. (2007). <em>A Gaia Ciência</em>. Companhia das Letras.",
+            "Young, J. E., Klosko, J. S., & Weishaar, M. E. (2008). <em>Terapia do Esquema</em>. Artmed."
+        ]
+    },
+    {
         id: "EMNM_FP",
         code: "T-68",
         shortTitle: "EMNM-FP (Nostalgia Melancólica)",

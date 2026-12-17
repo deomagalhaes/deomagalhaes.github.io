@@ -20,6 +20,7 @@ Adicione novos temas, referências ou reflexões que você queira abordar:
 ---
 
 ## ✅ Pautas Publicadas
+- [x] **A Neurobiologia da Positividade Compulsiva e da Fobia à Dor: Por Que a Obrigação de Estar Sempre Bem Produz Adoecimento Silencioso** (Publicado em 17/12/2026)
 - [x] **A Neurobiologia da Nostalgia Melancólica e da Fixação no Passado: Por Que o Cérebro Idealiza O Que Já Passou Para Evitar o Risco do Presente** (Publicado em 16/12/2026)
 - [x] **A Neurobiologia da Procrastinação Noturna do Sono e da Recusa ao Descanso: Por Que Você Sabota o Próprio Sono Para Sentir Que Tem Autonomia** (Publicado em 15/12/2026)
 - [x] **A Neurobiologia do Devaneio Excessivo e da Fantasia Compensatória: Quando o Cérebro Substitui a Vida Imperfeita por Cenários Imaginários** (Publicado em 09/12/2026)
