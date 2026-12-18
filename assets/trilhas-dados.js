@@ -713,8 +713,8 @@
             shortDesc: 'Da catastrofização e paralisia diante de escolhas à autoilusão, hiper-racionalização e liberdade metacognitiva.',
             subtitle: 'Entenda como a mente cria armadilhas sofisticadas para evitar erro e incerteza — e como observar seus pensamentos sem ficar aprisionado por eles.',
             coverImage: 'assets/imagens/hero-8.jpg',
-            estimatedTime: '49 min de leitura total',
-            clinicalRationale: 'Quanto maior a inteligência analítica, mais convincentes tendem a ser as armadilhas cognitivas que usamos para escapar da vulnerabilidade. Esta trilha mapeia seis mecanismos de aprisionamento mental: começa pela simulação catastrófica de ameaças, avança para a paralisia decisória movida pelo arrependimento antecipado, expõe como a dissonância cognitiva e a hiper-racionalização mascaram a dor corporal, analisa a autópsia social após conversas e culmina na desfusão cognitiva e na metacognição.',
+            estimatedTime: '58 min de leitura total',
+            clinicalRationale: 'Quanto maior a inteligência analítica, mais convincentes tendem a ser as armadilhas cognitivas que usamos para escapar da vulnerabilidade. Esta trilha mapeia sete mecanismos de aprisionamento mental: começa pela simulação catastrófica de ameaças, expõe o tunelamento executivo gerado pela mentalidade de escassez, avança para a paralisia decisória movida pelo arrependimento antecipado, revela como a dissonância cognitiva e a hiper-racionalização mascaram a dor corporal, analisa a autópsia social após conversas e culmina na desfusão cognitiva e na metacognição.',
             steps: [
                 {
                     role: 'Simulação de Ameaça',
@@ -722,7 +722,15 @@
                     title: 'A Neurobiologia da Catastrofização e da Simulação Aversiva: Quando Hipóteses Viram Certezas',
                     url: 'artigos/a-neurobiologia-da-catastrofizacao-e-simulacao-aversiva.html',
                     summary: 'Por que o cérebro preditivo trata cenários imaginários extremos como fatos iminentes e como calibrar probabilidades reais.',
-                    bridgeNote: 'Quando toda escolha parece carregar o risco de uma catástrofe ou perda irreversível, instala-se a paralisia decisória.'
+                    bridgeNote: 'Quando essa percepção de ameaça assume a forma de medo crônico da falta de tempo, recursos ou afeto, o sistema nervoso entra em tunelamento por escassez.'
+                },
+                {
+                    role: 'Imposto de Largura de Banda',
+                    readTime: '9 min',
+                    title: 'A Neurobiologia da Mentalidade de Escassez e do Tunelamento Cognitivo',
+                    url: 'artigos/a-neurobiologia-da-mentalidade-de-escassez-e-tunelamento-cognitivo.html',
+                    summary: 'Como o medo crônico da falta consome a largura de banda do dlPFC, induz desconto hiperbólico e estreita o horizonte decisório.',
+                    bridgeNote: 'Com a largura de banda estreitada pelo tunelamento e pelo pavor da perda, qualquer escolha parece carregar o risco de uma renúncia irreversível — instalando a paralisia decisória.'
                 },
                 {
                     role: 'Bloqueio de Escolha',
@@ -781,11 +789,25 @@
                     cta: 'Avaliar Perfil Decisório →'
                 },
                 {
+                    type: 'Escala Psicométrica',
+                    title: 'Escala de Mentalidade de Escassez & Tunelamento (EMME-TC / T-70)',
+                    desc: 'Mapeie o imposto de largura de banda, tunelamento atencional e desconto hiperbólico.',
+                    url: 'testes/teste-mentalidade-escassez-tunelamento.html',
+                    cta: 'Realizar Escala →'
+                },
+                {
                     type: 'Treino Cognitivo',
                     title: 'Matriz de Desfusão Metacognitiva',
                     desc: 'Exercite o distanciamento consciente e a calibração de certeza em cenários práticos.',
                     url: 'jogos/jogo-desfusao-metacognitiva.html',
                     cta: 'Iniciar Treino →'
+                },
+                {
+                    type: 'Treino Neurocognitivo',
+                    title: 'Matriz de Largura de Banda e Desarme do Tunelamento (Dia 69)',
+                    desc: 'Consolide âncoras de suficiência e proteja a reserva do dlPFC contra armadilhas de urgência míope.',
+                    url: 'jogos/jogo-largura-banda-desarme-tunelamento.html',
+                    cta: 'Iniciar Prática →'
                 }
             ]
         },

@@ -75,6 +75,7 @@ Este arquivo serve como fila de produção e controle para a criação automatiz
 | **Dia 66** | **Matriz de Soberania Circadiana e Desarme da Madrugada** | Rituais de Fechamento (Han), Proteção da Adenosina (Borbély/Walker), Controle Inibitório Pré-Frontal (Baumeister/Arnsten) e Desarme da Procrastinação do Sono (Kroese/Rosa/Sêneca) | `jogos/jogo-soberania-circadiana-desarme-madrugada.html` | ✅ **Publicado** |
 | **Dia 67** | **Matriz de Presença Temporal e Desarme da Nostalgia Paralisante** | Memória Reconstrutiva e Viés do Afeto Esmaecido (Schacter/Walker), Nostalgia Reflexiva vs. Restaurativa (Boym/Bauman), Esquiva no Estriado (Oba/Hayes) e Repetição Criativa (Kierkegaard/Bergson/Nietzsche) | `jogos/jogo-presenca-temporal-desarme-nostalgia.html` | ✅ **Publicado** |
 | **Dia 68** | **Matriz de Rotulação Afetiva e Desarme da Positividade Compulsiva** | Rotulação Afetiva no rVLPFC (Lieberman), Desarme da Supressão Expressiva (Gross), Aceitação Ativa (Ford/Hayes) e Otimismo Trágico (Frankl/Han/Nietzsche) | `jogos/jogo-rotulacao-afetiva-desarme-positividade.html` | ✅ **Publicado** |
+| **Dia 69** | **Matriz de Largura de Banda e Desarme do Tunelamento Cognitivo** | Proteção da Largura de Banda do dlPFC (Mullainathan/Shafir/Mani), Desarme do Tunelamento Atencional, Controle do Desconto Hiperbólico (Haushofer/Arnsten) e Autarkeia (Epicuro/Sêneca) | `jogos/jogo-largura-banda-desarme-tunelamento.html` | ✅ **Publicado** |
 
 ---
 

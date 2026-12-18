@@ -20,6 +20,114 @@
 
 window.SESSAO_CATALOGO_EXTRA = [
     {
+        id: "EMME_TC",
+        code: "T-70",
+        shortTitle: "EMME-TC (Escassez & Tunelamento)",
+        fullTitle: "Escala Multidimensional de Mentalidade de Escassez, Tunelamento Cognitivo e Desconto Temporal (EMME-TC / T-70)",
+        cardDescription: "20 itens (4 dimensões). Imposto de largura de banda (Mullainathan/Mani/Arnsten), tunelamento atencional (Shafir/Kahneman), desconto hiperbólico e eixo HPA (Haushofer & Fehr) e privação antecipatória (Young/Epicuro/Sêneca).",
+        category: "Funções Executivas",
+        icon: "compass",
+        accentColor: "teal",
+        protocolPrefix: "DM-MET-",
+        instruction: "Leia cada afirmação abaixo e assinale o quanto ela reflete seu funcionamento nas <strong>últimas semanas</strong>.",
+        options: [
+            { value: 1, label: "Discordo Totalmente", desc: "Não reflete" },
+            { value: 2, label: "Discordo Parcialmente", desc: "Pouco frequente" },
+            { value: 3, label: "Concordo Parcialmente", desc: "Frequente" },
+            { value: 4, label: "Concordo Totalmente", desc: "Reflete muito" }
+        ],
+        subscales: [
+            {
+                id: "imposto_banda",
+                label: "Imposto de Largura de Banda e Exaustão Pré-Frontal (Mullainathan / Mani / Arnsten)",
+                desc: "Ocupação da memória operacional por preocupações de falta com perda de clareza, esquecimento e fadiga do dlPFC.",
+                color: "bg-teal-600"
+            },
+            {
+                id: "tunelamento_atencional",
+                label: "Tunelamento Atencional e Urgência Míope (Shafir / Kahneman)",
+                desc: "Estreitamento do campo atencional sobre crises imediatas com negligência de prevenção, saúde, vínculos e longo prazo.",
+                color: "bg-indigo-600"
+            },
+            {
+                id: "desconto_hiperbolico",
+                label: "Desconto Hiperbólico e Alarme do Eixo HPA (Haushofer & Fehr)",
+                desc: "Preferência por alívio imediato diante do estresse fisiológico, aversão ao risco estratégico e impulsividade compensatória.",
+                color: "bg-amber-600"
+            },
+            {
+                id: "privacao_suficiencia",
+                label: "Privação Antecipatória e Déficit de Suficiência (Young / Epicuro / Sêneca)",
+                desc: "Esquemas de vulnerabilidade e privação emocional com incapacidade de registrar o suficiente presente (autarkeia).",
+                color: "bg-rose-600"
+            }
+        ],
+        items: [
+            { id: 1, text: "Sinto que a preocupação com o que está faltando (tempo, dinheiro, descanso ou segurança) ocupa tanto espaço na minha cabeça que fica difícil raciocinar com clareza em outras tarefas.", domain: "imposto_banda", domainLabel: "Imposto de Largura de Banda", reverse: false },
+            { id: 2, text: "Em fases de aperto ou correria extrema, passo a cometer esquecimentos bobos, perder prazos importantes ou errar coisas simples que normalmente domino bem.", domain: "imposto_banda", domainLabel: "Imposto de Largura de Banda", reverse: false },
+            { id: 3, text: "Ao final do dia, sinto minha energia mental tão drenada por apagar incêndios que não sobra paciência nem autocontrole para decisões ou conversas calmas.", domain: "imposto_banda", domainLabel: "Imposto de Largura de Banda", reverse: false },
+            { id: 4, text: "Mesmo quando tento descansar ou ler algo profundo, um alarme de fundo continua fazendo contas sobre o que falta resolver ou pagar.", domain: "imposto_banda", domainLabel: "Imposto de Largura de Banda", reverse: false },
+            { id: 5, text: "Tenho a sensação recorrente de operar no limite máximo da minha capacidade, sem nenhuma margem de folga para absorver um único imprevisto.", domain: "imposto_banda", domainLabel: "Imposto de Largura de Banda", reverse: false },
+
+            { id: 6, text: "Quando surge uma urgência imediata, minha mente entra em um 'túnel' tão estreito que deixo de enxergar o impacto da minha escolha nos próximos meses.", domain: "tunelamento_atencional", domainLabel: "Tunelamento Atencional", reverse: false },
+            { id: 7, text: "Costumo adiar justamente cuidados preventivos (consultas médicas, sono, organização estratégica ou conversas importantes) porque 'agora estou sobrevivendo ao hoje'.", domain: "tunelamento_atencional", domainLabel: "Tunelamento Atencional", reverse: false },
+            { id: 8, text: "Tenho dificuldade em dizer não a demandas extras, oportunidades ruins ou compromissos excessivos por medo de perder uma chance escassa.", domain: "tunelamento_atencional", domainLabel: "Tunelamento Atencional", reverse: false },
+            { id: 9, text: "Resolvo problemas de hoje pegando 'empréstimo' do meu amanhã (cortando horas de sono, assumindo parcelas pesadas ou acumulando tarefas futuras).", domain: "tunelamento_atencional", domainLabel: "Tunelamento Atencional", reverse: false },
+            { id: 10, text: "Quando olho para trás em algumas semanas difíceis, percebo que gastei mais energia correndo atrás de remendos do que teria gasto com prevenção.", domain: "tunelamento_atencional", domainLabel: "Tunelamento Atencional", reverse: false },
+
+            { id: 11, text: "Sob estresse ou sensação de falta, sinto uma urgência física intensa de aliviar o desconforto na hora (compras, doces, telas ou decisões apressadas), mesmo sabendo que piora o futuro.", domain: "desconto_hiperbolico", domainLabel: "Desconto Hiperbólico", reverse: false },
+            { id: 12, text: "Esperar por recompensas de médio ou longo prazo parece emocionalmente arriscado ou quase insuportável quando me sinto ameaçado(a) pela instabilidade.", domain: "desconto_hiperbolico", domainLabel: "Desconto Hiperbólico", reverse: false },
+            { id: 13, text: "Sinto reações corporais claras de sobressalto (coração acelerado, tensão nos ombros, aperto no estômago) sempre que penso em contas, prazos ou possibilidade de perda.", domain: "desconto_hiperbolico", domainLabel: "Desconto Hiperbólico", reverse: false },
+            { id: 14, text: "Por medo de perder o pouco que tenho estável, evito mudanças ou investimentos estratégicos saudáveis que exigiriam atravessar alguma incerteza temporária.", domain: "desconto_hiperbolico", domainLabel: "Desconto Hiperbólico", reverse: false },
+            { id: 15, text: "Mesmo em pequenas escolhas cotidianas, o medo de errar ou ficar sem recursos dispara mais ansiedade do que a situação objetivamente justificaria.", domain: "desconto_hiperbolico", domainLabel: "Desconto Hiperbólico", reverse: false },
+
+            { id: 16, text: "Mesmo quando os dados objetivos mostram que estou seguro(a) hoje, uma voz interna sussurra que 'a qualquer momento tudo pode acabar ou faltar'.", domain: "privacao_suficiencia", domainLabel: "Privação & Suficiência", reverse: false },
+            { id: 17, text: "Tenho grande dificuldade em sentir que 'já é suficiente' — assim que alcanço uma meta ou reserva, o ponto de chegada se desloca para mais longe.", domain: "privacao_suficiencia", domainLabel: "Privação & Suficiência", reverse: false },
+            { id: 18, text: "Sinto culpa ou desconforto ao usufruir de descanso, prazer simples ou recursos disponíveis hoje, como se relaxar fosse abrir brecha para uma crise.", domain: "privacao_suficiencia", domainLabel: "Privação & Suficiência", reverse: false },
+            { id: 19, text: "Nos meus relacionamentos, carrego um temor silencioso de que o afeto, a atenção ou o apoio dos outros sejam escassos e possam secar de repente.", domain: "privacao_suficiencia", domainLabel: "Privação & Suficiência", reverse: false },
+            { id: 20, text: "Percebo que passo mais tempo me defendendo de faltas imaginadas no futuro do que habitando com presença e clareza aquilo que já possuo hoje.", domain: "privacao_suficiencia", domainLabel: "Privação & Suficiência", reverse: false }
+        ],
+        cutoffs: [
+            {
+                max: 35,
+                label: "Suficiência Lúcida e Largura de Banda Preservada",
+                badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-300",
+                summary: "Mantém amplitude executiva e margem psicológica mesmo diante de demandas reais, evitando o tunelamento atencional e o pavor antecipatório da falta."
+            },
+            {
+                max: 52,
+                label: "Tunelamento Moderado / Estreitamento Sob Pressão",
+                badgeClass: "bg-yellow-100 text-yellow-800 border-yellow-300",
+                summary: "Em semanas de aperto financeiro, prazos curtos ou sobrecarga, a escassez cobra imposto sobre a memória operacional e favorece decisões imediatistas pontuais."
+            },
+            {
+                max: 68,
+                label: "Mentalidade de Escassez Elevada / Imposto Pré-Frontal Ativo",
+                badgeClass: "bg-orange-100 text-orange-800 border-orange-300",
+                summary: "Padrão consistente de tunelamento cognitivo e desconto hiperbólico: a preocupação com a falta ocupa a memória de trabalho e sacrifica a prevenção em nome de urgências."
+            },
+            {
+                max: 80,
+                label: "Escassez Crônica Severa / Sequestro de Banda e Desconto Hiperbólico",
+                badgeClass: "bg-red-100 text-red-800 border-red-300",
+                summary: "Ciclo intenso de sobrevivência perpétua com ativação do eixo HPA e esquemas de privação. Recomenda-se TCC, Terapia do Esquema e ACT."
+            }
+        ],
+        references: [
+            "Arnsten, A. F. T. (2009). Stress signalling pathways that impair prefrontal cortex structure and function. <em>Nature Reviews Neuroscience</em>, 10(6), 410-422.",
+            "Epicuro. (2002). <em>Carta sobre a Felicidade (a Meneceu)</em>. Editora UNESP.",
+            "Han, B.-C. (2017). <em>Sociedade do Cansaço</em> (2ª ed.). Vozes.",
+            "Haushofer, J., & Fehr, E. (2014). On the psychology of poverty. <em>Science</em>, 344(6186), 862-867.",
+            "Hayes, S. C., Strosahl, K. D., & Wilson, K. G. (2012). <em>Acceptance and Commitment Therapy</em> (2nd ed.). Guilford Press.",
+            "Kahneman, D. (2011). <em>Rápido e Devagar: Duas Formas de Pensar</em>. Objetiva.",
+            "Mani, A., et al. (2013). Poverty impedes cognitive function. <em>Science</em>, 341(6149), 976-980.",
+            "Mullainathan, S., & Shafir, E. (2013). <em>Escassez: Uma Nova Forma de Pensar a Falta de Recursos</em>. Best Business.",
+            "Sêneca, L. A. (2006). <em>Sobre a Brevidade da Vida</em>. L&amp;PM.",
+            "Sêneca, L. A. (2018). <em>Cartas a Lucílio</em>. Fundação Calouste Gulbenkian.",
+            "Young, J. E., Klosko, J. S., & Weishaar, M. E. (2008). <em>Terapia do Esquema</em>. Artmed."
+        ]
+    },
+    {
         id: "EMPC_AE",
         code: "T-69",
         shortTitle: "EMPC-AE (Positividade Compulsiva)",
