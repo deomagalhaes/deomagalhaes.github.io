@@ -1,13 +1,13 @@
 /**
  * NEXUS VAULT — Aba 2: Gestão Fitotécnica de Bonsai (Capacidade: +100 Plantas)
- * Guia Botânico Expandido (40 Espécies), Calendário Sazonal Dinâmico (Hemisfério Sul),
+ * Guia Botânico Expandido (72 Espécies com Referências), Calendário Sazonal Dinâmico (Hemisfério Sul),
  * Histórico Detalhado de Manejos, Controle de Aramação/Desarame e Manejo em Lote One-Handed
  */
 (function (global) {
     'use strict';
 
     // =========================================================================
-    // 1. GUIA BOTÂNICO EXPANDIDO FITOTÉCNICO (40 ESPÉCIES CONSAGRADAS)
+    // 1. GUIA BOTÂNICO EXPANDIDO FITOTÉCNICO (72 ESPÉCIES CONSAGRADAS)
     // =========================================================================
     const SPECIES_GUIDE_DB = [
         // --- 1. Espécies Solicitadas do Acervo Pessoal ---
@@ -15,603 +15,1229 @@
             popular: 'Acerola',
             scientific: 'Malpighia emarginata',
             family: 'Malpighiaceae',
-            origin: 'América Central e Norte da América do Sul',
-            sun: 'Sol Pleno rigoroso (mínimo 6h diárias para florescer e frutificar com vigor)',
-            water: 'Moderada a Alta no período de crescimento ativo; suporta secas moderadas, mas derruba frutos se faltar água na florada',
-            repotSeason: 'Out a Jan (Calor estabelecido e início das chuvas de verão)',
+            group: 'Florífera & Frutífera',
+            origin: 'América Central, Antilhas e Norte da América do Sul',
+            sun: 'Sol Pleno rigoroso (mínimo 6h diárias para lignificação, redução foliar e indução floral contínua)',
+            water: 'Moderada a Alta no crescimento ativo; suporta breves secas, mas aborta flores e frutos sob déficit hídrico agudo',
+            repotSeason: 'Out a Jan (Calor consolidado acima de 22°C e início das chuvas de verão)',
             repotCycleMonths: 24,
-            substrate: '60% Caqueira / 30% Casca de Pinus / 10% Carvão moído',
-            pruningGuide: 'Ramificação muito rápida e vigorosa. Podar após a frutificação deixando 2 pares de folhas. Pinçar ápices com frequência para conter ramos ladrões verticais.',
-            wiringGuide: 'Ramos semi-lenhosos verdes dobram bem; ramos maduros endurecem rápido e quebram sob torção excessiva. Aramar brotações do ano.',
-            fertGuide: 'Adubação rica em Fósforo e Potássio (farinha de osso ou NPK 04-14-08) na primavera/verão para induzir floradas e frutificações sucessivas.',
-            sensitivities: 'Muito sensível a frio intenso e geadas abaixo de 10°C; atentar para mosca-das-frutas e pulgões nas gemas apicais.'
+            substrate: '60% Caqueira / 30% Casca de Pinus compostada / 10% Carvão moído',
+            pruningGuide: 'Ramificação explosiva e vigor apical intenso. Podar após a frutificação deixando 1 a 2 pares de folhas. Pinçar ramos ladrões verticais continuamente para preservar as linhas secundárias.',
+            wiringGuide: 'Ramos semilenhosos verdes dobram bem; madeira madura vitrifica rápido e lasca nas bifurcações. Aramar brotos do ano com alumínio anodizado.',
+            fertGuide: 'Adubação rica em Fósforo e Potássio (farinha de ossos calcinada, Bokashi ou NPK 04-14-08) na primavera/verão para induzir floradas e frutificações sucessivas.',
+            sensitivities: 'Sensível a frio intenso e geadas abaixo de 10°C; monitorar mosca-das-frutas, pulgões apicais e nematóides em substratos com solo comum.',
+            references: 'LORENZI, H. et al. Frutas Brasileiras e Exóticas Cultivadas (Inst. Plantarum); EMBRAPA Agroindústria Tropical — Fisiologia da Aceroleira; HIDAKA, C. Bonsai Tropical no Brasil.'
         },
         {
             popular: 'Amora (Amoreira-preta)',
             scientific: 'Morus nigra',
             family: 'Moraceae',
-            origin: 'Ásia / Aclimatada em todo o território brasileiro',
-            sun: 'Sol Pleno constante',
-            water: 'Alta (consumo hídrico expressivo durante o verão em plena folhagem)',
-            repotSeason: 'Jul a Ago (Inverno, em repouso vegetativo antes do despertar das gemas)',
+            group: 'Florífera & Frutífera',
+            origin: 'Ásia Ocidental / Amplamente aclimatada no Brasil',
+            sun: 'Sol Pleno constante (essencial para entrenós curtos e maturação dos frutos)',
+            water: 'Alta (transpiração foliar elevada na primavera/verão; jamais deixar o torrão secar por completo no calor)',
+            repotSeason: 'Jul a Ago (Fim do inverno, em dormência caducifólia logo antes do intumescimento das gemas)',
             repotCycleMonths: 18,
             substrate: '60% Caqueira / 30% Casca de Pinus / 10% Pedrisco',
-            pruningGuide: 'Vigor incomparável. Desfolha total no meio do verão reduz as folhas a 20% do tamanho original e multiplica a ramificação terciária. Poda estrutural no inverno.',
-            wiringGuide: 'Madeira mole e suculenta na brotação que engrossa em semanas. Vigiar arames a cada 20–30 dias no calor para não morder o córtex.',
-            fertGuide: 'Adubação pesada com matéria orgânica (Bokashi) e biofertilizante de Setembro a Abril.',
-            sensitivities: 'Cochonilhas nas axilas foliares e formigas cortadeiras atraídas pela brotação doce.'
+            pruningGuide: 'Vigor radicular e aéreo formidável. Desfolha total no verão reduz a lâmina foliar em até 75% e multiplica a ramificação fina; importante não desfolhar ramos onde se deseja frutificação imediata (frutifica em madeira de 1 ano). Poda estrutural no inverno.',
+            wiringGuide: 'Brotação herbácea engrossa em poucas semanas. Vigiar arames a cada 20–25 dias na primavera/verão para evitar mordedura profunda no córtex.',
+            fertGuide: 'Adubação orgânica pesada (Bokashi + torta de mamona/ossos) de Setembro a Abril; suspender nitrogênio elevado na pré-florada.',
+            sensitivities: 'Cochonilhas brancas nas axilas, ferrugem foliar no fim do verão e brocas caulinares em cortes grandes não selados.',
+            references: 'TOMLINSON, H. The Complete Book of Bonsai; HARRINGTON, H. Bonsai4Me — Morus Species Guide; LORENZI, H. Frutas Brasileiras e Exóticas Cultivadas.'
         },
         {
             popular: 'Buxinho',
-            scientific: 'Buxus sempervirens',
+            scientific: 'Buxus sempervirens / Buxus harlandii',
             family: 'Buxaceae',
-            origin: 'Europa e Bacia do Mediterrâneo',
-            sun: 'Sol Pleno a Meia-Sombra ventilada',
-            water: 'Moderada (drenagem perfeita; raízes finas não toleram encharcamento)',
+            group: 'Tropical & Subtropical',
+            origin: 'Bacia do Mediterrâneo / Ásia Oriental (B. harlandii)',
+            sun: 'Sol Pleno matinal a Meia-Sombra muito ventilada (sol de verão acima de 34°C em vaso raso pode bronzear a folhagem)',
+            water: 'Moderada e regular (drenagem impecável e pH neutro a levemente alcalino; raízes capilares odeiam asfixia)',
             repotSeason: 'Ago a Out (Fim do inverno / início da primavera)',
             repotCycleMonths: 36,
-            substrate: '60% Caqueira / 25% Casca Pinus / 15% Pedrisco',
-            pruningGuide: 'Crescimento lento e extremamente controlado. Poda com tesoura fina esculpindo patamares densos e compactos. Excelente resposta ao método "clip and grow".',
-            wiringGuide: 'Madeira extremamente densa, dura e fibrosa. Ramos grossos dificilmente vergam sem tensores ou ráfia protetora.',
-            fertGuide: 'Adubação orgânica equilibrada em pellets sólidos a cada 45 dias na primavera/verão.',
-            sensitivities: 'Ácaros em clima seco e fungo Cylindrocladium em condições de excesso de umidade no colo.'
+            substrate: '60% Caqueira / 25% Púmice ou Pedrisco / 15% Casca de Pinus (aceita traço calcário suave)',
+            pruningGuide: 'Crescimento lento, denso e milimétrico. Responde com perfeição ao método "clip-and-grow" esculpindo patamares compactos. Nunca podar abaixo da última folha verde (madeira nua sem folhas raramente rebrota em Buxus).',
+            wiringGuide: 'Madeira de densidade de marfim, extremamente dura e fibrosa, porém casca corticosa solta-se sob pressão. Proteger com ráfia úmida e preferir tracionadores.',
+            fertGuide: 'Adubação orgânica equilibrada (pellets de liberação lenta) a cada 40–45 dias na primavera e outono.',
+            sensitivities: 'Ácaros e minadores em ar seco; fungo Cylindrocladium buxicola sob abafamento e umidade noturna na copa.',
+            references: 'PALL, W. European Yamadori & Buxus Cultivation; NAKA, J. Y. Bonsai Techniques I; HARRINGTON, H. Bonsai4Me — Buxus Guide.'
         },
         {
             popular: 'Caliandra-rosa (Esponjinha)',
             scientific: 'Calliandra brevipes',
             family: 'Fabaceae',
-            origin: 'Nativa Brasileira (Mata Atlântica e Sudeste)',
-            sun: 'Sol Pleno (indispensável para floração plumosa abundante)',
-            water: 'Moderada a Alta (drenagem rápida e eficiente)',
-            repotSeason: 'Set a Nov (Início da primavera)',
+            group: 'Nativa Brasileira',
+            origin: 'Nativa Brasileira (Mata Atlântica — Sul e Sudeste)',
+            sun: 'Sol Pleno direto (indispensável para floradas plumosas sucessivas e folíolos compactos)',
+            water: 'Moderada a Alta (espécie ripária que exige substrato aerado e fresco, sem estagnação)',
+            repotSeason: 'Set a Nov (Primavera estabelecida)',
             repotCycleMonths: 24,
-            substrate: '60% Caqueira / 30% Casca Pinus / 10% Pedrisco',
-            pruningGuide: 'Crescimento vigoroso. Podar ápices logo após o término de cada florada para manter a copa compacta e forçar novas gemas laterais.',
-            wiringGuide: 'Madeira extremamente frágil e quebradiça que estala sem aviso. Prefira conduzir por poda de direcionamento e tensores de ancoragem.',
-            fertGuide: 'NPK rico em Fósforo (P) no final do inverno para maximizar a quantidade de botões florais esponjosos.',
-            sensitivities: 'Cochonilhas de carapaça em ramos internos sem insolação e folhas danificadas por geada.'
+            substrate: '60% Caqueira / 30% Casca de Pinus / 10% Pedrisco',
+            pruningGuide: 'Vigor intenso com resposta imediata de brotação traseira (back-budding). Podar logo após cada florada para manter a silhueta fina; aceita rebaixamento drástico na primavera.',
+            wiringGuide: 'Lenhosa quebradiça que rompe sem aviso acústico. Aramar somente lançamentos verdes flexíveis ou conduzir via poda direcional e tirantes.',
+            fertGuide: 'Adubação rica em Fósforo e Potássio no final do inverno e após floradas; leguminosa fixadora de N que dispensa ureia.',
+            sensitivities: 'Nictinastia de estresse (fecha folíolos se faltar água ou após transplante); cochonilhas de carapaça em ramos internos sombreados.',
+            references: 'LORENZI, H. Árvores Brasileiras (Vol. 2); Flora e Funga do Brasil (JBRJ — Calliandra brevipes); CARVALHO, P. E. R. Espécies Arbóreas Brasileiras (Embrapa).'
         },
         {
             popular: 'Caliandra-vermelha',
             scientific: 'Calliandra tweedii',
             family: 'Fabaceae',
-            origin: 'Nativa Brasileira (Sul e Sudeste)',
-            sun: 'Sol Pleno',
-            water: 'Moderada (tolerante a estiagens curtas; nunca manter encharcada)',
-            repotSeason: 'Out a Dez',
+            group: 'Nativa Brasileira',
+            origin: 'Nativa Brasileira (Sul e Sudeste — matas ciliares e afloramentos)',
+            sun: 'Sol Pleno absoluto',
+            water: 'Moderada (maior tolerância a curtas estiagens que C. brevipes; drenagem rápida obrigatória)',
+            repotSeason: 'Set a Dez (Primavera a início do verão)',
             repotCycleMonths: 24,
-            substrate: '70% Caqueira / 20% Casca Pinus / 10% Carvão moído',
-            pruningGuide: 'Pinçar novas brotações deixando 2 a 3 pares de folíolos plumosos.',
-            wiringGuide: 'Aramar com muito cuidado apenas ramos semi-lenhosos flexíveis. Proteger o tronco com ráfia se for aplicar tensores.',
-            fertGuide: 'Adubação orgânica mensal na primavera; suspender no auge do inverno.',
-            sensitivities: 'Sensível a ventos frios encanados de inverno e sombreamento prolongado.'
+            substrate: '70% Caqueira / 20% Casca de Pinus / 10% Carvão moído',
+            pruningGuide: 'Pinçar brotações longas deixando 2 a 3 pares de pinas. Cicatriza cortes médios lentamente, exigindo selagem imediata com pasta cicatrizante para evitar recuo de seiva.',
+            wiringGuide: 'Aramar apenas ramos semilenhosos de primeiro ano com alumínio macio; proteger casca com fita ou ráfia sob tração.',
+            fertGuide: 'Bokashi mensal + farinha de ossos da primavera ao outono; pausar no inverno.',
+            sensitivities: 'Retirada de seiva (dieback) se podada drasticamente no frio; sensível a ventos gelados encanados e sombra.',
+            references: 'LORENZI, H. Árvores Brasileiras (Vol. 2); Flora e Funga do Brasil (JBRJ — Calliandra tweedii); STEVEN, R. Tropical Bonsai.'
         },
         {
             popular: 'Duranta (Pingo-de-ouro / Violeteira)',
             scientific: 'Duranta erecta',
             family: 'Verbenaceae',
-            origin: 'América Tropical (Nativa do Brasil e América do Sul)',
-            sun: 'Sol Pleno intenso (essencial para folhas com tom dourado vivo e floradas roxas)',
-            water: 'Alta (consome muita água no calor devido à transpiração e vigor vegetativo acelerado)',
-            repotSeason: 'Set a Dez',
-            repotCycleMonths: 18,
-            substrate: '60% Caqueira / 30% Casca Pinus / 10% Pedrisco',
-            pruningGuide: 'Crescimento explosivo. Podar brotos a cada 15-20 dias na primavera para induzir ramificação fina e densa. Tolera podas drásticas no tronco com rebrote espetacular.',
-            wiringGuide: 'Ramos jovens são flexíveis, mas engrossam muito rápido. Desaramar em 30–45 dias no verão para não deixar marcas permanentes.',
-            fertGuide: 'Adubação rica em Nitrogênio e matéria orgânica na fase de formação; balanceada com fósforo para induzir floradas e frutinhos dourados.',
-            sensitivities: 'Lagartas desfolhadoras nas brotações tenras e nematóides se cultivada em solo argiloso pesado.'
+            group: 'Tropical & Subtropical',
+            origin: 'América Neotropical (Nativa do Brasil ao México)',
+            sun: 'Sol Pleno intenso (imprescindível para pigmentação amarelo-ouro nas cultivares áureas e cachos florais violáceos)',
+            water: 'Alta (sistema radicular voraz e alta evapotranspiração estival)',
+            repotSeason: 'Set a Dez (Primavera / início do verão)',
+            repotCycleMonths: 12,
+            substrate: '60% Caqueira / 30% Casca de Pinus / 10% Pedrisco (ciclo curto pois toma o vaso de raízes rapidamente)',
+            pruningGuide: 'Crescimento explosivo e formação rápida de nebari e tronco cortiçoso. Pinçar a cada 15–20 dias no verão. Excelente para madeira morta (Jin/Shari) após maturação do lenho.',
+            wiringGuide: 'Ramos jovens dobram bem, mas engrossam em ritmo acelerado. Revisar e remover arames em 25–40 dias no verão.',
+            fertGuide: 'Orgânica generosa na construção estrutural; reduzir N e elevar P-K caso deseje florada roxa e bagas douradas ornamentais.',
+            sensitivities: 'Lagartas desfolhadoras, moscas-brancas e nematóides de galha (sempre usar substrato inerte/mineralizado esterilizado).',
+            references: 'STEVEN, R. Vision of My Soul; LORENZI, H. Plantas Ornamentais no Brasil (Inst. Plantarum); HARRINGTON, H. Bonsai4Me — Duranta erecta.'
         },
         {
             popular: 'Érica-falsa / Cufea (Flor rosa da foto)',
             scientific: 'Cuphea gracilis / Cuphea hyssopifolia',
             family: 'Lythraceae',
+            group: 'Florífera & Frutífera',
             origin: 'Brasil e América Tropical',
-            sun: 'Sol Pleno a Meia-Sombra luminosa (o sol direto garante floração rosa contínua o ano todo)',
-            water: 'Moderada a Alta (aprecia solo sempre fresco e levemente úmido, sem empoçamento)',
-            repotSeason: 'Out a Jan',
+            sun: 'Sol Pleno a Meia-Sombra luminosa (4–6h de sol direto mantêm floração contínua e entrenós milimétricos)',
+            water: 'Moderada a Alta (raízes capilares finas exigem umidade fresca contínua sem lâmina de água estagnada)',
+            repotSeason: 'Out a Jan (Primavera quente e verão)',
             repotCycleMonths: 18,
-            substrate: '60% Caqueira fina / 30% Casca Pinus fina / 10% Areia grossa',
-            pruningGuide: 'Pinçagem frequente dos ponteiros florais com tesoura fina para compactar a copa em pequenas almofadas verdes e floridas. Excelente para mame, shohin e estilo vassoura.',
-            wiringGuide: 'Ramos muito finos e lenhosos. Conduzir prioritariamente por poda ou usar arames ultrafinos (0.8 a 1.2 mm) sem apertar os nós.',
-            fertGuide: 'Adubação orgânica líquida a cada 15 dias de Setembro a Março; pausar no inverno.',
-            sensitivities: 'Desidratação rápida do torrão em vasos rasos sob calor forte; proteger raízes no pico da tarde.'
+            substrate: '55% Caqueira fina / 30% Casca de Pinus fina / 15% Perlita ou Areia grossa',
+            pruningGuide: 'Pinçagem frequente com tesoura fina esculpindo nuvens compactas floridas. Ideal para escalas Mame e Shohin em estilo Hokidachi (vassoura) ou Moyogi.',
+            wiringGuide: 'Ramos finíssimos e quebradiços na base. Priorizar condução por poda ("clip-and-grow") ou alumínio 0.8–1.0 mm aplicado frouxamente.',
+            fertGuide: 'Biofertilizante orgânico líquido quinzenal (Setembro a Março) em metade da dose comercial.',
+            sensitivities: 'Colapso súbito de ramos se o vaso raso ressecar 100% sob sol da tarde; proteger o vaso do superaquecimento no verão.',
+            references: 'LORENZI, H. & SOUZA, H. M. Plantas Ornamentais no Brasil; Flora e Funga do Brasil (JBRJ — Lythraceae/Cuphea); LO, M. H. Shohin Tropical Bonsai.'
         },
         {
             popular: 'Figueira-benjamim (Fícus)',
             scientific: 'Ficus benjamina',
             family: 'Moraceae',
-            origin: 'Ásia Tropical e Austrália (Clássica aclimatada no Brasil)',
-            sun: 'Sol Pleno a Meia-Sombra bem iluminada',
-            water: 'Moderada a Alta (vigor excepcional e grande plasticidade radicular)',
-            repotSeason: 'Nov a Fev (Meses mais quentes do ano, quando emite raízes aéreas com vigor)',
+            group: 'Tropical & Subtropical',
+            origin: 'Sul e Sudeste Asiático a Norte da Austrália',
+            sun: 'Sol Pleno a Meia-Sombra intensa (a transição para sol pleno reduz folhas e fortalece a ramificação)',
+            water: 'Moderada a Alta no verão; moderada no inverno (grande reserva hídrica em raízes grossas)',
+            repotSeason: 'Nov a Fev (Auge do calor estival, acima de 24°C noturnos/diurnos, máxima emissão de raízes)',
             repotCycleMonths: 24,
-            substrate: '60% Caqueira / 30% Casca Pinus / 10% Carvão moído',
-            pruningGuide: 'Tolera qualquer intensidade de poda, rebrotando até de madeira antiga sem folhas. Desfolha total de verão reduz o limbo foliar a menos da metade.',
-            wiringGuide: 'Flexibilidade excepcional. Cicatriza rápido cortes quando protegidos com pasta selante. Cuidar para não deixar arame estrangular ramos em crescimento.',
-            fertGuide: 'Adubação generosa rica em matéria orgânica e nitrogênio durante todo o período quente.',
-            sensitivities: 'Derruba folhas pontualmente se movido de ambiente bruscamente; tripes em brotos tenros.'
+            substrate: '60% Caqueira / 30% Casca de Pinus / 10% Carvão moído',
+            pruningGuide: 'Diferente do F. microcarpa, F. benjamina tende a secar galhos se podado sem nenhuma folha ativa na ponta nos meses amenos; realizar desfolha total e podas radicais apenas no pico do verão em plantas hipervigorosas. Selar o látex com pasta cicatrizante.',
+            wiringGuide: 'Excepcional elasticidade cambial e capacidade de fusão de troncos/raízes aéreas (estilo Banyan). Vigiar estrangulamento pelo arame.',
+            fertGuide: 'Adubação orgânica farta (Bokashi) durante toda a estação quente e chuvosa.',
+            sensitivities: 'Abscisão foliar aguda por mudança brusca de luminosidade ou correntes frias; lacerdinha/tripes (Gynaikothrips ficorum) que dobra as folhas novas em forma de pastel.',
+            references: 'MEEKS, J. Ficus Bonsai: A Complete Guide; FUKUMOTO, D. True Indoor/Tropical Bonsai; NAKA, J. Y. Bonsai Techniques II.'
         },
         {
             popular: 'Fruta-dos-milagres',
             scientific: 'Synsepalum dulcificum',
             family: 'Sapotaceae',
-            origin: 'África Ocidental Tropical',
-            sun: 'Meia-Sombra a Sol da manhã suave (folhagem sofre com sol abrasador das 12h às 15h)',
-            water: 'Alta e constante (o torrão nunca deve secar 100%; manter umidade ambiental alta)',
-            repotSeason: 'Nov a Jan (Exige calor consolidado acima de 22°C para emissão radicular)',
+            group: 'Florífera & Frutífera',
+            origin: 'África Ocidental Tropical (Gana / Nigéria)',
+            sun: 'Sol matinal suave e Meia-Sombra filtrada à tarde (radiação intensa acima de 32°C causa foto-oxidação foliar)',
+            water: 'Alta e rigorosamente ácida/macia (preferir água da chuva; torrão sempre úmido e aerado)',
+            repotSeason: 'Nov a Jan (Somente no auge térmico do verão, preservando parte do torrão micorrízico)',
             repotCycleMonths: 30,
-            substrate: '60% Caqueira ácida lavada / 30% Turfa de Sphagnum / 10% Púmice (pH ácido obrigatório: 4.5 a 5.5)',
-            pruningGuide: 'Crescimento lento e comedido. Poda suave de pontas mantendo ramos de base para espessamento de tronco. Não fazer desfolha drástica.',
-            wiringGuide: 'Ramos lentos para fixar novas posições. Manter arame de alumínio por 6 a 8 meses monitorando a casca.',
-            fertGuide: 'Adubos orgânicos especiais para plantas acidófilas (torta de mamona/algodão e quelato de ferro). Nunca usar água dura calcária ou calcário.',
-            sensitivities: 'Clorose férrica imediata em solos alcalinos (folhas amarelam entre as nervuras); intolerante ao frio abaixo de 12°C.'
+            substrate: '55% Kanuma ou Caqueira ácida lavada / 35% Turfa de Sphagnum fibrosa / 10% Púmice ou Perlita (pH estrito 4.5–5.5)',
+            pruningGuide: 'Metabolismo lento. Podar ponteiras deixando sempre folhas remanescentes no ramo; jamais aplicar desfolha total. Produz frutos vermelhos ricos em miraculina junto ao lenho maduro.',
+            wiringGuide: 'Lignificação lenta; manter alumínio anodizado por 5 a 8 meses inspecionando a casca fina.',
+            fertGuide: 'Adubos orgânicos acidificantes (torta de algodão/mamona, Bokashi ácido e quelato de ferro EDDHA). Proibido calcário ou cinzas.',
+            sensitivities: 'Clorose férrica severa acima de pH 6.0; queima de pontas por sais/cloro e colapso fisiológico abaixo de 12°C.',
+            references: 'LORENZI, H. et al. Frutas Brasileiras e Exóticas Cultivadas; CHEN, Z. et al. Horticulture of Synsepalum dulcificum; LO, M. H. Taiwan Tropical Fruit Bonsai.'
         },
         {
             popular: 'Ixora (Mini-ixora)',
-            scientific: 'Ixora coccinea compacta',
+            scientific: 'Ixora coccinea var. compacta',
             family: 'Rubiaceae',
-            origin: 'Ásia Tropical / Índia',
-            sun: 'Sol Pleno (indispensável para buquês florais densos e compactos)',
-            water: 'Moderada a Alta (substrato fresco, permeável e bem drenado)',
-            repotSeason: 'Out a Dez',
+            group: 'Florífera & Frutífera',
+            origin: 'Índia Meridional e Sri Lanka',
+            sun: 'Sol Pleno (imprescindível para corimbos florais densos e entrenós curtos)',
+            water: 'Moderada a Alta (prefere água levemente ácida e solo fresco com alta oxigenação)',
+            repotSeason: 'Out a Jan (Calor firme)',
             repotCycleMonths: 24,
-            substrate: '60% Caqueira / 30% Casca Pinus / 10% Carvão moído',
-            pruningGuide: 'Podar após a floração, cortando logo acima do último nó com folhas maduras para estimular brotações duplas bifurcadas.',
-            wiringGuide: 'Ramos rígidos e fibrosos. Modelar com arame quando ainda semi-verdes; cuidado com quebras nas axilas.',
-            fertGuide: 'Fósforo abundante na primavera/verão associado a micronutrientes (ferro e magnésio).',
-            sensitivities: 'Sensível a ventos frios de inverno e geadas; clorose se o solo for excessivamente alcalino.'
+            substrate: '60% Caqueira / 30% Casca de Pinus compostada (levemente ácida) / 10% Carvão moído',
+            pruningGuide: 'Podar imediatamente após a queda das inflorescências, reduzindo até 1–2 nós acima da bifurcação anterior. Casca rugosa escura muito valorizada em Shohin.',
+            wiringGuide: 'Lenho quebradiço nas inserções axilares! Aramar com extremo cuidado enquanto o lançamento estiver verde-avermelhado.',
+            fertGuide: 'Adubação acidófila rica em Fósforo, Potássio, Magnésio e Ferro quelatado da primavera ao outono.',
+            sensitivities: 'Clorose internerval em substratos alcalinos; sensível a temperaturas abaixo de 10°C, pulgões e fumagina.',
+            references: 'STEVEN, R. Tropical Bonsai Mastery; LO, M. H. Bonsai Journey (Ixora Shohin); LORENZI, H. Plantas Ornamentais no Brasil.'
         },
         {
             popular: 'Jabuticaba (Sabará / Híbrida)',
             scientific: 'Plinia cauliflora / Plinia jaboticaba',
             family: 'Myrtaceae',
+            group: 'Nativa Brasileira',
             origin: 'Nativa Brasileira (Mata Atlântica)',
-            sun: 'Sol Pleno a Meia-Sombra luminosa',
-            water: 'Muito Alta (espécie de beira de rio; o substrato deve estar sempre fresco e úmido, sem estagnar)',
-            repotSeason: 'Nov a Jan (Pico do calor e início das chuvas; transplantar no frio é de altíssimo risco)',
+            sun: 'Sol Pleno (com proteção leve apenas contra sol poente extremo em vasos muito rasos no verão)',
+            water: 'Muito Alta (espécie higrófila ciliar; secar o torrão 1 única vez queima 100% da folhagem)',
+            repotSeason: 'Nov a Jan (Pleno calor e umidade de verão; nunca transplantar no inverno)',
             repotCycleMonths: 24,
-            substrate: '60% Caqueira / 30% Casca de Pinus compostada / 10% Carvão vegetal moído',
-            pruningGuide: 'Pinçar ápices apicais continuamente para reverter a força da seiva para o tronco e ramos primários, estimulando floração caulinar e frutificação. Poda drástica somente no verão.',
-            wiringGuide: 'Galhos lenhosos muito duros e quebradiços. Aramar brotos semi-lenhosos novos; proteger a casca lisa com ráfia para não marcar.',
-            fertGuide: 'Adubação orgânica abundante (Bokashi, farinha de ossos e torta de mamona) na primavera/verão.',
-            sensitivities: 'Extremamente sensível à falta pontual de água (desidratação causa queima de folhas em 24h); ferrugem da jabuticaba em épocas de muita chuva e pouco vento.'
+            substrate: '55% Caqueira / 35% Casca de Pinus compostada / 10% Carvão vegetal moído (pH 5.5–6.2)',
+            pruningGuide: 'Pinçar brotos apicais rosados continuamente para canalizar luz e reservas ao tronco e galhos primários (caulifloria). Aceita desfolha seletiva de verão para miniaturizar folhas e iluminar o interior da copa.',
+            wiringGuide: 'Galhos maduros rígidos e casca esfoliante macia que marca ao menor aperto. Envelopar arame com fita floral/ráfia ou usar tracionadores.',
+            fertGuide: 'Bokashi generoso, farinha de ossos e cinza/potássio controlado na primavera/verão para floração caulinar em exemplares maduros.',
+            sensitivities: 'Desidratação aguda; ferrugem das mirtáceas (Austropuccinia psidii) em brotos novos sob chuva fria e pouca ventilação.',
+            references: 'LORENZI, H. Árvores Brasileiras (Vol. 1); Flora e Funga do Brasil (JBRJ — Plinia); HIDAKA, C. Arte e Técnica do Bonsai Brasileiro.'
         },
         {
             popular: 'Junípero Jacaré',
-            scientific: 'Juniperus horizontalis / Juniperus squamata',
+            scientific: 'Juniperus horizontalis',
             family: 'Cupressaceae',
-            origin: 'América do Norte e Ásia',
-            sun: 'Sol Pleno rigoroso (mínimo de 5h a 6h de sol direto diariamente)',
-            water: 'Moderada (deixar a superfície do substrato secar ligeiramente antes de regar novamente)',
+            group: 'Conífera Clássica',
+            origin: 'América do Norte',
+            sun: 'Sol Pleno inegociável (6h+ de sol direto para evitar folhagem juvenil acicular frouxa)',
+            water: 'Moderada (permitir leve secagem superficial entre regas; adora pulverização foliar matinal no verão seco)',
             repotSeason: 'Ago a Out (Fim de inverno / início da primavera no Hemisfério Sul)',
             repotCycleMonths: 36,
-            substrate: '50% Caqueira / 30% Púmice / 20% Pedrisco (drenagem extrema sem terra vegetal comum)',
-            pruningGuide: 'Nunca usar tesoura na massa verde escamiforme (as pontas cortadas oxidam e ficam marrons). Pinçar com a ponta dos dedos torcendo suavemente.',
-            wiringGuide: 'Excelente maleabilidade e rusticidade para estilos cascata (Kengai), semi-cascata e Bunjin. Permite torções dramáticas se protegido com ráfia.',
-            fertGuide: 'Adubação orgânica sólida em sachês (Biogold ou Bokashi) de Setembro a Maio; pausar no inverno.',
-            sensitivities: 'Ácaros vermelhos em períodos quentes e secos; apodrecimento radicular se o solo reter água em excesso.'
+            substrate: '50% Caqueira ou Akadama / 30% Púmice ou Perlita grossa / 20% Pedrisco vulcânico (zero terra preta)',
+            pruningGuide: 'Jamais tosquiar as almofadas com tesoura como cerca-viva (oxida as escamas). Pinçar brotos longos esticados na ponta dos dedos rompendo na junção natural e cortar raminhos inteiros na base oculta.',
+            wiringGuide: 'Extraordinária flexibilidade para estilos Kengai (cascata), Han-Kengai e Bunjin, além de madeira morta (Jin/Shari). Nunca fazer transplante e estilização pesada na mesma estação.',
+            fertGuide: 'Pellets orgânicos sólidos (Bokashi/Biogold) de Setembro a Maio.',
+            sensitivities: 'Ácaro-rajado no calor seco (testar batendo o ramo sobre folha de papel branco) e podridão de Phytophthora em substrato compacto.',
+            references: 'NAKA, J. Y. Bonsai Techniques I & II; HAGEDORN, M. Bonsai Heresy (Juniper Physiology); LEWIS, C. Pine & Juniper Bonsai.'
         },
         {
             popular: 'Limão-cravo (Limão-rosa)',
             scientific: 'Citrus × limonia',
             family: 'Rutaceae',
-            origin: 'Híbrido Cítrico da Ásia / Muito rústico no Brasil',
-            sun: 'Sol Pleno pleno e direto',
-            water: 'Moderada a Alta durante o crescimento dos frutos; controlar água no outono para induzir floração',
-            repotSeason: 'Set a Nov',
+            group: 'Florífera & Frutífera',
+            origin: 'Ásia Meridional / Híbrido cítrico ultra-rústico naturalizado no Brasil',
+            sun: 'Sol Pleno integral',
+            water: 'Moderada a Alta na expansão dos frutos; leve redução hídrica no fim do inverno estimula indução floral',
+            repotSeason: 'Set a Nov (Primavera aquecida)',
             repotCycleMonths: 24,
-            substrate: '60% Caqueira / 30% Casca Pinus / 10% Pedrisco ou Areia Grossa',
-            pruningGuide: 'Poda de limpeza de ramos internos que cruzam a copa. Eliminar espinhos desnecessários com alicate côncavo para facilitar a modelagem e o manuseio.',
-            wiringGuide: 'Ramos verdes são flexíveis e fáceis de conduzir; proteger a casca e retirar arame antes que morda o câmbio vascular.',
-            fertGuide: 'Adubação rica em micronutrientes (Zinco, Manganês, Boro, Ferro) e matéria orgânica com torta de mamona.',
-            sensitivities: 'Minador-dos-citros (larva que desenha labirintos prateados nas folhas jovens) e pulgões escuros.'
+            substrate: '60% Caqueira / 30% Casca de Pinus / 10% Pedrisco silicoso',
+            pruningGuide: 'Desbastar espinhos axilares com alicate e limpar ramos cruzados internos para entrada de sol. Reduzir folhas grandes pela metade ou via desfolha parcial de verão.',
+            wiringGuide: 'Ramos verdes angulosos são dóceis ao arame de alumínio; monitorar espessamento primaveril.',
+            fertGuide: 'Orgânica + complexo de micronutrientes quelatados (Zn, Mn, Fe, Mg, B) indispensáveis aos citros.',
+            sensitivities: 'Larva-minadora-dos-citros (Phyllocnistis citrella) nas brotações novas, pulgão-preto e cochonilhas.',
+            references: 'EMBRAPA Mandioca e Fruticultura — Citricultura; TOMLINSON, H. The Complete Book of Bonsai; LORENZI, H. Frutas Brasileiras e Exóticas.'
         },
         {
             popular: 'Mexerica Ponkan',
             scientific: 'Citrus reticulata',
             family: 'Rutaceae',
-            origin: 'Ásia / Muito cultivada no Sudeste e Sul do Brasil',
+            group: 'Florífera & Frutífera',
+            origin: 'Índia e Sudeste Asiático / Tradicional no Sudeste e Sul do Brasil',
             sun: 'Sol Pleno constante',
-            water: 'Moderada (drenagem perfeita)',
-            repotSeason: 'Set a Nov',
+            water: 'Moderada (drenagem rápida; raízes cítricas são exigentes em oxigênio)',
+            repotSeason: 'Set a Nov (Primavera)',
             repotCycleMonths: 24,
-            substrate: '60% Caqueira / 30% Casca Pinus / 10% Carvão moído',
-            pruningGuide: 'Poda logo após a colheita dos frutos. Desbastar o excesso de frutinhos em bonsai para não exaurir a árvore (manter no máximo 2 a 3 frutos por planta).',
-            wiringGuide: 'Aramar ramos semi-lenhosos de 1 a 2 anos com alumínio na primavera.',
-            fertGuide: 'NPK 04-14-08 na pré-floração associado a Bokashi trimestral.',
-            sensitivities: 'Minador-dos-citros e cochonilhas brancas nas axilas dos galhos.'
+            substrate: '60% Caqueira / 30% Casca de Pinus / 10% Carvão moído',
+            pruningGuide: 'Podar logo após a colheita. Raleio obrigatório de frutos em bonsai (manter apenas 1 a 3 frutos em exemplares vigorosos para evitar esgotamento de carboidratos).',
+            wiringGuide: 'Aramar lançamentos semilenhosos na primavera evitando pressionar gemas axilares.',
+            fertGuide: 'Bokashi + reforço de Fósforo/Potássio na pré-florada e micronutrientes via foliar.',
+            sensitivities: 'Minador-dos-citros, cochonilha-ortézia e fumagina associada.',
+            references: 'ADAMS, P. The Art of Flowering & Fruiting Bonsai; EMBRAPA Citros; LORENZI, H. Frutas Brasileiras e Exóticas Cultivadas.'
         },
         {
             popular: 'Pau-ferro (Jucá)',
             scientific: 'Libidibia ferrea',
             family: 'Fabaceae',
+            group: 'Nativa Brasileira',
             origin: 'Nativa Brasileira (Mata Atlântica e Caatinga)',
-            sun: 'Sol Pleno rigoroso',
-            water: 'Moderada (alta tolerância à estiagem; drenagem rápida)',
-            repotSeason: 'Out a Jan (Exclusivamente com calor estabelecido)',
+            sun: 'Sol Pleno rigoroso (maximiza a redução dos folíolos bipinados e a esfoliação do tronco)',
+            water: 'Moderada (excelente resistência hídrica; nunca manter o substrato encharcado no inverno)',
+            repotSeason: 'Nov a Jan (Exclusivamente com calor consolidado acima de 24°C)',
             repotCycleMonths: 24,
-            substrate: '70% Caqueira / 20% Casca Pinus / 10% Carvão moído',
-            pruningGuide: 'Casca marmorizada espetacular que descama em placas revelando tons brancos, verdes e cinzas. Pinçar folhas bipinadas para reduzir entrenós e tamanho dos folíolos.',
-            wiringGuide: 'Madeira de densidade altíssima ("ferro") que endurece rápido. Aramar enquanto os ramos tiverem casca verde.',
-            fertGuide: 'Adubação moderada; planta leguminosa com bactérias fixadoras de nitrogênio no solo.',
-            sensitivities: 'Muito sensível a frio intenso e geadas (risco de morte dos ramos finos abaixo de 6°C).'
+            substrate: '70% Caqueira / 20% Casca de Pinus / 10% Carvão moído',
+            pruningGuide: 'Tronco marmorizado nobre que descama revelando placas creme, cinza e verde-oliva. Pinçar raques longas e realizar desfolha estival para compactar a copa.',
+            wiringGuide: 'Cerne de dureza extrema. Aramar cedo enquanto o ramo ainda é verde-acastanhado; galhos velhos exigem tracionadores graduais.',
+            fertGuide: 'Adubação moderada com Bokashi; excesso de nitrogênio alonga demais as folhas compostas.',
+            sensitivities: 'Aborta ramos finos sob frio intenso (<8°C) ou transplante fora de época quente.',
+            references: 'LORENZI, H. Árvores Brasileiras (Vol. 1); CARVALHO, P. E. R. Espécies Arbóreas Brasileiras (Embrapa); Flora e Funga do Brasil (JBRJ — Libidibia ferrea).'
         },
         {
             popular: 'Pitanga',
             scientific: 'Eugenia uniflora',
             family: 'Myrtaceae',
-            origin: 'Nativa Brasileira',
-            sun: 'Sol Pleno (o sol direto colore a brotação nova em tons bronze e avermelhados exuberantes)',
-            water: 'Alta e constante (gosta de solo úmido sem encharcamento estagnado)',
-            repotSeason: 'Out a Jan',
+            group: 'Nativa Brasileira',
+            origin: 'Nativa Brasileira (Restinga e Mata Atlântica ao Pampa)',
+            sun: 'Sol Pleno (induz brotação jovem vermelho-rubi espetacular e folhas diminutas)',
+            water: 'Alta no verão e moderada no inverno (aprecia substrato fresco e bem drenado)',
+            repotSeason: 'Out a Jan (Primavera quente e verão)',
             repotCycleMonths: 24,
-            substrate: '60% Caqueira / 30% Casca Pinus / 10% Pedrisco',
-            pruningGuide: 'Excelente capacidade de redução e ramificação fina. Desfolha parcial no verão para reduzir folhas e estimular brotos internos.',
-            wiringGuide: 'Casca lisa e avermelhada que esfolia naturalmente. Usar arame encapado ou fita para não machucar o tronco delicado.',
-            fertGuide: 'Adubação balanceada na brotação; reforço de potássio no outono para engorda do nebari.',
-            sensitivities: 'Pulgões em brotações tenras e manchas foliares se mantida em locais muito sombreados.'
+            substrate: '60% Caqueira / 30% Casca de Pinus / 10% Pedrisco',
+            pruningGuide: 'Uma das mirtáceas mais generosas em brotação traseira sobre madeira velha. Desfolha parcial ou total no verão produz ramificação fina e folhas minúsculas proporcionais a Shohin e Chuhin.',
+            wiringGuide: 'Casca lisa acobreada esfoliante muito sensível ao atrito metálico. Encapar o arame com fita de papel/floral e desaramar cedo.',
+            fertGuide: 'Bokashi mensal na primavera/verão; suplementação de Fósforo e Potássio no fim do verão para floração de fim de inverno.',
+            sensitivities: 'Pulgões nas ponteiras rubras, psilídeos e tendência a descartar um galho fraco sombreado se o ápice não for contido.',
+            references: 'LORENZI, H. Árvores Brasileiras (Vol. 1); Flora e Funga do Brasil (JBRJ — Eugenia uniflora); HIDAKA, C. Bonsai de Espécies Nativas.'
         },
         {
             popular: 'Piteco / Tataré',
             scientific: 'Chloroleucon tortum',
             family: 'Fabaceae',
-            origin: 'Nativa da Restinga Brasileira (Sudeste/Litoral)',
-            sun: 'Sol Pleno absoluto',
-            water: 'Baixa a Moderada (planta xerofítica de restinga; excelente resistência à seca relativa)',
-            repotSeason: 'Nov a Fev (Apenas no pico do calor para recuperação radicular)',
+            group: 'Nativa Brasileira',
+            origin: 'Nativa Brasileira (Endêmica da Restinga e Floresta Estacional do Sudeste)',
+            sun: 'Sol Pleno absoluto o ano todo',
+            water: 'Baixa a Moderada (adaptação xerofítica de restinga arenosa; drenagem ultrarrápida)',
+            repotSeason: 'Nov a Fev (Somente no auge térmico do verão! Transplantar no frio paralisa raízes e mata a planta)',
             repotCycleMonths: 30,
-            substrate: '70% Caqueira / 20% Areia grossa ou Pedrisco / 10% Casca Pinus',
-            pruningGuide: 'Tronco canelado, retorcido e escultural único. Poda de manutenção nos ramos laterais para evidenciar o movimento do tronco.',
-            wiringGuide: 'Galhos verdes dobram bem; galhos castanhos quebram facilmente. Podar espinhos antes de aramar.',
-            fertGuide: 'Adubação orgânica suave com farinha de ossos na primavera/verão.',
-            sensitivities: 'Intolerante ao frio intenso de inverno sem proteção e sensível a solos com drenagem deficiente.'
+            substrate: '70% Caqueira / 20% Pedrisco ou Perlita / 10% Casca de Pinus',
+            pruningGuide: 'Obra-prima brasileira do bonsai: tronco muscular canelado, sinuoso, com casca esfoliante verde-amarelada e espinhos axilares. Podar espinhos nas zonas de trabalho e conduzir patamares limpos que exibam a linha de tronco.',
+            wiringGuide: 'Ramos jovens verdes curvam com facilidade; madeira madura é elástica porém rija. Aceita escultura de madeira morta durável.',
+            fertGuide: 'Bokashi moderado + farinha de ossos de Outubro a Março.',
+            sensitivities: 'Podridão radicular fulminante se mantido úmido e frio no inverno (<10°C); cochonilhas nas fendas do tronco.',
+            references: 'LORENZI, H. Árvores Brasileiras (Vol. 1); Flora e Funga do Brasil (JBRJ — Chloroleucon tortum, Espécie Ameaçada/Cultivada); STEVEN, R. Tropical Bonsai.'
         },
         {
             popular: 'Piteco-cortiçoso (Jurema-branca)',
-            scientific: 'Chloroleucon mangense / Pithecellobium tortum var. corticosum',
+            scientific: 'Chloroleucon dumosum / Chloroleucon foliolosum',
             family: 'Fabaceae',
-            origin: 'Caatinga e Cerrado Brasileiro',
+            group: 'Nativa Brasileira',
+            origin: 'Nativa Brasileira (Caatinga e Matas Secas do Nordeste e Norte de MG)',
             sun: 'Sol Pleno abrasador',
-            water: 'Baixa a Moderada (altíssima resistência à aridez)',
-            repotSeason: 'Nov a Jan',
+            water: 'Baixa a Moderada (deixar o substrato secar superficialmente entre regas; rega mínima no inverno)',
+            repotSeason: 'Nov a Fev (Pico do calor de verão)',
             repotCycleMonths: 36,
-            substrate: '75% Caqueira / 15% Areia grossa de rio / 10% Carvão moído',
-            pruningGuide: 'Casca profundamente corticosa, fendida e rugosa, que confere aspecto milenar imediato. Podar com tesoura afiada preservando as placas de cortiça intactas.',
-            wiringGuide: 'Aramar apenas brotos finos. Jamais apoiar alicates pesados sobre a casca cortiçosa, pois ela quebra e perde o valor estético.',
-            fertGuide: 'Adubação orgânica leve espaçada a cada 60 dias.',
-            sensitivities: 'Raízes apodrecem rapidamente com excesso de água no inverno frio; detesta sombra e solo asfixiante.'
+            substrate: '75% Caqueira / 15% Pedrisco ou Areia grossa de quartzo / 10% Carvão moído',
+            pruningGuide: 'Suber (cortiça) espesso, profundamente fissurado, que imprime ancianidade dramática até em árvores jovens. Podar ponteiras com tesoura afiada jamais apoiando ferramentas sobre as aletas de cortiça.',
+            wiringGuide: 'Nunca enrolar arame apertado sobre ramos já suberizados (esfarela a cortiça irremediavelmente). Aramar apenas brotos lisos do ano ou usar tirantes ancorados no vaso.',
+            fertGuide: 'Orgânica leve a cada 45–60 dias no período quente; excesso de adubo e água reduz a formação de cortiça densa.',
+            sensitivities: 'Asfixia radicular em substratos orgânicos retentores e fungos sob chuva invernal contínua.',
+            references: 'QUEIROZ, L. P. Leguminosas da Caatinga (UEFS/Royal Botanic Gardens Kew); Flora e Funga do Brasil (JBRJ — Chloroleucon); LORENZI, H. Árvores Brasileiras (Vol. 3).'
         },
         {
             popular: 'Primavera (Buganvília)',
-            scientific: 'Bougainvillea spectabilis / Bougainvillea glabra',
+            scientific: 'Bougainvillea glabra / Bougainvillea spectabilis',
             family: 'Nyctaginaceae',
-            origin: 'Nativa Brasileira',
-            sun: 'Sol Pleno inegociável (mínimo de 6h a 8h de sol direto para florescer intensamente)',
-            water: 'Moderada a Baixa (estresse hídrico leve e controlado após maturação da brotação induz floração espetacular de brácteas)',
-            repotSeason: 'Out a Fev (Somente no calor forte estabelecido)',
+            group: 'Florífera & Frutífera',
+            origin: 'Nativa Brasileira (Mata Atlântica e Sudeste/Sul)',
+            sun: 'Sol Pleno extremo (mínimo 6–8h diretas para brácteas vibrantes e compactas)',
+            water: 'Moderada; aplicar ciclo controlado de leve estresse hídrico na pré-florada para explodir em brácteas',
+            repotSeason: 'Nov a Fev (Calor firme de verão)',
             repotCycleMonths: 24,
-            substrate: '60% Caqueira / 30% Casca Pinus / 10% Pedrisco',
-            pruningGuide: 'Poda drástica após a perda das flores. Cortar ramos longos deixando 2 a 3 gemas. Eliminar brotos ladrões verticais.',
-            wiringGuide: 'Madeira velha e rígida quebra como vidro. Modelar ramos novos enquanto ainda verdes e flexíveis.',
-            fertGuide: 'Farta em Fósforo e Potássio na primavera; evitar excesso de nitrogênio (que produz só folhas e zero flores).',
-            sensitivities: 'Raízes finas e quebradiças no transplante (nunca lavar com pressão nem desembaraçar com força excessiva).'
+            substrate: '65% Caqueira / 25% Casca de Pinus / 10% Pedrisco',
+            pruningGuide: 'Podar curto (1 a 2 gemas) imediatamente após cada ciclo de floração e eliminar espinhos vigorosos. B. glabra ("Pixie" / lisa) ramifica e floresce com muito mais facilidade em bonsai que B. spectabilis.',
+            wiringGuide: 'Galhos lenhosos quebram como vidro seco! Modelar estritamente enquanto o broto ainda é herbáceo/semilenhoso.',
+            fertGuide: 'Baixo Nitrogênio e alto Fósforo/Potássio (farinha de ossos + cinza/PK); excesso de N gera apenas ramos ladrões espinhosos sem flor.',
+            sensitivities: 'Raízes finas quebradiças como fios de vidro — no transplante NUNCA lavar a raiz nua com jato forte nem usar hashi agressivamente no núcleo do torrão.',
+            references: 'LORENZI, H. Árvores Brasileiras (Vol. 3 — B. glabra); ADAMS, P. The Art of Flowering Bonsai; HARRINGTON, H. Bonsai4Me — Bougainvillea Guide.'
         },
         {
             popular: 'Rainha-do-abismo ("Seeninja")',
             scientific: 'Sinningia leucotricha',
             family: 'Gesneriaceae',
-            origin: 'Nativa Brasileira (Endêmica dos penhascos rochosos do Paraná)',
-            sun: 'Meia-Sombra bem iluminada / Sol suave da manhã (sol causticante do meio-dia queima a penugem prateada)',
-            water: 'Baixa a Moderada (batata/cáudice suculento armazena água; regar o substrato sem molhar a folhagem aveludada)',
-            repotSeason: 'Set a Nov (Início da primavera, quando o tubérculo desperta e emite novas hastes)',
+            group: 'Caudiciforme & Suculenta',
+            origin: 'Nativa Brasileira (Endêmica dos paredões rochosos do Paraná — Bacia do Tibagi)',
+            sun: 'Sol matinal brando e luminosidade difusa alta (sol forte do meio-dia queima a pilosidade argêntea)',
+            water: 'Baixa a Moderada no crescimento (regar apenas o substrato, nunca molhar as folhas lanosas); ZERO ou mínima no repouso invernal',
+            repotSeason: 'Ago a Out (Fim da dormência, exatamente quando brotos prateados apontam no topo do cáudice)',
             repotCycleMonths: 36,
-            substrate: '50% Caqueira fina / 30% Púmice ou Perlita / 20% Turfa/Casca de pinus moída (drenagem perfeita)',
-            pruningGuide: 'No outono/inverno as hastes aéreas secam naturalmente. Cortar rente ao tubérculo e suspender regas no período de dormência.',
-            wiringGuide: 'Não se aplica aramação clássica de galhos. Condução por direcionamento de luz e exposição artística do tubérculo exposto sobre rocha (estilo Ishitsuki / Kusamono de grande porte).',
-            fertGuide: 'Adubação líquida suave diluída a 1/4 da dose a cada 30 dias na primavera.',
-            sensitivities: 'Apodrecimento do cáudice por excesso de umidade no inverno frio; fungos se a folhagem penugenta ficar molhada à noite.'
+            substrate: '50% Caqueira fina / 35% Púmice ou Perlita / 15% Casca de Pinus fina',
+            pruningGuide: 'Planta caudiciforme herbácea perene utilizada como Kusamono nobre ou composição sobre rocha. Quando as hastes secarem após as flores tubulares coral-alaranjadas, podar rente sem ferir o tubérculo.',
+            wiringGuide: 'Não se aramam as hastes tomentosas. O design consiste na elevação progressiva e enquadramento wabi-sabi do cáudice fissurado em vaso artesanal raso ou laje.',
+            fertGuide: 'Adubação líquida balanceada diluída a 25% da dose mensalmente na primavera.',
+            sensitivities: 'Podridão fúngica letal do cáudice se regado durante a dormência fria ou se água acumular na coroa central do tubérculo.',
+            references: 'CHAUTEMS, A. Flora Fanerogâmica / Gesneriaceae do Brasil; Flora e Funga do Brasil (JBRJ — Sinningia leucotricha); YOUNG, M. Kusamono & Accent Plants.'
         },
         {
             popular: 'Rosa-do-deserto',
-            scientific: 'Adenium obesum',
+            scientific: 'Adenium obesum / Adenium arabicum',
             family: 'Apocynaceae',
-            origin: 'África Subsaariana e Península Arábica',
-            sun: 'Sol Pleno direto o dia inteiro (indispensável para espessamento do cáudice e floração)',
-            water: 'Baixa (regar abundantemente, mas deixar o substrato secar 100% entre as regas; no inverno reduzir a quase zero)',
-            repotSeason: 'Out a Fev (Somente em temperaturas acima de 22°C)',
+            group: 'Caudiciforme & Suculenta',
+            origin: 'África Subsaariana Oriental e Península Arábica',
+            sun: 'Sol Pleno direto o dia inteiro (essencial para cáudice compacto, entrenós curtos e floração intensa)',
+            water: 'Baixa mas abundante no verão (regar até escorrer e só repetir após secagem 100% do substrato); drástica redução abaixo de 15°C',
+            repotSeason: 'Out a Fev (Calor acima de 25°C; deixar raízes podadas cicatrizarem à sombra por 3–5 dias antes de regar!)',
             repotCycleMonths: 24,
-            substrate: '60% Caqueira / 25% Pedrisco ou Areia grossa / 15% Carvão moído (zero retenção de água acumulada)',
-            pruningGuide: 'Poda de bifurcação e redução de hastes estioladas na primavera. Selar cortes com cola instantânea ou canela em pó para evitar podridão.',
-            wiringGuide: 'Condução com arame macio em hastes jovens ou estilização por poda e elevação do cáudice radicular no transplante.',
-            fertGuide: 'Adubo específico para cactos/suculentas ou NPK 04-14-08 na primavera.',
-            sensitivities: 'Podridão bacteriana do cáudice (Erwinia) por umidade excessiva em solo frio; cochonilhas de raiz.'
+            substrate: '55% Caqueira / 30% Perlita ou Pedrisco / 15% Carvão vegetal moído',
+            pruningGuide: 'Poda sincronizada de todos os ramos na primavera alta para equalizar auxinas e criar copa corimbosa florida. Secar a seiva com papel e selar instantaneamente com cianoacrilato (cola instantânea) ou fungicida/canela.',
+            wiringGuide: 'Ramos suculentos aceitam alumínio macio frouxo ou palitos afastadores para abrir ângulos da copa. Trabalho radial de raízes (nebari polvo) sobre disco plástico no transplante.',
+            fertGuide: 'Rico em Fósforo, Potássio e Cálcio/Boro na primavera e verão.',
+            sensitivities: 'Podridão mole bacteriana/fúngica (Erwinia / Fusarium) por ferida radicular regada precocemente no frio; ácaros e cochonilha-de-raiz.',
+            references: 'DIMMITT, M., HANSON, G. & MARTIN, D. Adenium: Sculptural Elegance, Floral Extravaganza; STEVEN, R. Caudiciform & Tropical Bonsai.'
         },
         {
             popular: 'Serissa variegata (Árvore-das-mil-estrelas)',
-            scientific: 'Serissa japonica \'Variegata\' / Serissa foetida variegata',
+            scientific: 'Serissa japonica \'Variegata\' (syn. Serissa foetida)',
             family: 'Rubiaceae',
-            origin: 'Sudeste Asiático (China / Japão)',
-            sun: 'Meia-Sombra bem iluminada ou Sol filtrado da manhã (evitar sol direto das 12h às 15h para não queimar as margens brancas/cremes das folhas)',
-            water: 'Moderada e constante (o substrato nunca deve secar 100%, mas não tolera prato com água)',
+            group: 'Florífera & Frutífera',
+            origin: 'Sudeste Asiático, Sul da China e Japão',
+            sun: 'Sol pleno da manhã (4–5h) e proteção filtrada no pico da tarde de verão (protege as bordas creme-alvas de queimadura)',
+            water: 'Moderada e rigorosamente estável (manter levemente úmido com drenagem total)',
             repotSeason: 'Set a Nov (Primavera amena)',
             repotCycleMonths: 24,
-            substrate: '60% Caqueira / 30% Casca Pinus fina / 10% Carvão moído',
-            pruningGuide: 'Pinçar brotos novos após as floradas estreladas para manter a compacidade da copa variegada.',
-            wiringGuide: 'Ramos finos e flexíveis. Usar arame fino de alumínio (1.0 a 1.5 mm).',
-            fertGuide: 'Adubação orgânica líquida a cada 15 dias na primavera; dosagem reduzida em relação às espécies verdes normais.',
-            sensitivities: 'Derruba folhas se mudar repentinamente de local ou sofrer corrente de ar frio seco; ácaros em ambientes fechados.'
+            substrate: '60% Caqueira fina / 30% Casca de Pinus fina / 10% Carvão moído',
+            pruningGuide: 'Pinçar lançamentos após cada onda floral. Remover imediatamente qualquer ramo revertido totalmente verde (mais vigoroso por ter mais clorofila, ele domina e anula a parte variegada).',
+            wiringGuide: 'Ramos finos aceitam alumínio 1.0–1.5 mm; casca fica corticosa e áspera com a maturidade. O nome "foetida" vem do odor sulfuroso característico ao cortar casca ou raízes.',
+            fertGuide: 'Orgânico suave (Bokashi ou líquido quinzenal diluído) da primavera ao outono.',
+            sensitivities: 'Reage a mudanças bruscas de local, rotação ou estresse térmico amarelando folhas internamente; sensível a podridão radicular se compactada.',
+            references: 'NAKA, J. Y. Bonsai Techniques I; TOMLINSON, H. The Complete Book of Bonsai; HARRINGTON, H. Bonsai4Me — Serissa foetida.'
         },
         {
             popular: 'Tamarindo',
             scientific: 'Tamarindus indica',
             family: 'Fabaceae',
-            origin: 'África Tropical / Muito adaptado ao Nordeste e Sudeste do Brasil',
-            sun: 'Sol Pleno forte e direto',
-            water: 'Baixa a Moderada (raízes profundas e resistentes; tolera pequenos períodos de seca)',
-            repotSeason: 'Nov a Jan (Meses quentes com sol pleno)',
+            group: 'Tropical & Subtropical',
+            origin: 'África Tropical Oriental / Consagrado na Ásia Tropical e Brasil',
+            sun: 'Sol Pleno intenso e calor elevado',
+            water: 'Moderada no verão; baixa no inverno (alta tolerância à seca, intolerante a pés frios e molhados)',
+            repotSeason: 'Dez a Fev (Exclusivamente nos meses mais quentes do verão!)',
             repotCycleMonths: 36,
-            substrate: '65% Caqueira / 25% Areia grossa / 10% Casca Pinus',
-            pruningGuide: 'Folhas compostas pinadas que fecham ao anoitecer. Poda de redução após a primavera para manter a escala em bonsai.',
-            wiringGuide: 'Casca enrugada e tronco que ganha textura rugosa formidável. Aramar galhos jovens de 1 ano; madeira velha é muito dura.',
-            fertGuide: 'Orgânica com cinzas vegetais e farinha de ossos na primavera/verão.',
-            sensitivities: 'Sensível a frio abaixo de 10°C; fungos foliares em excesso de umidade na sombra.'
+            substrate: '65% Caqueira / 25% Pedrisco ou Areia grossa / 10% Casca de Pinus',
+            pruningGuide: 'Clássico supremo do bonsai indonésio e filipino: casca escura fissurada ("pele de crocodilo") e folhagem pinada delicada com nictinastia noturna. Poda e desfolha parcial no verão estimulam bifurcação.',
+            wiringGuide: 'Galhos jovens são elásticos e resistentes à torção; madeira antiga é densíssima e fibrosa, excelente para Shari/Uro naturalista.',
+            fertGuide: 'Bokashi + farinha de ossos de Outubro a Março.',
+            sensitivities: 'Estagnação e queda foliar abaixo de 12°C; oídio em invernos úmidos com pouco sol.',
+            references: 'STEVEN, R. Vision of My Soul & Mission of Transformation (Tamarindus Masterworks); LORENZI, H. Árvores Exóticas no Brasil.'
         },
 
         // --- 2. Espécies Clássicas Complementares da Arte do Bonsai ---
         {
             popular: 'Junípero Shimpaku',
-            scientific: 'Juniperus chinensis',
+            scientific: 'Juniperus chinensis var. sargentii',
             family: 'Cupressaceae',
-            origin: 'Ásia (Japão / China)',
-            sun: 'Sol Pleno rigoroso (mínimo 5 a 6h de sol direto)',
-            water: 'Moderada (deixar o substrato secar ligeiramente na superfície antes de regar)',
-            repotSeason: 'Ago a Out (Fim de inverno / início da primavera no Hemisfério Sul)',
+            group: 'Conífera Clássica',
+            origin: 'Japão, Coreia, Nordeste da China e Ilha Sacalina',
+            sun: 'Sol Pleno rigoroso (mínimo 6h de sol direto para manter escamas compactas e impedir reversão para agulhas juvenis espinhosas)',
+            water: 'Moderada (deixar a camada superficial secar levemente; borrifar a folhagem pela manhã nos dias secos)',
+            repotSeason: 'Ago a Set (Fim do inverno / início da primavera no Hemisfério Sul)',
             repotCycleMonths: 36,
-            substrate: '50% Akadama (ou Caqueira fina) / 30% Púmice / 20% Rocha Vulcânica ou Pedrisco',
-            pruningGuide: 'Nunca usar tesoura na folhagem verde escamiforme (as pontas queimam de marrom). Pinçar com a ponta dos dedos.',
-            wiringGuide: 'Excelente flexibilidade. Tolera curvas dramáticas com ráfia. Arame de cobre ou alumínio espesso.',
-            fertGuide: 'Adubação orgânica constante (Biogold ou Bokashi) de Setembro a Maio.',
-            sensitivities: 'Ácaros vermelhos em períodos secos; apodrecimento radicular se o solo reter água excessiva.'
+            substrate: '50% Akadama ou Caqueira calibrada / 30% Púmice / 20% Rocha Vulcânica ou Pedrisco',
+            pruningGuide: 'O vigor do junípero reside na folhagem, não nas raízes: nunca remover mais de 30–40% da massa verde de uma só vez. Jamais tosquiar com tesoura transversalmente às escamas; cortar raminhos alongados na base interna oculta.',
+            wiringGuide: 'Referência mundial para veios vivos tortuosos margeados por Shari e Jin alvejados com calda sulfocálcica. Usar ráfia úmida e arame de cobre recozido ou alumínio estrutural.',
+            fertGuide: 'Pellets orgânicos sólidos (Biogold / Bokashi) de Setembro a Maio.',
+            sensitivities: 'Ácaro-vermelho em ar quente e seco, ferrugem Gymnosporangium e podridão radicular se o substrato pulverizar.',
+            references: 'KOBAYASHI, K. Bonsai Masterclass; HAGEDORN, M. Bonsai Heresy (Cap. Junipers); NAKA, J. Y. Bonsai Techniques I & II.'
         },
         {
             popular: 'Junípero Procumbens',
-            scientific: 'Juniperus procumbens nana',
+            scientific: 'Juniperus procumbens \'Nana\'',
             family: 'Cupressaceae',
-            origin: 'Japão',
-            sun: 'Sol Pleno',
-            water: 'Moderada (boa drenagem)',
-            repotSeason: 'Ago a Set',
+            group: 'Conífera Clássica',
+            origin: 'Sul do Japão (Ilhas de Kyushu)',
+            sun: 'Sol Pleno intenso com ventilação franca',
+            water: 'Moderada (excelente aeração radicular; evitar água acumulada nas axilas densas à noite)',
+            repotSeason: 'Ago a Set (Fim do inverno)',
             repotCycleMonths: 36,
-            substrate: '50% Caqueira / 30% Púmice / 20% Pedrisco',
-            pruningGuide: 'Limpeza de agulhas velhas e ramos descendentes indesejados no outono. Pinçagem no verão.',
-            wiringGuide: 'Ideal para estilos Kengai (cascata) e Han-Kengai. Manter arame de 6 a 9 meses monitorando marcas.',
-            fertGuide: 'Orgânico sólido em sachês a cada 45 dias.',
-            sensitivities: 'Sensível ao excesso de calor no vaso preto; sombrear raízes no verão causticante.'
+            substrate: '50% Caqueira / 30% Púmice ou Perlita grossa / 20% Pedrisco',
+            pruningGuide: 'Folhagem juvenil acicular natural de cor verde-azulada glauca. Limpar obrigatoriamente as agulhas internas amareladas e brotos axilares descendentes no outono para entrada de luz e ar.',
+            wiringGuide: 'Hábito naturalmente prostrado: espécie suprema para Kengai (cascata) e Han-Kengai. Manter arame por 6 a 10 meses monitorando inchaço cambial.',
+            fertGuide: 'Orgânico sólido (Bokashi) a cada 40 dias na estação de crescimento.',
+            sensitivities: 'Fungo Phomopsis / Kabatina no interior abafado das almofadas não higienizadas e ácaros no verão.',
+            references: 'LEWIS, C. Pine & Juniper Bonsai; NAKA, J. Y. Bonsai Techniques I; TOMLINSON, H. The Complete Book of Bonsai.'
         },
         {
             popular: 'Pinheiro Negro Japonês',
             scientific: 'Pinus thunbergii',
             family: 'Pinaceae',
-            origin: 'Japão',
-            sun: 'Sol Pleno absoluto e boa ventilação',
-            water: 'Controlada (raízes necessitam de aeração com fungos micorrizas saudáveis)',
-            repotSeason: 'Jul a Ago (Inverno profundo no Hemisfério Sul)',
+            group: 'Conífera Clássica',
+            origin: 'Zonas costeiras do Japão e Coreia do Sul',
+            sun: 'Sol Pleno absoluto o dia inteiro e circulação de ar contínua',
+            water: 'Controlada e aerada (simbiose obrigatória com ectomicorrizas brancas que perecem sob encharcamento)',
+            repotSeason: 'Jul a Ago (Inverno profundo a pré-primavera no Hemisfério Sul; preservar parte do solo micorrízico antigo)',
             repotCycleMonths: 36,
-            substrate: '50% Caqueira grossa / 30% Púmice / 20% Rocha Vulcânica (nunca usar matéria orgânica pura)',
-            pruningGuide: 'Técnica de Mekiri (corte de velas na primavera) e Desagulhamento (Mekaki) no outono para equilibrar vigor.',
-            wiringGuide: 'Aramação pesada no inverno com arame de cobre recozido. Pode permanecer no galho por 12 meses.',
-            fertGuide: 'Orgânico sólido a partir do fim da primavera, após o amadurecimento das novas agulhas.',
-            sensitivities: 'Morte de micorrizas por excesso de umidade no fundo do vaso; broca das pontas.'
+            substrate: '45% Kiryu ou Pedrisco granítico / 35% Akadama ou Caqueira grossa / 20% Púmice (100% mineral granulado)',
+            pruningGuide: 'O "Rei do Bonsai". Em árvores refinadas e vigorosas, executar Mekiri (corte total das velas de primavera em Nov/Dez no Brasil para induzir 2ª brotação de agulhas curtas) e Mekaki/Metsumi (seleção de 2 brotos e arranque de agulhas velhas no outono para equalizar energia).',
+            wiringGuide: 'Aramação estrutural no outono/inverno com cobre recozido (fluxo de resina menor). Casca fissurada em placas corticosa nobre (especialmente var. Corticosa / Nishiki).',
+            fertGuide: 'Em fase de engorda, adubar pesado o ano ativo; em fase de refinamento, SUSPENDER adubo na primavera até realizar o Mekiri, retomando forte no outono!',
+            sensitivities: 'Asfixia de micorrizas, pulgão-lanígero-do-pinheiro e diplódia das pontas em verões chuvosos.',
+            references: 'HAGEDORN, M. Post-Dated & Black Pine Decandling Physiology; KOBAYASHI, K. Bonsai Masterclass; KUSIDA, S. Bonsai Pine Techniques.'
         },
         {
             popular: 'Acer Palmatum',
-            scientific: 'Acer palmatum',
+            scientific: 'Acer palmatum (grupos Yamamomiji / Kiyohime / Deshojo)',
             family: 'Sapindaceae',
-            origin: 'Japão / Coreia',
-            sun: 'Meia-Sombra / Sol da manhã suave (sol da tarde queima as bordas das folhas)',
-            water: 'Constante e equilibrada (raízes finas muito sensíveis à dessecação)',
-            repotSeason: 'Jul a Ago (Final do inverno, logo antes das gemas intumescerem)',
-            repotCycleMonths: 12,
-            substrate: '50% Akadama / 30% Púmice / 20% Turfa/Pinus lavado',
-            pruningGuide: 'Poda de ramificação fina no final do outono/inverno. Pinçagem do par central na primeira brotação primaveril.',
-            wiringGuide: 'Casca verde muito macia e suscetível a cicatrizes eternas. Usar alumínio frouxo e retirar em 40–60 dias.',
-            fertGuide: 'Muito comedida na primavera (para manter entre-nós curtos); reforço orgânico suave no outono.',
-            sensitivities: 'Ventos secos, ar seco, água com cloro alto e sol causticante acima de 32°C.'
+            group: 'Caducifólia & Temperada',
+            origin: 'Japão, Coreia e Leste da China',
+            sun: 'Sol pleno da manhã (até 11h) e sombra filtrada (sombrite 50%) nas tardes quentes brasileiras',
+            water: 'Alta e de baixa salinidade (raízes finas sofrem queimadura osmótica nas pontas das folhas sob vento seco ou água salobra)',
+            repotSeason: 'Jul a Ago (Final do inverno, exatamente quando as gemas vermelhas incham antes de abrir)',
+            repotCycleMonths: 24,
+            substrate: '50% Akadama ou Caqueira fina / 30% Púmice / 20% Casca de Pinus fina lavada',
+            pruningGuide: 'Pinçar o broto central diminuto assim que o primeiro par de folhas se abre na primavera (mantém entrenós curtos). Podas de galhos médios fazer no verão ou outono inicial — podas tardias de inverno causam intensa sangria de seiva!',
+            wiringGuide: 'Casca lisa de delicadeza extrema: cicatrizes de arame levam décadas para sumir. Encapar alumínio com papel, aramar frouxo e revisar a cada 3 semanas na primavera.',
+            fertGuide: 'Moderada e orgânica após endurecimento da 1ª brotação primaveril (excesso de N na abertura gera entrenós longos); reforçar PK no outono.',
+            sensitivities: 'Queima marginal foliar por vento seco/calor >32°C, cloro na água e fungo Verticillium em solos mal drenados.',
+            references: 'ADAMS, P. Bonsai with Japanese Maples; VERTREES, J. D. & GREGORY, P. Japanese Maples; HAGEDORN, M. Bonsai Heresy.'
         },
         {
             popular: 'Acer Burgeriano (Tridente)',
             scientific: 'Acer buergerianum',
             family: 'Sapindaceae',
-            origin: 'Leste Asiático',
-            sun: 'Sol Pleno (muito mais resistente que o Palmatum)',
-            water: 'Alta no verão, moderada nas outras estações',
-            repotSeason: 'Jul a Ago',
+            group: 'Caducifólia & Temperada',
+            origin: 'Leste da China e Taiwan (naturalizado no Japão como Kaede)',
+            sun: 'Sol Pleno (muito mais tolerante ao calor subtropical brasileiro que o Acer palmatum, protegendo apenas vasos mame à tarde)',
+            water: 'Alta no verão; moderada na primavera e outono; mínima na dormência invernal',
+            repotSeason: 'Jul a Ago (Fim do inverno, pré-abertura das gemas)',
             repotCycleMonths: 12,
-            substrate: '50% Caqueira / 30% Púmice / 20% Pinus',
-            pruningGuide: 'Crescimento radicular e aéreo explosivo. Tolera desfolha total no meio da primavera para redução de folha.',
-            wiringGuide: 'Ramos engrossam em semanas no auge do vigor. Revisar arames a cada 3 semanas na primavera!',
-            fertGuide: 'Adubação generosa após a primeira brotação maturar.',
-            sensitivities: 'Excelente rusticidade; atentar para fungos oídio em outonos úmidos.'
+            substrate: '55% Caqueira ou Akadama / 25% Púmice / 20% Casca de Pinus',
+            pruningGuide: 'Campeão mundial de fusão radicular sobre rocha (Sekijoju), nebari em placa contínua e calogênese rápida de cortes grandes. Responde extraordinariamente à desfolha total ou parcial de início de verão com folhas trilobadas miniaturizadas e coloração outonal laranja-escarlate.',
+            wiringGuide: 'Engrossamento cambial explosivo: o arame marca em 15 a 25 dias na primavera! Preferir poda direcional e aramar fino no inverno sem folhas.',
+            fertGuide: 'Adubação orgânica farta no verão para fechamento de cortes ou controlada na primavera para ramificação terciária.',
+            sensitivities: 'Oídio branco em outonos úmidos e compactação rápida do vaso pelo crescimento radicular agressivo.',
+            references: 'ADAMS, P. Bonsai with Japanese Maples (Trident Maple Masterclass); NAKA, J. Y. Bonsai Techniques II; KOBAYASHI, K. Bonsai Masterclass.'
         },
         {
             popular: 'Azaleia Satsuki',
             scientific: 'Rhododendron indicum',
             family: 'Ericaceae',
-            origin: 'Japão',
-            sun: 'Meia-Sombra a Sol da manhã',
-            water: 'Constante, água livre de calcário (aprecia pH ácido entre 5.0 e 5.5)',
-            repotSeason: 'Nov a Dez (Imediatamente após o término da floração!)',
+            group: 'Florífera & Frutífera',
+            origin: 'Montanhas e margens fluviais do Japão',
+            sun: 'Sol matinal pleno e meia-sombra luminosa à tarde',
+            water: 'Alta e livre de calcário/cloro (raízes capilares superficiais exigem umidade uniforme e pH ácido 4.5–5.5)',
+            repotSeason: 'Nov a Dez (Imediatamente após o encerramento da florada primaveril!)',
             repotCycleMonths: 24,
-            substrate: '80% Kanuma (ou Caqueira ácida lavada com Turfa de Sphagnum) / 20% Púmice',
-            pruningGuide: 'Dominância basal (a base cresce mais rápido que o topo). Podar forte na base e suave no ápice.',
-            wiringGuide: 'Ramos lenhosos quebram facilmente. Aramar antes da formação dos botões florais com cuidado.',
-            fertGuide: 'Adubo específico para plantas acidófilas; nunca usar adubos com cal ou calcário.',
-            sensitivities: 'Clorose férrica se o solo ficar alcalino; brocas de tronco.'
+            substrate: '80% Kanuma pura (ou 60% Caqueira ácida fina + 20% Turfa de Sphagnum) / 20% Púmice fina',
+            pruningGuide: 'Espécie de DOMINÂNCIA BASAL (oposta à maioria das árvores!): os galhos baixos são mais fortes que o ápice. Podar severamente a base deixando o topo mais folhoso após a florada, removendo ovários florais e selecionando apenas 2 brotos de cada verticilo de 5.',
+            wiringGuide: 'Madeira quebradiça como giz e casca fina. Aramar com alumínio macio logo após a florada, nunca depois de Fevereiro para não derrubar gemas florais.',
+            fertGuide: 'Bokashi acidófilo / torta de algodão + quelato de ferro após a florada e no outono; suspender durante a abertura das flores.',
+            sensitivities: 'Clorose férrica em pH >6.0, percevejo-de-renda-da-azaleia (Stephanitis pyrioides — pontilhado prateado nas folhas) e podridão por estagnação.',
+            references: 'KENNEDY, R. Satsuki Azaleas for Bonsai and Azalea Enthusiasts; KOBAYASHI, K. Satsuki Bonsai; ADAMS, P. The Art of Flowering Bonsai.'
         },
         {
-            popular: 'Ulmus (Olmo Chinês)',
-            scientific: 'Ulmus parvifolia',
+            popular: 'Ulmus Parvifolia (Olmo Chinês)',
+            scientific: 'Ulmus parvifolia (incl. cvs. \'Seiju\', \'Hokkaido\' e Cortiçoso)',
             family: 'Ulmaceae',
-            origin: 'China / Japão',
-            sun: 'Sol Pleno a Meia-Sombra',
-            water: 'Moderada (substrato levemente úmido)',
-            repotSeason: 'Jul a Set (Fim do inverno)',
+            group: 'Caducifólia & Temperada',
+            origin: 'China, Coreia e Japão (Aki-nire)',
+            sun: 'Sol Pleno (suporta meia-sombra luminosa, mas o sol pleno reduz as folhas serrilhadas a menos de 1 cm)',
+            water: 'Moderada a Alta no verão; moderada no inverno (no Brasil comporta-se como semidecíduo no Sudeste e caducifólio no Sul)',
+            repotSeason: 'Jul a Set (Fim do inverno / início da primavera)',
             repotCycleMonths: 18,
-            substrate: '60% Caqueira / 30% Púmice / 10% Pinus',
-            pruningGuide: 'Excelente capacidade de ramificação fina. Método "clip and grow" funciona com perfeição.',
-            wiringGuide: 'Aramar ramos jovens na primavera; casca desenvolve cortiça madura com a idade que deve ser protegida.',
-            fertGuide: 'Equilibrado primavera e outono.',
-            sensitivities: 'Lagartas desfolhadoras e pulgões nas brotações tenras.'
+            substrate: '60% Caqueira / 30% Púmice ou Perlita / 10% Casca de Pinus',
+            pruningGuide: 'Uma das espécies mais nobres e plásticas da arte do bonsai mundial: desenvolve ramificação terciária/quaternária rendilhada inigualável pelo método "clip-and-grow" (deixar alongar 6–8 folhas e podar de volta a 1–2 folhas). Casca esfoliante em mosaico alaranjado na forma típica, ou profundamente alada nas variedades cortiçosas (\'Seiju\').',
+            wiringGuide: 'Ramos finos aceitam alumínio 1.0–1.5 mm no inverno para abrir patamares horizontais; nas variedades cortiçosas, nunca apertar arame sobre a cortiça madura.',
+            fertGuide: 'Bokashi regular da primavera ao fim do outono; tolera bem adubações orgânicas contínuas.',
+            sensitivities: 'Ácaros em verões secos (causam pontilhado bronzeado e queda foliar), pulgões na brotação primaveril e antracnose sob chuva contínua.',
+            references: 'NAKA, J. Y. Bonsai Techniques I & II; HARRINGTON, H. Bonsai4Me — Ulmus parvifolia In-Depth; CHAN, P. Bonsai Masterclass.'
         },
         {
             popular: 'Piracanta',
-            scientific: 'Pyracantha coccinea',
+            scientific: 'Pyracantha coccinea / Pyracantha angustifolia',
             family: 'Rosaceae',
-            origin: 'Sul da Europa e Ásia',
-            sun: 'Sol Pleno',
-            water: 'Moderada a Alta no período de frutificação',
-            repotSeason: 'Ago a Out',
+            group: 'Florífera & Frutífera',
+            origin: 'Sul da Europa, Cáucaso ao Sudoeste da China (P. angustifolia)',
+            sun: 'Sol Pleno integral (crucial para corimbos brancos na primavera e pomos escarlates/alaranjados no outono-inverno)',
+            water: 'Moderada a Alta durante a floração e engorda dos frutos (déficit hídrico derruba frutos verdes)',
+            repotSeason: 'Ago a Set (Fim do inverno) ou Outono ameno',
             repotCycleMonths: 24,
-            substrate: '60% Caqueira / 30% Pinus / 10% Pedrisco',
-            pruningGuide: 'Poda de contenção no verão. Espinhos afiados devem ser desbastados nas áreas de trabalho.',
-            wiringGuide: 'Madeira flexível quando jovem, mas espessa muito rápido. Remover arames antes do verão.',
-            fertGuide: 'Adubação rica em P-K no outono estimula frutos abundantes e brilhantes.',
-            sensitivities: 'Pulgões e fogo bacteriano em climas muito quentes e úmidos sem circulação de ar.'
+            substrate: '60% Caqueira / 30% Casca de Pinus / 10% Pedrisco',
+            pruningGuide: 'Floresce nos esporões curtos de madeira de 2 anos! Ao podar no verão/outono, preservar os raminhos curtos internos portadores de gemas florais arredondadas. Cortar as pontas dos espinhos longos com tesoura por segurança.',
+            wiringGuide: 'Galhos jovens vergam bem, mas madeira madura é rígida e lasca. Desbastar excesso de frutos em árvores debilitadas.',
+            fertGuide: 'Orgânica rica em Fósforo e Potássio (farinha de ossos + Bokashi) do fim do verão ao outono.',
+            sensitivities: 'Pulgão-lanígero, cochonilhas, sarna (Venturia) nos frutos e fogo-bacteriano em condições abafadas.',
+            references: 'ADAMS, P. The Art of Flowering & Fruiting Bonsai; TOMLINSON, H. The Complete Book of Bonsai; HARRINGTON, H. Bonsai4Me — Pyracantha.'
         },
         {
             popular: 'Romãzeira Anã',
-            scientific: 'Punica granatum nana',
+            scientific: 'Punica granatum var. nana (\'Nejikan\' / Nana)',
             family: 'Lythraceae',
-            origin: 'Mediterrâneo / Ásia',
-            sun: 'Sol Pleno (essencial para flores laranjas e frutificação)',
-            water: 'Moderada (deixar a camada superior do vaso secar entre as regas)',
-            repotSeason: 'Ago a Out',
+            group: 'Florífera & Frutífera',
+            origin: 'Pérsia (Irã) à Bacia do Mediterrâneo',
+            sun: 'Sol Pleno intenso e calor seco/ventilado',
+            water: 'Moderada (permitir secagem superficial entre regas; excesso de água na florada aborta flores)',
+            repotSeason: 'Ago a Set (Fim do inverno, logo no despertar das gemas rubras)',
             repotCycleMonths: 24,
-            substrate: '60% Caqueira / 30% Púmice ou Pedrisco / 10% Pinus',
-            pruningGuide: 'Corta-se ramos que já floresceram para estimular novas pontas produtivas.',
-            wiringGuide: 'Galhos finos e retorcidos fáceis de modelar. Tronco ganha aspecto retorcido milenar com o tempo.',
-            fertGuide: 'Adubo balanceado na primavera e rico em potássio no outono.',
-            sensitivities: 'Oídio foliar se mantida em ambientes úmidos sem sol direto.'
+            substrate: '60% Caqueira / 30% Púmice ou Pedrisco / 10% Casca de Pinus',
+            pruningGuide: 'Tronco naturalmente espiralado e retorcido com veios vivos dramáticos (célebre cultivar japonesa \'Nejikan\'). Como floresce nas extremidades dos lançamentos novos da estação, deixar alguns ramos livres na primavera se quiser flores/frutos, podando os demais para ramificação.',
+            wiringGuide: 'Ramos finos são quebradiços nos nós; aramar com extrema cautela na primavera e retirar rápido. Jamais podar forte no inverno rigoroso (sofre retração de seiva).',
+            fertGuide: 'Bokashi + alto P-K na primavera e outono; limitar a 1–2 frutos por árvore para não exaurir o vigor.',
+            sensitivities: 'Oídio branco foliar em meia-sombra úmida, pulgões nos brotos vermelhos e sensibilidade a geadas nas raízes.',
+            references: 'NAKA, J. Y. Bonsai Techniques II; KOBAYASHI, K. Bonsai Masterclass (Nejikan Zakuro); ADAMS, P. Flowering Bonsai.'
         },
         {
             popular: 'Ficus Tiger Bark',
-            scientific: 'Ficus microcarpa',
+            scientific: 'Ficus microcarpa \'Tiger Bark\' (\'Kinmen\')',
             family: 'Moraceae',
-            origin: 'Sudeste Asiático',
-            sun: 'Sol Pleno a Meia-Sombra brilhante',
-            water: 'Moderada a Alta (adapta-se com vigor formidável)',
-            repotSeason: 'Out a Fev (Meses mais quentes do ano)',
+            group: 'Tropical & Subtropical',
+            origin: 'Taiwan (Ilha de Kinmen), Sul da China e Ryukyu',
+            sun: 'Sol Pleno máximo (realça as lenticelas brancas transversais "pele de tigre" e reduz folhas drasticamente)',
+            water: 'Moderada a Alta no verão quente; moderada no inverno',
+            repotSeason: 'Nov a Fev (Meses de calor pleno acima de 24°C)',
             repotCycleMonths: 24,
-            substrate: '60% Caqueira / 30% Pinus / 10% Carvão',
-            pruningGuide: 'Tolera qualquer nível de poda, rebrotando até de madeira antiga sem nenhuma folha remanescente.',
-            wiringGuide: 'Flexibilidade excepcional. Cicatrizes fecham rápido se cobertas com pasta cicatrizante.',
-            fertGuide: 'Adubação rica em Nitrogênio e matéria orgânica durante todo o período vegetativo.',
-            sensitivities: 'Trips (enrola as folhas novas) e sensibilidade ao frio abaixo de 8°C.'
+            substrate: '60% Caqueira / 25% Casca de Pinus / 15% Pedrisco ou Carvão',
+            pruningGuide: 'Uma das melhores variedades de Ficus do mundo para bonsai: brota vigorosamente até em tronco velho sem folhas, cicatriza cortes amplos formando lábios cambiais perfeitos e emite raízes aéreas sob umidade >75%. Desfolha total em Dezembro/Janeiro gera folhas ovais diminutas.',
+            wiringGuide: 'Elasticidade superlativa; aceita dobras radicais envoltas em ráfia/fita de autofusão. Revisar arames mensalmente no verão.',
+            fertGuide: 'Adubação orgânica pesada durante toda a primavera e verão.',
+            sensitivities: 'Tripes-do-fícus (enrolamento foliar), cochonilhas e estagnação abaixo de 10°C.',
+            references: 'LO, M. H. Bonsai Journey (Taiwan Kinmen Ficus); MEEKS, J. Ficus Bonsai; STEVEN, R. Vision of My Soul.'
         },
         {
             popular: 'Ficus Retusa',
-            scientific: 'Ficus retusa',
+            scientific: 'Ficus microcarpa (hort. \'Ficus retusa\')',
             family: 'Moraceae',
-            origin: 'Ásia Tropical',
-            sun: 'Sol Pleno a Meia-Sombra',
-            water: 'Moderada a Alta',
-            repotSeason: 'Out a Fev',
+            group: 'Tropical & Subtropical',
+            origin: 'Sudeste Asiático, Sul da China e Arquipélago Malaio',
+            sun: 'Sol Pleno a Meia-Sombra muito iluminada',
+            water: 'Moderada a Alta (alta resiliência fisiológica, mas prospera com ciclos completos de rega abundante e aeração)',
+            repotSeason: 'Nov a Fev (Verão quente)',
             repotCycleMonths: 24,
-            substrate: '60% Caqueira / 30% Pinus / 10% Pedrisco',
-            pruningGuide: 'Tolera podas drásticas de redução e cicatriza com vigor exemplar.',
-            wiringGuide: 'Excelente maleabilidade; vigiar arame para não estrangular os ramos em rápido crescimento.',
-            fertGuide: 'NPK balanceado + matéria orgânica na primavera/verão.',
-            sensitivities: 'Cochonilhas e trips.'
+            substrate: '60% Caqueira / 30% Casca de Pinus / 10% Pedrisco',
+            pruningGuide: 'Vigor lendário: aceita drásticas reduções de tronco ("trunk chop"), fusão de mudas/raízes aéreas para criação de nebari tabular largo e desfolhas completas estivais. Selar cortes grandes para conter exsudação de látex.',
+            wiringGuide: 'Casca cinza lisa marca com facilidade se o arame de alumínio for esquecido no verão; aplicar em 45° sem folga nem aperto inicial.',
+            fertGuide: 'Bokashi mensal + adubação líquida complementar de Outubro a Abril.',
+            sensitivities: 'Tripes (lacerdinha), ácaros em ambientes internos secos e perda parcial de folhas sob mudança brusca de insolação.',
+            references: 'MEEKS, J. Ficus Bonsai; FUKUMOTO, D. Hawaiian Banyan Bonsai; STEVEN, R. Mission of Transformation.'
         },
         {
             popular: 'Carmona (Chá de Fukien)',
-            scientific: 'Carmona retusa',
-            family: 'Boraginaceae',
-            origin: 'China / Sudeste Asiático',
-            sun: 'Muita luminosidade / Sol filtrado ou pleno matinal',
-            water: 'Moderada (substrato úmido sem água parada)',
-            repotSeason: 'Nov a Jan (Espécie puramente tropical)',
+            scientific: 'Ehretia microphylla (syn. Carmona retusa)',
+            family: 'Ehretiaceae (Boraginaceae)',
+            group: 'Tropical & Subtropical',
+            origin: 'Província de Fujian (Sul da China), Taiwan e Sudeste Asiático',
+            sun: 'Sol pleno matinal (4–5h) e luz intensa filtrada à tarde; excelente sob estufa aberta bem ventilada',
+            water: 'Moderada e criteriosa (substrato levemente fresco, jamais encharcado; extremamente sensível à falta de oxigênio radicular)',
+            repotSeason: 'Dez a Fev (Exclusivamente no calor consolidado acima de 22°C, sem lavar totalmente o torrão)',
             repotCycleMonths: 24,
-            substrate: '50% Caqueira / 30% Turfa / 20% Pedrisco',
-            pruningGuide: 'Poda constante de pontas para manter o contorno das copas.',
-            wiringGuide: 'Galhos jovens e macios. Proteger a casca com fita de proteção.',
-            fertGuide: 'Orgânico suave todo o ano, com pausa nos meses mais frios.',
-            sensitivities: 'Intolerante ao frio abaixo de 12°C. Pulgões e moscas brancas.'
+            substrate: '60% Caqueira / 25% Perlita ou Púmice / 15% Casca de Pinus',
+            pruningGuide: 'Folhas pequenas coriáceas verde-escuras brilhantes com pontinhos brancos calcificados (tricomas) naturais, flores alvas o ano todo e bagas vermelhas, além de casca suberosa fendida precoce. Conduzir prioritariamente por "clip-and-grow" a 2–3 folhas; nunca aplicar desfolha total.',
+            wiringGuide: 'Lenhosa rígida e sensível a torções fortes; aramar apenas ramos jovens ainda verdes.',
+            fertGuide: 'Orgânico suave (Bokashi em doses moderadas) nos meses quentes.',
+            sensitivities: 'Intolerante ao frio (<13°C provoca amarelecimento e queda total de folhas), pulgões, cochonilhas e podridão radicular.',
+            references: 'STEVEN, R. Tropical Bonsai; TOMLINSON, H. The Complete Book of Bonsai; HARRINGTON, H. Bonsai4Me — Carmona microphylla.'
         },
         {
             popular: 'Cerejeira do Rio Grande',
             scientific: 'Eugenia involucrata',
             family: 'Myrtaceae',
-            origin: 'Nativa Brasileira (Sul / Sudeste)',
-            sun: 'Sol Pleno',
-            water: 'Alta (substrato sempre fresco)',
-            repotSeason: 'Out a Dez',
+            group: 'Nativa Brasileira',
+            origin: 'Nativa Brasileira (Mata Atlântica e Floresta com Araucária — Sul e Sudeste)',
+            sun: 'Sol Pleno (protegendo apenas brotos tenros do sol poente acima de 35°C)',
+            water: 'Alta (aprecia substrato constantemente fresco e úmido, rico em oxigênio)',
+            repotSeason: 'Set a Dez (Primavera aquecida)',
             repotCycleMonths: 24,
-            substrate: '60% Caqueira / 30% Pinus / 10% Carvão',
-            pruningGuide: 'Brotação avermelhada exuberante. Podar deixando 2 pares de folhas após o crescimento do ramo.',
-            wiringGuide: 'Madeira dura e resistente. Aramação de direcionamento na primavera.',
-            fertGuide: 'Orgânico rico em matéria vegetal decomposta e farinha de ossos.',
-            sensitivities: 'Ferrugem em períodos excessivamente chuvosos; atentar para drenagem do vaso.'
+            substrate: '60% Caqueira / 30% Casca de Pinus compostada / 10% Carvão moído',
+            pruningGuide: 'Casca lisa esfoliante em placas esverdeadas e canela de enorme beleza, brotação nova bordô brilhante e frutos roxo-escuros doces na primavera. Podar deixando 1–2 pares de folhas; responde bem à desfolha parcial de verão.',
+            wiringGuide: 'Madeira muito densa e elástica quando jovem, endurecendo rápido. Encapar o arame para não esfolar o ritidoma liso.',
+            fertGuide: 'Bokashi + farinha de ossos da primavera ao outono.',
+            sensitivities: 'Ferrugem das mirtáceas em primaveras muito chuvosas e queima foliar se faltar água por um único dia quente.',
+            references: 'LORENZI, H. Árvores Brasileiras (Vol. 1); CARVALHO, P. E. R. Espécies Arbóreas Brasileiras (Embrapa); Flora e Funga do Brasil (JBRJ — Eugenia involucrata).'
         },
         {
             popular: 'Araçá Amarelo',
             scientific: 'Psidium cattleianum',
             family: 'Myrtaceae',
-            origin: 'Nativa Brasileira',
-            sun: 'Sol Pleno',
-            water: 'Alta no verão; moderada no inverno',
-            repotSeason: 'Out a Jan',
+            group: 'Nativa Brasileira',
+            origin: 'Nativa Brasileira (Restinga e Mata Atlântica Litorânea/Planalto)',
+            sun: 'Sol Pleno integral (altíssima rusticidade costeira e insolação)',
+            water: 'Moderada a Alta no verão; moderada no inverno',
+            repotSeason: 'Out a Jan (Primavera quente e verão)',
             repotCycleMonths: 24,
-            substrate: '65% Caqueira / 25% Pinus / 10% Carvão',
-            pruningGuide: 'Excelente capacidade de brotação de madeira velha. Tronco descasca revelando tons suaves.',
-            wiringGuide: 'Aramar com cuidado nas pontas; casca lisa descasca facilmente sob fricção de arame solto.',
-            fertGuide: 'Bokashi mensal durante a primavera e o verão.',
-            sensitivities: 'Mosca-das-frutas durante o amadurecimento dos frutos.'
+            substrate: '65% Caqueira / 25% Casca de Pinus / 10% Carvão moído',
+            pruningGuide: 'Tronco sinuoso espetacular que descasca revelando madeira lisa marmórea rosada/creme idêntica à goiabeira, porém com folhas coriáceas obovadas muito menores e brilhantes. Tolera podas drásticas com forte rebrote epicórmico.',
+            wiringGuide: 'Aramar lançamentos verdes antes da lignificação; usar tracionadores acolchoados nos galhos primários para preservar a casca lisa.',
+            fertGuide: 'Bokashi mensal + reforço de potássio no verão para frutificação abundante.',
+            sensitivities: 'Mosca-das-frutas (Anastrepha), psilídeo-do-araçazeiro (triozoida que encarquilha bordas jovens) e fumagina.',
+            references: 'LORENZI, H. Árvores Brasileiras (Vol. 1); Flora e Funga do Brasil (JBRJ — Psidium cattleianum); HIDAKA, C. Bonsai Nativo Brasileiro.'
         },
         {
             popular: 'Ipê-Amarelo',
-            scientific: 'Handroanthus albus',
+            scientific: 'Handroanthus chrysotrichus / Handroanthus albus',
             family: 'Bignoniaceae',
-            origin: 'Nativa Brasileira',
-            sun: 'Sol Pleno absoluto',
-            water: 'Moderada (reduzir significativamente a rega no inverno para induzir floração)',
-            repotSeason: 'Set a Out (Logo após o término da floração de inverno/primavera)',
+            group: 'Nativa Brasileira',
+            origin: 'Nativa Brasileira (Mata Atlântica e Cerrado — Árvore-Símbolo Nacional)',
+            sun: 'Sol Pleno absoluto o ano todo',
+            water: 'Moderada na primavera/verão; REDUZIR significativamente no inverno seco para induzir queda foliar e diferenciação floral!',
+            repotSeason: 'Set a Out (Imediatamente após a florada de fim de inverno, quando inicia a nova emissão foliar)',
             repotCycleMonths: 24,
-            substrate: '70% Caqueira / 20% Casca Pinus / 10% Pedrisco',
-            pruningGuide: 'Poda de redução de entrenós logo após as brotações iniciais. Folhas compostas exigem desfolha.',
-            wiringGuide: 'Ramos engrossam de maneira rápida e vigorosa. Checar arames a cada 30 dias.',
-            fertGuide: 'Fósforo alto no final do outono; suspender adubos nitrogenados no inverno.',
-            sensitivities: 'Lagartas devoradoras de folhas na brotação de primavera.'
+            substrate: '70% Caqueira / 20% Casca de Pinus / 10% Pedrisco',
+            pruningGuide: 'H. chrysotrichus (ipê-amarelo-cascudo/mulato) é o mais indicado para bonsai: floresce ainda jovem em vaso e reduz melhor as folhas digitadas 5-folioladas. Realizar desfolha no verão deixando a base do pecíolo para forçar bifurcação axilar curta.',
+            wiringGuide: 'Galhos crescem em candelabros opostos rígidos; aramar cedo ainda verdes e vigiar marcas a cada 30 dias.',
+            fertGuide: 'Rico em Fósforo e Potássio (04-14-08 / farinha de ossos) no fim do verão e outono; zero nitrogênio no inverno.',
+            sensitivities: 'Ácaros e percevejos-de-renda no tempo seco, lagartas na primavera e ausência de flores se regado/adubado com N no inverno.',
+            references: 'LORENZI, H. Árvores Brasileiras (Vol. 1 — Handroanthus); Flora e Funga do Brasil (JBRJ — Bignoniaceae); CARVALHO, P. E. R. Embrapa Florestas.'
         },
         {
             popular: 'Resedá (Flor-de-Merenda)',
             scientific: 'Lagerstroemia indica',
             family: 'Lythraceae',
-            origin: 'Ásia',
-            sun: 'Sol Pleno',
-            water: 'Moderada a Alta',
-            repotSeason: 'Jul a Set',
+            group: 'Caducifólia & Temperada',
+            origin: 'China, Coreia e Japão (Sarusuberi — "escorrega-macaco")',
+            sun: 'Sol Pleno intenso e local amplamente arejado (imprescindível contra oídio e para floração estival)',
+            water: 'Alta no verão em flor; mínima durante a dormência caducifólia de inverno',
+            repotSeason: 'Jul a Ago (Fim do inverno, logo antes do despertar das gemas)',
             repotCycleMonths: 24,
-            substrate: '60% Caqueira / 30% Pinus / 10% Pedrisco',
-            pruningGuide: 'Poda invernal das inflorescências velhas. Casca marmorizada descama naturalmente no verão.',
-            wiringGuide: 'Madeira bastante flexível quando jovem. Muito plástica para estilos verticais informais.',
-            fertGuide: 'Adubação primaveril regular.',
-            sensitivities: 'Muito suscetível ao fungo oídio nas folhas e botões em primaveras abafadas.'
+            substrate: '60% Caqueira / 30% Casca de Pinus / 10% Pedrisco',
+            pruningGuide: 'Admirado tanto na fase sem folhas no inverno (exibindo ramificação fina e tronco marmorizado rosado-canela esfoliante) quanto na explosão de panículas crespas rosa/brancas/púrpura no verão. Floresce nos ramos novos do ano: podar curto no fim do inverno!',
+            wiringGuide: 'Ramos jovens quadrangulares são flexíveis; proteger o tronco liso com tubo plástico ou ráfia se usar tensores.',
+            fertGuide: 'Bokashi + alto P-K na primavera e verão para sustentar as pesadas inflorescências.',
+            sensitivities: 'Altamente suscetível ao oídio branco (Erysiphe australiana) em primaveras úmidas ou meia-sombra; aplicar enxofre/calda sulfocálcica de inverno.',
+            references: 'NAKA, J. Y. Bonsai Techniques II; KOBAYASHI, K. Bonsai Masterclass (Sarusuberi); ADAMS, P. The Art of Flowering Bonsai.'
         },
         {
             popular: 'Jacarandá Mimoso',
             scientific: 'Jacaranda mimosifolia',
             family: 'Bignoniaceae',
-            origin: 'América do Sul (Brasil / Argentina)',
-            sun: 'Sol Pleno',
-            water: 'Moderada',
-            repotSeason: 'Set a Nov',
+            group: 'Tropical & Subtropical',
+            origin: 'Noroeste da Argentina, Bolívia e Sul/Sudeste Subtropical',
+            sun: 'Sol Pleno integral',
+            water: 'Moderada (reduzir no inverno seco para estimular queda foliar e eventual floração azul-violácea)',
+            repotSeason: 'Set a Out (Início da primavera)',
             repotCycleMonths: 24,
-            substrate: '70% Caqueira / 20% Pinus / 10% Pedrisco',
-            pruningGuide: 'Folhagem plumosa bipinada que requer pinçagem frequente para reduzir o comprimento das folhas.',
-            wiringGuide: 'Ramos crescem retos e eretos; aramação precoce é mandatória para dar movimento.',
-            fertGuide: 'Balanço NPK 10-10-10 na primavera.',
-            sensitivities: 'Sensível a ventos fortes que quebram folhas plumosas tenras.'
+            substrate: '70% Caqueira / 20% Casca de Pinus / 10% Pedrisco',
+            pruningGuide: 'Folhas bipinadas rendilhadas que lembram samambaias arbóreas. Tende à forte dominância apical com lançamento vertical reto sem ramificação lateral se não for podado drasticamente e desfolhado no verão.',
+            wiringGuide: 'Aramar os lançamentos jovens em curvas suaves logo no início da lignificação para quebrar a rigidez vertical da espécie.',
+            fertGuide: 'Bokashi moderado na primavera/verão (excesso de nitrogênio gera folhas compostas gigantescas desproporcionais).',
+            sensitivities: 'Pulgões nas ponteiras jovens e quebra das raques foliares sob ventanias secas.',
+            references: 'LORENZI, H. Árvores Exóticas no Brasil (Inst. Plantarum); TOMLINSON, H. The Complete Book of Bonsai.'
+        },
+
+        // --- 3. Expansão Fitotécnica de Elite: Tropicais Asiáticas, Nativas & Clássicas Mundiais ---
+        {
+            popular: 'Premna Microphylla',
+            scientific: 'Premna microphylla (e Premna serratifolia cv. Compacta)',
+            family: 'Lamiaceae',
+            group: 'Tropical & Subtropical',
+            origin: 'Taiwan, Sul do Japão, Leste da China e Sudeste Asiático',
+            sun: 'Sol Pleno máximo (quanto mais sol direto e ventilação, menor e mais espessa torna-se a lâmina foliar)',
+            water: 'Muito Alta no verão (consome água avidamente; murcha os ponteiros em poucas horas se o vaso secar sob sol forte)',
+            repotSeason: 'Out a Fev (Primavera quente e verão; produz cabeleira radicular densa que exige poda anual em vasos Shohin)',
+            repotCycleMonths: 12,
+            substrate: '50% Caqueira fina / 30% Perlita ou Púmice / 15% Casca de Arroz Carbonizada ou Pinus / 5% Carvão',
+            pruningGuide: 'Estrela absoluta do bonsai Shohin taiwanês e indonésio! Em crescimento livre tem folhas do tamanho da palma da mão, mas após 2 a 3 desfolhas totais sucessivas no verão reduz as folhas para menos de 1 cm! Cicatrização cambial ultrarrápida e madeira aromática ("musk maple") excelente para Shari e Jin.',
+            wiringGuide: 'Ramos jovens são flexíveis, mas tornam-se quebradiços na inserção com o tronco ao lignificar. Vigiar o arame a cada 2–3 semanas no verão devido ao espessamento veloz.',
+            fertGuide: 'Bokashi moderado no refinamento (excesso de nitrogênio agiganta as folhas de imediato); farta adubação orgânica apenas durante engorda de tronco.',
+            sensitivities: 'Sensível ao frio (<10°C induz dormência e queda foliar total — reduzir rega nessa fase!), ácaros, moscas-brancas e podridão se desfolhada no frio.',
+            references: 'STEVEN, R. Vision of My Soul & Mission of Transformation; LO, Min Hsuan. Bonsai Journey (Taiwan Shohin Premna); FLORA OF CHINA — Lamiaceae/Premna.'
+        },
+        {
+            popular: 'Serissa Snow Rose',
+            scientific: 'Serissa japonica \'Snow Rose\' (syn. Serissa foetida \'Snow Rose\')',
+            family: 'Rubiaceae',
+            group: 'Florífera & Frutífera',
+            origin: 'Cultivar selecionada no Japão / Sudeste Asiático',
+            sun: 'Sol Pleno (suporta muito melhor o sol pleno direto do que as cultivares variegadas, potencializando a florada)',
+            water: 'Moderada e constante (manter o substrato sempre fresco com drenagem livre; nunca deixar secar a zero nem alagar)',
+            repotSeason: 'Set a Nov (Primavera consolidada)',
+            repotCycleMonths: 24,
+            substrate: '55% Caqueira fina / 30% Casca de Pinus fina / 15% Perlita ou Carvão moído',
+            pruningGuide: 'Cultivar nobre célebre pelas flores grandes e dobradas em formato de mini-rosa branca com botões levemente rosados, além de folhas verde-escuras brilhantes um pouco mais largas e entrenós naturalmente curtos. Pinçar logo após cada pico floral e eliminar brotos ladrões que nascem nas raízes/base do nebari.',
+            wiringGuide: 'Ramos jovens aceitam alumínio 1.0–1.5 mm; desenvolve casca cinza-clara suberosa muito bela com a idade. Proteger ramos maduros que lascam nos nós.',
+            fertGuide: 'Bokashi suave + reforço de Fósforo/Potássio na primavera e verão; biofertilizante diluído a cada 20 dias.',
+            sensitivities: 'Abortamento de botões e amarelecimento foliar sob mudança abrupta de bancada ou vento frio; pulgões nos botões florais.',
+            references: 'KOBAYASHI, K. Shohin & Flowering Bonsai; ADAMS, P. The Art of Flowering Bonsai; HARRINGTON, H. Bonsai4Me — Serissa Cultivars.'
+        },
+        {
+            popular: 'Pithecellobium Dulce (Ingá-doce / Mata-fome)',
+            scientific: 'Pithecellobium dulce',
+            family: 'Fabaceae',
+            group: 'Tropical & Subtropical',
+            origin: 'México, América Central e Norte da América do Sul (consagrado na Ásia Tropical e Brasil)',
+            sun: 'Sol Pleno abrasador o dia inteiro (induz brotações novas em tons rosa-bronzeados vibrantes)',
+            water: 'Moderada no verão; baixa a moderada no inverno (notável resistência à estiagem após estabelecido)',
+            repotSeason: 'Nov a Fev (Auge do calor de verão)',
+            repotCycleMonths: 24,
+            substrate: '65% Caqueira / 25% Pedrisco ou Perlita / 10% Casca de Pinus',
+            pruningGuide: 'Clássico das escolas filipina, tailandesa e indonésia ("Manila Tamarind" / "Asam Belanda"): folhas bipinadas com pares de folíolos assimétricos que se fecham à noite, estípulas espinhosas e tronco cinza-claro musculoso que funde cicatrizes drásticas ("trunk chops") com velocidade espantosa. Podar constante por "clip-and-grow" a 1–2 nós.',
+            wiringGuide: 'Galhos do ano são fibrosos e flexíveis para aramação com alumínio, porém munidos de espinhos curtos (aparar espinhos antes de aramar). Engrossa rápido sob sol pleno.',
+            fertGuide: 'Bokashi moderado + farinha de ossos no período quente; fixadora biológica de nitrogênio.',
+            sensitivities: 'Brocas de tronco em madeira morta não tratada com calda sulfocálcica, cochonilhas e queda foliar abaixo de 10°C.',
+            references: 'STEVEN, R. Vision of My Soul (Asam Belanda / Pithecellobium); LORENZI, H. Árvores Exóticas no Brasil; CABI Compendium — Pithecellobium dulce.'
+        },
+        {
+            popular: 'Ligustrum Chinês (Alfeneiro)',
+            scientific: 'Ligustrum sinense (e Ligustrum japonicum / ovalifolium)',
+            family: 'Oleaceae',
+            group: 'Tropical & Subtropical',
+            origin: 'Sul e Centro da China, Taiwan e Vietnã',
+            sun: 'Sol Pleno (indispensável para folhas ovais minúsculas; em meia-sombra alonga entrenós)',
+            water: 'Muito Alta (uma das espécies mais sedentas do bonsai; raízes finas consomem toda a água do vaso diariamente no calor)',
+            repotSeason: 'Ago a Out (Fim do inverno e primavera)',
+            repotCycleMonths: 12,
+            substrate: '55% Caqueira / 30% Casca de Pinus / 15% Pedrisco ou Perlita',
+            pruningGuide: 'Verdadeira escola viva de ramificação fina: emite gemas adventícias em praticamente qualquer ponto do tronco e responde em poucos dias à poda e desfolha, formando silhuetas naturais dignas de árvores seculares em tempo recorde. Remover brotos basais do colo.',
+            wiringGuide: 'Ramos jovens aceitam curvas precisas, mas incham depressa; madeira morta (Uro/Shari) esculpe-se bem, porém por ser lenho branco macio exige impermeabilização periódica com calda sulfocálcica e endurecedor.',
+            fertGuide: 'Bokashi regular de Setembro a Abril; reduzir nitrogênio quando a ramificação fina já estiver formada.',
+            sensitivities: 'Desidratação rápida (folhas murcham de imediato, mas recuperam se regadas a tempo), cochonilhas-de-escama e podridão branca na madeira morta não tratada.',
+            references: 'HARRINGTON, H. Bonsai4Me — Ligustrum Bonsai Progression; CHAN, P. Bonsai Masterclass; STEVEN, R. Mission of Transformation.'
+        },
+        {
+            popular: 'Wrightia Religiosa (Jasmim-d\'água)',
+            scientific: 'Wrightia religiosa',
+            family: 'Apocynaceae',
+            group: 'Florífera & Frutífera',
+            origin: 'Tailândia, Vietnã, Camboja e Península Malaia',
+            sun: 'Sol Pleno intenso (necessário para floração pendente ininterrupta e redução foliar)',
+            water: 'Alta no verão quente; moderada a baixa no inverno (nunca manter úmida sob frio!)',
+            repotSeason: 'Dez a Fev (Exclusivamente no pico do verão tropical, acima de 25°C!)',
+            repotCycleMonths: 24,
+            substrate: '60% Caqueira / 25% Perlita ou Púmice / 15% Casca de Pinus',
+            pruningGuide: 'Reverenciada nos templos budistas do Sudeste Asiático ("Mai Chieu Thuy"): produz flores brancas estreladas pendentes com perfume idêntico ao jasmim/flor-de-laranjeira, tronco claro com lenticelas e raízes tabulares perfeitas para estilo Neagari ou Moyogi. Aceita desfolha total no verão.',
+            wiringGuide: 'Exsuda látex branco ao ser podada. Galhos engrossam rápido e cicatrizam cortes com perfeição; aramar com alumínio macio sem esmagar o córtex esponjoso.',
+            fertGuide: 'Bokashi + alto Fósforo e Potássio da primavera ao fim do verão.',
+            sensitivities: 'Extremamente termófila: temperaturas abaixo de 12°C derrubam todas as folhas (proteger em estufa no inverno do Sul/Sudeste serrano e suspender regas excessivas).',
+            references: 'STEVEN, R. Vision of My Soul (Wrightia Masterpieces); LO, M. H. Tropical Flowering Bonsai; PHAM, H. H. Flora of Vietnam.'
+        },
+        {
+            popular: 'Ficus Nerifolia (Folha-de-Salgueiro)',
+            scientific: 'Ficus nerifolia (hort. Ficus salicaria / Ficus salicifolia)',
+            family: 'Moraceae',
+            group: 'Tropical & Subtropical',
+            origin: 'Ásia Subtropical / África Tropical (complexo F. nerifolia / F. natalensis)',
+            sun: 'Sol Pleno (mantém folhas lanceoladas estreitas com apenas 2 a 4 cm de comprimento)',
+            water: 'Moderada a Alta no verão; moderada no inverno',
+            repotSeason: 'Nov a Fev (Calor consolidado de verão)',
+            repotCycleMonths: 24,
+            substrate: '60% Caqueira / 25% Casca de Pinus / 15% Pedrisco ou Perlita',
+            pruningGuide: 'Considerado por muitos mestres o melhor Ficus para bonsai de proporção refinada devido às folhas naturalmente estreitas como as de um salgueiro-chorão. Desfolha total no verão multiplica os ramos secundários a ponto de criar copas densíssimas.',
+            wiringGuide: 'Galhos muito flexíveis que tendem a retornar parcialmente à posição original ("memória elástica"): deixar o arame um pouco mais firme ou usar segunda aramação após 4 meses.',
+            fertGuide: 'Bokashi mensal durante todo o ciclo quente.',
+            sensitivities: 'Imune ao tripes enrolador de folha que ataca o F. microcarpa! Sensível apenas a ácaros em ar seco e frio abaixo de 8°C.',
+            references: 'MEEKS, J. Ficus Bonsai: Willow Leaf Ficus; HAGEDORN, M. Tropical Ficus Notes; HARRINGTON, H. Bonsai4Me — Ficus nerifolia.'
+        },
+        {
+            popular: 'Ficus Panda (Green Island)',
+            scientific: 'Ficus microcarpa \'Green Island\' / \'Panda\'',
+            family: 'Moraceae',
+            group: 'Tropical & Subtropical',
+            origin: 'Taiwan e Ilhas do Pacífico Ocidental',
+            sun: 'Sol Pleno rigoroso (mantém a tonalidade verde-esmeralda viva ou dourada no \'Golden Gate\' e entrenós curtíssimos)',
+            water: 'Moderada (folhas espessas subcoriáceas transpiram menos que outros fícus; evitar encharcamento contínuo)',
+            repotSeason: 'Nov a Fev (Verão quente)',
+            repotCycleMonths: 24,
+            substrate: '60% Caqueira / 30% Pedrisco ou Púmice / 10% Casca de Pinus',
+            pruningGuide: 'Folhas ovais quase circulares, espessas e brilhantes, com hábito naturalmente compacto e excelente ramificação espontânea. Ideal para estilos Shohin compactos, Balsa (Ikadabuki) e sobre rocha.',
+            wiringGuide: 'Ramos mais curtos e robustos que o F. benjamina; aramar com alumínio enquanto jovens pois quebram na base se forçados quando grossos.',
+            fertGuide: 'Adubação orgânica equilibrada de Outubro a Abril.',
+            sensitivities: 'Cochonilhas-de-cera e manchas pretas foliares se regado à noite no frio.',
+            references: 'LO, M. H. Bonsai Journey (Taiwan Ficus Cultivars); MEEKS, J. Ficus Bonsai.'
+        },
+        {
+            popular: 'Portulacaria Afra (Jade Anã / Spekboom)',
+            scientific: 'Portulacaria afra',
+            family: 'Didiereaceae',
+            group: 'Caudiciforme & Suculenta',
+            origin: 'África do Sul (Karoo e Cabo Oriental)',
+            sun: 'Sol Pleno absoluto o ano todo (induz caules castanho-avermelhados e almofadas ultracompactas)',
+            water: 'Baixa a Moderada no verão (metabolismo CAM facultativo: deixar secar completamente entre regas generosas); mínima no inverno',
+            repotSeason: 'Out a Fev (Plantar em substrato SECO após poda de raízes e aguardar 5 a 7 dias para a primeira rega!)',
+            repotCycleMonths: 24,
+            substrate: '65% Caqueira ou Púmice / 25% Pedrisco ou Perlita / 10% Carvão moído (drenagem mineral extrema)',
+            pruningGuide: 'Consagrada mundialmente por Jim Little e Walter Pall como verdadeiro bonsai escultural (muito superior à Crassula ovata pela folha diminuta e ramificação fina). Podar sempre logo acima de um par de folhas: brotam exatamente 2 novos ramos opostos na direção daquele par!',
+            wiringGuide: 'Aceita perfeitamente aramação com alumínio macio! Aramar quando a planta estiver levemente desidratada (antes da rega), pois ramos túrgidos cheios d\'água estalam facilmente.',
+            fertGuide: 'Bokashi ou NPK balanceado mensal no verão quente.',
+            sensitivities: 'Podridão fulminante por excesso de água em frio (<8°C) e cochonilhas pulverulentas nas axilas.',
+            references: 'LITTLE, J. Portulacaria afra: Dwarf Jade Bonsai; PALL, W. Succulent Bonsai Artistry; SANBI PlantZAfrica — Portulacaria afra.'
+        },
+        {
+            popular: 'Schefflera Arboricola (Cheflera-pequena)',
+            scientific: 'Heptapleurum arboricola (syn. Schefflera arboricola \'Luseane\')',
+            family: 'Araliaceae',
+            group: 'Tropical & Subtropical',
+            origin: 'Taiwan e Ilha de Hainan (Sul da China)',
+            sun: 'Sol Pleno a Meia-Sombra intensa (sol pleno reduz o pecíolo e os folíolos palmados em mais de 60%)',
+            water: 'Moderada (deixar secar levemente entre regas; tolera bem ambientes internos muito iluminados)',
+            repotSeason: 'Nov a Fev (Verão quente)',
+            repotCycleMonths: 24,
+            substrate: '60% Caqueira / 25% Casca de Pinus / 15% Pedrisco',
+            pruningGuide: 'Imortalizada por David Fukumoto no Havaí para estilos Banyan tropicais e Floresta (Yose-ue) com cortinas de raízes aéreas tubulares. Realizar desfolha total no verão cortando o pecíolo a 5 mm do caule para estimular brotação de múltiplas gemas e miniaturizar as folhas compostas.',
+            wiringGuide: 'Pecíolos e ramos jovens podem ser aramados para horizontalizar as copas; raízes aéreas jovens podem ser guiadas dentro de canudos plásticos até o solo.',
+            fertGuide: 'Orgânica moderada (excesso de N agiganta os guarda-chuvas foliares).',
+            sensitivities: 'Cochonilhas-de-carapaça marrom sob os folíolos e podridão da base em solos encharcados.',
+            references: 'FUKUMOTO, D. Hawaiian Banyan Style Schefflera Bonsai; STEVEN, R. Tropical Bonsai; HARRINGTON, H. Bonsai4Me.'
+        },
+        {
+            popular: 'Murraya Paniculata (Murta-de-cheiro)',
+            scientific: 'Murraya paniculata',
+            family: 'Rutaceae',
+            group: 'Florífera & Frutífera',
+            origin: 'Sul e Sudeste Asiático à Austrália Setentrional',
+            sun: 'Sol Pleno intenso',
+            water: 'Moderada (boa tolerância a breves secas; exige drenagem franca)',
+            repotSeason: 'Nov a Fev (Calor pleno de verão)',
+            repotCycleMonths: 24,
+            substrate: '65% Caqueira / 25% Casca de Pinus / 10% Carvão ou Pedrisco',
+            pruningGuide: 'Cobiçada na Ásia ("Kemuning") pela casca branco-creme finamente suberosa, cerne amarelo-marfim de dureza pétrea excepcional para escultura de Shari/Jin eternos, folíolos verde-escuros brilhantes (especialmente na var. Compacta/Min-A-Min) e flores brancas com perfume intenso de jasmim-laranjeira seguidas de bagas vermelhas.',
+            wiringGuide: 'Madeira extremamente rígida! Aramar muito cedo com alumínio nos brotos tenros; cuidado com recuo de veios de seiva após podas grandes (sempre deixar tira de casca ativa alimentando o ramo).',
+            fertGuide: 'Bokashi + micronutrientes cítricos (Fe, Zn, Mg) e reforço de P-K na primavera/verão.',
+            sensitivities: 'Psilídeo-asiático-dos-citros (Diaphorina citri), cochonilhas e intolerância a transplantes no frio.',
+            references: 'STEVEN, R. Vision of My Soul (Kemuning / Murraya); LO, M. H. Bonsai Journey; LORENZI, H. Plantas Ornamentais no Brasil.'
+        },
+        {
+            popular: 'Sageretia Theezans (Ameixeira-do-chá)',
+            scientific: 'Sageretia theezans',
+            family: 'Rhamnaceae',
+            group: 'Tropical & Subtropical',
+            origin: 'Sul da China, Taiwan, Coreia do Sul e Índia',
+            sun: 'Sol Pleno matinal e luz intensa (induz folhas novas vermelho-cobre brilhantes)',
+            water: 'Alta e regular (nunca deixar o torrão ressecar totalmente, sob pena de queima imediata das brotações finas)',
+            repotSeason: 'Set a Nov (Primavera consolidada)',
+            repotCycleMonths: 24,
+            substrate: '55% Caqueira / 35% Casca de Pinus / 10% Pedrisco',
+            pruningGuide: 'Clássico histórico da escola Penjing do Sul da China (Lingnan): tronco esfoliante policromático (marrom-canela, camurça e cinza-prateado como o plátano e a Stewartia) aliado a microfolhas ovais brilhantes. Responde soberbamente ao "clip-and-grow".',
+            wiringGuide: 'Madeira dura que desenvolve pequenos espinhos nos ramos maduros; conduzir preferencialmente pela técnica Lingnan de poda e crescimento ou aramar brotos muito jovens.',
+            fertGuide: 'Bokashi ou biofertilizante quinzenal suave da primavera ao outono.',
+            sensitivities: 'Clorose em água calcária, oídio em locais sem ventilação e desidratação aguda em vasos rasos.',
+            references: 'HU, Yunhua. Chinese Penjing: Miniature Trees and Landscapes; TOMLINSON, H. The Complete Book of Bonsai; NAKA, J. Y. Bonsai Techniques II.'
+        },
+        {
+            popular: 'Pemphis Acidula (Mirtilo-de-recife)',
+            scientific: 'Pemphis acidula',
+            family: 'Lythraceae',
+            group: 'Tropical & Subtropical',
+            origin: 'Costas coralinas tropicais do Indo-Pacífico (Okinawa, Taiwan, Indonésia e Filipinas)',
+            sun: 'Sol Pleno máximo e calor tropical constante',
+            water: 'Muito Alta (manter sempre úmido, inclusive com bandeja de umidade/pedrisco sob o vaso no verão quente; halófita tolerante até a água salobra)',
+            repotSeason: 'Dez a Fev (Somente sob calor extremo >26°C, mexendo o mínimo possível nas raízes!)',
+            repotCycleMonths: 36,
+            substrate: '60% Coral britado / Caqueira / 30% Areia grossa ou Púmice / 10% Carvão (aprecia pH neutro a alcalino calcário!)',
+            pruningGuide: 'Lenda viva do bonsai tropical asiático ("Santigi" na Indonésia; "Mizuganpi" em Okinawa): madeira de densidade maior que a água, madeira morta natural esculpida pelo mar, casca cinza-escura rugosa e microfolhas carnosas suculentas com minúsculas flores brancas. Pinçar ponteiras continuamente; nunca podar um galho eliminando 100% do verde desse galho (ele seca o veio!).',
+            wiringGuide: 'Ramos maduros partem como porcelana na base! Aramar exclusivamente brotações jovens com alumínio fino.',
+            fertGuide: 'Adubação orgânica constante no calor.',
+            sensitivities: 'Extrema sensibilidade ao frio (<15°C exige estufa aquecida!), morte de galho se ficar sem pontos verdes ativos e intolerância a raiz nua.',
+            references: 'STEVEN, R. Vision of My Soul & Mission of Transformation (Santigi / Pemphis Masterpieces); LO, M. H. Bonsai Journey.'
+        },
+        {
+            popular: 'Malpighia Coccigera (Azevinho-de-Singapura)',
+            scientific: 'Malpighia coccigera',
+            family: 'Malpighiaceae',
+            group: 'Florífera & Frutífera',
+            origin: 'Antilhas e Caribe (amplamente consagrada no Sudeste Asiático e Brasil)',
+            sun: 'Sol Pleno a Meia-Sombra muito luminosa',
+            water: 'Moderada a Alta (aprecia solo uniformemente fresco e umidade atmosférica)',
+            repotSeason: 'Out a Jan (Primavera quente e verão)',
+            repotCycleMonths: 24,
+            substrate: '60% Caqueira fina / 30% Casca de Pinus fina / 10% Carvão moído',
+            pruningGuide: 'Possui microfolhas coriáceas verde-esmeralda com margens denteadas espinhosas (idênticas a um azevinho europeu em escala 1:10!), flores delicadas rosa-claro franjadas e pequenos frutos vermelhos, além de casca suberosa precoce. Ideal para Shohin e Mame, inclusive sobre rocha.',
+            wiringGuide: 'Usar luvas finas ou pinça ao aramar devido às folhinhas espinhosas; galhos jovens curvam bem com alumínio 1.0–1.5 mm.',
+            fertGuide: 'Bokashi + reforço de Fósforo na primavera/verão.',
+            sensitivities: 'Sensível ao frio abaixo de 10°C, nematóides em terra comum e cochonilhas.',
+            references: 'STEVEN, R. Tropical Bonsai; LORENZI, H. Plantas Ornamentais no Brasil; HARRINGTON, H. Bonsai4Me — Malpighia coccigera.'
+        },
+        {
+            popular: 'Caliandra-branca (Esponjinha-branca)',
+            scientific: 'Calliandra harrissii cv. \'Alba\' / Calliandra selloi',
+            family: 'Fabaceae',
+            group: 'Nativa Brasileira',
+            origin: 'Nativa Brasileira (Mata Atlântica e Campos Rupestres)',
+            sun: 'Sol Pleno (com leve proteção nas tardes acima de 35°C para preservar os estames alvos imaculados)',
+            water: 'Moderada a Alta (drenagem rápida sem retenção lamosa)',
+            repotSeason: 'Set a Nov (Primavera)',
+            repotCycleMonths: 24,
+            substrate: '60% Caqueira / 30% Casca de Pinus / 10% Pedrisco',
+            pruningGuide: 'Inflorescências globosas de estames brancos puros que contrastam com a folhagem bipinada verde-escura. Podar curto após cada florada para adensar patamares horizontais delicados.',
+            wiringGuide: 'Mesma cautela das demais Calliandras: madeira rígida e quebradiça; aramar apenas ramos juvenis verdes ou tracionar gradualmente.',
+            fertGuide: 'Bokashi + farinha de ossos no fim do inverno e verão.',
+            sensitivities: 'Cochonilhas brancas, recuo de seiva em cortes grandes não selados e sensibilidade a geadas.',
+            references: 'LORENZI, H. Árvores Brasileiras (Vol. 2); Flora e Funga do Brasil (JBRJ — Calliandra); HIDAKA, C. Bonsai Brasileiro.'
+        },
+        {
+            popular: 'Cabeludinha (Glomerata)',
+            scientific: 'Myrciaria glazioviana',
+            family: 'Myrtaceae',
+            group: 'Nativa Brasileira',
+            origin: 'Nativa Brasileira (Mata Atlântica — RJ, MG, ES até o Sul)',
+            sun: 'Sol Pleno matinal a Meia-Sombra luminosa',
+            water: 'Alta (mirtácea higrófila que exige substrato fresco contínuo e boa umidade do ar)',
+            repotSeason: 'Out a Jan (Primavera quente e verão)',
+            repotCycleMonths: 24,
+            substrate: '55% Caqueira / 35% Casca de Pinus compostada / 10% Carvão moído',
+            pruningGuide: 'Parente próxima da jabuticabeira, destaca-se pelas folhas lanceoladas pilosas acuminadas, brotação nova aveludada creme-rosada e frutificação caulinar amarelo-ouro pubescente deliciosa. Aceita poda de estruturação e desfolha parcial estival para compactar entrenós.',
+            wiringGuide: 'Galhos flexíveis na juventude e casca descamante fina; proteger os ramos com fita antes de aplicar alumínio.',
+            fertGuide: 'Bokashi mensal + farinha de ossos e potássio orgânico da primavera ao fim do verão.',
+            sensitivities: 'Queima de pontas foliares por desidratação ou vento seco e ferrugem em locais abafados.',
+            references: 'LORENZI, H. et al. Frutas Brasileiras e Exóticas Cultivadas; Flora e Funga do Brasil (JBRJ — Myrciaria glazioviana).'
+        },
+        {
+            popular: 'Grumixama (Cereja-brasileira)',
+            scientific: 'Eugenia brasiliensis',
+            family: 'Myrtaceae',
+            group: 'Nativa Brasileira',
+            origin: 'Nativa Brasileira (Endêmica da Floresta Ombrófila Densa da Mata Atlântica)',
+            sun: 'Sol Pleno matinal a Meia-Sombra bem iluminada',
+            water: 'Alta e regular (água de boa qualidade, preferencialmente levemente ácida)',
+            repotSeason: 'Out a Jan (Calor úmido)',
+            repotCycleMonths: 24,
+            substrate: '55% Caqueira / 35% Casca de Pinus compostada / 10% Carvão moído',
+            pruningGuide: 'Folhas obovadas coriáceas lustrosas (reduzem significativamente após podas sucessivas e corte de metade da lâmina no verão), tronco acanelado descamante e frutos negro-purpúreos coroados por sépalas persistentes. Crescimento moderado e nobre para estilos Chokkan e Moyogi.',
+            wiringGuide: 'Aramar lançamentos novos logo que endurecem o tom avermelhado inicial, cuidando para não marcar o córtex.',
+            fertGuide: 'Adubação orgânica rica (Bokashi) na primavera e verão.',
+            sensitivities: 'Intolerante ao ressecamento completo do torrão e a geadas fortes.',
+            references: 'LORENZI, H. Árvores Brasileiras (Vol. 1); CARVALHO, P. E. R. Espécies Arbóreas Brasileiras (Embrapa); Flora e Funga do Brasil (JBRJ).'
+        },
+        {
+            popular: 'Uvaia (Uvalha)',
+            scientific: 'Eugenia pyriformis',
+            family: 'Myrtaceae',
+            group: 'Nativa Brasileira',
+            origin: 'Nativa Brasileira (Floresta Estacional Semidecidual e Mata Atlântica — SP, MG, PR, SC, RS)',
+            sun: 'Sol Pleno integral (muito resistente à insolação e geadas leves)',
+            water: 'Moderada a Alta (aprecia solo fresco com excelente drenagem)',
+            repotSeason: 'Set a Dez (Primavera)',
+            repotCycleMonths: 24,
+            substrate: '60% Caqueira / 30% Casca de Pinus / 10% Pedrisco',
+            pruningGuide: 'Tronco tortuoso esfoliante em placas camurça-avermelhadas, folhas lanceoladas pequenas que se reduzem admiravelmente no bonsai e frutos amarelo-ouro aveludados de aroma inconfundível. Responde com vigor à poda de ramificação e desfolha estival.',
+            wiringGuide: 'Galhos jovens muito maleáveis; usar proteção sob o arame nos ramos primários já descamantes.',
+            fertGuide: 'Bokashi + farinha de ossos da primavera ao outono.',
+            sensitivities: 'Mosca-das-frutas nos frutos maduros e ferrugem das mirtáceas em brotos novos sob umidade abafada.',
+            references: 'LORENZI, H. Árvores Brasileiras (Vol. 1); Flora e Funga do Brasil (JBRJ — Eugenia pyriformis); CARVALHO, P. E. R. Embrapa Florestas.'
+        },
+        {
+            popular: 'Cambuí / Murta-do-campo',
+            scientific: 'Myrciaria tenella (e Myrcia multiflora)',
+            family: 'Myrtaceae',
+            group: 'Nativa Brasileira',
+            origin: 'Nativa Brasileira (Mata Atlântica, Restingas e Matas de Altitude)',
+            sun: 'Sol Pleno a Meia-Sombra muito luminosa',
+            water: 'Alta (raízes finas exigem substrato sempre fresco, nunca seco a zero)',
+            repotSeason: 'Out a Jan (Primavera quente e verão)',
+            repotCycleMonths: 24,
+            substrate: '60% Caqueira fina / 30% Casca de Pinus fina / 10% Carvão moído',
+            pruningGuide: 'Tesouro da flora nacional para bonsai: nasce naturalmente com microfolhas elípticas brilhantes (1 a 2 cm!), brotação avermelhada e tronco liso maculado em tons pérola, rosa e cinza que rivaliza com a famosa Stewartia monadelpha japonesa. Ideal para Hokidachi, Yose-ue (floresta) e Shohin.',
+            wiringGuide: 'Ramos finíssimos e densos: priorizar "clip-and-grow" com tesoura fina e aramar apenas galhos estruturais com alumínio encapado.',
+            fertGuide: 'Bokashi suave mensal durante toda a estação quente.',
+            sensitivities: 'Morte súbita de raminhos finos caso passe sede em dia quente de verão.',
+            references: 'LORENZI, H. Árvores Brasileiras (Vol. 2 — Myrciaria tenella); Flora e Funga do Brasil (JBRJ — Myrtaceae); HIDAKA, C. Bonsai Brasileiro.'
+        },
+        {
+            popular: 'Espinheiro-maricá',
+            scientific: 'Mimosa bimucronata',
+            family: 'Fabaceae',
+            group: 'Nativa Brasileira',
+            origin: 'Nativa Brasileira (Sul, Sudeste e Centro-Oeste — várzeas e bordas de mata)',
+            sun: 'Sol Pleno absoluto',
+            water: 'Alta no verão (espécie adaptada inclusive a terrenos úmidos, mas em vaso prefere aeração franca)',
+            repotSeason: 'Set a Dez (Primavera)',
+            repotCycleMonths: 18,
+            substrate: '60% Caqueira / 30% Casca de Pinus / 10% Pedrisco',
+            pruningGuide: 'Crescimento ultrarrápido de tronco, casca fissurada rústica, acúleos defensivos e copa em guarda-sol ("estilo acácia africana" / Flat-top) com folíolos bipinados minúsculos e panículas brancas perfumadas no verão. Tolera podas severas de rebaixamento.',
+            wiringGuide: 'Aparar acúleos antes de aramar; galhos engrossam muito rápido no verão (remover arames em 30 dias).',
+            fertGuide: 'Adubação moderada rica em P-K; leguminosa nodulífera autossuficiente em parte do nitrogênio.',
+            sensitivities: 'Retração de galhos sombreados internos — manter a copa aberta à entrada de luz solar.',
+            references: 'LORENZI, H. Árvores Brasileiras (Vol. 1); CARVALHO, P. E. R. Espécies Arbóreas Brasileiras (Embrapa); Flora e Funga do Brasil (JBRJ).'
+        },
+        {
+            popular: 'Aroeira-pimenteira (Aroeira-mansa)',
+            scientific: 'Schinus terebinthifolia',
+            family: 'Anacardiaceae',
+            group: 'Nativa Brasileira',
+            origin: 'Nativa Brasileira (Restinga ao Planalto — da Bahia ao Rio Grande do Sul)',
+            sun: 'Sol Pleno integral',
+            water: 'Moderada (rústica e tolerante a secas curtas; evitar excesso hídrico invernal)',
+            repotSeason: 'Set a Dez (Primavera)',
+            repotCycleMonths: 24,
+            substrate: '65% Caqueira / 25% Casca de Pinus / 10% Pedrisco',
+            pruningGuide: 'Tronco tortuoso de casca grossa fissurada escura com caráter centenário precoce, folhas compostas aromáticas e cachos de frutos rosa-vermelhos (pimenta-rosa) em exemplares femininos (espécie dioica). Realizar desfolha de verão para reduzir o número e o tamanho dos folíolos.',
+            wiringGuide: 'Galhos jovens resinosos são flexíveis ao alumínio; cicatriza bem cortes selados.',
+            fertGuide: 'Bokashi + reforço de Fósforo/Potássio na primavera para exemplares femininos frutificarem.',
+            sensitivities: 'Psilídeo formador de pequenas galhas foliares circulares (Calophya) e sensibilidade cutânea à seiva resinosa em pessoas alérgicas.',
+            references: 'LORENZI, H. Árvores Brasileiras (Vol. 1); CARVALHO, P. E. R. Espécies Arbóreas Brasileiras (Embrapa); Flora e Funga do Brasil (JBRJ).'
+        },
+        {
+            popular: 'Guajuvira',
+            scientific: 'Cordia americana (syn. Patagonula americana)',
+            family: 'Cordiaceae',
+            group: 'Nativa Brasileira',
+            origin: 'Nativa Brasileira (Sul, Sudeste e Mato Grosso do Sul)',
+            sun: 'Sol Pleno constante',
+            water: 'Moderada a Alta no verão; moderada no inverno',
+            repotSeason: 'Set a Nov (Primavera)',
+            repotCycleMonths: 24,
+            substrate: '60% Caqueira / 30% Casca de Pinus / 10% Pedrisco',
+            pruningGuide: 'Consagrada pelos mestres do Sul do Brasil como uma das maiores nativas para bonsai: nebari vigoroso, casca cinza-escura rugosa, madeira nobre flexível e elástica (usada historicamente em arcos!) e redução foliar extraordinária para folhas diminutas após desfolhas sucessivas.',
+            wiringGuide: 'Excepcional resistência mecânica à curvatura sem quebrar! Aceita aramação estrutural e refinamento fino.',
+            fertGuide: 'Bokashi regular da primavera ao outono.',
+            sensitivities: 'Pulgões e cochonilhas ocasionais na brotação nova; altíssima resistência a geadas e calor.',
+            references: 'LORENZI, H. Árvores Brasileiras (Vol. 1); CARVALHO, P. E. R. Espécies Arbóreas Brasileiras (Vol. 1, Embrapa); Flora e Funga do Brasil (JBRJ).'
+        },
+        {
+            popular: 'Sibipiruna',
+            scientific: 'Cenostigma pluviosum (syn. Caesalpinia peltophoroides)',
+            family: 'Fabaceae',
+            group: 'Nativa Brasileira',
+            origin: 'Nativa Brasileira (Mata Atlântica e Pantanal)',
+            sun: 'Sol Pleno intenso',
+            water: 'Moderada (drenagem eficiente; reduzir no inverno)',
+            repotSeason: 'Out a Dez (Primavera aquecida)',
+            repotCycleMonths: 24,
+            substrate: '65% Caqueira / 25% Casca de Pinus / 10% Pedrisco',
+            pruningGuide: 'Copa umbeliforme elegante com folíolos bipinados minúsculos que se fecham ao entardecer, casca acinzentada escamosa e racemos florais amarelo-ouro na primavera. Pinçar o meristema apical das raques novas para evitar folhas longas.',
+            wiringGuide: 'Aramar galhos semilenhosos na primavera para imprimir movimento sinuoso aos patamares.',
+            fertGuide: 'Bokashi moderado + farinha de ossos; evitar excesso de nitrogênio.',
+            sensitivities: 'Cochonilhas e cigarrinhas espumantes nas axilas.',
+            references: 'LORENZI, H. Árvores Brasileiras (Vol. 1); Flora e Funga do Brasil (JBRJ — Cenostigma pluviosum).'
+        },
+        {
+            popular: 'Quaresmeira',
+            scientific: 'Pleroma granulosum (syn. Tibouchina granulosa / Tibouchina mutabilis)',
+            family: 'Melastomataceae',
+            group: 'Nativa Brasileira',
+            origin: 'Nativa Brasileira (Mata Atlântica — Serra do Mar e Sudeste)',
+            sun: 'Sol Pleno (indispensável para florada roxa/bicolor abundante e redução das folhas aveludadas)',
+            water: 'Alta e constante (aprecia substrato úmido, ácido-neutro e rico em aeração)',
+            repotSeason: 'Set a Nov (Primavera)',
+            repotCycleMonths: 18,
+            substrate: '55% Caqueira / 35% Casca de Pinus compostada / 10% Perlita',
+            pruningGuide: 'Folhas com nervuras curvinérveas longitudinais únicas na botânica brasileira e flores exuberantes (roxas em P. granulosum; mutáveis do branco ao rosa-violáceo em T. mutabilis, que possui folhas naturalmente menores). Podar logo após a florada; não cortar em madeira velha totalmente desprovida de gemas visíveis.',
+            wiringGuide: 'Ramos jovens quadrangulares alados são quebradiços nos nós! Aramar com máxima suavidade ou conduzir por poda.',
+            fertGuide: 'Bokashi + alto Fósforo/Potássio no verão para a florada da Quaresma (Fev–Abr).',
+            sensitivities: 'Brocas caulinares e quebra de galhos secos sob torção.',
+            references: 'LORENZI, H. Árvores Brasileiras (Vol. 1 — Tibouchina); Flora e Funga do Brasil (JBRJ — Melastomataceae/Pleroma).'
+        },
+        {
+            popular: 'Ipê-Roxo (Ipê-Rosa)',
+            scientific: 'Handroanthus impetiginosus / Handroanthus heptaphyllus',
+            family: 'Bignoniaceae',
+            group: 'Nativa Brasileira',
+            origin: 'Nativa Brasileira (Mata Atlântica, Cerrado e Floresta Estacional)',
+            sun: 'Sol Pleno absoluto',
+            water: 'Moderada no verão; estresse hídrico controlado no inverno seco para induzir queda foliar e florada em buquês magenta',
+            repotSeason: 'Ago a Out (Logo após a florada invernal, no despertar vegetativo)',
+            repotCycleMonths: 24,
+            substrate: '70% Caqueira / 20% Casca de Pinus / 10% Pedrisco',
+            pruningGuide: 'Casca grossa fissurada longitudinalmente e madeira nobre densíssima resistente ao apodrecimento. Aplicar desfolha total em Dezembro/Janeiro cortando os pecíolos para duplicar a ramificação e reduzir os folíolos digitados.',
+            wiringGuide: 'Aramar brotos verdes do ano; ramos lignificados exigem tracionadores com proteção de borracha.',
+            fertGuide: 'Rico em Fósforo e Potássio no outono; zero nitrogênio a partir de Abril.',
+            sensitivities: 'Ácaros em tempo seco e oídio foliar em outonos abafados.',
+            references: 'LORENZI, H. Árvores Brasileiras (Vol. 1); CARVALHO, P. E. R. Espécies Arbóreas Brasileiras (Embrapa); Flora e Funga do Brasil (JBRJ).'
+        },
+        {
+            popular: 'Junípero Itoigawa',
+            scientific: 'Juniperus chinensis \'Itoigawa\'',
+            family: 'Cupressaceae',
+            group: 'Conífera Clássica',
+            origin: 'Japão (Região montanhosa de Itoigawa, Província de Niigata)',
+            sun: 'Sol Pleno integral (mínimo 6h diretas com excelente ventilação)',
+            water: 'Moderada (permitir secagem parcial do substrato entre regas; nebulizar a copa no calor seco)',
+            repotSeason: 'Ago a Set (Fim do inverno / pré-primavera no Hemisfério Sul)',
+            repotCycleMonths: 36,
+            substrate: '45% Akadama ou Caqueira fina / 35% Púmice / 20% Rocha Vulcânica (Kiryu/Lava)',
+            pruningGuide: 'O padrão-ouro absoluto do bonsai mundial moderno (exposições Kokufu-ten e Taikan-ten): escamas finíssimas verde-esmeralda ultradensas que raramente emitem agulhas espinhosas mesmo após podas moderadas, aliadas a veios cambiais plásticos. Refinar cortando na base com tesoura fina sem decepar as pontas das escamas.',
+            wiringGuide: 'Suprema maleabilidade para torções helicoidais com ráfia/fita autofusão, enxertia por encostia em troncos yamadori e contraste dramático entre Shari branco e veio vivo castanho-avermelhado.',
+            fertGuide: 'Biogold / Bokashi em sachês de Setembro a Maio.',
+            sensitivities: 'Ácaro-rajado em verões secos e sensibilidade radicular a substratos compactados sem oxigênio.',
+            references: 'KOBAYASHI, K. Bonsai Masterclass; SUZUKI, S. Masterworks of Shimpaku Itoigawa; HAGEDORN, M. Bonsai Heresy.'
+        },
+        {
+            popular: 'Pinheiro-de-Buda (Podocarpo / Maki)',
+            scientific: 'Podocarpus macrophyllus (var. maki)',
+            family: 'Podocarpaceae',
+            group: 'Conífera Clássica',
+            origin: 'Sul do Japão (Inumaki) e Sul da China',
+            sun: 'Sol Pleno a Meia-Sombra muito iluminada (adapta-se magnificamente ao calor brasileiro)',
+            water: 'Moderada (deixar secar levemente na superfície; possui nódulos radiculares simbióticos naturais — NÃO arrancá-los achando que são pragas!)',
+            repotSeason: 'Set a Nov (Primavera aquecida)',
+            repotCycleMonths: 36,
+            substrate: '55% Caqueira / 25% Púmice ou Pedrisco / 20% Casca de Pinus',
+            pruningGuide: 'Conífera subtropical perene de extrema longevidade e simbolismo espiritual na Ásia. Pinçar as velas/brotos centrais novos com os dedos ou cortar o eixo entre folhas sem cortar as folhas achatadas pela metade. A variedade \'Maki\' / \' Kishu\' tem folhas naturalmente compactas.',
+            wiringGuide: 'Aramar no fim do inverno ou primavera com alumínio ou cobre; casca descama em tiras cinza-acastanhadas elegantes.',
+            fertGuide: 'Bokashi moderado na primavera e outono (excesso de N alonga as folhas lineares).',
+            sensitivities: 'Pulgão-do-podocarpo (Neophyllaphis podocarpi — cor violácea nas brotações novas); jamais remover as bolinhas naturais das raízes (são micorrizas/nódulos benéficos da família Podocarpaceae!).',
+            references: 'NAKA, J. Y. Bonsai Techniques I & II; TOMLINSON, H. The Complete Book of Bonsai; LO, M. H. Subtropical Conifer Bonsai.'
+        },
+        {
+            popular: 'Cipreste Hinoki (Tuia-hinoki)',
+            scientific: 'Chamaecyparis obtusa (\'Nana Gracilis\' / \'Yatsubusa\')',
+            family: 'Cupressaceae',
+            group: 'Conífera Clássica',
+            origin: 'Japão Central e Meridional',
+            sun: 'Sol pleno da manhã e sombra leve filtrada nas tardes de verão escaldante',
+            water: 'Alta e regular (diferente dos juníperos, o Hinoki ama umidade constante no substrato aerado e nunca tolera seca total!)',
+            repotSeason: 'Ago a Set (Fim do inverno)',
+            repotCycleMonths: 24,
+            substrate: '50% Akadama ou Caqueira fina / 30% Púmice / 20% Casca de Pinus fina',
+            pruningGuide: 'Folhagem disposta em delicados leques conchoidais verde-escuros brilhantes e casca fibrosa marrom-avermelhada sagrada nos templos japoneses. ATENÇÃO: Hinoki NÃO rebrota em madeira velha sem verde! Nunca eliminar toda a folhagem de um ramo; pinçar os leques internos voltados para baixo para manter gemas internas vivas.',
+            wiringGuide: 'Aramar cada pequeno leque horizontalmente no inverno/início da primavera com cobre fino ou alumínio.',
+            fertGuide: 'Bokashi suave de Setembro a Abril.',
+            sensitivities: 'Amarelecimento e queda natural das escamas internas antigas no outono ("autumn shedding" normal — limpar manualmente para arejar) e morte de ramos se desidratar.',
+            references: 'NAKA, J. Y. Bonsai Techniques I; LEWIS, C. Pine & Juniper/Cypress Bonsai; HAGEDORN, M. Bonsai Heresy.'
+        },
+        {
+            popular: 'Cipreste-calvo (Pinheiro-do-brejo)',
+            scientific: 'Taxodium distichum',
+            family: 'Cupressaceae',
+            group: 'Conífera Clássica',
+            origin: 'Sudeste dos Estados Unidos (Pântanos da Flórida e Louisiana — perfeitamente aclimatado no Brasil)',
+            sun: 'Sol Pleno integral o dia todo',
+            water: 'Extremamente Alta no verão (pode inclusive repousar sobre bandeja rasa com lâmina d\'água nos meses escaldantes!); moderada na dormência invernal',
+            repotSeason: 'Jul a Ago (Fim do inverno, logo antes do rompimento das gemas verdes)',
+            repotCycleMonths: 18,
+            substrate: '50% Caqueira / 35% Casca de Pinus compostada / 15% Areia grossa ou Púmice',
+            pruningGuide: 'Conífera CADUCIFÓLIA espetacular: penas verde-claras suaves na primavera, coloração cobre-ferrugem deslumbrante no outono e base cônica alargada com raízes aéreas respiratórias ("joelhos" / pneumatóforos). Famosa pelo estilo Flat-Top (copa tabular de cipreste ancião). Rebrote explosivo em madeira velha após podas drásticas!',
+            wiringGuide: 'Galhos engrossam muito rápido e rejeitam curvas exageradas de pinheiro: estilizar puxando galhos para baixo com ângulos agudos ou horizontais característicos dos pântanos.',
+            fertGuide: 'Adubação orgânica farta da primavera ao fim do verão.',
+            sensitivities: 'Queima imediata da plumagem se faltar água num único dia de verão (embora rebrote logo em seguida!).',
+            references: 'VAUGHN, G. Bald Cypress Bonsai; WIGERT, E. Tropical & Bald Cypress Bonsai; NAKA, J. Y. Bonsai Techniques II.'
+        },
+        {
+            popular: 'Zelkova Japonesa (Keyaki)',
+            scientific: 'Zelkova serrata',
+            family: 'Ulmaceae',
+            group: 'Caducifólia & Temperada',
+            origin: 'Japão, Coreia, Leste da China e Taiwan',
+            sun: 'Sol Pleno com proteção leve contra vento seco extremo nas tardes de verão acima de 33°C',
+            water: 'Alta na primavera/verão; moderada no outono; reduzida na dormência sem folhas',
+            repotSeason: 'Jul a Ago (Fim do inverno, pré-brotação)',
+            repotCycleMonths: 18,
+            substrate: '55% Akadama ou Caqueira fina / 30% Púmice / 15% Casca de Pinus',
+            pruningGuide: 'A árvore arquetípica mundial do estilo Vassoura (Hokidachi): tronco cinza-prateado liso com lenticelas alaranjadas, nebari radial perfeito, ramificação capilar finíssima exibida nua no inverno e folhas outonais amarelo-ouro, cobre e carmim. Pinçar brotos a 1–2 folhas continuamente na primavera e realizar desfolha parcial/total no início do verão.',
+            wiringGuide: 'Conduzida 90% por poda direcional e amarração suave em feixe na juventude para abrir o leque da vassoura sem marcas de arame na casca lisa.',
+            fertGuide: 'Moderada na primavera (para evitar entrenós grossos e longos) e reforçada no verão/outono.',
+            sensitivities: 'Queima marginal por sais/vento quente e ácaros no verão seco.',
+            references: 'KOBAYASHI, K. Bonsai Masterclass (Keyaki Hokidachi); NAKA, J. Y. Bonsai Techniques I & II; TAKAYANAGI, I. Shohin Keyaki.'
+        },
+        {
+            popular: 'Oliveira Silvestre (Acebuche / Olea)',
+            scientific: 'Olea europaea ( e subsp. europaea var. sylvestris)',
+            family: 'Oleaceae',
+            group: 'Tropical & Subtropical',
+            origin: 'Bacia do Mediterrâneo (Espanha, Itália, Grécia e Levante)',
+            sun: 'Sol Pleno máximo e calor seco/ventilado',
+            water: 'Baixa a Moderada (deixar o substrato secar bem entre regas; tolera seca extrema, mas apodrece raízes sob chuva fria contínua)',
+            repotSeason: 'Set a Nov (Primavera já aquecida)',
+            repotCycleMonths: 36,
+            substrate: '50% Púmice ou Pedrisco / 40% Caqueira / 10% Carvão ou Casca de Pinus (drenagem mineral mediterrânea, pH neutro-alcalino)',
+            pruningGuide: 'A variedade silvestre (Acebuche / Ullastre, imortalizada nas Ilhas Baleares e Espanha) possui microfolhas coriáceas verde-prateadas de apenas 1–2 cm, casca profundamente craquelada milenar e madeira ultradensa perfeita para cavernas, Shari e Jin dramáticos. Brota vigorosamente até em cepos centenários sem raízes finas.',
+            wiringGuide: 'Ramos jovens aceitam arame de alumínio/cobre; galhos secundários maduros são duros e pedem fresagem ou tensores.',
+            fertGuide: 'Bokashi + suplementação cálcica/potássica da primavera ao outono.',
+            sensitivities: 'Olho-de-pavão (Spilocaea oleagina — manchas circulares sob umidade excessiva), cochonilha-negra (Saissetia oleae) e encharcamento.',
+            references: 'PALL, W. Mediterranean Yamadori & Olea sylvestris; ALBEK, M. Shohin Bonsai; HARRINGTON, H. Bonsai4Me — Olive Bonsai.'
+        },
+        {
+            popular: 'Glicínia Japonesa (Fuji)',
+            scientific: 'Wisteria floribunda (e Wisteria sinensis)',
+            family: 'Fabaceae',
+            group: 'Florífera & Frutífera',
+            origin: 'Japão (W. floribunda — espiral horária) e China (W. sinensis — anti-horária)',
+            sun: 'Sol Pleno absoluto (sem sol direto pleno não forma gemas florais!)',
+            water: 'Altíssima da primavera ao verão (costuma-se manter o vaso sobre bandeja rasa com 1–2 cm de água da abertura dos botões até o verão!); moderada no outono/inverno',
+            repotSeason: 'Out a Nov (Logo após a florada primaveril, ou fim de inverno se não houver botões florais)',
+            repotCycleMonths: 36,
+            substrate: '55% Caqueira / 35% Casca de Pinus compostada / 10% Púmice (deixar levemente enraizada no vaso estimula a floração!)',
+            pruningGuide: 'Célebre pelos longos cachos pendentes perfumados lilás-violáceos. Floresce nos esporões curtos: no verão, encurtar todos os chicotes trepadores longos a 2–3 gemas repetidamente; no inverno, distinguir as gemas florais gordas das vegetativas pontiagudas.',
+            wiringGuide: 'Aramar apenas para posicionar os braços pendentes longe da copa antes da abertura dos cachos.',
+            fertGuide: 'ZERO nitrogênio alto! Adubar exclusivamente com alto Fósforo e Potássio (farinha de ossos + cinza/04-14-08) após a florada até o outono.',
+            sensitivities: 'Excesso de nitrogênio ou transplantes anuais impedem totalmente a floração (produz apenas cipós verdes).',
+            references: 'ADAMS, P. The Art of Flowering Bonsai (Wisteria); NAKA, J. Y. Bonsai Techniques II; KOBAYASHI, K. Bonsai Masterclass.'
+        },
+        {
+            popular: 'Camélia Sasanqua',
+            scientific: 'Camellia sasanqua (e Camellia japonica var. microphylla)',
+            family: 'Theaceae',
+            group: 'Florífera & Frutífera',
+            origin: 'Sul do Japão (Kyushu, Shikoku e Okinawa)',
+            sun: 'Sol pleno da manhã e meia-sombra luminosa à tarde (protege os botões florais de queimadura)',
+            water: 'Moderada a Alta com água macia/ácida (mesma exigência edáfica das Azaleias Satsuki, pH 5.0–5.8)',
+            repotSeason: 'Ago a Out (Logo após o término da floração de outono/inverno)',
+            repotCycleMonths: 24,
+            substrate: '60% Kanuma ou Caqueira ácida lavada / 25% Casca de Pinus / 15% Púmice',
+            pruningGuide: 'Muito superior à Camellia japonica comum para bonsai por possuir folhas elípticas serrilhadas 3 vezes menores, tronco liso acinzentado-creme elegante, flores simples ou semidobradas perfumadas que abrem no outono/inverno e pétalas que caem individualmente (não apodrecem inteiras na árvore). Podar logo após a florada antes que diferencie os botões do ano seguinte no verão.',
+            wiringGuide: 'Casca fina marca com muita facilidade! Envelopar o arame de alumínio com fita de papel e usar tracionadores acolchoados.',
+            fertGuide: 'Bokashi acidófilo / torta de algodão + quelato de ferro na primavera e início do verão.',
+            sensitivities: 'Clorose alcalina, cochonilhas-de-escama na face inferior das folhas e queda de botões por variação brusca de rega.',
+            references: 'ADAMS, P. The Art of Flowering Bonsai; KOBAYASHI, K. Bonsai Masterclass (Tsubaki & Sasanqua); TOMLINSON, H. Complete Book of Bonsai.'
         }
     ];
 
@@ -1928,6 +2554,58 @@
                         addSpeciesAdj(-40); // Suspender adubação na dormência
                     }
                 }
+                if (popName.includes('premna') || sciName.includes('premna')) {
+                    if (proc.category === 'DESFOLHA' && seasonInfo.season === 'Verão' && (moon.phaseGroup === 'CRESCENTE' || moon.phaseGroup === 'CHEIA')) {
+                        addSpeciesAdj(30); // Redução drástica foliar para escala Shohin (<1 cm) e ramificação explosiva
+                    }
+                    if ((proc.category === 'TRANSPLANTE' || proc.category === 'RAIZES' || proc.category === 'DESFOLHA') && seasonInfo.season === 'Inverno') {
+                        addSpeciesAdj(-42); // Espécie termófila: evitar intervenção severa na dormência fria
+                    }
+                }
+                if (popName.includes('ligustrum') || popName.includes('alfeneiro') || sciName.includes('ligustrum')) {
+                    if ((proc.id === 'PINCAGEM_APICAL' || proc.category === 'PODA_RAMIFICACAO') && (seasonInfo.season === 'Primavera' || seasonInfo.season === 'Verão')) {
+                        addSpeciesAdj(28); // Resposta imediata ao clip-and-grow com brotação traseira abundante
+                    }
+                    if (proc.category === 'ESTAQUIA' && (seasonInfo.season === 'Primavera' || seasonInfo.season === 'Verão')) {
+                        addSpeciesAdj(24);
+                    }
+                }
+                if (popName.includes('pithecellobium') || popName.includes('ingá-doce') || sciName.includes('pithecellobium')) {
+                    if ((proc.category === 'PODA_DRASTICA' || proc.category === 'PODA_RAMIFICACAO') && (seasonInfo.season === 'Primavera' || seasonInfo.season === 'Verão')) {
+                        addSpeciesAdj(26); // Calogênese rápida e vigorosa em calor pleno
+                    }
+                    if ((proc.category === 'TRANSPLANTE' || proc.category === 'RAIZES') && seasonInfo.season === 'Inverno') {
+                        addSpeciesAdj(-40);
+                    }
+                }
+                if (popName.includes('wrightia') || popName.includes('pemphis') || sciName.includes('wrightia') || sciName.includes('pemphis')) {
+                    if ((proc.category === 'TRANSPLANTE' || proc.category === 'RAIZES') && seasonInfo.season !== 'Verão') {
+                        addSpeciesAdj(-38); // Exigem auge térmico de verão (>25°C) para intervenção radicular segura
+                    }
+                }
+                if (popName.includes('portulacaria') || popName.includes('jade') || sciName.includes('portulacaria')) {
+                    if (proc.id === 'LAVAGEM_RAIZES' || proc.category === 'DESFOLHA') {
+                        addSpeciesAdj(-50); // Suculenta lenhosa: jamais lavar raízes para plantio úmido nem desfolhar
+                    }
+                    if (proc.category === 'ESTAQUIA' && (seasonInfo.season === 'Primavera' || seasonInfo.season === 'Verão')) {
+                        addSpeciesAdj(26);
+                    }
+                }
+                if (popName.includes('zelkova') || popName.includes('guajuvira') || sciName.includes('zelkova') || sciName.includes('cordia')) {
+                    if ((proc.category === 'PODA_RAMIFICACAO' || proc.category === 'DESFOLHA') && (seasonInfo.season === 'Primavera' || seasonInfo.season === 'Verão')) {
+                        addSpeciesAdj(26); // Refinamento capilar de copa e miniaturização foliar
+                    }
+                }
+                if (popName.includes('oliveira') || popName.includes('acebuche') || sciName.includes('olea')) {
+                    if ((proc.category === 'MADEIRA_MORTA' || proc.category === 'ESTRUTURA') && (moon.phaseGroup === 'MINGUANTE' || moon.phaseGroup === 'NOVA')) {
+                        addSpeciesAdj(25); // Lenho densíssimo ideal para escultura mediterrânea de Shari e Jin
+                    }
+                }
+                if (popName.includes('hinoki') || sciName.includes('chamaecyparis')) {
+                    if (proc.category === 'PODA_DRASTICA' || proc.category === 'DESFOLHA') {
+                        addSpeciesAdj(-50); // Hinoki não rebrota em madeira nua desprovida de folhagem ativa
+                    }
+                }
 
                 if (proc.category === 'ESTRUTURA' && plant.lastStyling) {
                     const rawStyleDiff = daysBetweenISO(plant.lastStyling, targetISO);
@@ -2972,7 +3650,7 @@
                         </button>
                         <button type="button" id="btn-bonsai-guide" class="min-h-[44px] px-3.5 py-2 rounded-lg bg-cyan-950/60 hover:bg-cyan-900/60 border border-cyan-500/40 text-cyan-200 text-xs sm:text-sm font-semibold flex items-center gap-2 transition">
                             <i data-lucide="book-open" class="w-4 h-4 text-cyan-400"></i>
-                            <span>Guia Botânico (40 Espécies)</span>
+                            <span>Guia Botânico (${SPECIES_GUIDE_DB.length} Espécies)</span>
                         </button>
                         <button type="button" id="btn-bonsai-new" class="min-h-[44px] px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-semibold text-sm flex items-center gap-2 transition">
                             <i data-lucide="plus-circle" class="w-4 h-4"></i>
@@ -3333,15 +4011,15 @@
                 </div>
             </div>
 
-            <!-- MODAL DO GUIA BOTÂNICO EXPANDIDO (40 ESPÉCIES) -->
-            <div id="bonsai-guide-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 overflow-y-auto">
+            <!-- MODAL DO GUIA BOTÂNICO EXPANDIDO (72 ESPÉCIES) -->
+            <div id="bonsai-guide-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 overscroll-contain">
                 <div class="bg-[#0f172a] border border-[#1e293b] rounded-2xl w-full max-w-5xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
                     <div class="bg-[#0f172a] border-b border-[#1e293b] p-4 flex items-center justify-between shrink-0">
-                        <div class="flex items-center gap-2">
-                            <i data-lucide="book-open" class="w-5 h-5 text-cyan-400"></i>
+                        <div class="flex items-center gap-2.5">
+                            <i data-lucide="book-open" class="w-5 h-5 text-cyan-400 shrink-0"></i>
                             <div>
-                                <h3 class="text-base sm:text-lg font-bold text-slate-100">Guia Fitotécnico Avançado por Espécie</h3>
-                                <p class="text-xs text-slate-400">40 Espécies Consagradas no Brasil • Parâmetros Sazonais do Hemisfério Sul</p>
+                                <h3 class="text-base sm:text-lg font-bold text-slate-100">Guia Fitotécnico &amp; Botânico Avançado por Espécie</h3>
+                                <p class="text-xs text-slate-400">${SPECIES_GUIDE_DB.length} Espécies Consagradas • Parâmetros Sazonais do Hemisfério Sul &amp; Literatura de Referência</p>
                             </div>
                         </div>
                         <button type="button" id="btn-guide-modal-close" class="min-h-[40px] min-w-[40px] rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">
@@ -3349,15 +4027,27 @@
                         </button>
                     </div>
 
-                    <div class="p-4 bg-[#090d16] border-b border-slate-800 shrink-0">
-                        <div class="relative">
-                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 pointer-events-none"></i>
-                            <input type="text" id="guide-search-input" placeholder="Buscar por espécie (ex: Jabuticaba, Shimpaku, Acer), família ou bioma..."
-                                class="w-full min-h-[44px] pl-10 pr-3 py-2 rounded-lg bg-[#0f172a] border border-slate-700 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-cyan-500">
+                    <div class="p-3.5 bg-[#090d16] border-b border-slate-800 shrink-0 space-y-2.5">
+                        <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                            <div class="relative flex-1">
+                                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 pointer-events-none"></i>
+                                <input type="text" id="guide-search-input" placeholder="Buscar espécie (ex: Premna, Serissa Snow Rose, Pithecellobium, Ligustrum, Ulmus), família, autor ou bioma..."
+                                    class="w-full min-h-[44px] pl-10 pr-3 py-2 rounded-lg bg-[#0f172a] border border-slate-700 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-cyan-500">
+                            </div>
+                            <span id="guide-results-count" class="text-xs font-mono text-cyan-300 px-2.5 py-1.5 rounded-lg bg-[#0f172a] border border-slate-800 shrink-0 text-center">${SPECIES_GUIDE_DB.length} espécies</span>
+                        </div>
+                        <div id="guide-group-chips" class="flex flex-wrap items-center gap-1.5">
+                            <button type="button" data-guide-group="ALL" class="guide-group-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-cyan-600 text-slate-950 transition">Todas (${SPECIES_GUIDE_DB.length})</button>
+                            <button type="button" data-guide-group="Nativa Brasileira" class="guide-group-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Nativas Brasileiras</button>
+                            <button type="button" data-guide-group="Tropical & Subtropical" class="guide-group-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Tropicais &amp; Subtropicais</button>
+                            <button type="button" data-guide-group="Florífera & Frutífera" class="guide-group-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Floríferas &amp; Frutíferas</button>
+                            <button type="button" data-guide-group="Conífera Clássica" class="guide-group-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Coníferas</button>
+                            <button type="button" data-guide-group="Caducifólia & Temperada" class="guide-group-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Caducifólias</button>
+                            <button type="button" data-guide-group="Caudiciforme & Suculenta" class="guide-group-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Caudiciformes &amp; Suculentas</button>
                         </div>
                     </div>
 
-                    <div id="guide-species-list" class="flex-1 overflow-y-auto p-4 space-y-4"></div>
+                    <div id="guide-species-list" class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 space-y-4"></div>
                 </div>
             </div>
 
@@ -4252,35 +4942,100 @@
     // =========================================================================
     // 8. MODAL DO GUIA BOTÂNICO EXPANDIDO
     // =========================================================================
+    let selectedGuideGroup = 'ALL';
+
+    function normalizeBotanicalSearch(str) {
+        return String(str || '')
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/ph/g, 'f')
+            .replace(/th/g, 't')
+            .replace(/lh/g, 'li')
+            .replace(/y/g, 'i')
+            .replace(/([a-z])\1+/g, '$1');
+    }
+
+    function getGuideGroupBadgeClass(groupName) {
+        switch (groupName) {
+            case 'Nativa Brasileira':
+                return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+            case 'Tropical & Subtropical':
+                return 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+            case 'Florífera & Frutífera':
+                return 'bg-pink-500/15 text-pink-300 border-pink-500/30';
+            case 'Conífera Clássica':
+                return 'bg-teal-500/15 text-teal-300 border-teal-500/30';
+            case 'Caducifólia & Temperada':
+                return 'bg-orange-500/15 text-orange-300 border-orange-500/30';
+            case 'Caudiciforme & Suculenta':
+                return 'bg-purple-500/15 text-purple-300 border-purple-500/30';
+            default:
+                return 'bg-slate-700/40 text-slate-300 border-slate-600/40';
+        }
+    }
+
+    function syncGuideGroupChips() {
+        document.querySelectorAll('.guide-group-btn').forEach((btn) => {
+            const grp = btn.getAttribute('data-guide-group');
+            if (grp === selectedGuideGroup) {
+                btn.className = 'guide-group-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-cyan-600 text-slate-950 transition';
+            } else {
+                btn.className = 'guide-group-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition';
+            }
+        });
+    }
+
     function openGuideModal() {
         const modal = document.getElementById('bonsai-guide-modal');
         if (!modal) return;
+        selectedGuideGroup = 'ALL';
+        const searchEl = document.getElementById('guide-search-input');
+        if (searchEl) searchEl.value = '';
+        syncGuideGroupChips();
         renderGuideSpeciesList('');
         modal.classList.remove('hidden');
+        document.body.classList.add('overflow-hidden');
+        const listEl = document.getElementById('guide-species-list');
+        if (listEl) listEl.scrollTop = 0;
         global.VaultCore.refreshIcons(modal);
     }
 
     function closeGuideModal() {
         const modal = document.getElementById('bonsai-guide-modal');
         if (modal) modal.classList.add('hidden');
+        document.body.classList.remove('overflow-hidden');
     }
 
     function renderGuideSpeciesList(query) {
         const listEl = document.getElementById('guide-species-list');
         if (!listEl) return;
         const C = global.VaultCore;
-        const q = String(query || '').trim().toLowerCase();
+        const rawQ = String(query !== undefined ? query : (document.getElementById('guide-search-input')?.value || '')).trim();
+        const normQ = normalizeBotanicalSearch(rawQ);
+        const tokens = normQ ? normQ.split(/\s+/).filter(Boolean) : [];
 
-        const filtered = SPECIES_GUIDE_DB.filter((s) =>
-            !q ||
-            s.popular.toLowerCase().includes(q) ||
-            s.scientific.toLowerCase().includes(q) ||
-            s.family.toLowerCase().includes(q) ||
-            s.origin.toLowerCase().includes(q)
-        );
+        const filtered = SPECIES_GUIDE_DB
+            .filter((s) => {
+                if (selectedGuideGroup !== 'ALL' && s.group !== selectedGuideGroup) return false;
+                if (tokens.length === 0) return true;
+                const haystack = normalizeBotanicalSearch(
+                    `${s.popular} ${s.scientific} ${s.family} ${s.group || ''} ${s.origin} ${s.substrate} ${s.pruningGuide} ${s.fertGuide || ''} ${s.references || ''}`
+                );
+                return tokens.every((tk) => haystack.includes(tk));
+            })
+            .slice()
+            .sort((a, b) => a.popular.localeCompare(b.popular, 'pt-BR'));
+
+        const countEl = document.getElementById('guide-results-count');
+        if (countEl) {
+            countEl.textContent = filtered.length === SPECIES_GUIDE_DB.length
+                ? `${SPECIES_GUIDE_DB.length} espécies`
+                : `${filtered.length} de ${SPECIES_GUIDE_DB.length}`;
+        }
 
         if (filtered.length === 0) {
-            listEl.innerHTML = `<p class="text-center text-slate-500 py-6 text-sm">Nenhuma espécie encontrada para "${C.esc(q)}".</p>`;
+            listEl.innerHTML = `<p class="text-center text-slate-500 py-6 text-sm">Nenhuma espécie encontrada para "${C.esc(rawQ)}" neste filtro.</p>`;
             return;
         }
 
@@ -4288,13 +5043,14 @@
             <div class="bg-[#0f172a] border border-[#1e293b] rounded-xl p-4 space-y-3">
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-800 pb-2.5">
                     <div>
-                        <div class="flex items-center gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
                             <h4 class="text-base font-bold text-slate-100">${C.esc(s.popular)}</h4>
                             <span class="px-2 py-0.5 rounded text-[11px] font-mono bg-cyan-500/10 text-cyan-300 border border-cyan-500/30">${C.esc(s.family)}</span>
+                            ${s.group ? `<span class="px-2 py-0.5 rounded text-[10px] font-mono border ${getGuideGroupBadgeClass(s.group)}">${C.esc(s.group)}</span>` : ''}
                         </div>
-                        <p class="text-xs italic text-slate-400">${C.esc(s.scientific)} • ${C.esc(s.origin)}</p>
+                        <p class="text-xs italic text-slate-400 mt-0.5">${C.esc(s.scientific)} • ${C.esc(s.origin)}</p>
                     </div>
-                    <button type="button" data-use-species="${C.esc(s.popular)}" class="min-h-[36px] px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition">
+                    <button type="button" data-use-species="${C.esc(s.popular)}" class="min-h-[36px] px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition shrink-0">
                         <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
                         <span>Cadastrar com estes parâmetros</span>
                     </button>
@@ -4302,26 +5058,28 @@
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
                     <div class="bg-[#090d16] border border-slate-800 rounded-lg p-2.5">
-                        <span class="text-[11px] font-mono uppercase tracking-wider text-amber-300 block mb-1">Sol & Rega:</span>
+                        <span class="text-[11px] font-mono uppercase tracking-wider text-amber-300 block mb-1">Sol &amp; Rega:</span>
                         <p class="text-slate-300"><strong class="text-slate-200">Sol:</strong> ${C.esc(s.sun)}</p>
                         <p class="text-slate-300 mt-1"><strong class="text-slate-200">Rega:</strong> ${C.esc(s.water)}</p>
                     </div>
 
                     <div class="bg-[#090d16] border border-slate-800 rounded-lg p-2.5">
-                        <span class="text-[11px] font-mono uppercase tracking-wider text-cyan-300 block mb-1">Transplante & Solo:</span>
-                        <p class="text-slate-300"><strong class="text-slate-200">Época:</strong> ${C.esc(s.repotSeason)}</p>
+                        <span class="text-[11px] font-mono uppercase tracking-wider text-cyan-300 block mb-1">Transplante &amp; Solo:</span>
+                        <p class="text-slate-300"><strong class="text-slate-200">Época:</strong> ${C.esc(s.repotSeason)} <span class="text-cyan-400 font-mono">(${s.repotCycleMonths || 24}m)</span></p>
                         <p class="text-slate-300 mt-1"><strong class="text-slate-200">Substrato:</strong> ${C.esc(s.substrate)}</p>
                     </div>
 
                     <div class="bg-[#090d16] border border-slate-800 rounded-lg p-2.5">
-                        <span class="text-[11px] font-mono uppercase tracking-wider text-emerald-300 block mb-1">Podas & Nutrição:</span>
+                        <span class="text-[11px] font-mono uppercase tracking-wider text-emerald-300 block mb-1">Poda &amp; Ramificação:</span>
                         <p class="text-slate-300">${C.esc(s.pruningGuide)}</p>
                     </div>
                 </div>
 
-                <div class="bg-[#090d16]/70 border border-slate-800/80 rounded-lg p-2.5 text-xs space-y-1">
-                    <p class="text-slate-300"><strong class="text-cyan-300">Aramação:</strong> ${C.esc(s.wiringGuide)}</p>
-                    <p class="text-slate-300"><strong class="text-rose-300">Sensibilidades:</strong> ${C.esc(s.sensitivities)}</p>
+                <div class="bg-[#090d16]/80 border border-slate-800/80 rounded-lg p-2.5 text-xs space-y-1.5">
+                    ${s.fertGuide ? `<p class="text-slate-300"><strong class="text-amber-300">Nutrição &amp; Adubação:</strong> ${C.esc(s.fertGuide)}</p>` : ''}
+                    <p class="text-slate-300"><strong class="text-cyan-300">Aramação &amp; Modelagem:</strong> ${C.esc(s.wiringGuide)}</p>
+                    <p class="text-slate-300"><strong class="text-rose-300">Sensibilidades &amp; Fitossanidade:</strong> ${C.esc(s.sensitivities)}</p>
+                    ${s.references ? `<p class="text-slate-400 pt-1 border-t border-slate-800/80 text-[11px]"><strong class="text-indigo-300 font-mono">Referências:</strong> ${C.esc(s.references)}</p>` : ''}
                 </div>
             </div>
         `).join('');
@@ -4337,7 +5095,7 @@
                 document.getElementById('bf-scientific').value = found.scientific;
                 document.getElementById('bf-substrate').value = found.substrate;
                 document.getElementById('bf-repot-cycle').value = String(found.repotCycleMonths || 24);
-                document.getElementById('bf-notes').value = `Parâmetros do Guia Botânico: ${found.pruningGuide} Aramação: ${found.wiringGuide}`;
+                document.getElementById('bf-notes').value = `Guia Fitotécnico: ${found.pruningGuide} | Nutrição: ${found.fertGuide || ''} | Ref.: ${found.references || ''}`;
             });
         });
 
@@ -5119,6 +5877,16 @@
                 renderGuideSpeciesList(e.target.value);
             });
         }
+
+        document.querySelectorAll('.guide-group-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                selectedGuideGroup = btn.getAttribute('data-guide-group') || 'ALL';
+                syncGuideGroupChips();
+                renderGuideSpeciesList(guideSearch ? guideSearch.value : '');
+                const listEl = document.getElementById('guide-species-list');
+                if (listEl) listEl.scrollTop = 0;
+            });
+        });
 
         const seasonSelect = document.getElementById('seasonal-month-select');
         if (seasonSelect) {
