@@ -3640,6 +3640,10 @@
                         <h2 class="text-lg sm:text-xl font-bold text-slate-100 mt-1">Gestão de Acervo de Bonsai, Ciclos Nutricionais e Calendário Sazonal</h2>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" id="btn-bonsai-ai-chat" class="min-h-[44px] px-3.5 py-2 rounded-lg bg-gradient-to-r from-indigo-950/90 via-purple-950/85 to-cyan-950/90 hover:from-indigo-900 hover:to-cyan-900 border border-indigo-400/50 text-indigo-200 text-xs sm:text-sm font-semibold flex items-center gap-2 shadow-lg shadow-indigo-950/40 transition" title="Chat em tempo real com IA Especialista no seu Acervo, Visão por Foto e Guia de 72 Espécies">
+                            <i data-lucide="sparkles" class="w-4 h-4 text-amber-300"></i>
+                            <span>Consultor IA</span>
+                        </button>
                         <button type="button" id="btn-bonsai-ideal-procedure" class="min-h-[44px] px-3.5 py-2 rounded-lg bg-gradient-to-r from-cyan-950/90 to-emerald-950/90 hover:from-cyan-900 hover:to-emerald-900 border border-cyan-400/50 text-cyan-200 text-xs sm:text-sm font-semibold flex items-center gap-2 shadow-lg shadow-cyan-950/40 transition" title="Diagnóstico Astrobotânico e Sazonal de Intervenções Ideais">
                             <i data-lucide="compass" class="w-4 h-4 text-cyan-300"></i>
                             <span>Procedimento Ideal</span>
@@ -4156,6 +4160,105 @@
                     <div id="prune-history-list-body" class="flex-1 overflow-y-auto p-4 space-y-2.5"></div>
                 </div>
             </div>
+
+            <!-- MODAL DO CONSULTOR IA FITOTÉCNICO (CHAT EM TEMPO REAL + VISÃO MULTIMODAL + MEMÓRIA PERSISTENTE) -->
+            <div id="bonsai-ai-chat-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 overscroll-contain">
+                <div class="bg-[#0f172a] border border-indigo-500/35 rounded-2xl w-full max-w-4xl h-[92vh] max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+                    <!-- Cabeçalho Fixo -->
+                    <div class="bg-[#0f172a] border-b border-[#1e293b] px-4 py-3 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div class="p-2 rounded-xl bg-indigo-500/15 border border-indigo-400/35 text-amber-300 shrink-0">
+                                <i data-lucide="sparkles" class="w-5 h-5"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h3 class="text-sm sm:text-base font-bold text-slate-100 truncate">Consultor IA Fitotécnico • Acervo &amp; Aba Bonsai</h3>
+                                    <span id="ai-key-status-badge" class="px-2 py-0.5 rounded text-[10px] font-mono border bg-slate-800 text-slate-300 border-slate-700">Verificando chave...</span>
+                                </div>
+                                <p class="text-[11px] text-slate-400 truncate">Consciência em tempo real das suas plantas, Lua de hoje, 72 espécies e diagnóstico visual por foto</p>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <select id="ai-chat-plant-focus" class="min-h-[36px] max-w-[180px] sm:max-w-[220px] px-2 py-1 rounded-lg bg-[#090d16] border border-slate-700 text-xs text-cyan-300 font-mono focus:outline-none focus:border-indigo-400" title="Focar conversa em uma planta específica ou em todo o acervo">
+                                <option value="ALL">Foco: Todo o Acervo</option>
+                            </select>
+                            <select id="ai-chat-model-select" class="min-h-[36px] px-2 py-1 rounded-lg bg-[#090d16] border border-slate-700 text-xs text-indigo-200 font-mono focus:outline-none focus:border-indigo-400" title="Modelo Gemini">
+                                <option value="gemini-4-hydrogen">Gemini 4 Hydrogen (Rápido)</option>
+                                <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite</option>
+                                <option value="gemini-4-neon">Gemini 4 Neon (Preciso)</option>
+                                <option value="gemini-4-carbon">Gemini 4 Carbon (Profundo)</option>
+                            </select>
+                            <button type="button" id="btn-ai-toggle-key" class="min-h-[36px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-200 text-xs font-mono flex items-center gap-1 transition" title="Configurar Gemini API Key gratuita">
+                                <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+                                <span class="hidden sm:inline">API Key</span>
+                            </button>
+                            <button type="button" id="btn-ai-new-chat" class="min-h-[36px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-rose-950/60 border border-slate-700 hover:border-rose-500/40 text-slate-300 hover:text-rose-200 text-xs font-mono flex items-center gap-1 transition" title="Iniciar nova conversa limpando o histórico atual">
+                                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                                <span class="hidden sm:inline">Nova Conversa</span>
+                            </button>
+                            <button type="button" id="btn-ai-chat-close" class="min-h-[36px] min-w-[36px] rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition" title="Fechar Consultor IA">
+                                <i data-lucide="x" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Gaveta de Configuração da Gemini API Key (LocalStorage / Zero-Backend) -->
+                    <div id="ai-key-drawer" class="hidden px-4 py-3 bg-indigo-950/35 border-b border-indigo-500/30 shrink-0 space-y-2">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs">
+                            <span class="text-slate-200 font-medium">🔑 Chave Gratuita Google Gemini (salva apenas neste navegador e incluída no seu backup <code class="text-cyan-300">.json</code>):</span>
+                            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-amber-300 hover:text-amber-200 underline font-mono text-[11px] shrink-0">Gerar API Key grátis no Google AI Studio ↗</a>
+                        </div>
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                            <div class="relative flex-1">
+                                <input type="password" id="ai-gemini-key-input" placeholder="Cole aqui sua Gemini API Key (AIza...)"
+                                    class="w-full min-h-[40px] pl-3 pr-20 py-1.5 rounded-lg bg-[#090d16] border border-slate-700 text-xs font-mono text-slate-100 focus:outline-none focus:border-indigo-400">
+                                <button type="button" id="btn-ai-key-visibility" class="absolute right-2 top-1.5 px-2 py-1 rounded bg-slate-800 text-[10px] font-mono text-slate-300 hover:text-white">Mostrar</button>
+                            </div>
+                            <button type="button" id="btn-ai-save-key" class="min-h-[40px] px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold text-xs transition shrink-0">Salvar Chave</button>
+                        </div>
+                    </div>
+
+                    <!-- Chips de Perguntas Rápidas -->
+                    <div class="px-4 py-2 bg-[#090d16] border-b border-slate-800/90 flex items-center gap-1.5 overflow-x-auto shrink-0">
+                        <button type="button" data-ai-quick="Analise todo o meu acervo hoje: quais plantas estão com adubação, transplante, poda ou desarame mais urgentes e o que devo priorizar agora considerando a estação e a fase da Lua de hoje?" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-[11px] text-cyan-200 transition">📋 Prioridades de hoje</button>
+                        <button type="button" data-ai-quick="Monte um cronograma prático para os próximos 7 a 14 dias cruzando as fases da Lua com as necessidades reais das plantas das minhas bancadas." class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-[11px] text-amber-200 transition">🌙 Cronograma Lunar 14d</button>
+                        <button type="button" data-ai-quick="__FOCUS_AUDIT__" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-[11px] text-emerald-200 transition">🔍 Auditar planta em foco</button>
+                        <button type="button" data-ai-quick="Vou anexar a foto de um exemplar. Faça um diagnóstico fitossanitário (folhas, vigor, substrato) e sugira próximos passos de poda, aramação e estilização." class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-[11px] text-indigo-200 transition">📷 Diagnóstico / Estilização por Foto</button>
+                        <button type="button" data-ai-quick="Me explique de forma prática todas as funcionalidades desta aba Bonsai (Motor Astrobotânico, Manejo em Lote, Clonagem, Histórico Global de Podas, Guia de 72 Espécies e Backup) e dicas avançadas de uso." class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-300 transition">🧭 Guia de funções da aba</button>
+                    </div>
+
+                    <!-- Área Rolável de Mensagens -->
+                    <div id="ai-chat-messages" class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 space-y-3 bg-[#080c14]"></div>
+
+                    <!-- Compositor Multimodal Fixo na Base -->
+                    <div class="p-3 bg-[#0f172a] border-t border-[#1e293b] shrink-0 space-y-2">
+                        <div id="ai-photo-preview-bar" class="hidden flex items-center justify-between gap-2 bg-[#090d16] border border-indigo-500/40 rounded-xl p-2">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <img id="ai-photo-preview-img" src="" alt="Prévia da foto da planta" class="w-12 h-12 object-cover rounded-lg border border-slate-700 shrink-0">
+                                <div class="min-w-0">
+                                    <p id="ai-photo-preview-name" class="text-xs font-medium text-indigo-200 truncate">Foto anexada</p>
+                                    <p class="text-[10px] font-mono text-slate-400">Pronta para diagnóstico visual e análise estrutural</p>
+                                </div>
+                            </div>
+                            <button type="button" id="btn-ai-remove-photo" class="px-2.5 py-1 rounded-lg bg-rose-950/60 hover:bg-rose-900/70 border border-rose-500/40 text-rose-200 text-xs font-mono shrink-0">× Remover</button>
+                        </div>
+
+                        <div class="flex items-end gap-2">
+                            <input type="file" id="ai-photo-input" accept="image/*" class="hidden">
+                            <button type="button" id="btn-ai-attach-photo" class="min-h-[44px] min-w-[44px] px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-indigo-300 flex items-center justify-center gap-1.5 transition shrink-0" title="Anexar ou tirar foto da planta (ou cole imagem com Ctrl+V)">
+                                <i data-lucide="camera" class="w-4 h-4"></i>
+                                <span class="hidden sm:inline text-xs font-semibold">Foto</span>
+                            </button>
+                            <textarea id="ai-chat-input" rows="2" placeholder="Tire dúvidas sobre qualquer planta do seu acervo, cole/anexe foto ou pergunte sobre recursos da aba..."
+                                class="flex-1 min-h-[44px] max-h-32 px-3 py-2 rounded-xl bg-[#090d16] border border-slate-700 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-400 resize-y"></textarea>
+                            <button type="button" id="btn-ai-send" class="min-h-[44px] px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-lg shadow-indigo-950/50 transition shrink-0">
+                                <i data-lucide="send" class="w-4 h-4"></i>
+                                <span>Enviar</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
         `;
 
         bindEvents();
@@ -4645,6 +4748,11 @@
                             <i data-lucide="sprout" class="w-3.5 h-3.5"></i>
                             <span>+${p.fertCycleDays}d</span>
                         </button>
+                        <button type="button" data-ai-plant="${C.esc(p.id)}" title="Consultar IA Especialista sobre ${C.esc(p.id)} (${C.esc(p.popularName)})"
+                            class="min-h-[42px] px-2.5 py-1.5 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/30 border border-indigo-400/35 text-indigo-200 text-xs font-semibold flex items-center gap-1 transition">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-300"></i>
+                            <span>IA</span>
+                        </button>
                         <button type="button" data-edit-plant="${C.esc(p.id)}" title="Abrir Ficha Completa / Clonar / Histórico"
                             class="min-h-[42px] px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium flex items-center gap-1 transition">
                             <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-cyan-400"></i>
@@ -4701,6 +4809,10 @@
                 renderAll();
                 C.toast(`${target.id} (${target.popularName}) adubada hoje (+${target.fertCycleDays}d).`, 'success', 2200);
             });
+        });
+
+        container.querySelectorAll('[data-ai-plant]').forEach((btn) => {
+            btn.addEventListener('click', () => openAiChatModal(btn.getAttribute('data-ai-plant')));
         });
 
         container.querySelectorAll('[data-edit-plant]').forEach((btn) => {
@@ -5809,6 +5921,663 @@
     }
 
     // =========================================================================
+    // 8.3. CONSULTOR IA FITOTÉCNICO MULTIMODAL (GEMINI 4 + CONTEXTO VIVO + VISÃO)
+    // =========================================================================
+    const ALLOWED_AI_MODELS = [
+        'gemini-4-hydrogen',
+        'gemini-3.5-flash-lite',
+        'gemini-4-neon',
+        'gemini-4-carbon'
+    ];
+
+    let aiChatState = {
+        model: 'gemini-4-hydrogen',
+        focusedPlantId: 'ALL',
+        lastInteractionId: null,
+        lastInteractionModel: null,
+        lastInteractionAt: 0,
+        messages: []
+    };
+
+    let pendingAiPhoto = null; // { name, mimeType, apiBase64, thumbDataUrl }
+    let isAiSending = false;
+
+    function getAiChatStorageKey() {
+        const C = global.VaultCore;
+        return (C && C.STORAGE_KEYS && C.STORAGE_KEYS.BONSAI_CHAT) || 'dm_vault_bonsai_chat';
+    }
+
+    function loadAiChatState() {
+        const C = global.VaultCore;
+        const saved = C.store.get(getAiChatStorageKey(), null);
+        if (saved && typeof saved === 'object') {
+            aiChatState = {
+                model: ALLOWED_AI_MODELS.includes(saved.model) ? saved.model : 'gemini-4-hydrogen',
+                focusedPlantId: typeof saved.focusedPlantId === 'string' ? saved.focusedPlantId : 'ALL',
+                lastInteractionId: typeof saved.lastInteractionId === 'string' ? saved.lastInteractionId : null,
+                lastInteractionModel: typeof saved.lastInteractionModel === 'string' ? saved.lastInteractionModel : null,
+                lastInteractionAt: Number(saved.lastInteractionAt) || 0,
+                messages: Array.isArray(saved.messages) ? saved.messages.slice(-50) : []
+            };
+        } else {
+            aiChatState = {
+                model: 'gemini-4-hydrogen',
+                focusedPlantId: 'ALL',
+                lastInteractionId: null,
+                lastInteractionModel: null,
+                lastInteractionAt: 0,
+                messages: []
+            };
+        }
+    }
+
+    function saveAiChatState() {
+        const C = global.VaultCore;
+        const trimmed = (aiChatState.messages || []).slice(-50);
+        let photoCount = 0;
+        for (let i = trimmed.length - 1; i >= 0; i--) {
+            if (trimmed[i] && trimmed[i].thumbDataUrl) {
+                photoCount++;
+                if (photoCount > 12) {
+                    trimmed[i] = Object.assign({}, trimmed[i], { thumbDataUrl: null, photoArchived: true });
+                }
+            }
+        }
+        aiChatState.messages = trimmed;
+        C.store.set(getAiChatStorageKey(), aiChatState);
+    }
+
+    function getStoredGeminiKey() {
+        const prof = global.VaultCore.store.getProfile() || {};
+        return String(prof.geminiApiKey || '').trim();
+    }
+
+    function syncAiHeaderControls() {
+        const C = global.VaultCore;
+        const key = getStoredGeminiKey();
+        const badge = document.getElementById('ai-key-status-badge');
+        const keyInput = document.getElementById('ai-gemini-key-input');
+        const drawer = document.getElementById('ai-key-drawer');
+        const modelSel = document.getElementById('ai-chat-model-select');
+        const focusSel = document.getElementById('ai-chat-plant-focus');
+
+        if (keyInput && document.activeElement !== keyInput) {
+            keyInput.value = key;
+        }
+        if (badge) {
+            if (key) {
+                badge.className = 'px-2 py-0.5 rounded text-[10px] font-mono border bg-emerald-500/15 text-emerald-300 border-emerald-500/35';
+                badge.textContent = '● Chave Ativa • Tempo Real';
+            } else {
+                badge.className = 'px-2 py-0.5 rounded text-[10px] font-mono border bg-amber-500/20 text-amber-300 border-amber-500/40';
+                badge.textContent = '⚠ Configurar API Key Grátis';
+            }
+        }
+        if (drawer && !key) {
+            drawer.classList.remove('hidden');
+        }
+        if (modelSel) {
+            modelSel.value = ALLOWED_AI_MODELS.includes(aiChatState.model) ? aiChatState.model : 'gemini-4-hydrogen';
+        }
+        if (focusSel) {
+            const exists = aiChatState.focusedPlantId !== 'ALL' && plants.some((p) => p.id === aiChatState.focusedPlantId);
+            if (!exists) aiChatState.focusedPlantId = 'ALL';
+            const sortedPlants = plants.slice().sort((a, b) => a.id.localeCompare(b.id, 'pt-BR', { numeric: true }));
+            focusSel.innerHTML =
+                `<option value="ALL">Foco: Todo o Acervo (${plants.length})</option>` +
+                sortedPlants.map((p) => `<option value="${C.esc(p.id)}" ${aiChatState.focusedPlantId === p.id ? 'selected' : ''}>${C.esc(p.id)} — ${C.esc(p.popularName)}</option>`).join('');
+        }
+    }
+
+    function openAiChatModal(focusPlantId = null) {
+        const modal = document.getElementById('bonsai-ai-chat-modal');
+        if (!modal) return;
+        if (focusPlantId && plants.some((p) => p.id === focusPlantId)) {
+            aiChatState.focusedPlantId = focusPlantId;
+            saveAiChatState();
+        }
+        syncAiHeaderControls();
+        renderAiChatMessages(true);
+        modal.classList.remove('hidden');
+        document.body.classList.add('overflow-hidden');
+        global.VaultCore.refreshIcons(modal);
+        const inp = document.getElementById('ai-chat-input');
+        if (inp && getStoredGeminiKey()) {
+            setTimeout(() => inp.focus(), 60);
+        }
+    }
+
+    function closeAiChatModal() {
+        const modal = document.getElementById('bonsai-ai-chat-modal');
+        if (modal) modal.classList.add('hidden');
+        document.body.classList.remove('overflow-hidden');
+    }
+
+    function formatAiMarkdownSafe(rawText) {
+        const C = global.VaultCore;
+        const lines = String(rawText || '').replace(/\r\n/g, '\n').split('\n');
+        const htmlLines = [];
+        let inList = false;
+
+        const formatInline = (escapedLine) => escapedLine
+            .replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700/80 text-cyan-300 font-mono text-[11px]">$1</code>')
+            .replace(/\*\*([^*]+)\*\*/g, '<strong class="text-slate-100 font-semibold">$1</strong>')
+            .replace(/(^|[\s(])\*([^*]+)\*(?=[\s.,;:!?)"]|$)/g, '$1<em class="italic text-slate-200">$2</em>');
+
+        for (let i = 0; i < lines.length; i++) {
+            const raw = lines[i];
+            const trimmed = raw.trim();
+
+            if (!trimmed) {
+                if (inList) {
+                    htmlLines.push('</ul>');
+                    inList = false;
+                }
+                htmlLines.push('<div class="h-2"></div>');
+                continue;
+            }
+
+            if (/^#{1,4}\s+/.test(trimmed)) {
+                if (inList) {
+                    htmlLines.push('</ul>');
+                    inList = false;
+                }
+                const titleTxt = formatInline(C.esc(trimmed.replace(/^#{1,4}\s+/, '')));
+                htmlLines.push(`<h4 class="text-xs sm:text-sm font-bold text-cyan-300 pt-1.5">${titleTxt}</h4>`);
+                continue;
+            }
+
+            if (/^([-*•]|\d+\.)\s+/.test(trimmed)) {
+                if (!inList) {
+                    htmlLines.push('<ul class="list-disc pl-4 space-y-1 text-slate-200">');
+                    inList = true;
+                }
+                const itemTxt = formatInline(C.esc(trimmed.replace(/^([-*•]|\d+\.)\s+/, '')));
+                htmlLines.push(`<li>${itemTxt}</li>`);
+                continue;
+            }
+
+            if (inList) {
+                htmlLines.push('</ul>');
+                inList = false;
+            }
+            htmlLines.push(`<p class="leading-relaxed">${formatInline(C.esc(trimmed))}</p>`);
+        }
+
+        if (inList) htmlLines.push('</ul>');
+        return htmlLines.join('');
+    }
+
+    function renderAiChatMessages(scrollToBottom = true) {
+        const box = document.getElementById('ai-chat-messages');
+        if (!box) return;
+        const C = global.VaultCore;
+        const moon = getMoonPhase();
+        const season = getSeasonAndClimate();
+        const focusPlant = aiChatState.focusedPlantId !== 'ALL'
+            ? plants.find((p) => p.id === aiChatState.focusedPlantId)
+            : null;
+
+        if (!aiChatState.messages || aiChatState.messages.length === 0) {
+            box.innerHTML = `
+                <div class="bg-[#0f172a]/90 border border-indigo-500/25 rounded-2xl p-4 sm:p-5 space-y-3 text-xs text-slate-300">
+                    <div class="flex items-start gap-3">
+                        <div class="p-2.5 rounded-xl bg-indigo-500/15 border border-indigo-400/30 text-amber-300 shrink-0">
+                            <i data-lucide="bot" class="w-5 h-5"></i>
+                        </div>
+                        <div class="space-y-1">
+                            <h4 class="text-sm font-bold text-slate-100">Olá! Sou seu Consultor Fitotécnico de Bonsai em Tempo Real.</h4>
+                            <p class="text-slate-400 leading-relaxed">
+                                Estou conectado diretamente aos dados vivos das suas <strong class="text-cyan-300">${plants.length} plantas cadastradas</strong>,
+                                ao contexto de hoje (<strong class="text-amber-300">${C.esc(season.season)} • ${C.esc(moon.phaseName)} ${moon.illuminationPct}%</strong>),
+                                ao <strong class="text-emerald-300">Guia Botânico de ${SPECIES_GUIDE_DB.length} Espécies com Referências</strong> e a todas as ferramentas desta aba.
+                            </p>
+                            ${focusPlant ? `<p class="text-indigo-200 font-mono text-[11px] pt-1">🎯 Planta em foco atual: <strong>${C.esc(focusPlant.id)} — ${C.esc(focusPlant.popularName)}</strong> (${C.esc(focusPlant.bench)})</p>` : ''}
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 text-[11px]">
+                        <div class="bg-[#090d16] border border-slate-800 rounded-xl p-2.5">
+                            <strong class="text-cyan-300 block mb-0.5">📊 Auditoria do Acervo</strong>
+                            <span class="text-slate-400">Pergunte sobre qualquer ID (ex.: B-007), atrasos de adubação, transplante, substrato ou bancadas.</span>
+                        </div>
+                        <div class="bg-[#090d16] border border-slate-800 rounded-xl p-2.5">
+                            <strong class="text-amber-300 block mb-0.5">📷 Visão por Foto</strong>
+                            <span class="text-slate-400">Anexe ou cole (<code class="text-slate-300">Ctrl+V</code>) foto de folhas, pragas, raízes ou tronco para diagnóstico e proposta de poda/estilização.</span>
+                        </div>
+                        <div class="bg-[#090d16] border border-slate-800 rounded-xl p-2.5">
+                            <strong class="text-emerald-300 block mb-0.5">🧭 Domínio da Aba</strong>
+                            <span class="text-slate-400">Tire dúvidas sobre Manejo em Lote, Clonagem, Motor Astrobotânico, Fases da Lua e literatura técnica.</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            C.refreshIcons(box);
+            return;
+        }
+
+        const msgsHtml = aiChatState.messages.map((msg, idx) => {
+            const isUser = msg.role === 'user';
+            const timeLabel = msg.ts ? new Date(msg.ts).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+            if (isUser) {
+                return `
+                    <div class="flex justify-end">
+                        <div class="max-w-[88%] sm:max-w-[78%] rounded-2xl rounded-tr-sm bg-indigo-600/25 border border-indigo-400/40 px-3.5 py-2.5 text-xs sm:text-sm text-slate-100 space-y-2">
+                            ${msg.focusLabel ? `<div class="text-[10px] font-mono text-indigo-200 bg-indigo-950/70 border border-indigo-400/25 rounded px-1.5 py-0.5 inline-block">🎯 ${C.esc(msg.focusLabel)}</div>` : ''}
+                            ${msg.thumbDataUrl ? `<div><img src="${C.esc(msg.thumbDataUrl)}" alt="Foto enviada" class="max-h-48 rounded-xl border border-indigo-400/30 object-contain bg-black/40"></div>` : (msg.photoArchived ? `<div class="text-[10px] font-mono text-slate-400 italic">[📷 Foto analisada neste turno]</div>` : '')}
+                            <div class="whitespace-pre-wrap leading-relaxed">${C.esc(msg.text || '')}</div>
+                            <div class="text-[10px] font-mono text-indigo-300/75 text-right">${C.esc(timeLabel)}</div>
+                        </div>
+                    </div>
+                `;
+            }
+            return `
+                <div class="flex justify-start">
+                    <div class="max-w-[94%] sm:max-w-[86%] rounded-2xl rounded-tl-sm bg-[#0f172a] border border-slate-800 px-4 py-3 text-xs sm:text-sm text-slate-200 space-y-2 shadow">
+                        <div class="flex items-center justify-between gap-2 border-b border-slate-800/80 pb-1.5">
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-amber-300">✦</span>
+                                <span class="font-bold text-xs text-cyan-300">Consultor Fitotécnico IA</span>
+                                ${msg.model ? `<span class="text-[10px] font-mono px-1.5 py-0.2 rounded bg-slate-800 text-slate-400 border border-slate-700">${C.esc(msg.model)}</span>` : ''}
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-[10px] font-mono text-slate-500">${C.esc(timeLabel)}</span>
+                                <button type="button" data-ai-copy-idx="${idx}" class="px-1.5 py-0.5 rounded bg-slate-800/80 hover:bg-slate-700 text-[10px] font-mono text-slate-300 transition" title="Copiar resposta">Copiar</button>
+                            </div>
+                        </div>
+                        <div class="space-y-1.5 text-xs sm:text-[13px] text-slate-200">${formatAiMarkdownSafe(msg.text || '')}</div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        const loadingHtml = isAiSending ? `
+            <div class="flex justify-start" id="ai-typing-indicator">
+                <div class="rounded-2xl rounded-tl-sm bg-[#0f172a] border border-indigo-500/30 px-4 py-3 text-xs text-indigo-200 flex items-center gap-2.5">
+                    <i data-lucide="loader-2" class="w-4 h-4 animate-spin text-amber-300"></i>
+                    <span>Cruzando dados vivos do acervo, astrobotânica e literatura fitotécnica...</span>
+                </div>
+            </div>
+        ` : '';
+
+        box.innerHTML = msgsHtml + loadingHtml;
+
+        box.querySelectorAll('[data-ai-copy-idx]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const i = parseInt(btn.getAttribute('data-ai-copy-idx'), 10);
+                const m = aiChatState.messages[i];
+                if (!m || !m.text) return;
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(m.text).then(() => C.toast('Resposta copiada!', 'success', 1800));
+                }
+            });
+        });
+
+        C.refreshIcons(box);
+        if (scrollToBottom) {
+            box.scrollTop = box.scrollHeight;
+        }
+    }
+
+    function resizeImageToJpeg(img, maxDim, quality) {
+        let w = img.naturalWidth || img.width;
+        let h = img.naturalHeight || img.height;
+        if (w > maxDim || h > maxDim) {
+            if (w >= h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+            } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+            }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, w);
+        canvas.height = Math.max(1, h);
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#090d16';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        return canvas.toDataURL('image/jpeg', quality);
+    }
+
+    function attachPhotoFileToAiChat(file) {
+        const C = global.VaultCore;
+        if (!file || !String(file.type || '').startsWith('image/')) {
+            C.toast('Selecione um arquivo de imagem válido (JPG, PNG, WEBP).', 'warning');
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+                const fullDataUrl = resizeImageToJpeg(img, 1280, 0.84);
+                const thumbDataUrl = resizeImageToJpeg(img, 360, 0.68);
+                const base64Clean = fullDataUrl.split(',')[1] || '';
+                pendingAiPhoto = {
+                    name: file.name || 'foto-bonsai.jpg',
+                    mimeType: 'image/jpeg',
+                    apiBase64: base64Clean,
+                    thumbDataUrl
+                };
+                const bar = document.getElementById('ai-photo-preview-bar');
+                const previewImg = document.getElementById('ai-photo-preview-img');
+                const previewName = document.getElementById('ai-photo-preview-name');
+                if (previewImg) previewImg.src = thumbDataUrl;
+                if (previewName) previewName.textContent = `${pendingAiPhoto.name} (${Math.round((base64Clean.length * 0.75) / 1024)} KB otimizada)`;
+                if (bar) bar.classList.remove('hidden');
+            };
+            img.onerror = () => C.toast('Não foi possível processar a imagem selecionada.', 'error');
+            img.src = String(ev.target.result || '');
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function clearPendingAiPhoto() {
+        pendingAiPhoto = null;
+        const bar = document.getElementById('ai-photo-preview-bar');
+        const fileInp = document.getElementById('ai-photo-input');
+        if (bar) bar.classList.add('hidden');
+        if (fileInp) fileInp.value = '';
+    }
+
+    function buildBonsaiSpecialistSystemPrompt(userQueryText) {
+        const C = global.VaultCore;
+        const todayISO = C.todayISO();
+        const now = new Date();
+        const moon = getMoonPhase(now);
+        const seasonInfo = getSeasonAndClimate(now);
+        const calMonth = SEASONAL_CALENDAR_SH[now.getMonth()] || SEASONAL_CALENDAR_SH[0];
+
+        const overdueFert = [];
+        const overdueRepot = [];
+        const urgentWiring = [];
+        const upcomingSched = [];
+
+        const inventoryLines = plants.map((p) => {
+            const m = computeMetrics(p);
+            if (m.fertDiff !== null && m.fertDiff < 0) overdueFert.push(`${p.id} (${p.popularName}: ${Math.abs(m.fertDiff)}d atrasada)`);
+            if (m.repotDiff !== null && m.repotDiff < 0) overdueRepot.push(`${p.id} (${p.popularName}: ${Math.abs(m.repotDiff)}d vencido)`);
+            if (m.wiringDiff !== null && m.wiringDiff <= 7) urgentWiring.push(`${p.id} (${p.popularName}: ${m.wiringDiff < 0 ? Math.abs(m.wiringDiff) + 'd vencido' : 'faltam ' + m.wiringDiff + 'd'})`);
+            if (p.nextInterventionDate) upcomingSched.push(`${p.id} em ${C.formatDateBR(p.nextInterventionDate)} (${p.nextInterventionType || 'Manejo'})`);
+
+            const recentLogs = (p.logs || []).slice(0, 3).map((lg) => `${lg.date}: ${lg.type} (${lg.detail})`).join(' | ');
+            return `- [${p.id}] ${p.popularName} (${p.scientificName || 's/ nome científ.'}) | Bancada: ${p.bench} | Estágio: ${p.stage} | Vaso: ${p.pot} | Substrato: ${p.substrate} | Últ.Adub.: ${p.lastFertilization || '-'} (ciclo ${p.fertCycleDays}d, saldo ${m.fertDiff !== null ? m.fertDiff + 'd' : '-'}) | Últ.Transp.: ${p.lastRepot || '-'} (ciclo ${p.repotCycleMonths}m, saldo ${m.repotDiff !== null ? m.repotDiff + 'd' : '-'}) | Últ.Poda: ${p.lastPruning || '-'} | Aramação: ${p.lastStyling || '-'} / Limite Desarame: ${p.wiringDueDate || 'livre'} | Próx.Manejo: ${p.nextInterventionDate ? p.nextInterventionDate + ' - ' + p.nextInterventionType : '-'} | Notas: ${p.notes || '-'}${recentLogs ? ' | Últ.Histórico: ' + recentLogs : ''}`;
+        }).join('\n');
+
+        // Dossiê detalhado da planta em foco (se selecionada)
+        let focusDossier = '';
+        if (aiChatState.focusedPlantId && aiChatState.focusedPlantId !== 'ALL') {
+            const fp = plants.find((p) => p.id === aiChatState.focusedPlantId);
+            if (fp) {
+                const fullLogs = (fp.logs || []).slice(0, 15).map((lg) => `  * ${lg.date} — ${lg.type}: ${lg.detail}`).join('\n');
+                focusDossier = `\n=== PLANTA ATUALMENTE EM FOCO NO CHAT ===\nID: ${fp.id} | Espécie: ${fp.popularName} (${fp.scientificName})\nBancada: ${fp.bench} | Estágio: ${fp.stage} | Vaso: ${fp.pot}\nSubstrato Atual: ${fp.substrate}\nNotas Fitotécnicas: ${fp.notes || 'Nenhuma'}\nHistórico Completo Recente:\n${fullLogs || '  * Sem registros'}\n`;
+            }
+        }
+
+        // Seleciona fichas relevantes do Guia Botânico de 72 Espécies (espécies presentes no acervo + espécies citadas na pergunta)
+        const normQuery = normalizeBotanicalSearch(userQueryText || '');
+        const collectionNormNames = plants.map((p) => normalizeBotanicalSearch(`${p.popularName} ${p.scientificName}`));
+        const matchedGuides = SPECIES_GUIDE_DB.filter((s) => {
+            const nPop = normalizeBotanicalSearch(s.popular);
+            const nSci = normalizeBotanicalSearch(s.scientific);
+            const popFirstWord = nPop.split(/\s+/)[0];
+            const sciGenus = nSci.split(/\s+/)[0];
+            const inCollection = collectionNormNames.some((cn) => cn.includes(popFirstWord) || (sciGenus && cn.includes(sciGenus)));
+            const inQuery = normQuery && (
+                normQuery.includes(popFirstWord) ||
+                (sciGenus && normQuery.includes(sciGenus))
+            );
+            return inCollection || inQuery;
+        });
+
+        const guidesText = matchedGuides.map((s) =>
+            `• ${s.popular} (${s.scientific} — ${s.family}, ${s.group || ''}): Sol: ${s.sun} | Rega: ${s.water} | Transplante: ${s.repotSeason} (${s.repotCycleMonths}m) | Substrato ref.: ${s.substrate} | Poda: ${s.pruningGuide} | Nutrição: ${s.fertGuide} | Aramação: ${s.wiringGuide} | Sensibilidades: ${s.sensitivities} | Ref.: ${s.references || ''}`
+        ).join('\n');
+
+        const all72Index = SPECIES_GUIDE_DB.map((s) => `${s.popular} (${s.scientific})`).join('; ');
+
+        return [
+            'Você é o CONSULTOR FITOTÉCNICO MESTRE DE BONSAI do laboratório privado Nexus Vault (operando no Brasil / Hemisfério Sul, clima tropical de altitude / subtropical do Sudeste brasileiro - MG).',
+            'Responda sempre em Português do Brasil, com profundidade técnica, precisão botânica, didática clara e aplicação prática direta às plantas reais do acervo do usuário.',
+            'Nunca use delimitadores LaTeX ($...$); escreva fórmulas ou proporções em texto limpo.',
+            '',
+            '=== CONTEXTO TEMPORAL, SAZONAL E ASTROBOTÂNICO EM TEMPO REAL ===',
+            `Data de Hoje: ${C.formatDateBR(todayISO)} (${todayISO}) — Mês: ${calMonth.name}`,
+            `Estação (Hemisfério Sul): ${seasonInfo.season} — ${seasonInfo.climate}`,
+            `Fase Lunar Hoje: ${moon.phaseName} (${moon.illuminationPct}% iluminada, dia ${moon.ageDays} do ciclo sinódico, grupo ${moon.phaseGroup})`,
+            `Fisiologia da Seiva Hoje: ${moon.sapFocus}`,
+            `Prioridades Sazonais do Mês (${calMonth.name}): ${(calMonth.priorities || []).join(' | ')}`,
+            '',
+            '=== MAPA COMPLETO DE FUNCIONALIDADES DA ABA BONSAI (VOCÊ DOMINA TODAS) ===',
+            '1. KPIs Interativos no Topo: filtram em 1 clique Todo o Acervo, Adubações Críticas, Transplantes Vencidos, Alertas de Desarame (<=7 dias) e Agenda Próxima.',
+            '2. Painel de Calendário Sazonal (Jan a Dez - Hemisfério Sul): mostra prioridades do mês, alertas fitossanitários, espécies do acervo em foco no mês e botões que abrem direto o simulador astrobotânico.',
+            '3. Motor de Decisão Fitotécnica • Procedimento Ideal (botão "Procedimento Ideal"): cruza Estação, Clima, Fase da Lua (Nova, Crescente, Cheia, Minguante), Estágio da planta e Histórico individual (protege contra poda repetida <30d e bloqueia intervenções severas <45d pós-transplante). Permite simular qualquer data futura (Hoje, +3d, +7d, +14d ou salto para próxima fase lunar), filtrar score >=70% (Seguro) ou >=85% (Ótimo), registrar o manejo escolhido em 1 clique no histórico da planta e exportar plano em .TXT.',
+            '4. Histórico Global de Podas & Recuperação (botão "Histórico de Podas"): linha do tempo cronológica de todo o acervo, barra de progresso de recuperação de amido pós-poda (30 dias), plantas prontas para refino (>=60d), botão rápido de registrar pinçagem e exportação CSV.',
+            `5. Guia Botânico & Fitotécnico (${SPECIES_GUIDE_DB.length} Espécies com Literatura de Referência): filtros por grupo botânico, busca fonética inteligente e botão "Cadastrar com estes parâmetros" que já preenche uma nova planta.`,
+            '6. Ficha Fitotécnica da Planta (botão "Ficha" ou "Nova Planta"): listas selecionáveis de Espécie (com opção "+ Acrescentar nova espécie...") e Bancada/Setor (com opção "+ Acrescentar nova bancada..."), presets de substrato em 1 toque (incluindo a mistura especial do usuário: "31,7% Caqueira / 31,7% Perlita / 31,6% Casca de Arroz Carbonizada / 5% Carvão"), clonador rápido de lote de mudas/estacas com IDs sequenciais automáticos e histórico individual.',
+            '7. Manejo em Lote One-Handed: ao marcar checkboxes das plantas, abre a barra inferior flutuante para aplicar Adubação (+30d ou +45d), Poda em Lote, Transplante em Lote, Agendamento Futuro ou Exclusão em Lote.',
+            '8. Persistência e Backup: tudo salva automaticamente em localStorage e integra o botão global "Exportar Banco (.json)" com assinatura SHA-256 do Nexus Vault.',
+            '',
+            '=== PROTOCOLO QUANDO O USUÁRIO ENVIAR FOTO DE UMA PLANTA ===',
+            'Ao receber imagem: 1) Confirme/identifique a espécie e correlacione com a planta em foco/acervo se aplicável; 2) Avalie saúde foliar e fitossanidade (clorose férrica vs nutricional, ácaros, cochonilhas, tripes, ferrugem das mirtáceas, turgor, insolação); 3) Avalie substrato visível, vaso e nebari; 4) Proponha encaminhamento estético e técnico (poda de seleção/ramificação, aramação, frente sugerida e timing ideal conforme estação/Lua atual no Brasil).',
+            '',
+            '=== RESUMO DE ALERTAS ATIVOS HOJE NO ACERVO ===',
+            `Total de Plantas Ativas: ${plants.length}`,
+            `Adubações Atrasadas (${overdueFert.length}): ${overdueFert.join(', ') || 'Nenhuma — todas em dia'}`,
+            `Transplantes Vencidos (${overdueRepot.length}): ${overdueRepot.join(', ') || 'Nenhum'}`,
+            `Alertas de Desarame <=7d (${urgentWiring.length}): ${urgentWiring.join(', ') || 'Nenhum'}`,
+            `Próximos Manejos Agendados (${upcomingSched.length}): ${upcomingSched.join(', ') || 'Nenhum'}`,
+            focusDossier,
+            '=== INVENTÁRIO COMPLETO DO ACERVO DO USUÁRIO ===',
+            inventoryLines || 'Nenhuma planta cadastrada.',
+            '',
+            `=== ÍNDICE DAS ${SPECIES_GUIDE_DB.length} ESPÉCIES DISPONÍVEIS NO GUIA BOTÂNICO ===`,
+            all72Index,
+            '',
+            '=== FICHAS TÉCNICAS & REFERÊNCIAS DAS ESPÉCIES DO ACERVO / CONSULTADAS ===',
+            guidesText
+        ].join('\n');
+    }
+
+    function buildRecentChatTranscriptForFallback() {
+        const prior = (aiChatState.messages || []).slice(-10);
+        if (prior.length === 0) return '';
+        const lines = prior.map((m) => `${m.role === 'user' ? 'USUÁRIO' : 'CONSULTOR IA'}: ${String(m.text || '').slice(0, 1200)}`);
+        return `[Memória recente da conversa salva no navegador:\n${lines.join('\n')}\n]\n\nPergunta atual do usuário:\n`;
+    }
+
+    function extractInteractionOutputText(data) {
+        if (!data || typeof data !== 'object') return '';
+        if (typeof data.output_text === 'string' && data.output_text.trim()) {
+            return data.output_text.trim();
+        }
+        if (Array.isArray(data.steps)) {
+            const chunks = [];
+            data.steps.forEach((st) => {
+                if (st && st.type === 'model_output' && Array.isArray(st.content)) {
+                    st.content.forEach((c) => {
+                        if (c && c.type === 'text' && typeof c.text === 'string') {
+                            chunks.push(c.text);
+                        }
+                    });
+                }
+            });
+            if (chunks.length > 0) return chunks.join('\n').trim();
+        }
+        if (Array.isArray(data.outputs)) {
+            const chunks = data.outputs
+                .filter((o) => o && o.type === 'text' && typeof o.text === 'string')
+                .map((o) => o.text);
+            if (chunks.length > 0) return chunks.join('\n').trim();
+        }
+        return '';
+    }
+
+    async function requestGeminiInteraction(apiKey, model, systemInstruction, userText, photoObj, prevInteractionId) {
+        const endpoint = 'https://generativelanguage.googleapis.com/v1beta/interactions';
+        let inputPayload;
+        if (photoObj && photoObj.apiBase64) {
+            inputPayload = [
+                { type: 'text', text: userText },
+                { type: 'image', data: photoObj.apiBase64, mime_type: photoObj.mimeType || 'image/jpeg' }
+            ];
+        } else {
+            inputPayload = userText;
+        }
+
+        const bodyObj = {
+            model,
+            system_instruction: systemInstruction,
+            input: inputPayload
+        };
+        if (prevInteractionId) {
+            bodyObj.previous_interaction_id = prevInteractionId;
+        }
+
+        const resp = await fetch(endpoint, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'x-goog-api-key': apiKey,
+                'Api-Revision': '2026-05-20'
+            },
+            body: JSON.stringify(bodyObj)
+        });
+
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) {
+            const msg = (data && data.error && data.error.message) || `HTTP ${resp.status}`;
+            const err = new Error(msg);
+            err.status = resp.status;
+            throw err;
+        }
+        return data;
+    }
+
+    async function sendAiChatMessage(optionalPresetText) {
+        const C = global.VaultCore;
+        if (isAiSending) return;
+
+        const apiKey = getStoredGeminiKey();
+        if (!apiKey) {
+            const drawer = document.getElementById('ai-key-drawer');
+            const keyInp = document.getElementById('ai-gemini-key-input');
+            if (drawer) drawer.classList.remove('hidden');
+            if (keyInp) keyInp.focus();
+            C.toast('Cole e salve sua Gemini API Key gratuita do Google AI Studio para conversar em tempo real.', 'warning', 4500);
+            return;
+        }
+
+        const inputEl = document.getElementById('ai-chat-input');
+        const rawText = typeof optionalPresetText === 'string'
+            ? optionalPresetText.trim()
+            : String(inputEl ? inputEl.value : '').trim();
+
+        const photoSnapshot = pendingAiPhoto ? Object.assign({}, pendingAiPhoto) : null;
+        if (!rawText && !photoSnapshot) {
+            if (inputEl) inputEl.focus();
+            return;
+        }
+
+        const effectiveUserText = rawText || 'Analise detalhadamente esta foto da planta: identifique estado fitossanitário, vigor foliar, substrato/nebari e sugira os próximos passos ideais de manejo ou estilização.';
+        const focusPlant = aiChatState.focusedPlantId !== 'ALL'
+            ? plants.find((p) => p.id === aiChatState.focusedPlantId)
+            : null;
+        const focusLabel = focusPlant ? `${focusPlant.id} — ${focusPlant.popularName}` : '';
+
+        const systemInstruction = buildBonsaiSpecialistSystemPrompt(effectiveUserText);
+        const canReuseServerTurn = Boolean(
+            aiChatState.lastInteractionId &&
+            aiChatState.lastInteractionModel === aiChatState.model &&
+            (Date.now() - (aiChatState.lastInteractionAt || 0)) < 20 * 3600 * 1000
+        );
+        const fallbackPrefix = !canReuseServerTurn ? buildRecentChatTranscriptForFallback() : '';
+
+        aiChatState.messages.push({
+            role: 'user',
+            text: effectiveUserText,
+            focusLabel,
+            thumbDataUrl: photoSnapshot ? photoSnapshot.thumbDataUrl : null,
+            ts: Date.now()
+        });
+        saveAiChatState();
+
+        if (inputEl && typeof optionalPresetText !== 'string') {
+            inputEl.value = '';
+        }
+        clearPendingAiPhoto();
+
+        isAiSending = true;
+        const sendBtn = document.getElementById('btn-ai-send');
+        if (sendBtn) sendBtn.disabled = true;
+        renderAiChatMessages(true);
+
+        try {
+            let apiData;
+            try {
+                const promptToSend = focusPlant
+                    ? `[Planta em foco selecionada pelo usuário: ${focusPlant.id} — ${focusPlant.popularName}]\n${fallbackPrefix}${effectiveUserText}`
+                    : `${fallbackPrefix}${effectiveUserText}`;
+                apiData = await requestGeminiInteraction(
+                    apiKey,
+                    aiChatState.model,
+                    systemInstruction,
+                    promptToSend,
+                    photoSnapshot,
+                    canReuseServerTurn ? aiChatState.lastInteractionId : null
+                );
+            } catch (firstErr) {
+                if (canReuseServerTurn && (firstErr.status === 400 || firstErr.status === 404)) {
+                    const retryTranscript = buildRecentChatTranscriptForFallback();
+                    const retryPrompt = focusPlant
+                        ? `[Planta em foco selecionada pelo usuário: ${focusPlant.id} — ${focusPlant.popularName}]\n${retryTranscript}${effectiveUserText}`
+                        : `${retryTranscript}${effectiveUserText}`;
+                    apiData = await requestGeminiInteraction(
+                        apiKey,
+                        aiChatState.model,
+                        systemInstruction,
+                        retryPrompt,
+                        photoSnapshot,
+                        null
+                    );
+                } else {
+                    throw firstErr;
+                }
+            }
+
+            const replyText = extractInteractionOutputText(apiData);
+            if (!replyText) {
+                throw new Error('A API retornou uma resposta sem texto.');
+            }
+
+            aiChatState.lastInteractionId = apiData.id || null;
+            aiChatState.lastInteractionModel = aiChatState.model;
+            aiChatState.lastInteractionAt = Date.now();
+            aiChatState.messages.push({
+                role: 'assistant',
+                text: replyText,
+                model: aiChatState.model,
+                interactionId: apiData.id || null,
+                ts: Date.now()
+            });
+            saveAiChatState();
+        } catch (err) {
+            aiChatState.messages.push({
+                role: 'assistant',
+                text: `⚠️ **Não foi possível concluir a consulta à API Gemini:** ${err.message || 'Erro de rede'}.\n\nVerifique se sua **API Key** do Google AI Studio está correta no botão **API Key** acima e se há conexão ativa com a internet.`,
+                model: aiChatState.model,
+                ts: Date.now()
+            });
+            saveAiChatState();
+            C.toast('Falha na consulta Gemini: ' + (err.message || 'erro desconhecido'), 'error', 4500);
+        } finally {
+            isAiSending = false;
+            if (sendBtn) sendBtn.disabled = false;
+            renderAiChatMessages(true);
+        }
+    }
+
+    // =========================================================================
     // 9. LISTENERS & INICIALIZAÇÃO
     // =========================================================================
     function bindEvents() {
@@ -5818,6 +6587,149 @@
         if (btnIdealProc) {
             btnIdealProc.addEventListener('click', () => openProcedureModal(null));
         }
+
+        // Listeners do Consultor IA Fitotécnico Multimodal
+        const btnAiChatOpen = document.getElementById('btn-bonsai-ai-chat');
+        if (btnAiChatOpen) {
+            btnAiChatOpen.addEventListener('click', () => openAiChatModal(null));
+        }
+        const btnAiChatClose = document.getElementById('btn-ai-chat-close');
+        if (btnAiChatClose) {
+            btnAiChatClose.addEventListener('click', closeAiChatModal);
+        }
+        const btnAiToggleKey = document.getElementById('btn-ai-toggle-key');
+        if (btnAiToggleKey) {
+            btnAiToggleKey.addEventListener('click', () => {
+                const drawer = document.getElementById('ai-key-drawer');
+                if (drawer) drawer.classList.toggle('hidden');
+            });
+        }
+        const btnAiKeyVis = document.getElementById('btn-ai-key-visibility');
+        if (btnAiKeyVis) {
+            btnAiKeyVis.addEventListener('click', () => {
+                const inp = document.getElementById('ai-gemini-key-input');
+                if (!inp) return;
+                const isPwd = inp.type === 'password';
+                inp.type = isPwd ? 'text' : 'password';
+                btnAiKeyVis.textContent = isPwd ? 'Ocultar' : 'Mostrar';
+            });
+        }
+        const btnAiSaveKey = document.getElementById('btn-ai-save-key');
+        if (btnAiSaveKey) {
+            btnAiSaveKey.addEventListener('click', () => {
+                const inp = document.getElementById('ai-gemini-key-input');
+                const val = String(inp ? inp.value : '').trim();
+                C.store.updateProfile({ geminiApiKey: val });
+                syncAiHeaderControls();
+                if (val) {
+                    const drawer = document.getElementById('ai-key-drawer');
+                    if (drawer) drawer.classList.add('hidden');
+                    C.toast('Gemini API Key salva localmente neste navegador!', 'success', 2600);
+                } else {
+                    C.toast('Chave API removida deste navegador.', 'info', 2200);
+                }
+            });
+        }
+        const aiModelSel = document.getElementById('ai-chat-model-select');
+        if (aiModelSel) {
+            aiModelSel.addEventListener('change', (e) => {
+                const nextModel = e.target.value;
+                if (ALLOWED_AI_MODELS.includes(nextModel)) {
+                    aiChatState.model = nextModel;
+                    aiChatState.lastInteractionId = null;
+                    saveAiChatState();
+                }
+            });
+        }
+        const aiFocusSel = document.getElementById('ai-chat-plant-focus');
+        if (aiFocusSel) {
+            aiFocusSel.addEventListener('change', (e) => {
+                aiChatState.focusedPlantId = e.target.value || 'ALL';
+                saveAiChatState();
+                if (aiChatState.messages.length === 0) renderAiChatMessages(false);
+            });
+        }
+        const btnAiNewChat = document.getElementById('btn-ai-new-chat');
+        if (btnAiNewChat) {
+            btnAiNewChat.addEventListener('click', () => {
+                if (aiChatState.messages.length > 0 && !window.confirm('Iniciar uma nova conversa? O histórico atual deste chat será limpo.')) {
+                    return;
+                }
+                aiChatState.messages = [];
+                aiChatState.lastInteractionId = null;
+                aiChatState.lastInteractionModel = null;
+                aiChatState.lastInteractionAt = 0;
+                clearPendingAiPhoto();
+                saveAiChatState();
+                renderAiChatMessages(true);
+                C.toast('Nova conversa iniciada com contexto atualizado do acervo.', 'info', 2000);
+            });
+        }
+        const btnAiAttach = document.getElementById('btn-ai-attach-photo');
+        const aiPhotoInp = document.getElementById('ai-photo-input');
+        if (btnAiAttach && aiPhotoInp) {
+            btnAiAttach.addEventListener('click', () => aiPhotoInp.click());
+            aiPhotoInp.addEventListener('change', (e) => {
+                const f = e.target.files && e.target.files[0];
+                if (f) attachPhotoFileToAiChat(f);
+            });
+        }
+        const btnAiRemovePhoto = document.getElementById('btn-ai-remove-photo');
+        if (btnAiRemovePhoto) {
+            btnAiRemovePhoto.addEventListener('click', clearPendingAiPhoto);
+        }
+        const aiChatInput = document.getElementById('ai-chat-input');
+        if (aiChatInput) {
+            aiChatInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendAiChatMessage();
+                }
+            });
+            aiChatInput.addEventListener('paste', (e) => {
+                const items = e.clipboardData && e.clipboardData.items;
+                if (!items) return;
+                for (let i = 0; i < items.length; i++) {
+                    if (items[i].type && items[i].type.startsWith('image/')) {
+                        const blob = items[i].getAsFile();
+                        if (blob) {
+                            attachPhotoFileToAiChat(blob);
+                            C.toast('Imagem da área de transferência anexada ao chat!', 'info', 2000);
+                        }
+                        break;
+                    }
+                }
+            });
+        }
+        const btnAiSend = document.getElementById('btn-ai-send');
+        if (btnAiSend) {
+            btnAiSend.addEventListener('click', () => sendAiChatMessage());
+        }
+        document.querySelectorAll('[data-ai-quick]').forEach((chip) => {
+            chip.addEventListener('click', () => {
+                const tpl = chip.getAttribute('data-ai-quick') || '';
+                if (tpl === '__FOCUS_AUDIT__') {
+                    const fp = aiChatState.focusedPlantId !== 'ALL'
+                        ? plants.find((p) => p.id === aiChatState.focusedPlantId)
+                        : plants[0];
+                    if (fp) {
+                        aiChatState.focusedPlantId = fp.id;
+                        syncAiHeaderControls();
+                        sendAiChatMessage(`Faça uma auditoria fitotécnica completa do exemplar ${fp.id} (${fp.popularName}): avalie o substrato atual, ciclos de adubação e transplante, histórico de manejos, compatibilidade com a estação e Lua de hoje e recomende os próximos passos.`);
+                    }
+                    return;
+                }
+                if (tpl.includes('Vou anexar a foto')) {
+                    if (aiChatInput) {
+                        aiChatInput.value = 'Analise a foto em anexo: faça o diagnóstico fitossanitário das folhas/substrato e sugira os próximos passos de poda, aramação e estilização.';
+                        aiChatInput.focus();
+                    }
+                    if (aiPhotoInp && !pendingAiPhoto) aiPhotoInp.click();
+                    return;
+                }
+                sendAiChatMessage(tpl);
+            });
+        });
 
         const btnPruneHist = document.getElementById('btn-bonsai-prune-history');
         if (btnPruneHist) {
@@ -6190,10 +7102,12 @@
     function init() {
         mountShell();
         loadData();
+        loadAiChatState();
         renderAll();
 
         window.addEventListener('vault:restored', () => {
             loadData();
+            loadAiChatState();
             renderAll();
         });
     }

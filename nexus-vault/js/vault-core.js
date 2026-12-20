@@ -14,6 +14,7 @@
 
     const STORAGE_KEYS = {
         BONSAI: 'dm_vault_bonsai',
+        BONSAI_CHAT: 'dm_vault_bonsai_chat',
         VIOLA: 'dm_vault_viola',
         DESFUSAO: 'dm_vault_desfusao',
         DESFUSAO_DRAFT: 'dm_vault_desfusao_draft',
@@ -28,6 +29,7 @@
 
     const ALL_MANAGED_KEYS = [
         STORAGE_KEYS.BONSAI,
+        STORAGE_KEYS.BONSAI_CHAT,
         STORAGE_KEYS.VIOLA,
         STORAGE_KEYS.DESFUSAO,
         STORAGE_KEYS.DESFUSAO_DRAFT,
