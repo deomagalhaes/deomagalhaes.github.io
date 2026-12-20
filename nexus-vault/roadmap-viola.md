@@ -7,13 +7,13 @@ Este documento registra o backlog de projetos, histórico de implementações e 
 
 ---
 
-## 🎯 Projeto Prioritário Atual: Fase 26 — Laboratório de Leitura Rítmica, Partitura ↔ Tablatura & Compassos Compostos (Viola & Violão)
+## 🎯 Projeto Prioritário Atual: Fase 27 — Caderno de Cifras, Setlist & Teleprompter de Palco com Transposição Instantânea
 
 - **Status:** ⏳ Próximo na esteira diária
 - **Objetivos Técnicos:**
-  1. Renderizador vetorial SVG sincronizado de partitura tradicional (clave de sol oitavada), tablatura numérica e células rítmicas (semínimas, colcheias, semicolcheias, tercinas e ligaduras de prolongamento) para compassos simples (`2/4`, `3/4`, `4/4`) e compostos/hemiolas caipiras (`6/8`, `9/8`, `12/8`).
-  2. Gerador procedural de leitura à primeira vista com metrônomo Lookahead Web Audio, modo ditado rítmico interativo por toque/teclado/microfone e avaliação de precisão temporal.
-  3. Conversão bidirecional entre notação rítmica e o Editor de Tablaturas (Fase 7), com total compatibilidade Canhoto/Destro no braço SVG.
+  1. Biblioteca de repertório organizada em setlists de apresentação com busca, tags de tom/ritmo, importação/exportação JSON e persistência em `localStorage`.
+  2. Teleprompter de palco em modo alto contraste com rolagem automática calibrada por BPM, controle de fonte, pausa instantânea e pedal/atalhos de teclado (`[Espaço]`, `←`, `→`).
+  3. Transposição instantânea de cifras em tempo real com diagramas sincronizados no braço SVG para Cebolão em Mi/Ré e Violão 6 cordas (Canhoto e Destro).
 ---
 
 ## 📋 Backlog de Inovações Futuras (Projetos Proativos)
@@ -66,14 +66,37 @@ O agente autônomo selecionará diariamente o próximo projeto prioritário dest
     - Aproximações cromáticas e inversões de bordão entre acordes, síntese Web Audio diferenciada (bordão/cantadeira) no braço SVG (Canhoto/Destro) e exportação para Tablaturas e Looper (Pista 3).
 23. **[x] Arpejos, Dedilhados Clássicos (P-I-M-A) & Treinador de Independência de Polegar (Viola & Violão) (Fase 25 Concluída):**
     - Padrões arpejados com independência dinâmica de polegar (`p`) vs dedos (`i-m-a`), realce de melodia oculta, aceleração progressiva, projeção animada no braço SVG (Canhoto/Destro) e exportação para Tablaturas e Looper 4 Pistas.
-24. **[ ] Laboratório de Leitura Rítmica, Partitura ↔ Tablatura & Compassos Compostos (6/8, 9/8, 12/8 e Hemiolas) (Fase 26):**
-    - Renderização vetorial sincronizada partitura + tablatura, gerador de leitura à primeira vista com metrônomo Lookahead e exportação para o Editor de Tablaturas.
+24. **[x] Laboratório de Leitura Rítmica, Partitura ↔ Tablatura & Compassos Compostos (6/8, 9/8, 12/8 e Hemiolas) (Fase 26 Concluída):**
+    - Renderização vetorial sincronizada partitura oitavada (`8`) + tablatura numérica em 2/4, 3/4, 4/4, 6/8, 9/8 e 12/8 com hemiola caipira, gerador procedural à primeira vista, ditado rítmico por toque/teclado/microfone RMS e conversão bidirecional com o Editor de Tablaturas.
 25. **[ ] Caderno de Cifras, Setlist & Teleprompter de Palco com Transposição Instantânea (Fase 27):**
     - Repertório organizado em setlists de apresentação com rolagem automática calibrada por BPM, cifras e diagramas instantâneos em Cebolão/Violão (Canhoto/Destro) e modo alto contraste para palco.
+26. **[ ] Analisador de Acordes & Harmonia Funcional de Cifras / Progressões Livres (Fase 28):**
+    - Parser textual de cifras completas identificando funções tonais, dominantes secundárias, empréstimo modal, substituições tritonais, sugestões de escalas/duadas e projeção instantânea no braço SVG (Canhoto/Destro).
 
 ---
 
 ## 📝 Histórico de Implementações Diárias
+
+- **20/12/2026 — Sessão 26** (Fase 26 Concluída):
+  - **Laboratório de Leitura Rítmica, Partitura ↔ Tablatura & Compassos Compostos (`/viola/index.html` + `nexus-vault/js/tab-viola.js`)**:
+    - **Renderizador Vetorial SVG Sincronizado (`renderRhythmScoreSVG`, `rhythmClefSvg`, `rhythmRestSvg`, `midiToWrittenStaffNote`)**:
+      - Pauta tradicional de 5 linhas em **Clave de Sol Oitavada (`8` subscrito)** com armadura de clave dinâmica (sustenidos/bemóis em `E`, `A`, `D`, `G`, `C`, `F`, `Em`, `Bm`), acidentes ocorrentes rastreados por compasso (`♯`, `♭`, `♮`), linhas suplementares inferiores/superiores, cabeças vazias/preenchidas com ponto de aumento, hastes e bandeiras, barras de ligação (*beams*) inteligentes agrupadas por pulso, **colchetes de tercina (`3`)**, **ligaduras de prolongamento (*tie slurs*)** e pausas vetoriais (semibreve/mínima/semínima/colcheia/semicolcheia).
+      - Tablatura numérica (5 pares de viola / 6 cordas de violão respeitando a perspectiva `diagram`/`player`) alinhada exatamente no mesmo eixo X de cada evento, contagem silábica/métrica abaixo da TAB e cursor **Playhead a 60 FPS** sincronizado a `audioCtx.currentTime`.
+    - **Compassos Simples, Compostos & Hemiolas Caipiras (`RHYTHM_TIME_SIGNATURES`, `RHYTHM_PRESETS_CATALOG`, `generateProceduralRhythmData`)**:
+      - Base racional exata em **`24` ticks por semínima** (sem deriva de ponto flutuante para semicolcheia `6`, tercina `8`, colcheia `12`, colcheia pontuada `18`, semínima `24`, semínima pontuada `36`, mínima `48`, semibreve `96`).
+      - Suporte nativo a **`2/4`, `3/4`, `4/4`** (simples, pulso `♩=`) e **`6/8`, `9/8`, `12/8`** (compostos, pulso `♩.=`) com alternância real de **Hemiola Caipira** (`6/8 ↔ 3/4`, `9/8` cruzado e `12/8` `4×3 ↔ 3×4`), alterando beaming, guias verticais e acentuação do clique Lookahead.
+      - Catálogo de **7 estudos canônicos** (*Cururu*, *Pagode com Síncopes & Ligadura*, *Guarânia com Tercinas*, *Ponteio/Choro 4/4*, *Toada/Chamamé 6/8 Hemiola*, *Folia Devocional 9/8* e *Balada Sertaneja 12/8*) + **Gerador Procedural Determinístico (1ª Vista)** por semente (`rhythmMulberry32`) com 3 níveis, 1/2/4 compassos, armadura selecionável e duetos opcionais em 3ªs/6ªs.
+      - Modos de leitura **Ambas**, **Só Pauta** (mascara dígitos da TAB com `?`) e **Só TAB** (oculta alturas da pauta).
+    - **Metrônomo Lookahead Web Audio & Ditado Rítmico Interativo (`ensureRhythmAudioGraph`, `scheduleRhythmLoopTick`, `startRhythmMicCapture`, `registerRhythmTapHit`, `evaluateRhythmDictation`)**:
+      - Grafo Web Audio com barramentos separados protegidos por `DynamicsCompressorNode` (limiter em −4 dB), Count-In de 1 compasso, Loop, velocidades didáticas (`50%`, `75%`, `100%`, `120%`) e camada opcional de tampo (`playWoodTap`).
+      - Modo **Ditado Rítmico** com ocultação opcional da partitura, escuta + captura automática por **Pad de Toque** (`pointerdown`), **Teclado (`T`, `K` e `Espaço`)** e **Microfone RMS** (`AnalyserNode`, passa-altas 85 Hz, limiar ajustável `-50..-10 dB`, janela refratária 90 ms).
+      - Avaliação temporal 1-para-1 ignorando notas ligadas de continuação: pontuação `%`, desvio médio `±ms`, tendência (*Adiantado* / *Equilibrado* / *Atrasado*), extras/faltantes e histórico persistido (`attempts`, `avgScore`, `bestScore`, `streak`).
+    - **Conversão Bidirecional Partitura ↔ Editor de Tablaturas & Braço SVG (`exportRhythmToTabEditor`, `importTabEditorToRhythmLab`, `displayMode: 'RHYTHM'`)**:
+      - Exportação para o **Editor de Tablaturas (Fase 7)** preservando compasso (`9/8` e `12/8` adicionados ao `<select id="viola-tab-sig-select">`), pausas e ligaduras (`playPonteioEvent` atualizado).
+      - Importação direta da Tablatura (**`← Importar da Tab`** e botão **`→ Partitura`** no Editor de Tablaturas) quantizando durações para ticks musicais e dividindo automaticamente notas que cruzam barra de compasso via ligadura.
+      - Projeção sincronizada no braço SVG (Canhoto/Destro) com destaque da nota ativa (`LIG` em azul para ligaduras) e prévia da próxima (`PRÓX`).
+    - **Integração em `/viola/index.html` e Persistência (`loadViolaState`/`saveViolaState`)**:
+      - Registrada como recurso #28 (`leitura-ritmica`) na Estação 2 (*Repertório & Tablaturas*) com `defaultShowFretboard: true`, botão de acesso rápido na Visão Geral (`Leitura Rítmica & Partitura`), contadores atualizados (`27` → `28`) e parada limpa em `stopAllAudio()`, mantendo `nexus-vault/index.html` intacto.
 
 - **17/12/2026 — Sessão 25** (Fase 25 Concluída):
   - **Estúdio de Arpejos, Dedilhados Clássicos (P-I-M-A) & Independência de Polegar (`/viola/index.html` + `nexus-vault/js/tab-viola.js`)**:

@@ -5228,6 +5228,271 @@ const DEFAULT_ARPEJO_STATE = {
     activeBarIdx: 0
 };
 
+// =========================================================================
+// FASE 26: LABORATÓRIO DE LEITURA RÍTMICA, PARTITURA ↔ TAB & COMPASSOS COMPOSTOS
+// =========================================================================
+const RHYTHM_TICKS_PER_QUARTER = 24; // Exato p/ semínima (24), colcheia (12), semicolcheia (6), tercina (8)
+
+const RHYTHM_TIME_SIGNATURES = {
+    '2/4': { id: '2/4', num: 2, den: 4, ticksPerBar: 48, beatTicks: 24, subBeats: 2, isCompound: false, label: '2/4 Simples', feel: 'Binário Caipira (Cururu / Pagode)', hasHemiola: false, hemiolaLabel: '', hemiolaPulseTicks: [] },
+    '3/4': { id: '3/4', num: 3, den: 4, ticksPerBar: 72, beatTicks: 24, subBeats: 3, isCompound: false, label: '3/4 Simples', feel: 'Ternário (Guarânia / Valsa)', hasHemiola: false, hemiolaLabel: '', hemiolaPulseTicks: [] },
+    '4/4': { id: '4/4', num: 4, den: 4, ticksPerBar: 96, beatTicks: 24, subBeats: 4, isCompound: false, label: '4/4 Simples', feel: 'Quaternário (Choro / Seresta)', hasHemiola: false, hemiolaLabel: '', hemiolaPulseTicks: [] },
+    '6/8': { id: '6/8', num: 6, den: 8, ticksPerBar: 72, beatTicks: 36, subBeats: 2, isCompound: true, label: '6/8 Composto', feel: 'Binário Composto (Toada / Chamamé)', hasHemiola: true, hemiolaLabel: 'Hemiola 3×2 (6/8 ↔ 3/4)', hemiolaPulseTicks: [0, 24, 48] },
+    '9/8': { id: '9/8', num: 9, den: 8, ticksPerBar: 108, beatTicks: 36, subBeats: 3, isCompound: true, label: '9/8 Composto', feel: 'Ternário Composto (Folia / Cantiga)', hasHemiola: true, hemiolaLabel: 'Hemiola 2+2+2+3 (Sertaneja)', hemiolaPulseTicks: [0, 24, 48, 72] },
+    '12/8': { id: '12/8', num: 12, den: 8, ticksPerBar: 144, beatTicks: 36, subBeats: 4, isCompound: true, label: '12/8 Composto', feel: 'Quaternário Composto (Balada / Blues Caipira)', hasHemiola: true, hemiolaLabel: 'Hemiola 3×4 (4×3 ↔ 3×4)', hemiolaPulseTicks: [0, 48, 96] }
+};
+
+const RHYTHM_KEY_SIGNATURES = {
+    'E_maj': { label: 'E Maior (4♯)', accType: 'sharp', count: 4, pcs: { 5: 1, 0: 1, 7: 1, 2: 1 }, spelling: 'sharp', rootPc: 4 },
+    'A_maj': { label: 'A Maior (3♯)', accType: 'sharp', count: 3, pcs: { 5: 1, 0: 1, 7: 1 }, spelling: 'sharp', rootPc: 9 },
+    'D_maj': { label: 'D Maior (2♯)', accType: 'sharp', count: 2, pcs: { 5: 1, 0: 1 }, spelling: 'sharp', rootPc: 2 },
+    'G_maj': { label: 'G Maior (1♯)', accType: 'sharp', count: 1, pcs: { 5: 1 }, spelling: 'sharp', rootPc: 7 },
+    'C_maj': { label: 'C Maior (Natural)', accType: 'none', count: 0, pcs: {}, spelling: 'sharp', rootPc: 0 },
+    'F_maj': { label: 'F Maior (1♭)', accType: 'flat', count: 1, pcs: { 11: -1 }, spelling: 'flat', rootPc: 5 },
+    'Em_min': { label: 'Em Menor (1♯)', accType: 'sharp', count: 1, pcs: { 5: 1 }, spelling: 'sharp', rootPc: 4 },
+    'Bm_min': { label: 'Bm Menor (2♯)', accType: 'sharp', count: 2, pcs: { 5: 1, 0: 1 }, spelling: 'sharp', rootPc: 11 }
+};
+
+// 7 estudos canônicos cobrindo compassos simples (2/4, 3/4, 4/4), compostos (6/8, 9/8, 12/8), tercinas, ligaduras e hemiolas
+const RHYTHM_PRESETS_CATALOG = {
+    cururu_basico: {
+        id: 'cururu_basico',
+        title: 'Cururu: Semínimas & Colcheias',
+        timeSignature: '2/4',
+        keyId: 'E_maj',
+        bpm: 88,
+        hemiola: false,
+        level: 'Iniciante',
+        desc: 'Células binárias fundamentais em Cebolão/Violão: ataque firme na cabeça, colcheias em par e pausa de semínima.',
+        bars: [
+            { chord: 'E', events: [
+                { dur: 24, kind: 'note', notes: [{ c: 0, f: 0 }] },
+                { dur: 12, kind: 'note', notes: [{ c: 1, f: 0 }] },
+                { dur: 12, kind: 'note', notes: [{ c: 0, f: 0 }] }
+            ]},
+            { chord: 'E', events: [
+                { dur: 12, kind: 'note', notes: [{ c: 0, f: 2 }] },
+                { dur: 12, kind: 'note', notes: [{ c: 0, f: 4 }] },
+                { dur: 24, kind: 'note', notes: [{ c: 0, f: 0 }, { c: 1, f: 0 }] }
+            ]},
+            { chord: 'B7', events: [
+                { dur: 12, kind: 'note', notes: [{ c: 1, f: 2 }] },
+                { dur: 12, kind: 'note', notes: [{ c: 2, f: 1 }] },
+                { dur: 12, kind: 'note', notes: [{ c: 1, f: 0 }] },
+                { dur: 12, kind: 'rest', notes: [] }
+            ]},
+            { chord: 'E', events: [
+                { dur: 24, kind: 'note', notes: [{ c: 0, f: 4 }, { c: 1, f: 5 }] },
+                { dur: 24, kind: 'note', notes: [{ c: 0, f: 0 }, { c: 2, f: 0 }] }
+            ]}
+        ]
+    },
+    pagode_sincope: {
+        id: 'pagode_sincope',
+        title: 'Pagode: Semicolcheias & Ligadura',
+        timeSignature: '2/4',
+        keyId: 'E_maj',
+        bpm: 84,
+        hemiola: false,
+        level: 'Intermediário',
+        desc: 'Síncope típica do pagode de viola com semicolcheias agrupadas, colcheia pontuada + semicolcheia e ligadura de prolongamento.',
+        bars: [
+            { chord: 'E', events: [
+                { dur: 6, kind: 'note', notes: [{ c: 3, f: 0 }] },
+                { dur: 6, kind: 'note', notes: [{ c: 2, f: 0 }] },
+                { dur: 6, kind: 'note', notes: [{ c: 1, f: 0 }] },
+                { dur: 6, kind: 'note', notes: [{ c: 0, f: 0 }] },
+                { dur: 12, kind: 'note', notes: [{ c: 0, f: 2 }, { c: 1, f: 4 }], tieToNext: true },
+                { dur: 6, kind: 'note', notes: [{ c: 0, f: 2 }, { c: 1, f: 4 }], tieFromPrev: true },
+                { dur: 6, kind: 'note', notes: [{ c: 0, f: 0 }] }
+            ]},
+            { chord: 'B7', events: [
+                { dur: 18, kind: 'note', notes: [{ c: 0, f: 4 }, { c: 1, f: 5 }] },
+                { dur: 6, kind: 'note', notes: [{ c: 0, f: 2 }, { c: 1, f: 4 }] },
+                { dur: 6, kind: 'note', notes: [{ c: 1, f: 2 }] },
+                { dur: 6, kind: 'note', notes: [{ c: 1, f: 0 }] },
+                { dur: 12, kind: 'note', notes: [{ c: 0, f: 0 }, { c: 1, f: 0 }] }
+            ]}
+        ]
+    },
+    guarania_tercinas: {
+        id: 'guarania_tercinas',
+        title: 'Guarânia: Tercinas & Fraseado',
+        timeSignature: '3/4',
+        keyId: 'E_maj',
+        bpm: 78,
+        hemiola: false,
+        level: 'Avançado',
+        desc: 'Combinação de semínima pontuada, tercinas melódicas (3×8 ticks) e ligadura lírica de compasso ternário.',
+        bars: [
+            { chord: 'E', events: [
+                { dur: 24, kind: 'note', notes: [{ c: 3, f: 0 }] },
+                { dur: 8, kind: 'note', notes: [{ c: 2, f: 0 }], triplet: true },
+                { dur: 8, kind: 'note', notes: [{ c: 1, f: 0 }], triplet: true },
+                { dur: 8, kind: 'note', notes: [{ c: 0, f: 0 }], triplet: true },
+                { dur: 24, kind: 'note', notes: [{ c: 0, f: 4 }, { c: 1, f: 5 }] }
+            ]},
+            { chord: 'A', events: [
+                { dur: 12, kind: 'note', notes: [{ c: 0, f: 5 }, { c: 1, f: 5 }] },
+                { dur: 12, kind: 'note', notes: [{ c: 0, f: 4 }, { c: 1, f: 5 }], tieToNext: true },
+                { dur: 24, kind: 'note', notes: [{ c: 0, f: 4 }, { c: 1, f: 5 }], tieFromPrev: true },
+                { dur: 8, kind: 'note', notes: [{ c: 0, f: 2 }], triplet: true },
+                { dur: 8, kind: 'note', notes: [{ c: 0, f: 0 }], triplet: true },
+                { dur: 8, kind: 'note', notes: [{ c: 1, f: 0 }], triplet: true }
+            ]}
+        ]
+    },
+    choro_ponteio_44: {
+        id: 'choro_ponteio_44',
+        title: 'Ponteio & Choro Sincopado (4/4)',
+        timeSignature: '4/4',
+        keyId: 'E_maj',
+        bpm: 82,
+        hemiola: false,
+        level: 'Intermediário',
+        desc: 'Leitura quaternária com pausas de colcheia, células de semicolcheias ligadas e respiração melódica.',
+        bars: [
+            { chord: 'E', events: [
+                { dur: 12, kind: 'rest', notes: [] },
+                { dur: 12, kind: 'note', notes: [{ c: 0, f: 0 }] },
+                { dur: 6, kind: 'note', notes: [{ c: 0, f: 2 }] },
+                { dur: 6, kind: 'note', notes: [{ c: 0, f: 4 }] },
+                { dur: 12, kind: 'note', notes: [{ c: 0, f: 5 }], tieToNext: true },
+                { dur: 12, kind: 'note', notes: [{ c: 0, f: 5 }], tieFromPrev: true },
+                { dur: 12, kind: 'note', notes: [{ c: 0, f: 4 }] },
+                { dur: 24, kind: 'note', notes: [{ c: 0, f: 0 }, { c: 2, f: 0 }] }
+            ]},
+            { chord: 'B7', events: [
+                { dur: 24, kind: 'note', notes: [{ c: 1, f: 2 }] },
+                { dur: 12, kind: 'note', notes: [{ c: 1, f: 0 }] },
+                { dur: 12, kind: 'note', notes: [{ c: 2, f: 1 }] },
+                { dur: 18, kind: 'note', notes: [{ c: 3, f: 2 }] },
+                { dur: 6, kind: 'note', notes: [{ c: 2, f: 0 }] },
+                { dur: 24, kind: 'note', notes: [{ c: 3, f: 0 }] }
+            ]}
+        ]
+    },
+    toada_hemiola_68: {
+        id: 'toada_hemiola_68',
+        title: 'Toada / Chamamé em 6/8 (Hemiola)',
+        timeSignature: '6/8',
+        keyId: 'E_maj',
+        bpm: 92,
+        hemiola: true,
+        level: 'Intermediário',
+        desc: 'Sinta a mágica do 6/8 caipira! Ative ou desative o botão Hemiola para alternar entre [1] 2 3 [4] 5 6 e o balanço cruzado [1] 2 [3] 4 [5] 6.',
+        bars: [
+            { chord: 'E', events: [
+                { dur: 12, kind: 'note', notes: [{ c: 3, f: 0 }] },
+                { dur: 12, kind: 'note', notes: [{ c: 2, f: 0 }] },
+                { dur: 12, kind: 'note', notes: [{ c: 1, f: 0 }] },
+                { dur: 12, kind: 'note', notes: [{ c: 0, f: 0 }] },
+                { dur: 12, kind: 'note', notes: [{ c: 1, f: 0 }] },
+                { dur: 12, kind: 'note', notes: [{ c: 2, f: 0 }] }
+            ]},
+            { chord: 'B7', events: [
+                { dur: 24, kind: 'note', notes: [{ c: 0, f: 2 }, { c: 1, f: 4 }] },
+                { dur: 12, kind: 'note', notes: [{ c: 0, f: 0 }, { c: 1, f: 2 }], tieToNext: true },
+                { dur: 12, kind: 'note', notes: [{ c: 0, f: 0 }, { c: 1, f: 2 }], tieFromPrev: true },
+                { dur: 24, kind: 'note', notes: [{ c: 0, f: 0 }, { c: 2, f: 0 }] }
+            ]}
+        ]
+    },
+    folia_98: {
+        id: 'folia_98',
+        title: 'Folia Devocional em 9/8',
+        timeSignature: '9/8',
+        keyId: 'E_maj',
+        bpm: 84,
+        hemiola: false,
+        level: 'Avançado',
+        desc: 'Subdivisão ternária composta (3+3+3 colcheias por compasso) com pausas respiratórias e resposta em dueto.',
+        bars: [
+            { chord: 'E', events: [
+                { dur: 36, kind: 'note', notes: [{ c: 0, f: 0 }, { c: 1, f: 0 }] },
+                { dur: 12, kind: 'note', notes: [{ c: 0, f: 2 }] },
+                { dur: 12, kind: 'note', notes: [{ c: 0, f: 4 }] },
+                { dur: 12, kind: 'note', notes: [{ c: 0, f: 5 }] },
+                { dur: 24, kind: 'note', notes: [{ c: 0, f: 4 }, { c: 1, f: 5 }] },
+                { dur: 12, kind: 'rest', notes: [] }
+            ]},
+            { chord: 'B7', events: [
+                { dur: 12, kind: 'note', notes: [{ c: 1, f: 2 }] },
+                { dur: 12, kind: 'note', notes: [{ c: 1, f: 0 }] },
+                { dur: 12, kind: 'note', notes: [{ c: 2, f: 1 }] },
+                { dur: 36, kind: 'note', notes: [{ c: 2, f: 0 }] },
+                { dur: 36, kind: 'note', notes: [{ c: 3, f: 0 }] }
+            ]}
+        ]
+    },
+    balada_128: {
+        id: 'balada_128',
+        title: 'Balada Sertaneja em 12/8',
+        timeSignature: '12/8',
+        keyId: 'E_maj',
+        bpm: 72,
+        hemiola: false,
+        level: 'Avançado',
+        desc: 'Quatro grupos de três colcheias (4×3) com ligaduras longas e opção de cruzar em hemiola 3×4.',
+        bars: [
+            { chord: 'E', events: [
+                { dur: 12, kind: 'note', notes: [{ c: 3, f: 0 }] },
+                { dur: 12, kind: 'note', notes: [{ c: 2, f: 0 }] },
+                { dur: 12, kind: 'note', notes: [{ c: 1, f: 0 }] },
+                { dur: 24, kind: 'note', notes: [{ c: 0, f: 0 }] },
+                { dur: 12, kind: 'note', notes: [{ c: 0, f: 2 }] },
+                { dur: 36, kind: 'note', notes: [{ c: 0, f: 4 }, { c: 1, f: 5 }], tieToNext: true },
+                { dur: 12, kind: 'note', notes: [{ c: 0, f: 4 }, { c: 1, f: 5 }], tieFromPrev: true },
+                { dur: 12, kind: 'note', notes: [{ c: 0, f: 2 }] },
+                { dur: 12, kind: 'note', notes: [{ c: 0, f: 0 }] }
+            ]}
+        ]
+    }
+};
+
+const DEFAULT_RHYTHM_LAB_STATE = {
+    subTab: 'score',              // 'score' (Estúdio & Leitura) | 'dictation' (Ditado Rítmico)
+    sourceMode: 'preset',         // 'preset' | 'procedural' | 'tab_import'
+    presetId: 'toada_hemiola_68',
+    timeSignature: '6/8',
+    keyId: 'E_maj',
+    hemiolaEnabled: true,
+    viewMode: 'both',             // 'both' | 'staff_only' | 'tab_only'
+    showSyllables: true,
+    showBeatGuides: true,
+    bpm: 88,
+    speedFactor: 1.0,             // 0.5 | 0.75 | 1.0 | 1.2
+    isLooping: true,
+    countInEnabled: true,
+    guideClickEnabled: true,
+    woodTapLayer: false,
+    // Gerador procedural
+    genDifficulty: 'intermediario', // 'iniciante' | 'intermediario' | 'avancado'
+    genBars: 2,
+    genIncludeDuads: false,
+    proceduralSeed: 2601,
+    proceduralData: null,
+    importedTabData: null,
+    // Ditado rítmico
+    dictationBlind: true,
+    dictationAutoCapture: true,
+    dictationRevealed: false,
+    dictationStats: {
+        attempts: 0,
+        avgScore: 0,
+        bestScore: 0,
+        streak: 0
+    },
+    micThresholdDb: -28,
+    micSensitivity: 1.4,
+    // Flags voláteis (sanitizadas ao salvar/carregar)
+    isPlaying: false,
+    isCountingIn: false,
+    countInBeat: 0,
+    isCapturingDictation: false,
+    activeEventIdx: 0
+};
+
 
 const DEFAULT_SOLFEGE_STATE = {
     subTab: 'interval', // 'interval' | 'dictation'
@@ -5615,7 +5880,8 @@ const CAIPIRA_DICTATION_PHRASES = [
         expressiveLab: JSON.parse(JSON.stringify(DEFAULT_EXPRESSIVE_LAB_STATE)),
         rasqueadoLab: JSON.parse(JSON.stringify(DEFAULT_RASQUEADO_STATE)),
         baixariaLab: JSON.parse(JSON.stringify(DEFAULT_BAIXARIA_STATE)),
-        arpejoLab: JSON.parse(JSON.stringify(DEFAULT_ARPEJO_STATE))
+        arpejoLab: JSON.parse(JSON.stringify(DEFAULT_ARPEJO_STATE)),
+        rhythmLab: JSON.parse(JSON.stringify(DEFAULT_RHYTHM_LAB_STATE))
     };
 
     // Estado do Web Audio API e Metrônomo Lookahead
@@ -5821,6 +6087,42 @@ const CAIPIRA_DICTATION_PHRASES = [
         cachedKey: '',
         cachedSequence: null,
         liveStatus: 'Selecione um padrão P-I-M-A, ajuste o mix Polegar vs Dedos e clique em Tocar Dedilhado.'
+    };
+
+    // Fase 26: Variáveis DSP do Laboratório de Leitura Rítmica, Partitura ↔ Tablatura & Compassos Compostos
+    let rhythmAudioGraph = null;
+    let rhythmSchedulerTimer = null;
+    let rhythmRafId = null;
+    let rhythmVisualQueue = [];
+    let rhythmMicStream = null;
+    let rhythmMicSource = null;
+    let rhythmMicFilter = null;
+    let rhythmMicGain = null;
+    let rhythmMicAnalyser = null;
+    let rhythmMicTimeData = null;
+    let rhythmRuntime = {
+        nextNoteTime: 0,
+        nextEventIdx: 0,
+        countInRemaining: 0,
+        cycleStartTime: 0,
+        cycleEndTime: 0,
+        totalDurationSec: 0,
+        activeAnim: null,
+        cachedKey: '',
+        cachedSeq: null,
+        lastLayout: null,
+        // Ditado rítmico
+        micActive: false,
+        micLevelDb: -60,
+        micStatus: 'Microfone rítmico desligado. Use toque/tecla [T] ou ative o microfone.',
+        wasAboveThreshold: false,
+        lastOnsetMs: 0,
+        captureStartTime: 0,
+        captureEndTime: 0,
+        captureExpected: [],
+        captureHits: [],
+        lastEval: null,
+        liveStatus: 'Clique em Tocar Leitura, altere entre compassos simples/compostos ou gere uma nova leitura à primeira vista.'
     };
 
     function ensureAudioContext() {
@@ -7266,6 +7568,13 @@ const CAIPIRA_DICTATION_PHRASES = [
             playArpejoTabStep(step);
             return;
         }
+        if (step.rhythmLab) {
+            if (step.rhythmLab.isRest) return;
+            if (step.rhythmLab.tieFromPrev) {
+                (step.notes || []).forEach((nt) => flashFretCell(nt.c, nt.f, 0));
+                return;
+            }
+        }
         if (step.baixaria && typeof playBaixariaTabStep === 'function') {
             playBaixariaTabStep(step);
             return;
@@ -8514,6 +8823,11 @@ const CAIPIRA_DICTATION_PHRASES = [
                             <span>ASCII</span>
                         </button>
 
+                        <button type="button" id="btn-viola-tab-to-rhythm" title="Converter esta tablatura em Partitura + Leitura Rítmica (Fase 26)" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-200 font-mono text-xs font-semibold flex items-center gap-1.5 transition">
+                            <i data-lucide="music-4" class="w-3.5 h-3.5"></i>
+                            <span class="hidden sm:inline">→ Partitura</span>
+                        </button>
+
                         <button type="button" id="btn-viola-tab-export-diagram" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-emerald-600/15 hover:bg-emerald-600/25 border border-emerald-500/40 text-emerald-300 font-mono text-xs font-semibold flex items-center gap-1.5 transition">
                             <i data-lucide="image" class="w-3.5 h-3.5"></i>
                             <span>Canvas HD / PDF</span>
@@ -8545,6 +8859,8 @@ const CAIPIRA_DICTATION_PHRASES = [
                                 <option value="3/4" ${(proj.timeSignature || '') === '3/4' ? 'selected' : ''}>3/4</option>
                                 <option value="4/4" ${(proj.timeSignature || '') === '4/4' ? 'selected' : ''}>4/4</option>
                                 <option value="6/8" ${(proj.timeSignature || '') === '6/8' ? 'selected' : ''}>6/8</option>
+                                <option value="9/8" ${(proj.timeSignature || '') === '9/8' ? 'selected' : ''}>9/8</option>
+                                <option value="12/8" ${(proj.timeSignature || '') === '12/8' ? 'selected' : ''}>12/8</option>
                             </select>
                         </div>
                     </div>
@@ -8768,6 +9084,9 @@ const CAIPIRA_DICTATION_PHRASES = [
 
         const exportAsciiBtn = document.getElementById('btn-viola-tab-export-ascii');
         if (exportAsciiBtn) exportAsciiBtn.addEventListener('click', openTabExportAsciiModal);
+
+        const toRhythmBtn = document.getElementById('btn-viola-tab-to-rhythm');
+        if (toRhythmBtn) toRhythmBtn.addEventListener('click', importTabEditorToRhythmLab);
 
         const exportDiagramBtn = document.getElementById('btn-viola-tab-export-diagram');
         if (exportDiagramBtn) exportDiagramBtn.addEventListener('click', openTabExportDiagramModal);
@@ -32202,6 +32521,2023 @@ function bindSolfegeEvents() {
         bindArpChk('chk-arpejo-adapt-looper', 'adaptLooperBacking');
     }
 
+    // =========================================================================
+    // FASE 26: ESTÚDIO DE LEITURA RÍTMICA, PARTITURA ↔ TAB & COMPASSOS COMPOSTOS
+    // =========================================================================
+    const RHYTHM_SHARP_POS = [38, 35, 39, 36, 33, 37]; // F5 C5 G5 D5 A4 E5 (clave de sol)
+    const RHYTHM_FLAT_POS  = [34, 37, 33, 36, 32, 35]; // B4 E5 A4 D5 G4 C5
+    const RHYTHM_SHARP_LETTER_MAP = [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6]; // C,C#,D,D#,E,F,F#,G,G#,A,A#,B
+    const RHYTHM_SHARP_ALTER_MAP  = [0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0];
+    const RHYTHM_FLAT_LETTER_MAP  = [0, 1, 1, 2, 2, 3, 4, 4, 5, 5, 6, 6]; // C,Db,D,Eb,E,F,Gb,G,Ab,A,Bb,B
+    const RHYTHM_FLAT_ALTER_MAP   = [0, -1, 0, -1, 0, 0, -1, 0, -1, 0, -1, 0];
+    const RHYTHM_LETTER_NAMES = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+    const RHYTHM_LETTER_PCS = [0, 2, 4, 5, 7, 9, 11];
+
+    function rhythmMulberry32(seed) {
+        let a = (seed >>> 0) || 1;
+        return function () {
+            a |= 0;
+            a = (a + 0x6D2B79F5) | 0;
+            let t = Math.imul(a ^ (a >>> 15), 1 | a);
+            t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+    }
+
+    function getRhythmSigMeta(sigId) {
+        return RHYTHM_TIME_SIGNATURES[sigId] || RHYTHM_TIME_SIGNATURES['6/8'];
+    }
+
+    function getRhythmKeyMeta(keyId) {
+        return RHYTHM_KEY_SIGNATURES[keyId] || RHYTHM_KEY_SIGNATURES.E_maj;
+    }
+
+    function getRhythmSecPerTick(sigMeta, bpm, speedFactor) {
+        const effBpm = Math.max(30, Math.min(240, (bpm || 84) * Math.max(0.4, speedFactor || 1)));
+        const ticksPerBeat = sigMeta.isCompound ? 36 : 24;
+        return (60 / effBpm) / ticksPerBeat;
+    }
+
+    function getRhythmKeyAlterForLetter(keyMeta, letterIdx) {
+        const naturalPc = RHYTHM_LETTER_PCS[letterIdx];
+        if (!keyMeta || keyMeta.count === 0) return 0;
+        if (keyMeta.accType === 'sharp') {
+            return keyMeta.pcs[naturalPc] === 1 ? 1 : 0;
+        }
+        if (keyMeta.accType === 'flat') {
+            return keyMeta.pcs[naturalPc] === -1 ? -1 : 0;
+        }
+        return 0;
+    }
+
+    function midiToWrittenStaffNote(soundingMidi, keyMeta) {
+        // Convenção de viola e violão: clave de sol oitavada (soando 1 oitava abaixo do escrito)
+        const writtenMidi = soundingMidi + 12;
+        const octave = Math.floor(writtenMidi / 12) - 1;
+        const pc = ((writtenMidi % 12) + 12) % 12;
+        const useFlat = keyMeta && keyMeta.spelling === 'flat';
+        const letter = useFlat ? RHYTHM_FLAT_LETTER_MAP[pc] : RHYTHM_SHARP_LETTER_MAP[pc];
+        const alter = useFlat ? RHYTHM_FLAT_ALTER_MAP[pc] : RHYTHM_SHARP_ALTER_MAP[pc];
+        const diatonicPos = octave * 7 + letter;
+        return { writtenMidi, soundingMidi, octave, pc, letter, alter, diatonicPos, letterName: RHYTHM_LETTER_NAMES[letter] };
+    }
+
+    function computeRhythmSyllable(ev, sigMeta, hemiolaEnabled) {
+        if (ev.kind === 'rest') return '·';
+        if (ev.tieFromPrev) return '‿';
+        const t = ev.startTick;
+        if (sigMeta.isCompound) {
+            if (hemiolaEnabled && sigMeta.id === '6/8') {
+                const slot = Math.floor(t / 12);
+                const map = ['1', 'e', '2', 'e', '3', 'e'];
+                return map[slot] || String(slot + 1);
+            }
+            if (hemiolaEnabled && sigMeta.id === '12/8') {
+                const slot = Math.floor(t / 12);
+                const map = ['1', '·', '·', '·', '2', '·', '·', '·', '3', '·', '·', '·'];
+                return map[slot] || String(slot + 1);
+            }
+            const eighthIdx = Math.floor(t / 12);
+            const rem = t % 12;
+            if (rem !== 0) return 'a';
+            return String(eighthIdx + 1);
+        }
+        const beatNum = Math.floor(t / 24) + 1;
+        const rem = t % 24;
+        if (ev.triplet) {
+            if (rem === 0) return `${beatNum}(3)`;
+            if (rem === 8) return 'tá';
+            if (rem === 16) return 'tí';
+        }
+        if (rem === 0) return String(beatNum);
+        if (rem === 6) return 'e';
+        if (rem === 12) return '+';
+        if (rem === 18) return 'a';
+        return String(beatNum);
+    }
+
+    function buildRhythmPitchPool(inst, keyMeta) {
+        const root = keyMeta.rootPc || 4;
+        const scaleOffsets = keyMeta.label.includes('Menor') ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11];
+        const scalePcs = new Set(scaleOffsets.map((o) => (root + o) % 12));
+        const pool = [];
+        const maxCourse = Math.min(inst.courses.length - 1, inst.isPaired ? 3 : 4);
+        for (let c = 0; c <= maxCourse; c++) {
+            const basePc = inst.courses[c].pitchClass;
+            const baseMidi = inst.courses[c].midi[0];
+            for (let f = 0; f <= 5; f++) {
+                const pc = (basePc + f) % 12;
+                if (scalePcs.has(pc)) {
+                    pool.push({ c, f, pc, midi: baseMidi + f });
+                }
+            }
+        }
+        pool.sort((a, b) => a.midi - b.midi);
+        return pool.length > 0 ? pool : [{ c: 0, f: 0, pc: inst.courses[0].pitchClass, midi: inst.courses[0].midi[0] }];
+    }
+
+    function buildRhythmBeatTemplate(sigMeta, diff, rng) {
+        // Retorna lista de blocos rítmicos cuja soma = sigMeta.ticksPerBar exatamente
+        const pick = (arr) => arr[Math.floor(rng() * arr.length)];
+        const out = [];
+
+        if (!sigMeta.isCompound) {
+            const simpleBeg = [[24], [12, 12], [24], [12, 12], ['r24']];
+            const simpleMid = [[24], [12, 12], [6, 6, 6, 6], [12, 6, 6], [6, 6, 12], [18, 6], ['r12', 12]];
+            const simpleAdv = [[6, 6, 6, 6], [18, 6], ['t8', 't8', 't8'], [12, 6, 6], ['r12', 12], [6, 12, 6], [12, 12]];
+            const palette = diff === 'iniciante' ? simpleBeg : (diff === 'avancado' ? simpleAdv : simpleMid);
+
+            for (let b = 0; b < sigMeta.subBeats; b++) {
+                const cell = pick(b === 0 ? palette.filter((p) => !String(p[0]).startsWith('r')) : palette);
+                cell.forEach((tok) => {
+                    if (tok === 'r24') out.push({ dur: 24, kind: 'rest' });
+                    else if (tok === 'r12') out.push({ dur: 12, kind: 'rest' });
+                    else if (tok === 't8') out.push({ dur: 8, kind: 'note', triplet: true });
+                    else out.push({ dur: tok, kind: 'note' });
+                });
+            }
+            if (diff !== 'iniciante' && rng() < 0.35 && out.length >= 3) {
+                for (let i = 0; i < out.length - 1; i++) {
+                    if (out[i].kind === 'note' && out[i + 1].kind === 'note' && !out[i].triplet && !out[i + 1].triplet && out[i].dur >= 12 && out[i + 1].dur >= 6) {
+                        out[i].tieToNext = true;
+                        out[i + 1].tieFromPrev = true;
+                        break;
+                    }
+                }
+            }
+        } else {
+            const compBeg = [[36], [24, 12], [12, 24], [12, 12, 12], [24, 'r12']];
+            const compMid = [[12, 12, 12], [24, 12], [12, 24], [36], [18, 6, 12], [12, 6, 6, 12], ['r12', 12, 12]];
+            const compAdv = [[12, 12, 12], [6, 6, 12, 12], [18, 6, 12], [12, 24], [24, 12], ['r12', 6, 6, 12], [12, 6, 6, 6, 6]];
+            const palette = diff === 'iniciante' ? compBeg : (diff === 'avancado' ? compAdv : compMid);
+
+            for (let b = 0; b < sigMeta.subBeats; b++) {
+                const cell = pick(b === 0 ? palette.filter((p) => !String(p[0]).startsWith('r')) : palette);
+                cell.forEach((tok) => {
+                    if (tok === 'r12') out.push({ dur: 12, kind: 'rest' });
+                    else out.push({ dur: tok, kind: 'note' });
+                });
+            }
+            if (diff !== 'iniciante' && rng() < 0.42 && out.length >= 3) {
+                for (let i = 0; i < out.length - 1; i++) {
+                    if (out[i].kind === 'note' && out[i + 1].kind === 'note' && out[i].dur >= 12 && out[i + 1].dur >= 12) {
+                        out[i].tieToNext = true;
+                        out[i + 1].tieFromPrev = true;
+                        break;
+                    }
+                }
+            }
+        }
+
+        // Garante soma exata
+        const sum = out.reduce((acc, item) => acc + item.dur, 0);
+        if (sum !== sigMeta.ticksPerBar && out.length > 0) {
+            out[out.length - 1].dur += (sigMeta.ticksPerBar - sum);
+        }
+        return out;
+    }
+
+    function generateProceduralRhythmData(st, inst) {
+        const sigMeta = getRhythmSigMeta(st.timeSignature);
+        const keyMeta = getRhythmKeyMeta(st.keyId);
+        const rng = rhythmMulberry32(st.proceduralSeed || 2601);
+        const pool = buildRhythmPitchPool(inst, keyMeta);
+        const numBars = Math.max(1, Math.min(4, st.genBars || 2));
+        const diff = st.genDifficulty || 'intermediario';
+        const includeDuads = Boolean(st.genIncludeDuads);
+        const rootName = NOTE_NAMES[keyMeta.rootPc || 4];
+        const chordCycle = keyMeta.label.includes('Menor')
+            ? [`${rootName}m`, `${NOTE_NAMES[(keyMeta.rootPc + 5) % 12]}m`, `${NOTE_NAMES[(keyMeta.rootPc + 7) % 12]}7`, `${rootName}m`]
+            : [rootName, `${NOTE_NAMES[(keyMeta.rootPc + 5) % 12]}`, `${NOTE_NAMES[(keyMeta.rootPc + 7) % 12]}7`, rootName];
+
+        let cursorIdx = Math.floor(pool.length * 0.55);
+        let prevNotes = [{ c: pool[cursorIdx].c, f: pool[cursorIdx].f }];
+        const bars = [];
+
+        for (let b = 0; b < numBars; b++) {
+            const cells = buildRhythmBeatTemplate(sigMeta, diff, rng);
+            const events = [];
+            cells.forEach((cell, idx) => {
+                if (cell.kind === 'rest') {
+                    events.push({ dur: cell.dur, kind: 'rest', notes: [], triplet: Boolean(cell.triplet) });
+                    return;
+                }
+                if (cell.tieFromPrev) {
+                    events.push({
+                        dur: cell.dur,
+                        kind: 'note',
+                        notes: prevNotes.map((n) => ({ c: n.c, f: n.f })),
+                        tieFromPrev: true,
+                        tieToNext: Boolean(cell.tieToNext),
+                        triplet: Boolean(cell.triplet)
+                    });
+                    return;
+                }
+                // Passo melódico natural (-2..+2 graus no pool)
+                const step = idx === 0 && b === 0 ? 0 : (Math.floor(rng() * 5) - 2);
+                cursorIdx = Math.max(0, Math.min(pool.length - 1, cursorIdx + step));
+                const pickNote = pool[cursorIdx];
+                const notes = [{ c: pickNote.c, f: pickNote.f }];
+
+                if (includeDuads && pickNote.c <= inst.courses.length - 2 && rng() < 0.48) {
+                    const secCourse = pickNote.c + 1;
+                    const secFret = Math.min(7, Math.max(0, pickNote.f + (rng() < 0.5 ? 0 : 1)));
+                    notes.push({ c: secCourse, f: secFret });
+                    notes.sort((a, z) => a.c - z.c);
+                }
+
+                prevNotes = notes;
+                events.push({
+                    dur: cell.dur,
+                    kind: 'note',
+                    notes,
+                    tieFromPrev: false,
+                    tieToNext: Boolean(cell.tieToNext),
+                    triplet: Boolean(cell.triplet)
+                });
+            });
+            bars.push({ chord: chordCycle[b % chordCycle.length], events });
+        }
+
+        return {
+            title: `Leitura Procedural #${st.proceduralSeed} (${sigMeta.id} • ${diff === 'iniciante' ? 'Inic.' : diff === 'avancado' ? 'Avanç.' : 'Interm.'})`,
+            desc: 'Exercício exclusivo gerado por semente determinística para treino real de leitura à primeira vista e ditado rítmico.',
+            level: diff === 'iniciante' ? 'Iniciante' : (diff === 'avancado' ? 'Avançado' : 'Intermediário'),
+            timeSignature: sigMeta.id,
+            keyId: st.keyId,
+            bars
+        };
+    }
+
+    function getActiveRhythmSequence() {
+        const st = state.rhythmLab || DEFAULT_RHYTHM_LAB_STATE;
+        const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+        const sourceMode = st.sourceMode || 'preset';
+        const preset = RHYTHM_PRESETS_CATALOG[st.presetId] || RHYTHM_PRESETS_CATALOG.toada_hemiola_68;
+
+        const cacheKey = [
+            inst.id, sourceMode, st.presetId, st.timeSignature, st.keyId,
+            st.hemiolaEnabled ? 1 : 0, st.proceduralSeed, st.genDifficulty, st.genBars,
+            st.genIncludeDuads ? 1 : 0,
+            st.importedTabData ? (st.importedTabData.updatedAt || st.importedTabData.title) : ''
+        ].join('|');
+
+        if (rhythmRuntime.cachedKey === cacheKey && rhythmRuntime.cachedSeq) {
+            return rhythmRuntime.cachedSeq;
+        }
+
+        let rawData = preset;
+        if (sourceMode === 'procedural') {
+            if (!st.proceduralData || st.proceduralData.timeSignature !== st.timeSignature || st.proceduralData.keyId !== st.keyId || st.proceduralData.seed !== st.proceduralSeed) {
+                const gen = generateProceduralRhythmData(st, inst);
+                gen.seed = st.proceduralSeed;
+                st.proceduralData = gen;
+            }
+            rawData = st.proceduralData;
+        } else if (sourceMode === 'tab_import' && st.importedTabData && Array.isArray(st.importedTabData.bars) && st.importedTabData.bars.length > 0) {
+            rawData = st.importedTabData;
+        }
+
+        const sigId = rawData.timeSignature && RHYTHM_TIME_SIGNATURES[rawData.timeSignature] ? rawData.timeSignature : (st.timeSignature || '6/8');
+        const sigMeta = getRhythmSigMeta(sigId);
+        const keyMeta = getRhythmKeyMeta(rawData.keyId || st.keyId || 'E_maj');
+        const hemiolaActive = Boolean(sigMeta.hasHemiola && st.hemiolaEnabled);
+
+        const barsOut = [];
+        const flatEvents = [];
+        const expectedOnsets = [];
+        let globalIdx = 0;
+
+        (rawData.bars || []).forEach((barObj, bIdx) => {
+            let cursor = 0;
+            const barEvents = [];
+            (barObj.events || []).forEach((rawEv) => {
+                const dur = Math.max(4, rawEv.dur || 12);
+                const safeNotes = (rawEv.kind === 'rest' ? [] : (rawEv.notes || []))
+                    .map((n) => ({
+                        c: Math.max(0, Math.min(inst.courses.length - 1, n.c || 0)),
+                        f: Math.max(0, Math.min(18, n.f || 0))
+                    }));
+                safeNotes.sort((a, b) => a.c - b.c);
+
+                const writtenNotes = safeNotes.map((n) => {
+                    const baseMidi = inst.courses[n.c].midi[0] + n.f;
+                    return Object.assign({ c: n.c, f: n.f }, midiToWrittenStaffNote(baseMidi, keyMeta));
+                });
+
+                const ev = {
+                    globalIdx,
+                    bar: bIdx,
+                    startTick: cursor,
+                    absStartTick: bIdx * sigMeta.ticksPerBar + cursor,
+                    durTicks: dur,
+                    endTick: cursor + dur,
+                    absEndTick: bIdx * sigMeta.ticksPerBar + cursor + dur,
+                    kind: rawEv.kind === 'rest' ? 'rest' : 'note',
+                    notes: safeNotes,
+                    writtenNotes,
+                    tieFromPrev: Boolean(rawEv.tieFromPrev),
+                    tieToNext: Boolean(rawEv.tieToNext),
+                    triplet: Boolean(rawEv.triplet),
+                    chord: cursor === 0 ? (barObj.chord || '') : '',
+                    syllable: ''
+                };
+                ev.syllable = computeRhythmSyllable(ev, sigMeta, hemiolaActive);
+
+                barEvents.push(ev);
+                flatEvents.push(ev);
+                if (ev.kind === 'note' && !ev.tieFromPrev) {
+                    expectedOnsets.push({
+                        globalIdx: ev.globalIdx,
+                        absTick: ev.absStartTick,
+                        bar: ev.bar,
+                        syllable: ev.syllable
+                    });
+                }
+                cursor += dur;
+                globalIdx++;
+            });
+            barsOut.push({ barIdx: bIdx, chord: barObj.chord || '', totalTicks: cursor, events: barEvents });
+        });
+
+        const seq = {
+            inst,
+            sigMeta,
+            keyMeta,
+            sourceMode,
+            title: rawData.title || preset.title,
+            desc: rawData.desc || preset.desc,
+            level: rawData.level || preset.level || 'Intermediário',
+            timeSignature: sigMeta.id,
+            keyId: rawData.keyId || st.keyId || 'E_maj',
+            hemiolaEnabled: hemiolaActive,
+            bars: barsOut,
+            events: flatEvents,
+            totalTicks: barsOut.length * sigMeta.ticksPerBar,
+            expectedOnsets
+        };
+
+        rhythmRuntime.cachedKey = cacheKey;
+        rhythmRuntime.cachedSeq = seq;
+        return seq;
+    }
+
+    function exportRhythmToTabEditor() {
+        stopRhythmLab();
+        const st = state.rhythmLab;
+        const seq = getActiveRhythmSequence();
+        if (!seq.events.length) return;
+
+        const baseQuarterSecAt96 = 60 / 96;
+        const tabSteps = seq.events.map((ev) => {
+            const dSec = (ev.durTicks / 24) * baseQuarterSecAt96;
+            const rh = ev.kind === 'rest'
+                ? 'pausa'
+                : (ev.notes.length > 1 ? 'p+i' : (ev.notes[0] && ev.notes[0].c >= 3 ? 'p' : 'i'));
+            const annParts = [];
+            if (ev.kind === 'rest') annParts.push('Pausa');
+            if (ev.tieFromPrev) annParts.push('Ligada');
+            if (ev.triplet) annParts.push('Tercina');
+            return {
+                measure: ev.bar + 1,
+                beat: ev.syllable || String(ev.bar + 1),
+                notes: ev.notes.map((n) => ({ c: n.c, f: n.f })),
+                d: Number(dSec.toFixed(3)),
+                rh,
+                lh: ev.notes.length ? ev.notes.map((n) => n.f).join('-') : '—',
+                chord: ev.chord || '',
+                ann: annParts.join(' • '),
+                rhythmLab: {
+                    isRest: ev.kind === 'rest',
+                    tieFromPrev: ev.tieFromPrev,
+                    tieToNext: ev.tieToNext,
+                    triplet: ev.triplet,
+                    durTicks: ev.durTicks
+                }
+            };
+        });
+
+        if (!Array.isArray(state.tabEditor.projects)) state.tabEditor.projects = [];
+        const newProjId = 'ritmo_' + Date.now();
+        state.tabEditor.projects.unshift({
+            id: newProjId,
+            title: `[Partitura] ${seq.title}`,
+            author: 'Viola Studio • Fase 26',
+            instrumentId: seq.inst.id,
+            timeSignature: seq.timeSignature,
+            bpm: st.bpm || 84,
+            key: seq.keyMeta.label,
+            updatedAt: new Date().toISOString(),
+            steps: tabSteps
+        });
+        state.tabEditor.activeProjectId = newProjId;
+        state.tabEditor.currentStepIdx = 0;
+
+        state.displayMode = 'TAB_EDITOR';
+        state.activeCategoryId = 'repertorio';
+        state.activeToolId = 'editor-tab';
+        saveViolaState();
+        renderAll();
+        if (window.showToast) window.showToast(`"${seq.title}" exportado para o Editor de Tablaturas (${seq.timeSignature})!`);
+    }
+
+    function importTabEditorToRhythmLab() {
+        stopRhythmLab();
+        stopTabEditorPlayback();
+        const proj = getActiveTabProject();
+        if (!proj || !Array.isArray(proj.steps) || proj.steps.length === 0) {
+            if (window.showToast) window.showToast('Nenhum passo disponível no Editor de Tablaturas.', 'error');
+            return;
+        }
+
+        const sigId = RHYTHM_TIME_SIGNATURES[proj.timeSignature] ? proj.timeSignature : '2/4';
+        const sigMeta = getRhythmSigMeta(sigId);
+        const quantPool = [6, 8, 12, 18, 24, 36, 48, 72];
+        const quantizeTicks = (rawTicks) => {
+            let best = quantPool[0];
+            let bestDiff = Math.abs(rawTicks - best);
+            quantPool.forEach((q) => {
+                const d = Math.abs(rawTicks - q);
+                if (d < bestDiff) {
+                    best = q;
+                    bestDiff = d;
+                }
+            });
+            return best;
+        };
+
+        const bars = [];
+        let curBar = { chord: '', events: [] };
+        let barFill = 0;
+        const pushBar = () => {
+            if (curBar.events.length === 0) return;
+            if (barFill < sigMeta.ticksPerBar) {
+                curBar.events.push({ dur: sigMeta.ticksPerBar - barFill, kind: 'rest', notes: [] });
+            }
+            bars.push(curBar);
+            curBar = { chord: '', events: [] };
+            barFill = 0;
+        };
+
+        proj.steps.slice(0, 64).forEach((step) => {
+            const rl = step.rhythmLab || null;
+            const rawTicks = rl && rl.durTicks
+                ? rl.durTicks
+                : (((step.d || 0.25) / (60 / 96)) * 24);
+            let rem = rl && rl.durTicks ? rl.durTicks : quantizeTicks(rawTicks);
+            const isRest = (rl && rl.isRest) || !Array.isArray(step.notes) || step.notes.length === 0;
+            const notes = isRest ? [] : step.notes.map((n) => ({ c: n.c || 0, f: n.f || 0 }));
+            let isFirstChunk = true;
+
+            while (rem > 0) {
+                const space = sigMeta.ticksPerBar - barFill;
+                if (space <= 0) {
+                    pushBar();
+                    continue;
+                }
+                const chunk = Math.min(rem, space);
+                const splitsMore = rem > space;
+                if (!curBar.chord && step.chord) curBar.chord = step.chord;
+                curBar.events.push({
+                    dur: chunk,
+                    kind: isRest ? 'rest' : 'note',
+                    notes: notes.map((n) => ({ c: n.c, f: n.f })),
+                    tieFromPrev: (!isRest && ((!isFirstChunk) || Boolean(rl && rl.tieFromPrev))),
+                    tieToNext: (!isRest && (splitsMore || Boolean(rl && rl.tieToNext))),
+                    triplet: Boolean(rl && rl.triplet)
+                });
+                barFill += chunk;
+                rem -= chunk;
+                isFirstChunk = false;
+                if (barFill >= sigMeta.ticksPerBar) pushBar();
+            }
+        });
+        if (curBar.events.length > 0) pushBar();
+
+        const keyMatch = Object.keys(RHYTHM_KEY_SIGNATURES).find((k) => proj.key && proj.key.indexOf(k.split('_')[0]) !== -1) || 'E_maj';
+        state.rhythmLab.sourceMode = 'tab_import';
+        state.rhythmLab.timeSignature = sigId;
+        state.rhythmLab.keyId = keyMatch;
+        state.rhythmLab.bpm = Math.max(40, Math.min(180, proj.bpm || 88));
+        state.rhythmLab.importedTabData = {
+            title: `Tab: ${proj.title || 'Projeto Importado'}`,
+            desc: 'Convertido automaticamente do Editor de Tablaturas (Fase 7) para Partitura Oitavada + TAB sincronizada.',
+            level: 'Importado',
+            timeSignature: sigId,
+            keyId: keyMatch,
+            updatedAt: new Date().toISOString(),
+            bars
+        };
+        state.rhythmLab.activeEventIdx = 0;
+        rhythmRuntime.cachedKey = '';
+
+        state.displayMode = 'RHYTHM';
+        state.activeCategoryId = 'repertorio';
+        state.activeToolId = 'leitura-ritmica';
+        saveViolaState();
+        renderAll();
+        if (window.showToast) window.showToast(`Tablatura "${proj.title}" convertida em Partitura + Leitura Rítmica (${bars.length} comp.)!`);
+    }
+
+    // ---- Web Audio Graph (Limiter -4 dB, Barramento Melódico + Clique + Tampo) ----
+    function ensureRhythmAudioGraph() {
+        const ctx = ensureAudioContext();
+        if (!ctx) return null;
+        if (rhythmAudioGraph && rhythmAudioGraph.ctx === ctx) return rhythmAudioGraph;
+
+        const limiter = ctx.createDynamicsCompressor();
+        limiter.threshold.setValueAtTime(-4, ctx.currentTime);
+        limiter.knee.setValueAtTime(6, ctx.currentTime);
+        limiter.ratio.setValueAtTime(16, ctx.currentTime);
+        limiter.attack.setValueAtTime(0.002, ctx.currentTime);
+        limiter.release.setValueAtTime(0.12, ctx.currentTime);
+        limiter.connect(ctx.destination);
+
+        const noteBus = ctx.createGain();
+        noteBus.gain.setValueAtTime(0.85, ctx.currentTime);
+        noteBus.connect(limiter);
+
+        const clickBus = ctx.createGain();
+        clickBus.gain.setValueAtTime(0.65, ctx.currentTime);
+        clickBus.connect(limiter);
+
+        rhythmAudioGraph = { ctx, limiter, noteBus, clickBus };
+        return rhythmAudioGraph;
+    }
+
+    function synthRhythmString(midi, startTime, durSec, gainVal, isOctaveGhost) {
+        const g = ensureRhythmAudioGraph();
+        if (!g) return;
+        const { ctx, noteBus } = g;
+        const t = Math.max(ctx.currentTime + 0.002, startTime);
+        const freq = midiToFreq(midi);
+        const releaseDur = Math.max(0.16, Math.min(2.2, durSec * 1.15));
+
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        osc1.type = 'triangle';
+        osc2.type = 'sawtooth';
+        osc1.frequency.setValueAtTime(freq, t);
+        osc2.frequency.setValueAtTime(freq, t);
+        osc2.detune.setValueAtTime(isOctaveGhost ? 2.5 : 1.2, t);
+
+        const mix2 = ctx.createGain();
+        mix2.gain.setValueAtTime(isOctaveGhost ? 0.34 : 0.24, t);
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(Math.min(5400, freq * (isOctaveGhost ? 7.2 : 5.4)), t);
+        filter.frequency.exponentialRampToValueAtTime(Math.max(400, freq * 1.65), t + releaseDur * 0.8);
+        filter.Q.setValueAtTime(1.1, t);
+
+        const env = ctx.createGain();
+        env.gain.setValueAtTime(0.0001, t);
+        env.gain.linearRampToValueAtTime(gainVal, t + 0.007);
+        env.gain.exponentialRampToValueAtTime(0.0001, t + releaseDur);
+
+        osc1.connect(filter);
+        osc2.connect(mix2);
+        mix2.connect(filter);
+        filter.connect(env);
+        env.connect(noteBus);
+
+        osc1.start(t);
+        osc2.start(t);
+        osc1.stop(t + releaseDur + 0.03);
+        osc2.stop(t + releaseDur + 0.03);
+    }
+
+    function synthRhythmClick(startTime, accentType) {
+        const g = ensureRhythmAudioGraph();
+        if (!g) return;
+        const { ctx, clickBus } = g;
+        const t = Math.max(ctx.currentTime + 0.001, startTime);
+        const freq = accentType === 'strong' ? 1480 : (accentType === 'hemiola' ? 1160 : (accentType === 'medium' ? 980 : 720));
+        const vol = accentType === 'strong' ? 0.42 : (accentType === 'hemiola' ? 0.32 : (accentType === 'medium' ? 0.24 : 0.14));
+
+        const osc = ctx.createOscillator();
+        osc.type = accentType === 'strong' ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(freq, t);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.52, t + 0.032);
+
+        const env = ctx.createGain();
+        env.gain.setValueAtTime(0.0001, t);
+        env.gain.linearRampToValueAtTime(vol, t + 0.002);
+        env.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
+
+        osc.connect(env);
+        env.connect(clickBus);
+        osc.start(t);
+        osc.stop(t + 0.055);
+    }
+
+    function playRhythmEventAudio(ev, startTime, durSec, inst, opts) {
+        if (!ev || ev.kind === 'rest' || ev.tieFromPrev) return;
+        const o = opts || {};
+        if (o.woodTapLayer) {
+            const ctx = ensureAudioContext();
+            if (ctx) playWoodTap(Math.max(0, startTime - ctx.currentTime), 0.38);
+        }
+        const notes = ev.notes || [];
+        const baseGain = notes.length > 1 ? 0.17 : 0.24;
+        notes.forEach((n, idx) => {
+            const course = inst.courses[n.c];
+            if (!course) return;
+            const stagger = idx * 0.008;
+            if (inst.isPaired && course.midi.length === 2) {
+                synthRhythmString(course.midi[0] + n.f, startTime + stagger, durSec, baseGain * 0.72, false);
+                synthRhythmString(course.midi[1] + n.f, startTime + stagger + 0.004, durSec * 0.92, baseGain * (course.octaved ? 0.48 : 0.40), course.octaved);
+            } else {
+                synthRhythmString(course.midi[0] + n.f, startTime + stagger, durSec, baseGain, false);
+            }
+        });
+    }
+
+    // ---- Microfone RMS para Ditado Rítmico ----
+    function stopRhythmMicCapture() {
+        if (rhythmMicStream) {
+            rhythmMicStream.getTracks().forEach((tr) => tr.stop());
+            rhythmMicStream = null;
+        }
+        if (rhythmMicSource) {
+            try { rhythmMicSource.disconnect(); } catch (_) {}
+            rhythmMicSource = null;
+        }
+        if (rhythmMicFilter) {
+            try { rhythmMicFilter.disconnect(); } catch (_) {}
+            rhythmMicFilter = null;
+        }
+        if (rhythmMicGain) {
+            try { rhythmMicGain.disconnect(); } catch (_) {}
+            rhythmMicGain = null;
+        }
+        rhythmMicAnalyser = null;
+        rhythmMicTimeData = null;
+        rhythmRuntime.micActive = false;
+        rhythmRuntime.wasAboveThreshold = false;
+        rhythmRuntime.micLevelDb = -60;
+        rhythmRuntime.micStatus = 'Microfone rítmico desligado. Use toque/tecla [T] ou ative o microfone.';
+        updateRhythmMicBarDOM();
+    }
+
+    async function startRhythmMicCapture() {
+        if (rhythmRuntime.micActive) {
+            stopRhythmMicCapture();
+            return;
+        }
+        stopMicCapture();
+        stopRasqMicCapture();
+        stopStrobeTunerAudio();
+        stopStageAudio();
+
+        const ctx = ensureAudioContext();
+        if (!ctx || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            rhythmRuntime.micStatus = 'Microfone indisponível neste navegador. Use o Pad de Toque ou tecla [T].';
+            updateRhythmMicBarDOM();
+            return;
+        }
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({
+                audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 }
+            });
+            rhythmMicStream = stream;
+            rhythmMicSource = ctx.createMediaStreamSource(stream);
+            rhythmMicFilter = ctx.createBiquadFilter();
+            rhythmMicFilter.type = 'highpass';
+            rhythmMicFilter.frequency.setValueAtTime(85, ctx.currentTime);
+            rhythmMicGain = ctx.createGain();
+            rhythmMicGain.gain.setValueAtTime(state.rhythmLab.micSensitivity || 1.4, ctx.currentTime);
+            rhythmMicAnalyser = ctx.createAnalyser();
+            rhythmMicAnalyser.fftSize = 2048;
+            rhythmMicAnalyser.smoothingTimeConstant = 0.2;
+            rhythmMicSource.connect(rhythmMicFilter);
+            rhythmMicFilter.connect(rhythmMicGain);
+            rhythmMicGain.connect(rhythmMicAnalyser);
+            rhythmMicTimeData = new Float32Array(rhythmMicAnalyser.fftSize);
+            rhythmRuntime.micActive = true;
+            rhythmRuntime.wasAboveThreshold = false;
+            rhythmRuntime.micStatus = 'Escuta RMS ativa! Bata palmas ou ataque a corda no tempo.';
+            updateRhythmMicBarDOM();
+            ensureRhythmRafLoop();
+        } catch (err) {
+            stopRhythmMicCapture();
+            rhythmRuntime.micStatus = `Permissão negada (${err.name || 'Mic'}). Use o Pad de Toque ou tecla [T].`;
+            updateRhythmMicBarDOM();
+        }
+    }
+
+    function updateRhythmMicBarDOM() {
+        const bar = document.getElementById('viola-rhythm-mic-bar');
+        const dbEl = document.getElementById('viola-rhythm-mic-db');
+        const stEl = document.getElementById('viola-rhythm-mic-status');
+        const btn = document.getElementById('btn-rhythm-mic-toggle');
+        if (bar) {
+            const pct = Math.max(0, Math.min(100, ((rhythmRuntime.micLevelDb + 60) / 60) * 100));
+            bar.style.width = `${pct.toFixed(1)}%`;
+            bar.className = rhythmRuntime.micLevelDb >= (state.rhythmLab.micThresholdDb ?? -28)
+                ? 'h-full bg-emerald-400 transition-all duration-75'
+                : 'h-full bg-cyan-500/80 transition-all duration-75';
+        }
+        if (dbEl) dbEl.textContent = `${Math.round(rhythmRuntime.micLevelDb)} dB`;
+        if (stEl) stEl.textContent = rhythmRuntime.micStatus;
+        if (btn) {
+            btn.textContent = rhythmRuntime.micActive ? 'Desligar Mic' : 'Ativar Mic RMS';
+            btn.className = rhythmRuntime.micActive
+                ? 'px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-mono font-bold transition'
+                : 'px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 text-xs font-mono font-semibold transition';
+        }
+    }
+
+    function sampleRhythmMicFrame() {
+        if (!rhythmRuntime.micActive || !rhythmMicAnalyser || !rhythmMicTimeData) return;
+        rhythmMicAnalyser.getFloatTimeDomainData(rhythmMicTimeData);
+        let sumSq = 0;
+        for (let i = 0; i < rhythmMicTimeData.length; i++) {
+            sumSq += rhythmMicTimeData[i] * rhythmMicTimeData[i];
+        }
+        const rms = Math.sqrt(sumSq / rhythmMicTimeData.length);
+        const db = rms > 0.00001 ? 20 * Math.log10(rms) : -60;
+        rhythmRuntime.micLevelDb = Math.max(-60, Math.min(0, db));
+        const thr = state.rhythmLab.micThresholdDb ?? -28;
+        const nowMs = performance.now();
+        if (db >= thr && !rhythmRuntime.wasAboveThreshold && (nowMs - rhythmRuntime.lastOnsetMs) >= 90) {
+            rhythmRuntime.wasAboveThreshold = true;
+            rhythmRuntime.lastOnsetMs = nowMs;
+            registerRhythmTapHit('mic', db);
+        } else if (db < thr - 4) {
+            rhythmRuntime.wasAboveThreshold = false;
+        }
+        updateRhythmMicBarDOM();
+    }
+
+    function registerRhythmTapHit(source, levelDb) {
+        const st = state.rhythmLab;
+        const g = ensureRhythmAudioGraph();
+        const tNow = g ? g.ctx.currentTime : 0;
+
+        // Feedback tátil imediato (estalo seco discreto para toque/teclado)
+        if (source !== 'mic' && g) {
+            playWoodTap(0, 0.42);
+        }
+        const pad = document.getElementById('btn-rhythm-tap-pad');
+        if (pad) {
+            pad.classList.add('ring-2', 'ring-amber-300', 'scale-[0.98]');
+            setTimeout(() => pad.classList.remove('ring-2', 'ring-amber-300', 'scale-[0.98]'), 95);
+        }
+
+        if (!st.isCapturingDictation) {
+            rhythmRuntime.liveStatus = `Toque livre registrado (${source === 'mic' ? 'Mic ' + Math.round(levelDb || -20) + ' dB' : 'Pad/Teclado'}). Clique em "Gravar Execução" para avaliar!`;
+            const statusEl = document.getElementById('viola-rhythm-status-text');
+            if (statusEl) statusEl.textContent = rhythmRuntime.liveStatus;
+            return;
+        }
+
+        if (st.isCountingIn) {
+            rhythmRuntime.liveStatus = 'Aguarde o fim da contagem de entrada para bater os tempos!';
+            const statusEl = document.getElementById('viola-rhythm-status-text');
+            if (statusEl) statusEl.textContent = rhythmRuntime.liveStatus;
+            return;
+        }
+
+        const relSec = tNow - rhythmRuntime.captureStartTime;
+        if (relSec >= -0.18 && relSec <= rhythmRuntime.totalDurationSec + 0.25) {
+            rhythmRuntime.captureHits.push({ relSec, source, levelDb: levelDb ?? null });
+            rhythmRuntime.liveStatus = `Capturado ataque #${rhythmRuntime.captureHits.length} de ${rhythmRuntime.captureExpected.length} esperados!`;
+            const statusEl = document.getElementById('viola-rhythm-status-text');
+            if (statusEl) statusEl.textContent = rhythmRuntime.liveStatus;
+        }
+    }
+
+    function evaluateRhythmDictation() {
+        const st = state.rhythmLab;
+        const expected = rhythmRuntime.captureExpected || [];
+        const hits = rhythmRuntime.captureHits || [];
+        if (expected.length === 0) return;
+
+        const usedHit = new Set();
+        const timeline = [];
+        let absSum = 0;
+        let signedSum = 0;
+        let matchedCount = 0;
+        let scoreAcc = 0;
+
+        expected.forEach((exp) => {
+            let bestIdx = -1;
+            let bestDiffMs = Infinity;
+            hits.forEach((h, hIdx) => {
+                if (usedHit.has(hIdx)) return;
+                const diffMs = (h.relSec - exp.relSec) * 1000;
+                if (Math.abs(diffMs) < Math.abs(bestDiffMs) && Math.abs(diffMs) <= 190) {
+                    bestDiffMs = diffMs;
+                    bestIdx = hIdx;
+                }
+            });
+            if (bestIdx !== -1) {
+                usedHit.add(bestIdx);
+                matchedCount++;
+                const absMs = Math.abs(bestDiffMs);
+                absSum += absMs;
+                signedSum += bestDiffMs;
+                let grade = 'miss';
+                let pts = 0.25;
+                if (absMs <= 25) { grade = 'perfect'; pts = 1.0; }
+                else if (absMs <= 55) { grade = 'good'; pts = 0.85; }
+                else if (absMs <= 110) { grade = 'fair'; pts = 0.60; }
+                scoreAcc += pts;
+                timeline.push({ expSec: exp.relSec, syllable: exp.syllable, diffMs: Math.round(bestDiffMs), grade });
+            } else {
+                timeline.push({ expSec: exp.relSec, syllable: exp.syllable, diffMs: null, grade: 'missed' });
+            }
+        });
+
+        const extras = hits.length - usedHit.size;
+        const penalty = Math.min(0.4, extras * 0.08);
+        const rawScore = Math.max(0, Math.round(((scoreAcc / expected.length) - penalty) * 100));
+        const meanAbsMs = matchedCount > 0 ? Math.round(absSum / matchedCount) : 0;
+        const biasMs = matchedCount > 0 ? Math.round(signedSum / matchedCount) : 0;
+
+        rhythmRuntime.lastEval = {
+            score: rawScore,
+            meanAbsMs,
+            biasMs,
+            matchedCount,
+            expectedCount: expected.length,
+            missedCount: expected.length - matchedCount,
+            extras,
+            totalSec: rhythmRuntime.totalDurationSec || 1,
+            timeline
+        };
+
+        const ds = st.dictationStats || { attempts: 0, avgScore: 0, bestScore: 0, streak: 0 };
+        const prevTotal = ds.avgScore * ds.attempts;
+        ds.attempts += 1;
+        ds.avgScore = Math.round((prevTotal + rawScore) / ds.attempts);
+        ds.bestScore = Math.max(ds.bestScore, rawScore);
+        ds.streak = rawScore >= 75 ? ds.streak + 1 : 0;
+        st.dictationStats = ds;
+        st.dictationRevealed = true;
+        saveViolaState();
+
+        const trendTxt = meanAbsMs === 0 ? 'Sem ataques' : (biasMs < -12 ? 'Adiantado' : (biasMs > 12 ? 'Atrasado' : 'Equilibrado'));
+        rhythmRuntime.liveStatus = `Avaliação concluída: ${rawScore}% (${matchedCount}/${expected.length} acertos, ±${meanAbsMs} ms, ${trendTxt})!`;
+    }
+
+    // ---- Scheduler Lookahead & Animação 60 FPS ----
+    function stopRhythmLab() {
+        if (rhythmSchedulerTimer) {
+            clearInterval(rhythmSchedulerTimer);
+            rhythmSchedulerTimer = null;
+        }
+        if (rhythmRafId && !rhythmRuntime.micActive) {
+            cancelAnimationFrame(rhythmRafId);
+            rhythmRafId = null;
+        }
+        rhythmVisualQueue = [];
+        rhythmRuntime.activeAnim = null;
+        if (state.rhythmLab) {
+            state.rhythmLab.isPlaying = false;
+            state.rhythmLab.isCountingIn = false;
+            state.rhythmLab.countInBeat = 0;
+            state.rhythmLab.isCapturingDictation = false;
+        }
+        updateRhythmPlayheadDOM(-1, null);
+        updateRhythmTransportButtonsDOM();
+    }
+
+    function updateRhythmTransportButtonsDOM() {
+        const st = state.rhythmLab || DEFAULT_RHYTHM_LAB_STATE;
+        const playBtn = document.getElementById('btn-rhythm-play');
+        if (playBtn) {
+            playBtn.textContent = st.isPlaying ? '■ Parar Leitura' : '▶ Tocar Leitura';
+            playBtn.className = st.isPlaying
+                ? 'px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-mono text-xs font-bold shadow-lg transition'
+                : 'px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-mono text-xs font-bold shadow-lg transition';
+        }
+        const statusEl = document.getElementById('viola-rhythm-status-text');
+        if (statusEl) statusEl.textContent = rhythmRuntime.liveStatus;
+    }
+
+    function updateRhythmPlayheadDOM(activeEventIdx, smoothInfo) {
+        const layout = rhythmRuntime.lastLayout;
+        const scoreSvg = document.getElementById('viola-rhythm-score-svg');
+        if (!scoreSvg || !layout) return;
+
+        // Remove cursores anteriores ou move o existente
+        scoreSvg.querySelectorAll('[data-rhythm-playhead]').forEach((el) => el.setAttribute('opacity', '0'));
+        scoreSvg.querySelectorAll('[data-rhythm-ev-box]').forEach((el) => {
+            const idx = parseInt(el.getAttribute('data-rhythm-ev-box'), 10);
+            el.setAttribute('opacity', idx === activeEventIdx ? '0.16' : '0');
+        });
+
+        if (smoothInfo && smoothInfo.slot) {
+            const s = smoothInfo.slot;
+            const head = scoreSvg.querySelector(`[data-rhythm-playhead="${s.sysIdx}"]`);
+            if (head) {
+                const x = s.x1 + (s.x2 - s.x1) * Math.max(0, Math.min(1, smoothInfo.frac));
+                head.setAttribute('x1', x.toFixed(1));
+                head.setAttribute('x2', x.toFixed(1));
+                head.setAttribute('opacity', '0.95');
+            }
+        }
+    }
+
+    function scheduleRhythmLoopTick(mode) {
+        const g = ensureRhythmAudioGraph();
+        const st = state.rhythmLab;
+        if (!g || !st || (!st.isPlaying && !st.isCapturingDictation)) return;
+
+        const seq = getActiveRhythmSequence();
+        const secPerTick = getRhythmSecPerTick(seq.sigMeta, st.bpm, st.speedFactor);
+        const now = g.ctx.currentTime;
+        const scheduleAheadSec = 0.11;
+
+        while (rhythmRuntime.nextNoteTime < now + scheduleAheadSec) {
+            if (st.isCountingIn) {
+                const tClick = rhythmRuntime.nextNoteTime;
+                const totalCiBeats = seq.sigMeta.subBeats;
+                const beatNum = totalCiBeats - rhythmRuntime.countInRemaining + 1;
+                synthRhythmClick(tClick, beatNum === 1 ? 'strong' : 'medium');
+                rhythmVisualQueue.push({
+                    time: tClick,
+                    kind: 'countin',
+                    beatNum,
+                    totalCiBeats
+                });
+                rhythmRuntime.countInRemaining -= 1;
+                rhythmRuntime.nextNoteTime += seq.sigMeta.beatTicks * secPerTick;
+                if (rhythmRuntime.countInRemaining <= 0) {
+                    st.isCountingIn = false;
+                    rhythmRuntime.cycleStartTime = rhythmRuntime.nextNoteTime;
+                    rhythmRuntime.totalDurationSec = seq.totalTicks * secPerTick;
+                    rhythmRuntime.cycleEndTime = rhythmRuntime.cycleStartTime + rhythmRuntime.totalDurationSec;
+                    if (mode === 'dictationCapture') {
+                        rhythmRuntime.captureStartTime = rhythmRuntime.cycleStartTime;
+                        rhythmRuntime.captureEndTime = rhythmRuntime.cycleEndTime;
+                        rhythmRuntime.captureHits = [];
+                        rhythmRuntime.captureExpected = seq.expectedOnsets.map((o) => ({
+                            globalIdx: o.globalIdx,
+                            relSec: o.absTick * secPerTick,
+                            syllable: o.syllable
+                        }));
+                    }
+                    rhythmRuntime.nextEventIdx = 0;
+                    // Agenda cliques métricos do ciclo completo
+                    const numBars = seq.bars.length;
+                    for (let b = 0; b < numBars; b++) {
+                        const barStart = rhythmRuntime.cycleStartTime + b * seq.sigMeta.ticksPerBar * secPerTick;
+                        if (seq.hemiolaEnabled && seq.sigMeta.hemiolaPulseTicks.length > 0) {
+                            seq.sigMeta.hemiolaPulseTicks.forEach((pt, idx) => {
+                                if (st.guideClickEnabled || mode === 'dictationCapture') {
+                                    synthRhythmClick(barStart + pt * secPerTick, idx === 0 ? 'strong' : 'hemiola');
+                                }
+                            });
+                        } else {
+                            for (let sb = 0; sb < seq.sigMeta.subBeats; sb++) {
+                                if (st.guideClickEnabled || mode === 'dictationCapture') {
+                                    synthRhythmClick(barStart + sb * seq.sigMeta.beatTicks * secPerTick, sb === 0 ? 'strong' : 'medium');
+                                }
+                            }
+                        }
+                    }
+                }
+                continue;
+            }
+
+            if (rhythmRuntime.nextEventIdx >= seq.events.length) {
+                if (mode === 'dictationCapture' || mode === 'dictationListen' || !st.isLooping) {
+                    const endT = rhythmRuntime.cycleEndTime;
+                    rhythmVisualQueue.push({ time: endT, kind: 'finish', mode });
+                    rhythmRuntime.nextNoteTime = endT + 10;
+                    break;
+                }
+                // Novo ciclo em loop
+                rhythmRuntime.cycleStartTime = rhythmRuntime.nextNoteTime;
+                rhythmRuntime.totalDurationSec = seq.totalTicks * secPerTick;
+                rhythmRuntime.cycleEndTime = rhythmRuntime.cycleStartTime + rhythmRuntime.totalDurationSec;
+                rhythmRuntime.nextEventIdx = 0;
+                for (let b = 0; b < seq.bars.length; b++) {
+                    const barStart = rhythmRuntime.cycleStartTime + b * seq.sigMeta.ticksPerBar * secPerTick;
+                    if (seq.hemiolaEnabled && seq.sigMeta.hemiolaPulseTicks.length > 0) {
+                        seq.sigMeta.hemiolaPulseTicks.forEach((pt, idx) => {
+                            if (st.guideClickEnabled) synthRhythmClick(barStart + pt * secPerTick, idx === 0 ? 'strong' : 'hemiola');
+                        });
+                    } else {
+                        for (let sb = 0; sb < seq.sigMeta.subBeats; sb++) {
+                            if (st.guideClickEnabled) synthRhythmClick(barStart + sb * seq.sigMeta.beatTicks * secPerTick, sb === 0 ? 'strong' : 'medium');
+                        }
+                    }
+                }
+                continue;
+            }
+
+            const ev = seq.events[rhythmRuntime.nextEventIdx];
+            const evStart = rhythmRuntime.cycleStartTime + ev.absStartTick * secPerTick;
+            const evDur = ev.durTicks * secPerTick;
+
+            if (mode !== 'dictationCapture') {
+                playRhythmEventAudio(ev, evStart, evDur, seq.inst, { woodTapLayer: st.woodTapLayer });
+            }
+            rhythmVisualQueue.push({
+                time: evStart,
+                endTime: evStart + evDur,
+                kind: 'event',
+                eventIdx: ev.globalIdx,
+                ev
+            });
+            rhythmRuntime.nextEventIdx += 1;
+            rhythmRuntime.nextNoteTime = evStart + evDur;
+        }
+    }
+
+    function ensureRhythmRafLoop() {
+        if (rhythmRafId) return;
+        const tick = () => {
+            const st = state.rhythmLab;
+            if (rhythmRuntime.micActive) sampleRhythmMicFrame();
+            const ctx = audioCtx;
+            if (ctx && (st.isPlaying || st.isCapturingDictation)) {
+                const now = ctx.currentTime;
+                while (rhythmVisualQueue.length > 0 && rhythmVisualQueue[0].time <= now + 0.01) {
+                    const item = rhythmVisualQueue.shift();
+                    if (item.kind === 'countin') {
+                        st.countInBeat = item.beatNum;
+                        rhythmRuntime.liveStatus = `Contagem de entrada: ${item.beatNum} / ${item.totalCiBeats}...`;
+                        const sEl = document.getElementById('viola-rhythm-status-text');
+                        if (sEl) sEl.textContent = rhythmRuntime.liveStatus;
+                    } else if (item.kind === 'event') {
+                        st.activeEventIdx = item.eventIdx;
+                        rhythmRuntime.activeAnim = {
+                            eventIdx: item.eventIdx,
+                            startTime: item.time,
+                            endTime: item.endTime
+                        };
+                        if (state.displayMode === 'RHYTHM') renderFretboardSVG();
+                    } else if (item.kind === 'finish') {
+                        const finishedMode = item.mode;
+                        stopRhythmLab();
+                        if (finishedMode === 'dictationCapture') {
+                            evaluateRhythmDictation();
+                            renderRhythmLabSection();
+                        } else if (finishedMode === 'dictationListen' && st.dictationAutoCapture) {
+                            rhythmRuntime.liveStatus = 'Escuta finalizada! Agora é sua vez — clique em Gravar Execução ou bata no Pad.';
+                            renderRhythmLabSection();
+                        } else {
+                            rhythmRuntime.liveStatus = 'Leitura concluída.';
+                            updateRhythmTransportButtonsDOM();
+                        }
+                        return;
+                    }
+                }
+                const anim = rhythmRuntime.activeAnim;
+                if (anim && rhythmRuntime.lastLayout) {
+                    const frac = (now - anim.startTime) / Math.max(0.05, anim.endTime - anim.startTime);
+                    const slot = rhythmRuntime.lastLayout.playheadSlots[anim.eventIdx];
+                    updateRhythmPlayheadDOM(anim.eventIdx, { slot, frac });
+                }
+            }
+            if ((st.isPlaying || st.isCapturingDictation) || rhythmRuntime.micActive) {
+                rhythmRafId = requestAnimationFrame(tick);
+            } else {
+                rhythmRafId = null;
+            }
+        };
+        rhythmRafId = requestAnimationFrame(tick);
+    }
+
+    function startRhythmPlayback(mode) {
+        const playMode = mode || 'normal';
+        const st = state.rhythmLab;
+        if (playMode === 'normal' && st.isPlaying && !st.isCapturingDictation) {
+            stopRhythmLab();
+            return;
+        }
+        stopAllAudio();
+        const g = ensureRhythmAudioGraph();
+        if (!g) return;
+
+        const seq = getActiveRhythmSequence();
+        const secPerTick = getRhythmSecPerTick(seq.sigMeta, st.bpm, st.speedFactor);
+        const startAt = g.ctx.currentTime + 0.05;
+
+        st.isPlaying = true;
+        st.isCapturingDictation = playMode === 'dictationCapture';
+        st.activeEventIdx = 0;
+        rhythmVisualQueue = [];
+        rhythmRuntime.activeAnim = null;
+        rhythmRuntime.nextNoteTime = startAt;
+        rhythmRuntime.nextEventIdx = 0;
+        rhythmRuntime.totalDurationSec = seq.totalTicks * secPerTick;
+
+        const useCountIn = st.countInEnabled || playMode === 'dictationCapture';
+        if (useCountIn) {
+            st.isCountingIn = true;
+            rhythmRuntime.countInRemaining = seq.sigMeta.subBeats;
+        } else {
+            st.isCountingIn = false;
+            rhythmRuntime.countInRemaining = 0;
+            rhythmRuntime.cycleStartTime = startAt;
+            rhythmRuntime.cycleEndTime = startAt + rhythmRuntime.totalDurationSec;
+            for (let b = 0; b < seq.bars.length; b++) {
+                const barStart = startAt + b * seq.sigMeta.ticksPerBar * secPerTick;
+                if (seq.hemiolaEnabled && seq.sigMeta.hemiolaPulseTicks.length > 0) {
+                    seq.sigMeta.hemiolaPulseTicks.forEach((pt, idx) => {
+                        if (st.guideClickEnabled) synthRhythmClick(barStart + pt * secPerTick, idx === 0 ? 'strong' : 'hemiola');
+                    });
+                } else {
+                    for (let sb = 0; sb < seq.sigMeta.subBeats; sb++) {
+                        if (st.guideClickEnabled) synthRhythmClick(barStart + sb * seq.sigMeta.beatTicks * secPerTick, sb === 0 ? 'strong' : 'medium');
+                    }
+                }
+            }
+        }
+
+        if (playMode === 'dictationListen') {
+            rhythmRuntime.liveStatus = 'Ouça com atenção o padrão rítmico e o balanço do compasso...';
+        } else if (playMode === 'dictationCapture') {
+            rhythmRuntime.liveStatus = 'Preparando captura de ditado... Bata [T] / Pad ou no Microfone!';
+        } else {
+            rhythmRuntime.liveStatus = `Reproduzindo ${seq.timeSignature}${seq.hemiolaEnabled ? ' (Hemiola)' : ''} a ${Math.round(st.bpm * st.speedFactor)} BPM.`;
+        }
+
+        updateRhythmTransportButtonsDOM();
+        scheduleRhythmLoopTick(playMode);
+        rhythmSchedulerTimer = setInterval(() => scheduleRhythmLoopTick(playMode), 25);
+        ensureRhythmRafLoop();
+    }
+
+    // ---- Renderizador Vetorial SVG Sincronizado: Partitura Oitavada + TAB ----
+    function rhythmClefSvg(x, staffTopY) {
+        // Clave de Sol vetorial elegante + "8" subscrito (convenção de viola/violão)
+        return `
+            <g transform="translate(${x}, ${staffTopY - 8})" fill="none" stroke="#f59e0b" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 46 C4 46 2 37 8 31 C15 24 23 30 22 39 C21 48 11 52 5 45"/>
+                <path d="M13 56 C13 44 12 22 14 7 C15 0 21 -2 21 5 C21 12 13 20 8 28"/>
+                <path d="M13 56 C13 61 9 63 6 61"/>
+            </g>
+            <text x="${x + 11}" y="${staffTopY + 62}" text-anchor="middle" fill="#fbbf24" font-family="JetBrains Mono, monospace" font-size="9" font-weight="800">8</text>
+        `;
+    }
+
+    function rhythmRestSvg(kindTicks, cx, staffTopY) {
+        const midY = staffTopY + 20;
+        if (kindTicks >= 72) {
+            return `<rect x="${cx - 6}" y="${staffTopY + 10}" width="12" height="5" fill="#94a3b8"/>`;
+        }
+        if (kindTicks >= 36) {
+            return `<rect x="${cx - 6}" y="${staffTopY + 15}" width="12" height="5" fill="#94a3b8"/>`;
+        }
+        if (kindTicks >= 20) {
+            return `<path d="M${cx - 2} ${midY - 12} L${cx + 4} ${midY - 4} L${cx - 3} ${midY + 3} L${cx + 4} ${midY + 10} C${cx - 1} ${midY + 9} ${cx - 4} ${midY + 12} ${cx - 1} ${midY + 16}" fill="none" stroke="#cbd5e1" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>`;
+        }
+        if (kindTicks >= 10) {
+            return `<circle cx="${cx - 2.5}" cy="${midY - 4}" r="2.7" fill="#cbd5e1"/><path d="M${cx - 1} ${midY - 3} Q${cx + 5} ${midY - 1} ${cx + 5} ${midY - 6} L${cx - 1} ${midY + 11}" fill="none" stroke="#cbd5e1" stroke-width="1.9" stroke-linecap="round"/>`;
+        }
+        return `<circle cx="${cx - 3.5}" cy="${midY - 6}" r="2.3" fill="#cbd5e1"/><circle cx="${cx - 5.5}" cy="${midY + 2}" r="2.3" fill="#cbd5e1"/><path d="M${cx + 4} ${midY - 8} L${cx - 2.5} ${midY + 13}" fill="none" stroke="#cbd5e1" stroke-width="1.8" stroke-linecap="round"/>`;
+    }
+
+    function renderRhythmScoreSVG(seq, st) {
+        const inst = seq.inst;
+        const sigMeta = seq.sigMeta;
+        const keyMeta = seq.keyMeta;
+        const hideForDictation = st.subTab === 'dictation' && st.dictationBlind && !st.dictationRevealed;
+        const hideStaffNotes = hideForDictation || st.viewMode === 'tab_only';
+        const hideTabDigits = hideForDictation || st.viewMode === 'staff_only';
+
+        const numCourses = inst.courses.length;
+        const courseOrder = state.viewPerspective === 'diagram'
+            ? Array.from({ length: numCourses }, (_, i) => i)
+            : Array.from({ length: numCourses }, (_, i) => numCourses - 1 - i);
+
+        const barsPerSys = (sigMeta.ticksPerBar >= 96 || seq.bars.length <= 2) ? Math.min(2, seq.bars.length) : Math.min(2, seq.bars.length);
+        const systems = [];
+        for (let i = 0; i < seq.bars.length; i += barsPerSys) {
+            systems.push(seq.bars.slice(i, i + barsPerSys));
+        }
+
+        const svgW = 920;
+        const leftPad = 14;
+        const rightPad = 18;
+        const clefW = 36;
+        const keySigW = keyMeta.count > 0 ? keyMeta.count * 10 + 6 : 0;
+        const lineGap = 10;
+        const staffH = lineGap * 4;
+        const tabGap = 13;
+        const tabH = tabGap * (numCourses - 1);
+        const staffOffsetTop = 36;
+        const gapBetweenStaffTab = 38;
+        const syllOffset = 22;
+        const sysHeight = staffOffsetTop + staffH + gapBetweenStaffTab + tabH + syllOffset + 24;
+        const totalSvgH = Math.max(210, systems.length * sysHeight + 12);
+
+        const staffLineY = (staffTopY, diatonicPos) => (staffTopY + staffH) - (diatonicPos - 30) * (lineGap / 2);
+        const playheadSlots = {};
+        let svgBody = '';
+
+        systems.forEach((sysBars, sysIdx) => {
+            const sysTop = sysIdx * sysHeight + 6;
+            const staffTopY = sysTop + staffOffsetTop;
+            const staffBotY = staffTopY + staffH;
+            const tabTopY = staffBotY + gapBetweenStaffTab;
+            const tabBotY = tabTopY + tabH;
+            const timeSigW = sysIdx === 0 ? 28 : 0;
+            const contentStartX = leftPad + clefW + keySigW + timeSigW + 10;
+            const contentW = svgW - contentStartX - rightPad;
+
+            // Fundo sutil do sistema
+            svgBody += `<rect x="${leftPad - 4}" y="${sysTop}" width="${svgW - leftPad - rightPad + 8}" height="${sysHeight - 10}" rx="10" fill="#080d17" stroke="rgba(148,163,184,0.12)" stroke-width="1"/>`;
+            svgBody += `<text x="${leftPad + 4}" y="${staffTopY - 18}" fill="#64748b" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700">C${sysBars[0].barIdx + 1}</text>`;
+
+            // 5 linhas da pauta tradicional
+            for (let l = 0; l < 5; l++) {
+                const ly = staffTopY + l * lineGap;
+                svgBody += `<line x1="${leftPad}" y1="${ly}" x2="${svgW - rightPad}" y2="${ly}" stroke="rgba(148,163,184,0.42)" stroke-width="1"/>`;
+            }
+
+            // Linhas da tablatura
+            courseOrder.forEach((cIdx, row) => {
+                const ty = tabTopY + row * tabGap;
+                svgBody += `<line x1="${leftPad}" y1="${ty}" x2="${svgW - rightPad}" y2="${ty}" stroke="rgba(100,116,139,0.38)" stroke-width="${cIdx >= 3 ? 1.4 : 0.95}"/>`;
+                const tuningTxt = inst.courses[cIdx].note.split('/')[0].replace(/\d/, '');
+                svgBody += `<text x="${leftPad + 6}" y="${ty + 3.5}" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700">${tuningTxt}</text>`;
+            });
+
+            // Clave de sol oitavada & rótulo TAB
+            svgBody += rhythmClefSvg(leftPad + 2, staffTopY);
+            svgBody += `<text x="${leftPad + 25}" y="${tabTopY + tabH / 2 + 4}" text-anchor="middle" fill="#64748b" font-family="JetBrains Mono, monospace" font-size="8" font-weight="800" transform="rotate(-90 ${leftPad + 25} ${tabTopY + tabH / 2})">TAB</text>`;
+
+            // Armadura de clave
+            if (keyMeta.count > 0) {
+                const arr = keyMeta.accType === 'sharp' ? RHYTHM_SHARP_POS : RHYTHM_FLAT_POS;
+                const sym = keyMeta.accType === 'sharp' ? '♯' : '♭';
+                for (let a = 0; a < keyMeta.count; a++) {
+                    const ax = leftPad + clefW + 6 + a * 10;
+                    const ay = staffLineY(staffTopY, arr[a]) + 4;
+                    svgBody += `<text x="${ax}" y="${ay}" text-anchor="middle" fill="#fbbf24" font-family="serif" font-size="15" font-weight="700">${sym}</text>`;
+                }
+            }
+
+            // Fórmula de compasso no primeiro sistema
+            if (sysIdx === 0) {
+                const tx = leftPad + clefW + keySigW + 14;
+                svgBody += `<text x="${tx}" y="${staffTopY + 16}" text-anchor="middle" fill="#e2e8f0" font-family="JetBrains Mono, monospace" font-size="16" font-weight="800">${sigMeta.num}</text>`;
+                svgBody += `<text x="${tx}" y="${staffTopY + 35}" text-anchor="middle" fill="#e2e8f0" font-family="JetBrains Mono, monospace" font-size="16" font-weight="800">${sigMeta.den}</text>`;
+            }
+
+            // Mapeamento X proporcional dentro de cada compasso do sistema
+            const barW = contentW / sysBars.length;
+            const placedEvents = [];
+
+            sysBars.forEach((barObj, localBarIdx) => {
+                const barX0 = contentStartX + localBarIdx * barW;
+                const barInnerX = barX0 + 16;
+                const barInnerW = barW - 26;
+
+                // Barra de compasso esquerda e cifra
+                svgBody += `<line x1="${barX0}" y1="${staffTopY}" x2="${barX0}" y2="${staffBotY}" stroke="rgba(226,232,240,0.55)" stroke-width="1.3"/>`;
+                svgBody += `<line x1="${barX0}" y1="${tabTopY}" x2="${barX0}" y2="${tabBotY}" stroke="rgba(226,232,240,0.45)" stroke-width="1.3"/>`;
+                if (barObj.chord && !hideForDictation) {
+                    svgBody += `<text x="${barInnerX - 2}" y="${staffTopY - 16}" fill="#34d399" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="800">${barObj.chord}</text>`;
+                }
+
+                // Guias verticais de pulso + marcadores de hemiola
+                if (st.showBeatGuides) {
+                    if (seq.hemiolaEnabled && sigMeta.hemiolaPulseTicks.length > 0) {
+                        sigMeta.hemiolaPulseTicks.forEach((pt, pIdx) => {
+                            const px = barInnerX + (pt / sigMeta.ticksPerBar) * barInnerW;
+                            svgBody += `<line x1="${px}" y1="${staffTopY - 6}" x2="${px}" y2="${tabBotY + 4}" stroke="rgba(245,158,11,${pIdx === 0 ? '0.28' : '0.20'})" stroke-width="1" stroke-dasharray="3 3"/>`;
+                            svgBody += `<circle cx="${px}" cy="${staffTopY - 8}" r="2.6" fill="#f59e0b"/>`;
+                        });
+                    } else {
+                        for (let sb = 0; sb < sigMeta.subBeats; sb++) {
+                            const pt = sb * sigMeta.beatTicks;
+                            const px = barInnerX + (pt / sigMeta.ticksPerBar) * barInnerW;
+                            svgBody += `<line x1="${px}" y1="${staffTopY}" x2="${px}" y2="${tabBotY}" stroke="rgba(148,163,184,0.12)" stroke-width="1" stroke-dasharray="2 4"/>`;
+                        }
+                    }
+                }
+
+                // Pesos visuais suaves para respiração de semicolcheias
+                const weights = barObj.events.map((ev) => Math.pow(ev.durTicks, 0.65));
+                const totalW = weights.reduce((a, b) => a + b, 0) || 1;
+                let xAcc = barInnerX;
+
+                // Estado de acidentes por compasso
+                const measureAlter = {};
+                barObj.events.forEach((ev, evLocalIdx) => {
+                    const slotW = (weights[evLocalIdx] / totalW) * barInnerW;
+                    const cx = xAcc + slotW * 0.42;
+                    const slot = { sysIdx, x1: xAcc, x2: xAcc + slotW, cx, yTop: staffTopY - 12, yBot: tabBotY + 6, ev };
+                    playheadSlots[ev.globalIdx] = slot;
+
+                    // Caixa sutil de destaque ao reproduzir + zona clicável
+                    svgBody += `<rect data-rhythm-ev-box="${ev.globalIdx}" x="${xAcc.toFixed(1)}" y="${staffTopY - 10}" width="${Math.max(8, slotW).toFixed(1)}" height="${(tabBotY - staffTopY + 18)}" rx="4" fill="#fbbf24" opacity="${st.activeEventIdx === ev.globalIdx && st.isPlaying ? '0.16' : '0'}" class="pointer-events-none"/>`;
+
+                    const accLabels = [];
+                    if (ev.kind === 'note' && !hideStaffNotes) {
+                        ev.writtenNotes.forEach((wn) => {
+                            const key = `${wn.octave}_${wn.letter}`;
+                            const activeAlter = measureAlter[key] !== undefined ? measureAlter[key] : getRhythmKeyAlterForLetter(keyMeta, wn.letter);
+                            let sym = '';
+                            if (wn.alter !== activeAlter) {
+                                sym = wn.alter === 1 ? '♯' : (wn.alter === -1 ? '♭' : '♮');
+                                measureAlter[key] = wn.alter;
+                            }
+                            accLabels.push({ wn, sym });
+                        });
+                    }
+                    placedEvents.push({ ev, cx, slotW, accLabels, staffTopY, staffBotY, tabTopY, tabGap, barIdx: barObj.barIdx, localBarIdx });
+                    xAcc += slotW;
+                });
+
+                // Barra final do compasso / barra dupla final do estudo
+                if (localBarIdx === sysBars.length - 1) {
+                    const endX = barX0 + barW;
+                    const isVeryEnd = barObj.barIdx === seq.bars.length - 1;
+                    svgBody += `<line x1="${endX}" y1="${staffTopY}" x2="${endX}" y2="${staffBotY}" stroke="rgba(226,232,240,0.65)" stroke-width="${isVeryEnd ? 2.4 : 1.3}"/>`;
+                    svgBody += `<line x1="${endX}" y1="${tabTopY}" x2="${endX}" y2="${tabBotY}" stroke="rgba(226,232,240,0.55)" stroke-width="${isVeryEnd ? 2.4 : 1.3}"/>`;
+                    if (isVeryEnd) {
+                        svgBody += `<line x1="${endX - 4}" y1="${staffTopY}" x2="${endX - 4}" y2="${staffBotY}" stroke="rgba(226,232,240,0.55)" stroke-width="1"/>`;
+                        svgBody += `<line x1="${endX - 4}" y1="${tabTopY}" x2="${endX - 4}" y2="${tabBotY}" stroke="rgba(226,232,240,0.45)" stroke-width="1"/>`;
+                    }
+                }
+            });
+
+            // Agrupamento inteligente de barras de ligação (beams) por pulso/hemiola/tercina
+            const beamGroups = [];
+            let curGroup = null;
+            const getBucket = (ev) => {
+                if (ev.triplet) return `bar${ev.bar}_tri_${Math.floor(ev.startTick / 24)}`;
+                if (seq.hemiolaEnabled && sigMeta.id === '6/8') return `bar${ev.bar}_h68_${Math.floor(ev.startTick / 24)}`;
+                if (seq.hemiolaEnabled && sigMeta.id === '12/8') return `bar${ev.bar}_h128_${Math.floor(ev.startTick / 48)}`;
+                const unit = sigMeta.isCompound ? 36 : 24;
+                return `bar${ev.bar}_b_${Math.floor(ev.startTick / unit)}`;
+            };
+
+            placedEvents.forEach((pe) => {
+                const beamable = pe.ev.kind === 'note' && pe.ev.durTicks <= 12 && !hideStaffNotes;
+                if (beamable) {
+                    const bKey = getBucket(pe.ev);
+                    if (curGroup && curGroup.key === bKey) {
+                        curGroup.items.push(pe);
+                    } else {
+                        if (curGroup) beamGroups.push(curGroup);
+                        curGroup = { key: bKey, isTriplet: pe.ev.triplet, items: [pe] };
+                    }
+                } else {
+                    if (curGroup) { beamGroups.push(curGroup); curGroup = null; }
+                }
+            });
+            if (curGroup) beamGroups.push(curGroup);
+
+            const beamedEventSet = new Set();
+            beamGroups.forEach((grp) => {
+                if (grp.items.length < 2) return;
+                grp.items.forEach((it) => beamedEventSet.add(it.ev.globalIdx));
+                const avgPos = grp.items.reduce((acc, it) => {
+                    const ws = it.ev.writtenNotes;
+                    const mid = ws.length ? ws.reduce((s, n) => s + n.diatonicPos, 0) / ws.length : 34;
+                    return acc + mid;
+                }, 0) / grp.items.length;
+                const stemUp = avgPos < 34;
+                const beamLen = 28;
+                let extremeY = stemUp ? Infinity : -Infinity;
+
+                grp.items.forEach((it) => {
+                    const ys = it.ev.writtenNotes.map((w) => staffLineY(staffTopY, w.diatonicPos));
+                    const anchor = stemUp ? Math.min(...ys) - beamLen : Math.max(...ys) + beamLen;
+                    if (stemUp) extremeY = Math.min(extremeY, anchor);
+                    else extremeY = Math.max(extremeY, anchor);
+                });
+                if (stemUp) extremeY = Math.min(extremeY, staffTopY + 4);
+                else extremeY = Math.max(extremeY, staffBotY - 4);
+
+                grp.items.forEach((it) => {
+                    it._beamed = true;
+                    it._stemUp = stemUp;
+                    it._beamY = extremeY;
+                });
+
+                const xStart = grp.items[0].cx + (stemUp ? 4.8 : -4.8);
+                const xEnd = grp.items[grp.items.length - 1].cx + (stemUp ? 4.8 : -4.8);
+                svgBody += `<line x1="${xStart}" y1="${extremeY}" x2="${xEnd}" y2="${extremeY}" stroke="#e2e8f0" stroke-width="3.2" stroke-linecap="butt"/>`;
+
+                // Barra dupla (semicolcheias) e colchetes curtos
+                const secY = stemUp ? extremeY + 5.5 : extremeY - 5.5;
+                for (let i = 0; i < grp.items.length; i++) {
+                    const it = grp.items[i];
+                    if (it.ev.durTicks <= 6) {
+                        const ix = it.cx + (stemUp ? 4.8 : -4.8);
+                        if (i + 1 < grp.items.length && grp.items[i + 1].ev.durTicks <= 6) {
+                            const nx = grp.items[i + 1].cx + (stemUp ? 4.8 : -4.8);
+                            svgBody += `<line x1="${ix}" y1="${secY}" x2="${nx}" y2="${secY}" stroke="#e2e8f0" stroke-width="2.6"/>`;
+                        } else if (!(i > 0 && grp.items[i - 1].ev.durTicks <= 6)) {
+                            const dir = i === grp.items.length - 1 ? -1 : 1;
+                            svgBody += `<line x1="${ix}" y1="${secY}" x2="${ix + dir * 8}" y2="${secY}" stroke="#e2e8f0" stroke-width="2.6"/>`;
+                        }
+                    }
+                }
+
+                // Colchete de tercina "3"
+                if (grp.isTriplet) {
+                    const midX = (xStart + xEnd) / 2;
+                    const ty = stemUp ? extremeY - 9 : extremeY + 15;
+                    svgBody += `<path d="M${xStart - 2} ${ty + (stemUp ? 4 : -4)} L${xStart - 2} ${ty} L${midX - 8} ${ty} M${midX + 8} ${ty} L${xEnd + 2} ${ty} L${xEnd + 2} ${ty + (stemUp ? 4 : -4)}" fill="none" stroke="#38bdf8" stroke-width="1.2"/>`;
+                    svgBody += `<text x="${midX}" y="${ty + 3.5}" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="800">3</text>`;
+                }
+            });
+
+            // Desenha cabeças de nota, linhas suplementares, hastes, bandeiras, pausas, TAB e sílabas
+            placedEvents.forEach((pe) => {
+                const { ev, cx, slotW, accLabels } = pe;
+                const isAct = st.activeEventIdx === ev.globalIdx;
+
+                if (hideForDictation) {
+                    svgBody += `<rect x="${cx - 10}" y="${staffTopY + 10}" width="20" height="20" rx="4" fill="rgba(51,65,85,0.45)" stroke="rgba(148,163,184,0.3)" stroke-dasharray="2 2"/>`;
+                    svgBody += `<text x="${cx}" y="${staffTopY + 24}" text-anchor="middle" fill="#64748b" font-family="JetBrains Mono, monospace" font-size="11" font-weight="800">?</text>`;
+                } else if (ev.kind === 'rest') {
+                    svgBody += rhythmRestSvg(ev.durTicks, cx, staffTopY);
+                } else if (hideStaffNotes) {
+                    // Modo "Só TAB": desenha apenas haste rítmica estilizada na pauta
+                    svgBody += `<circle cx="${cx}" cy="${staffTopY + 20}" r="3" fill="#475569"/>`;
+                    svgBody += `<line x1="${cx + 2.8}" y1="${staffTopY + 20}" x2="${cx + 2.8}" y2="${staffTopY + 2}" stroke="#475569" stroke-width="1.4"/>`;
+                } else {
+                    const ys = accLabels.map((a) => staffLineY(staffTopY, a.wn.diatonicPos));
+                    const posList = accLabels.map((a) => a.wn.diatonicPos);
+                    const minPos = Math.min(...posList);
+                    const maxPos = Math.max(...posList);
+                    const isHollow = ev.durTicks >= 48;
+                    const isDotted = ev.durTicks === 18 || ev.durTicks === 36 || ev.durTicks === 72;
+                    const stemUp = pe._beamed ? pe._stemUp : (posList.reduce((a, b) => a + b, 0) / posList.length) < 34;
+
+                    // Linhas suplementares
+                    for (let p = 28; p >= minPos; p -= 2) {
+                        const ly = staffLineY(staffTopY, p);
+                        svgBody += `<line x1="${cx - 9}" y1="${ly}" x2="${cx + 9}" y2="${ly}" stroke="rgba(226,232,240,0.6)" stroke-width="1.1"/>`;
+                    }
+                    for (let p = 40; p <= maxPos; p += 2) {
+                        const ly = staffLineY(staffTopY, p);
+                        svgBody += `<line x1="${cx - 9}" y1="${ly}" x2="${cx + 9}" y2="${ly}" stroke="rgba(226,232,240,0.6)" stroke-width="1.1"/>`;
+                    }
+
+                    // Haste
+                    if (ev.durTicks < 96) {
+                        const sx = cx + (stemUp ? 4.8 : -4.8);
+                        const yStart = stemUp ? Math.max(...ys) : Math.min(...ys);
+                        const yEnd = pe._beamed ? pe._beamY : (stemUp ? Math.min(...ys) - 27 : Math.max(...ys) + 27);
+                        svgBody += `<line x1="${sx}" y1="${yStart}" x2="${sx}" y2="${yEnd}" stroke="${isAct ? '#fbbf24' : '#e2e8f0'}" stroke-width="1.45"/>`;
+                        // Bandeira para nota isolada (<= colcheia)
+                        if (!pe._beamed && ev.durTicks <= 12) {
+                            const fDir = stemUp ? 1 : -1;
+                            svgBody += `<path d="M${sx} ${yEnd} Q${sx + 10} ${yEnd + fDir * 6} ${sx + 7} ${yEnd + fDir * 15}" fill="none" stroke="${isAct ? '#fbbf24' : '#e2e8f0'}" stroke-width="1.9" stroke-linecap="round"/>`;
+                            if (ev.durTicks <= 6) {
+                                svgBody += `<path d="M${sx} ${yEnd + fDir * 6} Q${sx + 10} ${yEnd + fDir * 12} ${sx + 7} ${yEnd + fDir * 20}" fill="none" stroke="${isAct ? '#fbbf24' : '#e2e8f0'}" stroke-width="1.7" stroke-linecap="round"/>`;
+                            }
+                        }
+                    }
+
+                    // Cabeças + Acidentes + Pontos de aumento
+                    accLabels.forEach((a, idx) => {
+                        const ny = ys[idx];
+                        if (a.sym) {
+                            svgBody += `<text x="${cx - 11}" y="${ny + 4}" text-anchor="middle" fill="#38bdf8" font-family="serif" font-size="13.5" font-weight="700">${a.sym}</text>`;
+                        }
+                        svgBody += `<ellipse cx="${cx}" cy="${ny}" rx="5.3" ry="3.9" transform="rotate(-18 ${cx} ${ny})" fill="${isHollow ? '#080d17' : (isAct ? '#fbbf24' : '#f1f5f9')}" stroke="${isAct ? '#fbbf24' : '#f1f5f9'}" stroke-width="${isHollow ? '1.8' : '0.8'}"/>`;
+                        if (isDotted) {
+                            svgBody += `<circle cx="${cx + 9.2}" cy="${ny - 1.5}" r="1.8" fill="${isAct ? '#fbbf24' : '#f1f5f9'}"/>`;
+                        }
+                    });
+                }
+
+                // Tablatura numérica alinhada no exato mesmo X!
+                if (ev.kind === 'note' && !hideForDictation) {
+                    ev.notes.forEach((n) => {
+                        const row = courseOrder.indexOf(n.c);
+                        if (row < 0) return;
+                        const ty = tabTopY + row * tabGap;
+                        const txt = hideTabDigits ? '?' : (ev.tieFromPrev ? `(${n.f})` : String(n.f));
+                        const boxW = txt.length >= 3 ? 20 : 14;
+                        svgBody += `<rect x="${cx - boxW / 2}" y="${ty - 6.5}" width="${boxW}" height="13" rx="3" fill="${isAct ? 'rgba(245,158,11,0.22)' : '#080d17'}"/>`;
+                        svgBody += `<text x="${cx}" y="${ty + 3.8}" text-anchor="middle" fill="${hideTabDigits ? '#64748b' : (ev.tieFromPrev ? '#94a3b8' : (isAct ? '#fde68a' : '#f8fafc'))}" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="800">${txt}</text>`;
+                    });
+                }
+
+                // Contagem / Sílaba rítmica abaixo da TAB
+                if (st.showSyllables) {
+                    const isStrongHemi = seq.hemiolaEnabled && sigMeta.hemiolaPulseTicks.includes(ev.startTick);
+                    svgBody += `<text x="${cx}" y="${tabBotY + 18}" text-anchor="middle" fill="${isAct ? '#fbbf24' : (isStrongHemi ? '#fb923c' : '#64748b')}" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="${isStrongHemi || isAct ? '800' : '600'}">${hideForDictation && ev.kind !== 'rest' ? '•' : ev.syllable}</text>`;
+                }
+
+                // Área clicável para audição instantânea
+                svgBody += `<rect data-rhythm-event-idx="${ev.globalIdx}" x="${(cx - Math.max(10, slotW * 0.45)).toFixed(1)}" y="${staffTopY - 12}" width="${Math.max(20, slotW * 0.9).toFixed(1)}" height="${tabBotY - staffTopY + 34}" fill="transparent" class="cursor-pointer"/>`;
+            });
+
+            // Ligaduras de prolongamento (tie slurs) dentro do sistema
+            for (let i = 0; i < placedEvents.length - 1; i++) {
+                const a = placedEvents[i];
+                const b = placedEvents[i + 1];
+                if (a.ev.tieToNext && b.ev.tieFromPrev && !hideForDictation) {
+                    if (!hideStaffNotes && a.ev.writtenNotes.length && b.ev.writtenNotes.length) {
+                        const ay = staffLineY(staffTopY, a.ev.writtenNotes[0].diatonicPos) + 6;
+                        const by = staffLineY(staffTopY, b.ev.writtenNotes[0].diatonicPos) + 6;
+                        const midX = (a.cx + b.cx) / 2;
+                        const ctrlY = Math.max(ay, by) + 12;
+                        svgBody += `<path d="M${a.cx + 2} ${ay} Q${midX} ${ctrlY} ${b.cx - 2} ${by}" fill="none" stroke="#38bdf8" stroke-width="1.6"/>`;
+                    }
+                    if (!hideTabDigits && a.ev.notes.length) {
+                        const row = courseOrder.indexOf(a.ev.notes[0].c);
+                        if (row >= 0) {
+                            const ty = tabTopY + row * tabGap + 6;
+                            const midX = (a.cx + b.cx) / 2;
+                            svgBody += `<path d="M${a.cx + 4} ${ty} Q${midX} ${ty + 9} ${b.cx - 4} ${ty}" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.8"/>`;
+                        }
+                    }
+                }
+            }
+
+            // Linha Playhead vertical sincronizada a 60 FPS
+            svgBody += `<line data-rhythm-playhead="${sysIdx}" x1="${contentStartX}" y1="${staffTopY - 12}" x2="${contentStartX}" y2="${tabBotY + 6}" stroke="#fbbf24" stroke-width="2.4" opacity="0" class="pointer-events-none"/>`;
+        });
+
+        rhythmRuntime.lastLayout = { playheadSlots, totalSvgH };
+        return `
+            <svg id="viola-rhythm-score-svg" viewBox="0 0 ${svgW} ${totalSvgH}" class="w-full h-auto select-none block" role="img" aria-label="Partitura tradicional oitavada e tablatura sincronizadas">
+                ${svgBody}
+            </svg>
+        `;
+    }
+
+    function renderRhythmLabSection() {
+        const container = document.getElementById('viola-rhythm-lab-container');
+        if (!container) return;
+
+        const st = state.rhythmLab || DEFAULT_RHYTHM_LAB_STATE;
+        const seq = getActiveRhythmSequence();
+        const { sigMeta, keyMeta } = seq;
+        const beatUnitLabel = sigMeta.isCompound ? '♩.=' : '♩=';
+        const isDictation = st.subTab === 'dictation';
+        const ev = rhythmRuntime.lastEval;
+        const ds = st.dictationStats || { attempts: 0, avgScore: 0, bestScore: 0, streak: 0 };
+
+        container.innerHTML = `
+            <div class="bg-[#0f172a] border border-[#1e293b] rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl">
+                <!-- Cabeçalho Compacto & Navegação Interna -->
+                <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3 pb-3 border-b border-slate-800">
+                    <div class="space-y-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider rounded bg-rose-500/15 text-rose-300 border border-rose-500/30">Fase 26</span>
+                            <span class="px-2 py-0.5 text-[10px] font-mono rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">${sigMeta.label} • ${sigMeta.feel}</span>
+                            <span class="px-2 py-0.5 text-[10px] font-mono rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">Clave de Sol Oitavada (8) ↔ TAB</span>
+                        </div>
+                        <h3 class="text-base sm:text-lg font-bold text-slate-100 tracking-tight flex items-center gap-2">
+                            <i data-lucide="music-4" class="w-5 h-5 text-rose-400"></i>
+                            <span>Laboratório de Leitura Rítmica, Partitura ↔ Tablatura &amp; Compassos Compostos</span>
+                        </h3>
+                        <p class="text-xs text-slate-400">${seq.desc}</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2 shrink-0">
+                        <div class="inline-flex p-1 rounded-xl bg-[#090d16] border border-slate-800">
+                            <button type="button" data-rhythm-subtab="score" class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition ${!isDictation ? 'bg-amber-500 text-slate-950 shadow' : 'text-slate-400 hover:text-slate-200'}">
+                                Estúdio &amp; Leitura
+                            </button>
+                            <button type="button" data-rhythm-subtab="dictation" class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition ${isDictation ? 'bg-rose-500 text-white shadow' : 'text-slate-400 hover:text-slate-200'}">
+                                Ditado Rítmico
+                            </button>
+                        </div>
+                        <button type="button" id="btn-rhythm-import-tab" class="px-3 py-2 rounded-xl bg-violet-500/15 hover:bg-violet-500/25 border border-violet-500/40 text-violet-200 text-xs font-mono font-semibold transition" title="Importa o projeto atual do Editor de Tablaturas (Fase 7)">
+                            ← Importar da Tab
+                        </button>
+                        <button type="button" id="btn-rhythm-export-tab" class="px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-200 text-xs font-mono font-semibold transition" title="Exporta esta leitura preservando pausas, ligaduras e compasso">
+                            Exportar p/ Tab →
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Painel de Origem, Compasso, Hemiola & Visualização -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+                    <div class="lg:col-span-5 bg-[#090d16] border border-slate-800 rounded-xl p-3 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400 font-bold">Fonte da Leitura</span>
+                            <div class="inline-flex gap-1">
+                                <button type="button" data-rhythm-source="preset" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold ${st.sourceMode === 'preset' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-slate-900 text-slate-400 border border-slate-800'}">Curados</button>
+                                <button type="button" data-rhythm-source="procedural" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold ${st.sourceMode === 'procedural' ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40' : 'bg-slate-900 text-slate-400 border border-slate-800'}">1ª Vista</button>
+                                ${st.importedTabData ? `<button type="button" data-rhythm-source="tab_import" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold ${st.sourceMode === 'tab_import' ? 'bg-violet-500/20 text-violet-300 border border-violet-500/40' : 'bg-slate-900 text-slate-400 border border-slate-800'}">Tab</button>` : ''}
+                            </div>
+                        </div>
+
+                        ${st.sourceMode === 'preset' ? `
+                            <select id="viola-rhythm-preset-select" class="w-full px-2.5 py-2 rounded-lg bg-[#0f172a] border border-slate-700 text-xs font-mono text-slate-100 focus:border-amber-400 outline-none">
+                                ${Object.values(RHYTHM_PRESETS_CATALOG).map((p) => `
+                                    <option value="${p.id}" ${p.id === st.presetId ? 'selected' : ''}>[${p.timeSignature}] ${p.title} (${p.level})</option>
+                                `).join('')}
+                            </select>
+                        ` : (st.sourceMode === 'procedural' ? `
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                                <select id="viola-rhythm-sig-select" class="px-2 py-1.5 rounded-lg bg-[#0f172a] border border-slate-700 text-xs font-mono text-amber-300 font-bold">
+                                    ${Object.keys(RHYTHM_TIME_SIGNATURES).map((k) => `<option value="${k}" ${st.timeSignature === k ? 'selected' : ''}>${k}</option>`).join('')}
+                                </select>
+                                <select id="viola-rhythm-diff-select" class="px-2 py-1.5 rounded-lg bg-[#0f172a] border border-slate-700 text-xs font-mono text-slate-200">
+                                    <option value="iniciante" ${st.genDifficulty === 'iniciante' ? 'selected' : ''}>Iniciante</option>
+                                    <option value="intermediario" ${st.genDifficulty === 'intermediario' ? 'selected' : ''}>Interm.</option>
+                                    <option value="avancado" ${st.genDifficulty === 'avancado' ? 'selected' : ''}>Avançado</option>
+                                </select>
+                                <select id="viola-rhythm-bars-select" class="px-2 py-1.5 rounded-lg bg-[#0f172a] border border-slate-700 text-xs font-mono text-slate-200">
+                                    <option value="1" ${st.genBars === 1 ? 'selected' : ''}>1 Comp.</option>
+                                    <option value="2" ${st.genBars === 2 ? 'selected' : ''}>2 Comp.</option>
+                                    <option value="4" ${st.genBars === 4 ? 'selected' : ''}>4 Comp.</option>
+                                </select>
+                                <button type="button" id="btn-rhythm-generate-new" class="px-2 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-slate-950 font-mono text-xs font-bold transition">
+                                    Nova ↻
+                                </button>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-3 text-[11px] font-mono text-slate-400">
+                                <select id="viola-rhythm-key-select" class="px-2 py-1 rounded bg-[#0f172a] border border-slate-700 text-[11px] font-mono text-slate-200">
+                                    ${Object.entries(RHYTHM_KEY_SIGNATURES).map(([k, m]) => `<option value="${k}" ${st.keyId === k ? 'selected' : ''}>${m.label}</option>`).join('')}
+                                </select>
+                                <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                                    <input type="checkbox" id="chk-rhythm-duads" ${st.genIncludeDuads ? 'checked' : ''} class="accent-amber-500">
+                                    <span>Duetos (3ª/6ª)</span>
+                                </label>
+                            </div>
+                        ` : `
+                            <div class="text-xs font-mono text-violet-200 bg-violet-500/10 border border-violet-500/30 rounded-lg px-3 py-2">
+                                ${seq.title} • ${seq.bars.length} compasso(s) em ${seq.timeSignature}
+                            </div>
+                        `)}
+                    </div>
+
+                    <!-- Transporte Lookahead -->
+                    <div class="lg:col-span-4 bg-[#090d16] border border-slate-800 rounded-xl p-3 space-y-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <button type="button" id="btn-rhythm-play" class="${st.isPlaying ? 'px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-mono text-xs font-bold shadow-lg transition' : 'px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-mono text-xs font-bold shadow-lg transition'}">
+                                ${st.isPlaying ? '■ Parar Leitura' : '▶ Tocar Leitura'}
+                            </button>
+                            <div class="flex items-center gap-1">
+                                ${[0.5, 0.75, 1.0, 1.2].map((sp) => `
+                                    <button type="button" data-rhythm-speed="${sp}" class="px-2 py-1 rounded text-[10px] font-mono font-bold ${Math.abs((st.speedFactor || 1) - sp) < 0.01 ? 'bg-cyan-500/25 text-cyan-300 border border-cyan-500/40' : 'bg-slate-900 text-slate-400 border border-slate-800'}">${Math.round(sp * 100)}%</button>
+                                `).join('')}
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[11px] font-mono text-amber-300 font-bold shrink-0">${beatUnitLabel} <span id="viola-rhythm-bpm-val">${st.bpm}</span></span>
+                            <input type="range" id="viola-rhythm-bpm-slider" min="40" max="168" value="${st.bpm}" class="w-full accent-amber-500">
+                        </div>
+                        <div class="flex flex-wrap items-center gap-3 text-[11px] font-mono text-slate-300">
+                            <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="chk-rhythm-loop" ${st.isLooping ? 'checked' : ''} class="accent-amber-500">Loop</label>
+                            <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="chk-rhythm-countin" ${st.countInEnabled ? 'checked' : ''} class="accent-amber-500">Count-In</label>
+                            <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="chk-rhythm-click" ${st.guideClickEnabled ? 'checked' : ''} class="accent-cyan-500">Metrônomo</label>
+                            <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="chk-rhythm-tap" ${st.woodTapLayer ? 'checked' : ''} class="accent-rose-500">Tampo</label>
+                        </div>
+                    </div>
+
+                    <!-- Modos de Leitura & Hemiola -->
+                    <div class="lg:col-span-3 bg-[#090d16] border border-slate-800 rounded-xl p-3 space-y-2.5">
+                        <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400 font-bold">Visualização &amp; Hemiola</div>
+                        <div class="grid grid-cols-3 gap-1">
+                            <button type="button" data-rhythm-view="both" class="px-1.5 py-1.5 rounded text-[10px] font-mono font-bold ${st.viewMode === 'both' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-slate-900 text-slate-400 border border-slate-800'}">Ambas</button>
+                            <button type="button" data-rhythm-view="staff_only" class="px-1.5 py-1.5 rounded text-[10px] font-mono font-bold ${st.viewMode === 'staff_only' ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40' : 'bg-slate-900 text-slate-400 border border-slate-800'}">Só Pauta</button>
+                            <button type="button" data-rhythm-view="tab_only" class="px-1.5 py-1.5 rounded text-[10px] font-mono font-bold ${st.viewMode === 'tab_only' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-slate-900 text-slate-400 border border-slate-800'}">Só TAB</button>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+                            <label class="inline-flex items-center gap-1 cursor-pointer text-slate-300"><input type="checkbox" id="chk-rhythm-syll" ${st.showSyllables ? 'checked' : ''} class="accent-amber-500">Contagem</label>
+                            <label class="inline-flex items-center gap-1 cursor-pointer text-slate-300"><input type="checkbox" id="chk-rhythm-guides" ${st.showBeatGuides ? 'checked' : ''} class="accent-amber-500">Guias</label>
+                            ${sigMeta.hasHemiola ? `
+                                <button type="button" id="btn-rhythm-hemiola" class="px-2 py-1 rounded text-[10px] font-mono font-bold border transition ${st.hemiolaEnabled ? 'bg-amber-500 text-slate-950 border-amber-400 shadow' : 'bg-slate-900 text-slate-400 border-slate-700'}" title="${sigMeta.hemiolaLabel}">
+                                    Hemiola ${st.hemiolaEnabled ? 'ON' : 'OFF'}
+                                </button>
+                            ` : `<span class="text-[10px] text-slate-600">${keyMeta.label}</span>`}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Partitura Vetorial SVG Sincronizada + Tablatura Numérica -->
+                <div class="bg-[#070b12] border border-slate-800/90 rounded-xl p-2.5 sm:p-3 overflow-x-auto">
+                    <div class="flex flex-wrap items-center justify-between gap-2 px-1 pb-2 text-[11px] font-mono">
+                        <span id="viola-rhythm-status-text" class="text-amber-300/95 truncate">${rhythmRuntime.liveStatus}</span>
+                        <span class="text-slate-500 shrink-0">${seq.bars.length} comp. • ${seq.expectedOnsets.length} ataques • Clique em qualquer nota para ouvir</span>
+                    </div>
+                    ${renderRhythmScoreSVG(seq, st)}
+                </div>
+
+                <!-- Painel Exclusivo de Ditado Rítmico Interativo -->
+                ${isDictation ? `
+                    <div class="bg-[#090d16] border border-rose-500/30 rounded-xl p-4 space-y-3">
+                        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                            <div class="space-y-1">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px] font-mono font-bold">Ditado Rítmico Interativo</span>
+                                    <span class="text-[11px] font-mono text-slate-400">Tentativas: <strong class="text-slate-100">${ds.attempts}</strong> • Média: <strong class="text-cyan-300">${ds.avgScore}%</strong> • Recorde: <strong class="text-amber-300">${ds.bestScore}%</strong> • Série: <strong class="text-emerald-300">${ds.streak}</strong></span>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-3 text-[11px] font-mono text-slate-300">
+                                    <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="chk-rhythm-blind" ${st.dictationBlind ? 'checked' : ''} class="accent-rose-500">Ocultar Partitura</label>
+                                    <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="chk-rhythm-autocap" ${st.dictationAutoCapture ? 'checked' : ''} class="accent-rose-500">Orientar Captura</label>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button type="button" id="btn-rhythm-dict-listen" class="px-3 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-slate-950 text-xs font-mono font-bold transition">1. Ouvir Padrão</button>
+                                <button type="button" id="btn-rhythm-dict-capture" class="px-3 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-mono font-bold transition">${st.isCapturingDictation ? 'Capturando...' : '2. Gravar Execução'}</button>
+                                <button type="button" id="btn-rhythm-dict-reveal" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-mono font-semibold transition">${st.dictationRevealed ? 'Ocultar Gabarito' : 'Revelar Partitura'}</button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+                            <button type="button" id="btn-rhythm-tap-pad" class="lg:col-span-5 min-h-[78px] rounded-xl bg-gradient-to-br from-amber-500/20 to-rose-500/15 hover:from-amber-500/30 hover:to-rose-500/25 border border-amber-500/40 text-amber-100 font-mono font-bold text-sm flex flex-col items-center justify-center gap-1 transition active:scale-[0.98] select-none">
+                                <span>BATER PULSO AQUI [T / K / Espaço]</span>
+                                <span class="text-[10px] font-normal text-amber-200/80">Baixíssima latência • Notas ligadas sustentam sem novo ataque</span>
+                            </button>
+
+                            <div class="lg:col-span-7 bg-[#0f172a] border border-slate-800 rounded-xl p-3 space-y-2">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <button type="button" id="btn-rhythm-mic-toggle" class="${rhythmRuntime.micActive ? 'px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-mono font-bold transition' : 'px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 text-xs font-mono font-semibold transition'}">${rhythmRuntime.micActive ? 'Desligar Mic' : 'Ativar Mic RMS'}</button>
+                                    <div class="flex items-center gap-3 text-[11px] font-mono text-slate-400">
+                                        <label class="inline-flex items-center gap-1">Limiar: <input type="range" id="viola-rhythm-mic-thr" min="-50" max="-10" value="${st.micThresholdDb}" class="w-20 accent-cyan-500"><span id="viola-rhythm-mic-thr-val" class="text-cyan-300">${st.micThresholdDb} dB</span></label>
+                                        <strong id="viola-rhythm-mic-db" class="text-slate-200">-60 dB</strong>
+                                    </div>
+                                </div>
+                                <div class="h-2.5 rounded-full bg-slate-900 border border-slate-800 overflow-hidden">
+                                    <div id="viola-rhythm-mic-bar" class="h-full bg-cyan-500/80 transition-all duration-75" style="width:0%"></div>
+                                </div>
+                                <div id="viola-rhythm-mic-status" class="text-[10px] font-mono text-slate-400">${rhythmRuntime.micStatus}</div>
+                            </div>
+                        </div>
+
+                        ${ev ? `
+                            <div class="bg-[#070b12] border border-slate-800 rounded-xl p-3 space-y-2">
+                                <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+                                    <span class="font-bold ${ev.score >= 85 ? 'text-emerald-300' : (ev.score >= 60 ? 'text-amber-300' : 'text-rose-300')}">Nota: ${ev.score}%</span>
+                                    <span class="text-slate-300">Acertos: ${ev.matchedCount}/${ev.expectedCount} • Desvio Médio: ±${ev.meanAbsMs} ms • Tendência: ${ev.biasMs < -12 ? 'Adiantado' : (ev.biasMs > 12 ? 'Atrasado' : 'Equilibrado')} ${ev.extras > 0 ? `• Extras: +${ev.extras}` : ''}</span>
+                                </div>
+                                <div class="flex flex-wrap gap-1.5">
+                                    ${ev.timeline.map((item, idx) => {
+                                        const cls = item.grade === 'perfect'
+                                            ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                                            : (item.grade === 'good'
+                                                ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40'
+                                                : (item.grade === 'fair'
+                                                    ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+                                                    : 'bg-rose-500/20 text-rose-300 border-rose-500/40'));
+                                        const label = item.diffMs === null ? 'Faltou' : `${item.diffMs >= 0 ? '+' : ''}${item.diffMs}ms`;
+                                        return `<span class="px-2 py-0.5 rounded border text-[10px] font-mono font-bold ${cls}">#${idx + 1} (${item.syllable}): ${label}</span>`;
+                                    }).join('')}
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+                ` : ''}
+            </div>
+        `;
+
+        if (global.VaultCore && global.VaultCore.refreshIcons) global.VaultCore.refreshIcons(container);
+        bindRhythmLabEvents();
+    }
+
+    function bindRhythmLabEvents() {
+        const st = state.rhythmLab;
+        if (!st) return;
+
+        document.querySelectorAll('[data-rhythm-subtab]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                stopRhythmLab();
+                st.subTab = btn.getAttribute('data-rhythm-subtab');
+                if (st.subTab === 'dictation') st.dictationRevealed = false;
+                saveViolaState();
+                renderRhythmLabSection();
+            });
+        });
+
+        document.querySelectorAll('[data-rhythm-source]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                stopRhythmLab();
+                st.sourceMode = btn.getAttribute('data-rhythm-source');
+                rhythmRuntime.cachedKey = '';
+                if (st.sourceMode === 'procedural' && !st.proceduralData) {
+                    const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+                    st.proceduralData = generateProceduralRhythmData(st, inst);
+                    st.proceduralData.seed = st.proceduralSeed;
+                }
+                saveViolaState();
+                renderRhythmLabSection();
+                renderFretboardSVG();
+            });
+        });
+
+        const presetSel = document.getElementById('viola-rhythm-preset-select');
+        if (presetSel) {
+            presetSel.addEventListener('change', () => {
+                stopRhythmLab();
+                st.presetId = presetSel.value;
+                const p = RHYTHM_PRESETS_CATALOG[st.presetId];
+                if (p) {
+                    st.timeSignature = p.timeSignature;
+                    st.keyId = p.keyId;
+                    st.bpm = p.bpm;
+                    st.hemiolaEnabled = Boolean(p.hemiola);
+                }
+                st.activeEventIdx = 0;
+                rhythmRuntime.lastEval = null;
+                rhythmRuntime.cachedKey = '';
+                saveViolaState();
+                renderRhythmLabSection();
+                renderFretboardSVG();
+            });
+        }
+
+        const sigSel = document.getElementById('viola-rhythm-sig-select');
+        if (sigSel) {
+            sigSel.addEventListener('change', () => {
+                stopRhythmLab();
+                st.timeSignature = sigSel.value;
+                st.proceduralSeed = (st.proceduralSeed || 2601) + 7;
+                st.proceduralData = null;
+                rhythmRuntime.cachedKey = '';
+                saveViolaState();
+                renderRhythmLabSection();
+                renderFretboardSVG();
+            });
+        }
+
+        const diffSel = document.getElementById('viola-rhythm-diff-select');
+        if (diffSel) {
+            diffSel.addEventListener('change', () => {
+                stopRhythmLab();
+                st.genDifficulty = diffSel.value;
+                st.proceduralData = null;
+                rhythmRuntime.cachedKey = '';
+                saveViolaState();
+                renderRhythmLabSection();
+            });
+        }
+
+        const barsSel = document.getElementById('viola-rhythm-bars-select');
+        if (barsSel) {
+            barsSel.addEventListener('change', () => {
+                stopRhythmLab();
+                st.genBars = parseInt(barsSel.value, 10) || 2;
+                st.proceduralData = null;
+                rhythmRuntime.cachedKey = '';
+                saveViolaState();
+                renderRhythmLabSection();
+            });
+        }
+
+        const keySel = document.getElementById('viola-rhythm-key-select');
+        if (keySel) {
+            keySel.addEventListener('change', () => {
+                stopRhythmLab();
+                st.keyId = keySel.value;
+                st.proceduralData = null;
+                rhythmRuntime.cachedKey = '';
+                saveViolaState();
+                renderRhythmLabSection();
+            });
+        }
+
+        const duadsChk = document.getElementById('chk-rhythm-duads');
+        if (duadsChk) {
+            duadsChk.addEventListener('change', () => {
+                st.genIncludeDuads = duadsChk.checked;
+                st.proceduralData = null;
+                rhythmRuntime.cachedKey = '';
+                saveViolaState();
+                renderRhythmLabSection();
+            });
+        }
+
+        const genBtn = document.getElementById('btn-rhythm-generate-new');
+        if (genBtn) {
+            genBtn.addEventListener('click', () => {
+                stopRhythmLab();
+                st.proceduralSeed = ((st.proceduralSeed || 2601) + 13 + Math.floor(Math.random() * 89)) % 99999;
+                st.proceduralData = null;
+                st.dictationRevealed = false;
+                rhythmRuntime.lastEval = null;
+                rhythmRuntime.cachedKey = '';
+                saveViolaState();
+                renderRhythmLabSection();
+                renderFretboardSVG();
+            });
+        }
+
+        const playBtn = document.getElementById('btn-rhythm-play');
+        if (playBtn) playBtn.addEventListener('click', () => startRhythmPlayback('normal'));
+
+        document.querySelectorAll('[data-rhythm-speed]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                st.speedFactor = parseFloat(btn.getAttribute('data-rhythm-speed')) || 1.0;
+                saveViolaState();
+                renderRhythmLabSection();
+            });
+        });
+
+        const bpmSl = document.getElementById('viola-rhythm-bpm-slider');
+        if (bpmSl) {
+            bpmSl.addEventListener('input', () => {
+                st.bpm = parseInt(bpmSl.value, 10) || 88;
+                const valEl = document.getElementById('viola-rhythm-bpm-val');
+                if (valEl) valEl.textContent = String(st.bpm);
+            });
+            bpmSl.addEventListener('change', saveViolaState);
+        }
+
+        const bindChk = (id, key, rerender) => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.addEventListener('change', () => {
+                st[key] = el.checked;
+                saveViolaState();
+                if (rerender) renderRhythmLabSection();
+            });
+        };
+        bindChk('chk-rhythm-loop', 'isLooping', false);
+        bindChk('chk-rhythm-countin', 'countInEnabled', false);
+        bindChk('chk-rhythm-click', 'guideClickEnabled', false);
+        bindChk('chk-rhythm-tap', 'woodTapLayer', false);
+        bindChk('chk-rhythm-syll', 'showSyllables', true);
+        bindChk('chk-rhythm-guides', 'showBeatGuides', true);
+        bindChk('chk-rhythm-blind', 'dictationBlind', true);
+        bindChk('chk-rhythm-autocap', 'dictationAutoCapture', false);
+
+        document.querySelectorAll('[data-rhythm-view]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                st.viewMode = btn.getAttribute('data-rhythm-view');
+                saveViolaState();
+                renderRhythmLabSection();
+            });
+        });
+
+        const hemiBtn = document.getElementById('btn-rhythm-hemiola');
+        if (hemiBtn) {
+            hemiBtn.addEventListener('click', () => {
+                st.hemiolaEnabled = !st.hemiolaEnabled;
+                rhythmRuntime.cachedKey = '';
+                saveViolaState();
+                renderRhythmLabSection();
+            });
+        }
+
+        const expTabBtn = document.getElementById('btn-rhythm-export-tab');
+        if (expTabBtn) expTabBtn.addEventListener('click', exportRhythmToTabEditor);
+
+        const impTabBtn = document.getElementById('btn-rhythm-import-tab');
+        if (impTabBtn) impTabBtn.addEventListener('click', importTabEditorToRhythmLab);
+
+        // Clique em eventos da partitura SVG para audição instantânea
+        document.querySelectorAll('[data-rhythm-event-idx]').forEach((node) => {
+            node.addEventListener('click', () => {
+                const idx = parseInt(node.getAttribute('data-rhythm-event-idx'), 10);
+                const seq = getActiveRhythmSequence();
+                const target = seq.events[idx];
+                if (!target) return;
+                st.activeEventIdx = idx;
+                const g = ensureRhythmAudioGraph();
+                if (g && target.kind === 'note') {
+                    const sec = getRhythmSecPerTick(seq.sigMeta, st.bpm, st.speedFactor) * target.durTicks;
+                    playRhythmEventAudio(Object.assign({}, target, { tieFromPrev: false }), g.ctx.currentTime + 0.005, sec, seq.inst, { woodTapLayer: st.woodTapLayer });
+                    target.notes.forEach((n) => flashFretCell(n.c, n.f, 0));
+                }
+                renderRhythmLabSection();
+                if (state.displayMode === 'RHYTHM') renderFretboardSVG();
+            });
+        });
+
+        // Ditado rítmico
+        const dListenBtn = document.getElementById('btn-rhythm-dict-listen');
+        if (dListenBtn) dListenBtn.addEventListener('click', () => startRhythmPlayback('dictationListen'));
+
+        const dCapBtn = document.getElementById('btn-rhythm-dict-capture');
+        if (dCapBtn) dCapBtn.addEventListener('click', () => startRhythmPlayback('dictationCapture'));
+
+        const dRevBtn = document.getElementById('btn-rhythm-dict-reveal');
+        if (dRevBtn) {
+            dRevBtn.addEventListener('click', () => {
+                st.dictationRevealed = !st.dictationRevealed;
+                saveViolaState();
+                renderRhythmLabSection();
+            });
+        }
+
+        const tapPad = document.getElementById('btn-rhythm-tap-pad');
+        if (tapPad) {
+            tapPad.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                registerRhythmTapHit('pad', null);
+            });
+        }
+
+        const micBtn = document.getElementById('btn-rhythm-mic-toggle');
+        if (micBtn) micBtn.addEventListener('click', startRhythmMicCapture);
+
+        const micThr = document.getElementById('viola-rhythm-mic-thr');
+        if (micThr) {
+            micThr.addEventListener('input', () => {
+                st.micThresholdDb = parseInt(micThr.value, 10) || -28;
+                const valEl = document.getElementById('viola-rhythm-mic-thr-val');
+                if (valEl) valEl.textContent = `${st.micThresholdDb} dB`;
+            });
+            micThr.addEventListener('change', saveViolaState);
+        }
+    }
+
     let tunerOsc = null;
     let tunerGain = null;
     let activeTunerCourse = null;
@@ -35195,6 +37531,47 @@ function bindSolfegeEvents() {
                         });
                     });
                 }
+            } else if (state.displayMode === 'RHYTHM') {
+                // FASE 26: Leitura Rítmica, Partitura Oitavada ↔ TAB & Compassos Compostos
+                const seqR = getActiveRhythmSequence();
+                const stR = state.rhythmLab || DEFAULT_RHYTHM_LAB_STATE;
+                const hideR = stR.subTab === 'dictation' && stR.dictationBlind && !stR.dictationRevealed;
+                if (!hideR && seqR.events.length > 0) {
+                    const curEvR = seqR.events[stR.activeEventIdx] || seqR.events[0];
+                    const nextEvR = seqR.events.slice(stR.activeEventIdx + 1).find((x) => x.kind === 'note' && !x.tieFromPrev);
+                    if (nextEvR) {
+                        nextEvR.notes.forEach((n) => {
+                            if (n.c < numCourses && n.f <= maxFret) {
+                                activeMarkers.push({
+                                    courseIdx: n.c,
+                                    fret: n.f,
+                                    label: NOTE_NAMES[(inst.courses[n.c].pitchClass + n.f) % 12],
+                                    sub: 'PRÓX',
+                                    color: '#0e7490',
+                                    stroke: '#38bdf8',
+                                    strokeWidth: 1.5,
+                                    opacity: '0.52'
+                                });
+                            }
+                        });
+                    }
+                    if (curEvR && curEvR.kind === 'note') {
+                        curEvR.notes.forEach((n) => {
+                            if (n.c < numCourses && n.f <= maxFret) {
+                                activeMarkers.push({
+                                    courseIdx: n.c,
+                                    fret: n.f,
+                                    label: NOTE_NAMES[(inst.courses[n.c].pitchClass + n.f) % 12],
+                                    sub: curEvR.tieFromPrev ? 'LIG' : curEvR.syllable,
+                                    color: curEvR.tieFromPrev ? '#0284c7' : '#f59e0b',
+                                    stroke: '#ffffff',
+                                    strokeWidth: 3.1,
+                                    opacity: '1'
+                                });
+                            }
+                        });
+                    }
+                }
             }
 
         // Construção SVG
@@ -35202,7 +37579,7 @@ function bindSolfegeEvents() {
         let capoDeadZoneSvg = '';
         let capoClampSvg = '';
         const capoK = state.capoDuo.capoFret || 0;
-        if (capoK > 0 && capoK <= maxFret && state.displayMode !== 'IMPROVISO' && state.displayMode !== 'EXPRESSIVE' && state.displayMode !== 'RASQUEADO' && state.displayMode !== 'BAIXARIA' && state.displayMode !== 'ARPEJO') {
+        if (capoK > 0 && capoK <= maxFret && state.displayMode !== 'IMPROVISO' && state.displayMode !== 'EXPRESSIVE' && state.displayMode !== 'RASQUEADO' && state.displayMode !== 'BAIXARIA' && state.displayMode !== 'ARPEJO' && state.displayMode !== 'RHYTHM') {
             const fretX = getFretLineX(capoK);
             let deadX, deadW, clampX, knobX;
 
@@ -35758,6 +38135,18 @@ function bindSolfegeEvents() {
                         if (statusEl) {
                             statusEl.textContent = `Audição (${fingerGuess}): ${course.num}º ${inst.isPaired ? 'Par' : 'Corda'} • Casa ${f} (${NOTE_NAMES[pc]})`;
                         }
+                    }
+                    return;
+                }
+                if (state.displayMode === 'RHYTHM') {
+                    const course = inst.courses[cIdx];
+                    if (course) {
+                        const g = ensureRhythmAudioGraph();
+                        const tNow = g ? g.ctx.currentTime : 0;
+                        playRhythmEventAudio({ kind: 'note', tieFromPrev: false, notes: [{ c: cIdx, f }] }, tNow + 0.005, 0.58, inst, {});
+                        flashFretCell(cIdx, f, 0);
+                        const sEl = document.getElementById('viola-rhythm-status-text');
+                        if (sEl) sEl.textContent = `Audição no braço: ${course.num}º ${inst.isPaired ? 'Par' : 'Corda'} • Casa ${f} (${NOTE_NAMES[(course.pitchClass + f) % 12]})`;
                     }
                     return;
                 }
@@ -36496,6 +38885,22 @@ function bindSolfegeEvents() {
             } else {
                 state.arpejoLab = JSON.parse(JSON.stringify(DEFAULT_ARPEJO_STATE));
             }
+
+            if (saved.rhythmLab && typeof saved.rhythmLab === 'object') {
+                const ds = (saved.rhythmLab.dictationStats && typeof saved.rhythmLab.dictationStats === 'object')
+                    ? Object.assign({}, DEFAULT_RHYTHM_LAB_STATE.dictationStats, saved.rhythmLab.dictationStats)
+                    : Object.assign({}, DEFAULT_RHYTHM_LAB_STATE.dictationStats);
+                state.rhythmLab = Object.assign({}, DEFAULT_RHYTHM_LAB_STATE, saved.rhythmLab, {
+                    isPlaying: false,
+                    isCountingIn: false,
+                    countInBeat: 0,
+                    isCapturingDictation: false,
+                    activeEventIdx: 0,
+                    dictationStats: ds
+                });
+            } else {
+                state.rhythmLab = JSON.parse(JSON.stringify(DEFAULT_RHYTHM_LAB_STATE));
+            }
         }
     }
 
@@ -36654,11 +39059,20 @@ function bindSolfegeEvents() {
                 activeBarIdx: 0
             });
         }
+        if (copy.rhythmLab) {
+            copy.rhythmLab = Object.assign({}, copy.rhythmLab, {
+                isPlaying: false,
+                isCountingIn: false,
+                countInBeat: 0,
+                isCapturingDictation: false,
+                activeEventIdx: 0
+            });
+        }
         C.store.set(C.STORAGE_KEYS.VIOLA, copy);
     }
 
     // =========================================================================
-    // ARQUITETURA DE ESTAÇÕES & MODO FOCO SEM ROLAGEM (27 FERRAMENTAS / 5 ABAS)
+    // ARQUITETURA DE ESTAÇÕES & MODO FOCO SEM ROLAGEM (28 FERRAMENTAS / 5 ABAS)
     // =========================================================================
     const VIOLA_STUDIO_CATEGORIES = [
         {
@@ -36677,7 +39091,7 @@ function bindSolfegeEvents() {
             shortLabel: 'Repertório & Tab',
             icon: 'file-music',
             accent: 'amber',
-            desc: 'Ponteios clássicos, introduções de pagode de viola, Folia de Reis, contraponto a 2 violas e editor de tablaturas.'
+            desc: 'Ponteios clássicos, introduções de pagode de viola, Folia de Reis, contraponto a 2 violas, editor de tablaturas e leitura rítmica/partitura.'
         },
         {
             id: 'afinacao',
@@ -36843,6 +39257,17 @@ function bindSolfegeEvents() {
             fretboardMode: 'TAB_EDITOR',
             defaultShowFretboard: true,
             desc: 'Estúdio completo de composição de tablaturas (5 pares / 6 cordas), exportação ASCII/PNG/PDF e cofre.'
+        },
+        {
+            id: 'leitura-ritmica',
+            categoryId: 'repertorio',
+            title: 'Leitura Rítmica, Partitura ↔ Tablatura & Compassos Compostos',
+            shortTitle: 'Leitura Rítmica',
+            badge: 'Fase 26',
+            icon: 'music-4',
+            fretboardMode: 'RHYTHM',
+            defaultShowFretboard: true,
+            desc: 'Partitura oitavada (8) + TAB vetoriais em 2/4, 3/4, 4/4, 6/8, 9/8 e 12/8, hemiola caipira, ditado rítmico e conversão bidirecional.'
         },
 
         // 3. AFINAÇÃO & PERCEPÇÃO AUDITIVA (5)
@@ -37039,7 +39464,8 @@ function bindSolfegeEvents() {
         EXPRESSIVE: 'tecnicas-expressivas',
         RASQUEADO: 'rasqueados-repiques',
         BAIXARIA: 'baixarias-contraponto',
-        ARPEJO: 'arpejos-pima'
+        ARPEJO: 'arpejos-pima',
+        RHYTHM: 'leitura-ritmica'
     };
 
     let lastSyncedDisplayMode = null;
@@ -37139,6 +39565,9 @@ function bindSolfegeEvents() {
                 break;
             case 'arpejos-pima':
                 renderArpejoLabSection();
+                break;
+            case 'leitura-ritmica':
+                renderRhythmLabSection();
                 break;
         }
     }
@@ -37535,6 +39964,7 @@ function bindSolfegeEvents() {
                                     <button type="button" id="btn-viola-mode-rasqueado" class="px-2 py-0.5 text-[11px] font-mono rounded font-semibold transition text-slate-400 hover:text-slate-200">🖐️ Rasqueados</button>
                                     <button type="button" id="btn-viola-mode-baixaria" class="px-2 py-0.5 text-[11px] font-mono rounded font-semibold transition text-slate-400 hover:text-slate-200">🎸 Baixarias</button>
                                     <button type="button" id="btn-viola-mode-arpejo" class="px-2 py-0.5 text-[11px] font-mono rounded font-semibold transition text-slate-400 hover:text-slate-200">🪶 Arpejos PIMA</button>
+                                    <button type="button" id="btn-viola-mode-rhythm" class="px-2 py-0.5 text-[11px] font-mono rounded font-semibold transition text-slate-400 hover:text-slate-200">🎼 Partitura &amp; Ritmo</button>
                                 </div>
                             </div>
                             ${isStandalonePage ? `
@@ -37910,6 +40340,11 @@ function bindSolfegeEvents() {
                     <div data-viola-tool-panel="arpejos-pima">
                         <div id="viola-arpejo-lab-container" class="space-y-4"></div>
                     </div>
+
+                    <!-- [28] Laboratório de Leitura Rítmica, Partitura ↔ Tablatura & Compassos Compostos (Fase 26) -->
+                    <div data-viola-tool-panel="leitura-ritmica">
+                        <div id="viola-rhythm-lab-container" class="space-y-4"></div>
+                    </div>
                 </div>
 
                 <!-- 3. MODAL DE CATÁLOGO RÁPIDO DAS ${VIOLA_STUDIO_TOOLS.length} FERRAMENTAS (Ctrl+K) -->
@@ -38032,7 +40467,8 @@ function bindSolfegeEvents() {
             { id: 'btn-viola-mode-expressive', mode: 'EXPRESSIVE', activeClass: 'bg-emerald-500 text-slate-950 shadow' },
             { id: 'btn-viola-mode-rasqueado', mode: 'RASQUEADO', activeClass: 'bg-amber-500 text-slate-950 shadow' },
             { id: 'btn-viola-mode-baixaria', mode: 'BAIXARIA', activeClass: 'bg-cyan-500 text-slate-950 shadow' },
-            { id: 'btn-viola-mode-arpejo', mode: 'ARPEJO', activeClass: 'bg-amber-500 text-slate-950 shadow' }
+            { id: 'btn-viola-mode-arpejo', mode: 'ARPEJO', activeClass: 'bg-amber-500 text-slate-950 shadow' },
+            { id: 'btn-viola-mode-rhythm', mode: 'RHYTHM', activeClass: 'bg-rose-500 text-white shadow' }
         ];
 
         modeButtons.forEach((b) => {
@@ -38082,6 +40518,8 @@ function bindSolfegeEvents() {
         stopRasqMicCapture();
         stopBaixariaLab();
         stopArpejoLab();
+        stopRhythmLab();
+        stopRhythmMicCapture();
     }
 
     function bindEvents() {
@@ -38267,7 +40705,8 @@ function bindSolfegeEvents() {
             { id: 'btn-viola-mode-expressive', mode: 'EXPRESSIVE' },
             { id: 'btn-viola-mode-rasqueado', mode: 'RASQUEADO' },
             { id: 'btn-viola-mode-baixaria', mode: 'BAIXARIA' },
-            { id: 'btn-viola-mode-arpejo', mode: 'ARPEJO' }
+            { id: 'btn-viola-mode-arpejo', mode: 'ARPEJO' },
+            { id: 'btn-viola-mode-rhythm', mode: 'RHYTHM' }
         ];
 
         modeList.forEach((item) => {
@@ -38575,6 +41014,21 @@ function bindSolfegeEvents() {
                 startArpejoPlayback();
                 return;
             }
+            if (state.activeToolId === 'leitura-ritmica') {
+                if ((k === 't' || k === 'k') || (k === ' ' && state.rhythmLab && state.rhythmLab.isCapturingDictation)) {
+                    e.preventDefault();
+                    registerRhythmTapHit('key', null);
+                    return;
+                }
+                if (k === ' ') {
+                    e.preventDefault();
+                    if (tag === 'button' && e.target && typeof e.target.blur === 'function') {
+                        e.target.blur();
+                    }
+                    startRhythmPlayback('normal');
+                    return;
+                }
+            }
             if (state.activeToolId !== 'improviso-looper') return;
 
             if (k >= '1' && k <= '8') {
@@ -38678,6 +41132,7 @@ function bindSolfegeEvents() {
         renderRasqueadoLabSection();
         renderBaixariaLabSection();
         renderArpejoLabSection();
+        renderRhythmLabSection();
         renderMetronomeControls();
     }
 
