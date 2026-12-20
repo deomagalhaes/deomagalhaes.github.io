@@ -4937,9 +4937,31 @@ Criança de 9 anos, 4º ano fundamental, destro. Mãe e professora relatam muita
             });
         }
 
+        async function copyPlainTextSafe(txt) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                try {
+                    await navigator.clipboard.writeText(txt);
+                    return true;
+                } catch (_) {}
+            }
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = txt;
+                ta.style.position = 'fixed';
+                ta.style.left = '-9999px';
+                document.body.appendChild(ta);
+                ta.select();
+                const ok = document.execCommand('copy');
+                document.body.removeChild(ta);
+                return Boolean(ok);
+            } catch (_) {
+                return false;
+            }
+        }
+
         const btnCopyRci = document.getElementById('btn-univ-copy-rci');
         if (btnCopyRci) {
-            btnCopyRci.addEventListener('click', () => {
+            btnCopyRci.addEventListener('click', async () => {
                 const rciOut = document.getElementById('univ-rci-output');
                 const txt = rciOut ? rciOut.innerText.trim() : '';
                 if (!txt || txt.includes('Informe Escore Pré')) {
@@ -4949,9 +4971,8 @@ Criança de 9 anos, 4º ano fundamental, destro. Mãe e professora relatam muita
                 const inst = (universalState.instrument || 'Instrumento').trim();
                 const sub = (universalState.subtest || 'Escore').trim();
                 const payload = `${inst} (${sub}) — Pré: ${universalState.rciPre} | Pós: ${universalState.rciPost} | ${txt}`;
-                if (navigator.clipboard && navigator.clipboard.writeText) {
-                    navigator.clipboard.writeText(payload).then(() => C.toast('Nota estatística RCI copiada!', 'success'));
-                }
+                const ok = await copyPlainTextSafe(payload);
+                C.toast(ok ? 'Nota estatística RCI copiada!' : 'Não foi possível copiar a nota RCI.', ok ? 'success' : 'warning');
             });
         }
 
@@ -6153,6 +6174,67 @@ ${bodyRowsHtml}
                         </div>
                     </div>
 
+                    <!-- Formulário Inline Expansível de Medida Avulsa (Substitui Prompts Sequenciais) -->
+                    <div id="abnt-custom-row-drawer" class="hidden bg-[#090d16] border border-cyan-500/35 rounded-xl p-4 space-y-3 text-xs">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                            <span class="font-mono font-bold text-cyan-300 uppercase tracking-wider text-[11px]">Inserir Medida Avulsa na Tabela ABNT</span>
+                            <button type="button" id="btn-abnt-close-custom-drawer" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px]">× Fechar</button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                            <div>
+                                <label class="block text-[10px] font-mono text-slate-400 mb-1">Instrumento *</label>
+                                <input type="text" id="abnt-ext-inst" value="Figura Complexa de Rey" placeholder="Ex: Rey, WCST, BDI-II" class="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[#0f172a] border border-slate-700 text-slate-100">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-mono text-slate-400 mb-1">Subteste / Medida *</label>
+                                <input type="text" id="abnt-ext-meas" value="Evocação Imediata" placeholder="Ex: Cópia, Erros Persev." class="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[#0f172a] border border-slate-700 text-slate-100">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-mono text-slate-400 mb-1">Domínio Cognitivo</label>
+                                <select id="abnt-ext-dom" class="w-full min-h-[36px] px-2 py-1 rounded-lg bg-[#0f172a] border border-slate-700 text-slate-200">
+                                    ${COGNITIVE_DOMAINS.map((d) => `<option value="${C.esc(d)}">${C.esc(d)}</option>`).join('')}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                            <div>
+                                <label class="block text-[10px] font-mono text-slate-400 mb-1">Tipo de Medida</label>
+                                <select id="abnt-ext-polarity" class="w-full min-h-[36px] px-2 py-1 rounded-lg bg-[#0f172a] border border-slate-700 text-cyan-200">
+                                    <option value="SKILL">Habilidade (Desempenho)</option>
+                                    <option value="SYMPTOM">Escala Clínica (Sintoma *)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-mono text-slate-400 mb-1">Entrada por Escore</label>
+                                <select id="abnt-ext-stype" class="w-full min-h-[36px] px-2 py-1 rounded-lg bg-[#0f172a] border border-slate-700 text-slate-200 font-mono">
+                                    <option value="Z">Escore Z</option>
+                                    <option value="PCT">Percentil (Pc)</option>
+                                    <option value="T">Escore T</option>
+                                    <option value="QI">QI / Padrão</option>
+                                    <option value="EP">Ponderado (EP)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-mono text-cyan-300 mb-1">Valor do Escore *</label>
+                                <input type="text" inputmode="decimal" id="abnt-ext-sval" value="0.00" class="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[#0f172a] border border-cyan-500/40 font-mono font-bold text-cyan-200">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-mono text-slate-400 mb-1">Bruto (Opcional)</label>
+                                <input type="text" id="abnt-ext-raw" value="—" placeholder="Ex: 18,5" class="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[#0f172a] border border-slate-700 font-mono text-slate-200">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-mono text-slate-400 mb-1">Fidedignidade (r<sub>xx</sub>)</label>
+                                <input type="text" inputmode="decimal" id="abnt-ext-rxx" value="0.88" class="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[#0f172a] border border-slate-700 font-mono text-slate-200">
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                            <span id="abnt-ext-preview" class="text-[11px] font-mono text-emerald-300">Prévia: Z = 0,00 • Pc 50 • Média</span>
+                            <button type="button" id="btn-abnt-confirm-custom-row" class="min-h-[36px] px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold text-xs transition">
+                                ✓ Adicionar à Tabela ABNT
+                            </button>
+                        </div>
+                    </div>
+
                     <!-- Configurações Tipográficas, Agrupamento e Colunas -->
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 text-xs">
                         <div class="lg:col-span-6">
@@ -6453,53 +6535,90 @@ ${bodyRowsHtml}
         }
 
         const btnAddCustomRow = document.getElementById('btn-abnt-add-custom-row');
-        if (btnAddCustomRow) {
+        const customDrawer = document.getElementById('abnt-custom-row-drawer');
+        const btnCloseDrawer = document.getElementById('btn-abnt-close-custom-drawer');
+        const btnConfirmDrawer = document.getElementById('btn-abnt-confirm-custom-row');
+        const resolveCustomRowZ = () => {
+            const st = document.getElementById('abnt-ext-stype')?.value || 'Z';
+            const val = parseNumInput(document.getElementById('abnt-ext-sval')?.value);
+            if (val === null) return null;
+            if (st === 'PCT') return percentileToZ(val);
+            if (st === 'T') return tToZ(val);
+            if (st === 'QI') return qiToZ(val);
+            if (st === 'EP') return epToZ(val);
+            return val;
+        };
+        const updateCustomDrawerPreview = () => {
+            const prevEl = document.getElementById('abnt-ext-preview');
+            if (!prevEl) return;
+            const zVal = resolveCustomRowZ();
+            if (zVal === null || !Number.isFinite(zVal)) {
+                prevEl.textContent = 'Informe um valor numérico válido.';
+                prevEl.className = 'text-[11px] font-mono text-amber-300';
+                return;
+            }
+            const pol = document.getElementById('abnt-ext-polarity')?.value || 'SKILL';
+            const rxxVal = Math.min(0.99, Math.max(0.5, parseNumInput(document.getElementById('abnt-ext-rxx')?.value) || 0.88));
+            const m = buildMetricsFromZ(zVal, { rxx: rxxVal, polarity: pol, isSymptom: pol !== 'SKILL' });
+            prevEl.textContent = `Prévia: Z = ${fmtSigned(m.z, 2)} • T = ${fmtPlain(m.t, 1)} • Pc ${m.pctFormatted} • ${m.classification.label}`;
+            prevEl.className = 'text-[11px] font-mono text-emerald-300';
+        };
+        if (btnAddCustomRow && customDrawer) {
             btnAddCustomRow.addEventListener('click', () => {
-                const inst = window.prompt('Nome do Instrumento (ex.: Figura de Rey, Torre de Londres, WCST):', 'Figura Complexa de Rey');
-                if (inst === null || !inst.trim()) return;
-                const meas = window.prompt('Subteste / Medida (ex.: Cópia, Evocação Imediata, Erros Perseverativos):', 'Evocação de Memória');
-                if (meas === null || !meas.trim()) return;
-                const dom = window.prompt('Domínio Cognitivo (ex.: Visuoconstrução e Percepção, Memória e Aprendizagem Episódica, Funções Executivas):', 'Memória e Aprendizagem Episódica');
-                if (dom === null) return;
-                const rawVal = window.prompt('Pontuação Bruta (opcional, ex.: 18,5):', '—');
-                if (rawVal === null) return;
-                const scoreInput = window.prompt('Informe o Escore Z (ex.: -1.25) OU Percentil seguido de % (ex.: 10%):', '0.00');
-                if (scoreInput === null) return;
-                const sTrim = String(scoreInput).trim().replace(',', '.');
-                let zVal = null;
-                if (sTrim.endsWith('%')) {
-                    const pct = parseFloat(sTrim.slice(0, -1));
-                    zVal = percentileToZ(pct);
-                } else {
-                    const n = parseFloat(sTrim);
-                    if (Number.isFinite(n)) zVal = n;
+                customDrawer.classList.toggle('hidden');
+                if (!customDrawer.classList.contains('hidden')) {
+                    updateCustomDrawerPreview();
+                    document.getElementById('abnt-ext-inst')?.focus();
                 }
-                if (zVal === null || !Number.isFinite(zVal)) {
-                    C.toast('Valor de Z ou Percentil inválido.', 'warning');
+            });
+        }
+        if (btnCloseDrawer && customDrawer) {
+            btnCloseDrawer.addEventListener('click', () => customDrawer.classList.add('hidden'));
+        }
+        ['abnt-ext-stype', 'abnt-ext-sval', 'abnt-ext-polarity', 'abnt-ext-rxx'].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', updateCustomDrawerPreview);
+        });
+        if (btnConfirmDrawer) {
+            btnConfirmDrawer.addEventListener('click', () => {
+                const inst = (document.getElementById('abnt-ext-inst')?.value || '').trim();
+                const meas = (document.getElementById('abnt-ext-meas')?.value || '').trim();
+                const dom = (document.getElementById('abnt-ext-dom')?.value || '').trim() || 'Funções Cognitivas Complementares';
+                const pol = document.getElementById('abnt-ext-polarity')?.value || 'SKILL';
+                const isSymp = pol !== 'SKILL';
+                const rawVal = (document.getElementById('abnt-ext-raw')?.value || '').trim() || '—';
+                const rxxVal = Math.min(0.99, Math.max(0.5, parseNumInput(document.getElementById('abnt-ext-rxx')?.value) || 0.88));
+                if (!inst || !meas) {
+                    C.toast('Informe o Instrumento e o Subteste/Medida.', 'warning');
                     return;
                 }
-                const m = buildMetricsFromZ(zVal, { rxx: 0.88, isSymptom: false });
+                const zVal = resolveCustomRowZ();
+                if (zVal === null || !Number.isFinite(zVal)) {
+                    C.toast('Valor psicométrico inválido.', 'warning');
+                    return;
+                }
+                const m = buildMetricsFromZ(zVal, { rxx: rxxVal, polarity: pol, isSymptom: isSymp });
                 upsertReportRow({
                     uid: 'ext_' + Date.now(),
-                    domain: (dom || '').trim() || 'Funções Cognitivas Complementares',
-                    instrument: inst.trim(),
-                    measure: meas.trim(),
-                    raw: (rawVal || '').trim() || '—',
+                    domain: dom,
+                    instrument: inst,
+                    measure: isSymp && !meas.endsWith('*') ? `${meas} *` : meas,
+                    raw: rawVal,
                     z: m.z,
-                    ep: m.ep,
+                    ep: isSymp ? null : m.ep,
                     t: m.t,
-                    qi: Math.round(m.qi),
-                    ci95: m.ciT ? m.ciT.label95 + ' (T)' : '—',
+                    qi: isSymp ? null : Math.round(m.qi),
+                    ci95: isSymp ? `${m.ciT.label95} (T)` : `${m.ciQI.label95}`,
                     pct: m.pctFormatted,
                     classification: m.classification.label,
-                    isSymptom: false,
-                    plotInCurve: true
+                    isSymptom: isSymp,
+                    plotInCurve: !isSymp
                 });
                 saveState();
                 renderHeaderAndSubtabs();
                 renderSubTabLaudo(viewport);
                 C.refreshIcons(viewport);
-                C.toast(`${inst.trim()} — ${meas.trim()} adicionado à Tabela ABNT!`, 'success');
+                C.toast(`${inst} — ${meas} adicionado à Tabela ABNT!`, 'success');
             });
         }
 

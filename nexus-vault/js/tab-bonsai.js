@@ -1474,15 +1474,35 @@
 
     function getMonthLunarWindows(year, monthIndex) {
         const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
-        const found = { NOVA: [], CRESCENTE: [], CHEIA: [], MINGUANTE: [] };
+        const found = {
+            NOVA: [], CRESCENTE: [], CHEIA: [], MINGUANTE: [],
+            ranges: { NOVA: [], CRESCENTE: [], CHEIA: [], MINGUANTE: [] },
+            days: []
+        };
         let prevGroup = null;
+        let activeSpan = null;
         for (let d = 1; d <= daysInMonth; d++) {
             const dt = new Date(year, monthIndex, d, 12, 0, 0);
             const moon = getMoonPhase(dt);
+            found.days.push({
+                day: d,
+                phaseGroup: moon.phaseGroup,
+                phaseName: moon.phaseName,
+                illumination: moon.illumination
+            });
             if (moon.phaseGroup !== prevGroup) {
                 if (found[moon.phaseGroup]) found[moon.phaseGroup].push(d);
+                if (activeSpan && found.ranges[activeSpan.grp]) {
+                    found.ranges[activeSpan.grp].push(activeSpan.start === activeSpan.end ? `${activeSpan.start}` : `${activeSpan.start}–${activeSpan.end}`);
+                }
+                activeSpan = { grp: moon.phaseGroup, start: d, end: d };
                 prevGroup = moon.phaseGroup;
+            } else if (activeSpan) {
+                activeSpan.end = d;
             }
+        }
+        if (activeSpan && found.ranges[activeSpan.grp]) {
+            found.ranges[activeSpan.grp].push(activeSpan.start === activeSpan.end ? `${activeSpan.start}` : `${activeSpan.start}–${activeSpan.end}`);
         }
         return found;
     }
@@ -2243,9 +2263,39 @@
         return Math.round((b.getTime() - a.getTime()) / 86400000);
     }
 
+    function findSpeciesGuideMatch(plant) {
+        if (!plant || !Array.isArray(SPECIES_GUIDE_DB)) return null;
+        const pop = String(plant.popularName || '').toLowerCase();
+        const sci = String(plant.scientificName || '').toLowerCase();
+        if (!pop && !sci) return null;
+        return SPECIES_GUIDE_DB.find((sp) => {
+            const spPop = String(sp.popular || '').toLowerCase().split('(')[0].trim();
+            const spSci = String(sp.scientific || '').toLowerCase().split('/')[0].trim();
+            return (spPop && pop.includes(spPop)) || (spSci && sci.includes(spSci));
+        }) || null;
+    }
+
+    function isMonthInRepotRangeText(repotText, monthIdx) {
+        if (!repotText) return null;
+        const abbrs = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+        const low = String(repotText).toLowerCase();
+        const rangeMatch = low.match(/\b(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)\s+a\s+(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)\b/);
+        if (rangeMatch) {
+            const sIdx = abbrs.indexOf(rangeMatch[1]);
+            const eIdx = abbrs.indexOf(rangeMatch[2]);
+            if (sIdx >= 0 && eIdx >= 0) {
+                if (sIdx <= eIdx) return monthIdx >= sIdx && monthIdx <= eIdx;
+                return monthIdx >= sIdx || monthIdx <= eIdx;
+            }
+        }
+        if (low.includes('ano todo')) return true;
+        return null;
+    }
+
     function evaluateIdealProcedures(plantsList, targetDate = new Date()) {
         const moon = getMoonPhase(targetDate);
         const seasonInfo = getSeasonAndClimate(targetDate);
+        const targetMonthIdx = targetDate.getMonth();
         const targetISO = `${targetDate.getFullYear()}-${String(targetDate.getMonth() + 1).padStart(2, '0')}-${String(targetDate.getDate()).padStart(2, '0')}`;
         const results = [];
 
@@ -2253,6 +2303,7 @@
             const m = computePlantMetrics(plant);
             const popName = (plant.popularName || '').toLowerCase();
             const sciName = (plant.scientificName || '').toLowerCase();
+            const guideEntry = findSpeciesGuideMatch(plant);
 
             // Métricas projetadas para a data-alvo (permite simulação futura exata de +3d/+7d/+14d)
             const fertDiffAtTarget = m.nextFertIso ? daysBetweenISO(targetISO, m.nextFertIso) : m.fertDiff;
@@ -2335,7 +2386,7 @@
                         const low = String((lg && lg.type) || '').toLowerCase();
                         if (!low || low.includes('raíz') || low.includes('raiz')) return false;
                         if (lg.date && lg.date > targetISO) return false;
-                        return low.includes('poda') || low.includes('pinçagem') || low.includes('pinçamento') || low.includes('desfolha');
+                        return low.includes('poda') || low.includes('pinçagem') || low.includes('pinçamento') || low.includes('desfolha') || low.includes('selamento') || low.includes('desponte');
                     })
                     .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
                 const lastPruningLogDate = pruningLogs.length > 0 ? pruningLogs[0].date : '';
@@ -2604,6 +2655,25 @@
                 if (popName.includes('hinoki') || sciName.includes('chamaecyparis')) {
                     if (proc.category === 'PODA_DRASTICA' || proc.category === 'DESFOLHA') {
                         addSpeciesAdj(-50); // Hinoki não rebrota em madeira nua desprovida de folhagem ativa
+                    }
+                }
+
+                // Cruzamento dinâmico com o Guia Botânico de 72 Espécies (SPECIES_GUIDE_DB)
+                if (guideEntry) {
+                    const prGuideLow = String(guideEntry.pruningGuide || '').toLowerCase();
+                    const sensLow = String(guideEntry.sensitivities || '').toLowerCase();
+                    if ((proc.id === 'DESFOLHA_TOTAL' || proc.id === 'DESFOLHA_REDUCAO_VERAO') &&
+                        (prGuideLow.includes('nunca aplicar desfolha') || prGuideLow.includes('jamais aplicar desfolha') || prGuideLow.includes('não tolera desfolha') || prGuideLow.includes('nunca desfolhar'))) {
+                        addSpeciesAdj(-45);
+                    }
+                    if ((proc.category === 'TRANSPLANTE' || proc.category === 'RAIZES') && seasonInfo.season === 'Inverno' &&
+                        (sensLow.includes('sensível a frio') || sensLow.includes('sensível ao frio') || sensLow.includes('geadas') || String(guideEntry.repotSeason || '').toLowerCase().includes('nunca transplantar no inverno'))) {
+                        addSpeciesAdj(-35);
+                    }
+                    if (proc.category === 'TRANSPLANTE' || proc.category === 'RAIZES') {
+                        const inRepotWin = isMonthInRepotRangeText(guideEntry.repotSeason, targetMonthIdx);
+                        if (inRepotWin === true) addSpeciesAdj(14);
+                        else if (inRepotWin === false) addSpeciesAdj(-22);
                     }
                 }
 
@@ -4157,6 +4227,21 @@
                         </div>
                     </div>
                     <div id="prune-history-kpi-bar" class="px-4 py-2.5 bg-[#0b111e] border-b border-slate-800/80 grid grid-cols-3 gap-2 text-xs font-mono shrink-0"></div>
+                    <div class="px-4 py-2 bg-[#090d16] border-b border-slate-800/80 flex flex-wrap items-center gap-2 text-xs shrink-0">
+                        <span class="text-[11px] font-mono text-emerald-300 font-semibold shrink-0">+ Poda Rápida:</span>
+                        <select id="ph-quick-plant" class="min-h-[34px] max-w-[190px] px-2 py-1 rounded-lg bg-[#0f172a] border border-slate-700 text-xs text-slate-200 font-mono"></select>
+                        <select id="ph-quick-type" class="min-h-[34px] px-2 py-1 rounded-lg bg-[#0f172a] border border-slate-700 text-xs text-emerald-300 font-mono">
+                            <option value="Pinçagem de Refinamento de Copa">Pinçagem de Refinamento</option>
+                            <option value="Poda de Ramificação Fina">Poda de Ramificação</option>
+                            <option value="Poda Drástica / Rebaixamento">Poda Drástica / Rebaixamento</option>
+                            <option value="Desfolha Seletiva de Verão">Desfolha Seletiva</option>
+                            <option value="Poda Fitossanitária de Limpeza">Limpeza Fitossanitária</option>
+                        </select>
+                        <input type="text" id="ph-quick-note" placeholder="Observação (opcional)..." class="flex-1 min-w-[140px] min-h-[34px] px-2.5 py-1 rounded-lg bg-[#0f172a] border border-slate-700 text-xs text-slate-200">
+                        <button type="button" id="btn-ph-quick-save" class="min-h-[34px] px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold text-xs transition shrink-0">
+                            Registrar Hoje
+                        </button>
+                    </div>
                     <div id="prune-history-list-body" class="flex-1 overflow-y-auto p-4 space-y-2.5"></div>
                 </div>
             </div>
@@ -4426,15 +4511,34 @@
                                 { key: 'MINGUANTE', icon: '🌗', label: 'Minguante (raízes/transplante)', cls: 'text-cyan-300 border-cyan-500/30 bg-cyan-950/30' }
                             ].map((w) => {
                                 const days = lunarWindows[w.key] || [];
+                                const rangeText = (lunarWindows.ranges && lunarWindows.ranges[w.key] && lunarWindows.ranges[w.key].length > 0)
+                                    ? lunarWindows.ranges[w.key].join(', ')
+                                    : (days.join(', ') || '—');
                                 const firstDay = days[0];
                                 const simISO = firstDay ? `${selectedCalendarYear}-${String(cal.monthIndex + 1).padStart(2, '0')}-${String(firstDay).padStart(2, '0')}` : '';
                                 return `
                                     <div class="flex items-center justify-between gap-2">
-                                        <span>${w.icon} ${w.label}: <strong class="${w.cls.split(' ')[0]}">dias ${days.join(', ') || '—'}</strong></span>
+                                        <span>${w.icon} ${w.label}: <strong class="${w.cls.split(' ')[0]}">dias ${rangeText}</strong></span>
                                         ${simISO ? `<button type="button" data-open-lunar-iso="${simISO}" class="px-1.5 py-0.5 rounded border ${w.cls} hover:brightness-125 transition shrink-0">Simular dia ${firstDay}</button>` : ''}
                                     </div>
                                 `;
                             }).join('')}
+                            ${Array.isArray(lunarWindows.days) && lunarWindows.days.length > 0 ? `
+                                <div class="pt-1.5">
+                                    <div class="grid grid-cols-8 sm:grid-cols-[repeat(16,minmax(0,1fr))] gap-1">
+                                        ${lunarWindows.days.map((dInfo) => {
+                                            const dISO = `${selectedCalendarYear}-${monthNumStr}-${String(dInfo.day).padStart(2, '0')}`;
+                                            const isToday = isCurrentMonth && dInfo.day === nowDate.getDate();
+                                            const hasSched = scheduledInMonth.some(sp => sp.nextInterventionDate === dISO);
+                                            const dotClr = dInfo.phaseGroup === 'NOVA' ? 'bg-slate-800/90 text-slate-300 border-slate-700'
+                                                : (dInfo.phaseGroup === 'CRESCENTE' ? 'bg-emerald-950/50 text-emerald-300 border-emerald-500/30'
+                                                : (dInfo.phaseGroup === 'CHEIA' ? 'bg-amber-950/50 text-amber-300 border-amber-500/35'
+                                                : 'bg-cyan-950/50 text-cyan-300 border-cyan-500/30'));
+                                            return `<button type="button" data-open-lunar-iso="${dISO}" title="${C.formatDateBR(dISO)} • ${C.esc(dInfo.phaseName)} (${dInfo.illumination}%)${hasSched ? ' • Há manejo agendado' : ''}" class="py-0.5 rounded border text-center font-mono text-[9px] leading-tight transition hover:brightness-125 ${dotClr} ${isToday ? 'ring-1 ring-amber-400 font-bold' : ''} ${hasSched ? 'underline decoration-amber-400' : ''}">${dInfo.day}</button>`;
+                                        }).join('')}
+                                    </div>
+                                </div>
+                            ` : ''}
                         </div>
                     </div>
                 </div>
@@ -5617,12 +5721,19 @@
         const target = plants.find((p) => p.id === plantId);
         if (!target) return;
 
+        const moon = getMoonPhase();
+        const seasonInfo = getSeasonAndClimate();
+
         if (procCat === 'TRANSPLANTE' || procCat === 'RAIZES') {
             target.lastRepot = C.todayISO();
         } else if (procCat === 'ESTRUTURA') {
             target.lastStyling = C.todayISO();
-            if (String(procTitle || '').toLowerCase().includes('desaram')) {
+            const lowTitle = String(procTitle || '').toLowerCase();
+            if (lowTitle.includes('desaram')) {
                 target.wiringDueDate = '';
+            } else if (lowTitle.includes('arama') && !target.wiringDueDate) {
+                const wireDays = (seasonInfo.season === 'Primavera' || seasonInfo.season === 'Verão') ? 45 : 90;
+                target.wiringDueDate = C.addDaysISO(C.todayISO(), wireDays);
             }
         } else if (procCat === 'PODA_DRASTICA' || procCat === 'PODA_RAMIFICACAO' || procCat === 'DESFOLHA' || procCat === 'PINCAGEM') {
             target.lastPruning = C.todayISO();
@@ -5630,8 +5741,6 @@
             target.lastFertilization = C.todayISO();
         }
 
-        const moon = getMoonPhase();
-        const seasonInfo = getSeasonAndClimate();
         if (!Array.isArray(target.logs)) target.logs = [];
         target.logs.unshift({
             date: C.todayISO(),
@@ -5820,6 +5929,39 @@
                     <span class="text-slate-400">Prontas p/ Refino (&ge;60d):</span> <strong class="text-cyan-300">${readyCount} planta(s)</strong>
                 </div>
             `;
+        }
+
+        const quickPlantSel = document.getElementById('ph-quick-plant');
+        if (quickPlantSel) {
+            const prevPid = quickPlantSel.value;
+            quickPlantSel.innerHTML = plants.map(pl => `<option value="${C.esc(pl.id)}">[${C.esc(pl.id)}] ${C.esc(pl.popularName)}</option>`).join('');
+            if (prevPid && plants.some(pl => pl.id === prevPid)) quickPlantSel.value = prevPid;
+        }
+
+        const btnQuickSave = document.getElementById('btn-ph-quick-save');
+        if (btnQuickSave) {
+            btnQuickSave.onclick = () => {
+                const pid = document.getElementById('ph-quick-plant')?.value;
+                const pType = document.getElementById('ph-quick-type')?.value || 'Pinçagem de Refinamento de Copa';
+                const pNoteInp = document.getElementById('ph-quick-note');
+                const pNote = (pNoteInp?.value || '').trim();
+                const target = plants.find(p => p.id === pid);
+                if (!target) return;
+                const moonNow = getMoonPhase();
+                const seasonNow = getSeasonAndClimate();
+                target.lastPruning = C.todayISO();
+                if (!Array.isArray(target.logs)) target.logs = [];
+                target.logs.unshift({
+                    date: C.todayISO(),
+                    type: pType,
+                    detail: pNote ? `${pNote} (${moonNow.phaseName} • ${seasonNow.season})` : `Registrado via Histórico Global (${moonNow.phaseName} • ${seasonNow.season}).`
+                });
+                if (pNoteInp) pNoteInp.value = '';
+                saveData(false);
+                renderAll();
+                renderPruneHistoryModal(currentPruneHistoryFilter);
+                C.toast(`${pType} registrada em ${target.id} (${target.popularName})!`, 'success', 2200);
+            };
         }
 
         const periodSel = document.getElementById('prune-history-period');

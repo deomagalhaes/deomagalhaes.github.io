@@ -88,8 +88,8 @@
         const lastDesfusao = desfusaoArr[0] || null;
 
         // 5. Contos
-        const contos = store.get(STORAGE_KEYS.CONTOS, {}) || {};
-        const savedStories = Array.isArray(contos.savedStories) ? contos.savedStories.length : 0;
+        const contos = store.get(STORAGE_KEYS.CONTOS, []);
+        const savedStories = Array.isArray(contos) ? contos.length : (contos && Array.isArray(contos.savedStories) ? contos.savedStories.length : 0);
 
         // 6. Independência Clínica
         const ind = store.get(STORAGE_KEYS.INDEPENDENCIA, {}) || {};

@@ -1058,8 +1058,8 @@
             const desfusaoArr = Array.isArray(desfusao) ? desfusao : (Array.isArray(desfusao.entries) ? desfusao.entries : []);
             const lastDesfusao = desfusaoArr[0] || null;
 
-            const contos = store.get(STORAGE_KEYS.CONTOS, {}) || {};
-            const savedStories = Array.isArray(contos.savedStories) ? contos.savedStories.length : 0;
+            const contos = store.get(STORAGE_KEYS.CONTOS, []);
+            const savedStories = Array.isArray(contos) ? contos.length : (contos && Array.isArray(contos.savedStories) ? contos.savedStories.length : 0);
 
             const ind = store.get(STORAGE_KEYS.INDEPENDENCIA, {}) || {};
             const patrimony = Number(ind.currentPatrimony) || 0;

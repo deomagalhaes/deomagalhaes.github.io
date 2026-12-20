@@ -76,6 +76,9 @@
         mcWithdrawalMode: 'costs',
         mcCustomWithdrawal: 3500,
 
+        // Cascata & Estresse UI state
+        cascadeStressOverlay: false,
+
         // Sub-aba ativa
         activeSubTab: 'simulador' // 'simulador', 'mercado', 'alocador', 'montecarlo', 'cascata'
     };
@@ -475,9 +478,9 @@
         ]
     };
 
-    function computeAporteByTickers(classes, customTickers) {
+    function computeAporteByTickers(classes, customTickers, opts) {
         if (global.VaultTabFinancas && typeof global.VaultTabFinancas.computeAporteByTickers === 'function') {
-            return global.VaultTabFinancas.computeAporteByTickers(classes, customTickers, inputs.tickersPerClass || 2);
+            return global.VaultTabFinancas.computeAporteByTickers(classes, customTickers, inputs.tickersPerClass || 2, opts);
         }
         const result = [];
         let totalResidualAll = 0;
@@ -1424,6 +1427,26 @@
         const C = global.VaultCore;
         const res = computeAporteAllocation();
         const tickerData = computeAporteByTickers(res.classes);
+        let crisisComparisonBanner = '';
+        if (inputs.simulateCrisisPrices) {
+            const normalData = computeAporteByTickers(res.classes, null, { crisisDiscountPct: 0 });
+            const sumShares = (td) => (td && Array.isArray(td.byClass)) ? td.byClass.reduce((a, c) => a + c.tickers.reduce((s, t) => s + (t.shares || 0), 0), 0) : 0;
+            const crisisShares = sumShares(tickerData);
+            const normalShares = sumShares(normalData);
+            const extraShares = crisisShares - normalShares;
+            const extraMonthlyDiv = (tickerData.estimatedMonthlyDividendAdded || 0) - (normalData.estimatedMonthlyDividendAdded || 0);
+            const disc = Number(inputs.crisisDiscountPct) || 30;
+            crisisComparisonBanner = `
+                <div class="bg-rose-950/30 border border-rose-500/40 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+                    <span class="text-rose-200">
+                        ⚡ <strong>Poder de Compra Anticíclico (−${disc}%):</strong> Mesmo aporte compra <strong class="text-emerald-300">${crisisShares} cotas</strong> (vs ${normalShares} em dia normal • <strong>${extraShares >= 0 ? `+${extraShares}` : extraShares} cotas extras</strong>)
+                    </span>
+                    <span class="text-emerald-300 font-bold">
+                        ${extraMonthlyDiv >= 0 ? `+${C.formatBRL(extraMonthlyDiv)}/mês` : `${C.formatBRL(extraMonthlyDiv)}/mês`} em Yield-on-Cost adicional
+                    </span>
+                </div>
+            `;
+        }
         const targetSum = (Number(inputs.targetAllocFII) || 0) + (Number(inputs.targetAllocRF) || 0) + (Number(inputs.targetAllocAcoes) || 0) + (Number(inputs.targetAllocGlobal) || 0);
         const isTargetBalanced = Math.abs(targetSum - 100) < 0.1;
 
@@ -1578,6 +1601,7 @@
                             </div>
                         </div>
 
+                        ${crisisComparisonBanner}
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                             ${(tickerData.byClass || []).map((item) => `
                                 <div class="bg-[#090d16] border border-slate-800/90 rounded-xl p-3.5 space-y-2.5">
@@ -2003,14 +2027,26 @@
             pathsSvg += `<polyline points="${pts}" fill="none" stroke="${c}" stroke-width="1.3" stroke-opacity="0.55"/>`;
         });
 
-        // Linha de Zero (Ruína)
+        // Linha de Zero (Ruína) e marcadores P10 / P50 / P90 no horizonte final
         const yZero = getY(0);
+        const yP10 = getY(mc.p10 || 0);
+        const yP50 = getY(mc.p50 || 0);
+        const yP90 = getY(mc.p90 || 0);
+        const xEnd = getX(mc.years);
+        const fmtK = (v) => v >= 1e6 ? `R$ ${(v / 1e6).toFixed(1)}M` : `R$ ${Math.round(v / 1000)}k`;
 
         return `
             <svg viewBox="0 0 ${svgW} ${svgH}" class="w-full h-auto select-none" role="img" aria-label="Simulação de Monte Carlo">
                 <line x1="${padL}" y1="${yZero}" x2="${svgW - padR}" y2="${yZero}" stroke="#f43f5e" stroke-width="1.5" stroke-dasharray="4 4"/>
                 <text x="${padL - 6}" y="${yZero + 3}" text-anchor="end" fill="#f43f5e" font-family="JetBrains Mono, monospace" font-size="10">R$ 0 (Ruína)</text>
+                <line x1="${padL}" y1="${yP50.toFixed(1)}" x2="${xEnd.toFixed(1)}" y2="${yP50.toFixed(1)}" stroke="#22d3ee" stroke-width="1" stroke-dasharray="3 3" stroke-opacity="0.4"/>
                 ${pathsSvg}
+                <circle cx="${xEnd.toFixed(1)}" cy="${yP90.toFixed(1)}" r="4" fill="#10b981" stroke="#090d16" stroke-width="1.2"/>
+                <text x="${(xEnd - 6).toFixed(1)}" y="${Math.max(14, yP90 - 6).toFixed(1)}" text-anchor="end" fill="#34d399" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700">P90 ${fmtK(mc.p90 || 0)}</text>
+                <circle cx="${xEnd.toFixed(1)}" cy="${yP50.toFixed(1)}" r="4.5" fill="#22d3ee" stroke="#090d16" stroke-width="1.2"/>
+                <text x="${(xEnd - 6).toFixed(1)}" y="${Math.max(26, yP50 - 6).toFixed(1)}" text-anchor="end" fill="#67e8f9" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700">P50 ${fmtK(mc.p50 || 0)}</text>
+                <circle cx="${xEnd.toFixed(1)}" cy="${yP10.toFixed(1)}" r="4" fill="#f43f5e" stroke="#090d16" stroke-width="1.2"/>
+                <text x="${(xEnd - 6).toFixed(1)}" y="${Math.min(yZero - 5, yP10 + 11).toFixed(1)}" text-anchor="end" fill="#fda4af" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700">P10 ${fmtK(mc.p10 || 0)}</text>
                 <text x="${svgW - padR}" y="${svgH - 10}" text-anchor="end" fill="#64748b" font-family="JetBrains Mono, monospace" font-size="10">${mc.years} anos</text>
             </svg>
         `;
@@ -2021,8 +2057,13 @@
     // =========================================================================
     function renderSubTabCascata(container) {
         const C = global.VaultCore;
-        const cascade = computeExpenseCascade();
+        const baseCascade = computeExpenseCascade();
         const stressRef = computeStressTest();
+        const useStressOverlay = Boolean(inputs.cascadeStressOverlay);
+        const activeCascade = (useStressOverlay && stressRef && stressRef.portfolioStressedCascade)
+            ? stressRef.portfolioStressedCascade
+            : baseCascade;
+        const cascade = activeCascade;
         const stressTiersMap = {};
         const stressMixTiersMap = {};
         if (stressRef && stressRef.stressedCascade && Array.isArray(stressRef.stressedCascade.tiers)) {
@@ -2148,14 +2189,19 @@
                 </div>
 
                 <!-- Teste Rápido de Resiliência Sob Estresse -->
-                <div class="bg-[#090d16] border border-rose-500/30 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-mono">
+                <div class="bg-[#090d16] border ${useStressOverlay ? 'border-rose-500/60 bg-rose-950/15' : 'border-rose-500/30'} rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-mono">
                     <div class="flex items-center gap-2">
                         <i data-lucide="shield-alert" class="w-4 h-4 text-rose-400 shrink-0"></i>
-                        <span><strong>Resiliência ao Choque (${C.esc(stressRef.scenarioKey)}):</strong> Renda uniforme de <strong>${C.formatBRL(stressRef.stressedMonthlyPassive)}/mês</strong>${stressRef.portfolioStressedMonthlyPassive !== undefined ? ` • Mix Real com RF: <strong class="text-emerald-300">${C.formatBRL(stressRef.portfolioStressedMonthlyPassive)}/mês</strong>` : ''}.</span>
+                        <span><strong>${C.esc(stressRef.title || stressRef.scenarioKey)}:</strong> Renda uniforme de <strong>${C.formatBRL(stressRef.stressedMonthlyPassive)}/mês</strong>${stressRef.portfolioStressedMonthlyPassive !== undefined ? ` • Mix Real com RF: <strong class="text-emerald-300">${C.formatBRL(stressRef.portfolioStressedMonthlyPassive)}/mês</strong>` : ''}.</span>
                     </div>
-                    <button type="button" id="btn-cascata-to-stress" class="text-cyan-300 hover:text-cyan-200 underline font-semibold whitespace-nowrap text-left sm:text-right">
-                        Ajustar Cenários de Estresse →
-                    </button>
+                    <div class="flex items-center gap-2 flex-wrap shrink-0">
+                        <button type="button" id="btn-cascata-toggle-stress-view" class="px-2.5 py-1 rounded-lg border transition ${useStressOverlay ? 'bg-rose-500/25 border-rose-400 text-rose-100 font-bold' : 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-amber-300'}">
+                            ${useStressOverlay ? '✓ Visualizando Sob Choque Mix RF' : 'Simular Cascata Sob Choque'}
+                        </button>
+                        <button type="button" id="btn-cascata-to-stress" class="text-cyan-300 hover:text-cyan-200 underline font-semibold whitespace-nowrap">
+                            Ajustar Cenários →
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Lista Interativa e Editável dos Degraus -->
@@ -2509,11 +2555,22 @@
             });
         }
 
+        // Alternar visualização normal vs sob choque Mix RF na Cascata
+        const btnToggleStressView = document.getElementById('btn-cascata-toggle-stress-view');
+        if (btnToggleStressView) {
+            btnToggleStressView.addEventListener('click', () => {
+                inputs.cascadeStressOverlay = !inputs.cascadeStressOverlay;
+                saveInputs();
+                renderSubTabCascata(document.getElementById('ind-subtab-container'));
+            });
+        }
+
         // Link/Botão para ajustar cenários de estresse
         const btnGoStress = document.getElementById('btn-cascata-to-stress');
         if (btnGoStress) {
             btnGoStress.addEventListener('click', () => {
                 inputs.activeSubTab = 'estresse';
+                saveInputs();
                 renderSubTabContent();
             });
         }
@@ -2712,8 +2769,11 @@
         const yBase = getY(st.basePatrimony);
 
         let recPinSvg = '';
-        if (st.monthsToRecoverDynamic !== null && st.monthsToRecoverDynamic > 0 && st.monthsToRecoverDynamic <= maxM) {
-            const rx = getX(st.monthsToRecoverDynamic);
+        const baseCrashRecM = (st.monthsToRecoverBaseDynamic !== undefined && st.monthsToRecoverBaseDynamic !== null)
+            ? st.monthsToRecoverBaseDynamic
+            : st.monthsToRecoverDynamic;
+        if (baseCrashRecM !== null && baseCrashRecM > 0 && baseCrashRecM <= maxM) {
+            const rx = getX(baseCrashRecM);
             recPinSvg += `<circle cx="${rx.toFixed(1)}" cy="${yBase.toFixed(1)}" r="4.5" fill="#f43f5e" stroke="#090d16" stroke-width="1.5"/>`;
         }
         if (st.portfolioMonthsToRecoverDynamic !== null && st.portfolioMonthsToRecoverDynamic > 0 && st.portfolioMonthsToRecoverDynamic <= maxM) {
@@ -3095,6 +3155,7 @@
                                         <th class="py-2 px-2">Queda Real Mix</th>
                                         <th class="py-2 px-2">Patrimônio Choque</th>
                                         <th class="py-2 px-2">Renda Sob Choque</th>
+                                        <th class="py-2 px-2">Mix RF Blindado</th>
                                         <th class="py-2 px-2">Cobertura Clínica</th>
                                         <th class="py-2 px-2">Recuperação (Base / +20%)</th>
                                     </tr>
@@ -3109,6 +3170,7 @@
                                                 <td class="py-2 px-2 text-amber-300">−${C.formatNum(row.portfolioWeightedDropPct, 1)}%</td>
                                                 <td class="py-2 px-2">${C.formatBRL(row.stressedPatrimony)}</td>
                                                 <td class="py-2 px-2 text-cyan-300">${C.formatBRL(row.stressedMonthlyPassive)}/mês</td>
+                                                <td class="py-2 px-2 text-emerald-300">${C.formatBRL(row.portfolioIncomeShieldedMonthly !== undefined ? row.portfolioIncomeShieldedMonthly : row.portfolioStressedMonthlyPassive)}/mês</td>
                                                 <td class="py-2 px-2 ${row.stressedClinicCoveragePct >= 100 ? 'text-emerald-300 font-bold' : 'text-slate-300'}">${C.formatNum(row.stressedClinicCoveragePct, 1)}%</td>
                                                 <td class="py-2 px-2">${row.monthsToRecoverDynamic !== null ? `${row.monthsToRecoverDynamic}m` : '—'} / <span class="text-emerald-300">${row.monthsToRecoverWithBoost !== null ? `${row.monthsToRecoverWithBoost}m` : '—'}</span></td>
                                             </tr>
@@ -4852,7 +4914,13 @@
             });
         }
 
-        ['ind-target-fii', 'ind-target-rf', 'ind-target-acoes', 'ind-target-global'].forEach((tid) => {
+        const targetMap = {
+            'ind-target-fii': 'targetAllocFII',
+            'ind-target-rf': 'targetAllocRF',
+            'ind-target-acoes': 'targetAllocAcoes',
+            'ind-target-global': 'targetAllocGlobal'
+        };
+        Object.entries(targetMap).forEach(([tid, prop]) => {
             const tEl = document.getElementById(tid);
             if (!tEl) return;
             tEl.addEventListener('input', () => {
@@ -4866,6 +4934,11 @@
                     badge.textContent = `Soma das Metas: ${C.formatNum(sum, 0)}% ${ok ? '✓' : '(!= 100%)'}`;
                     badge.className = `px-2 py-0.5 rounded border ${ok ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' : 'bg-rose-500/20 text-rose-300 border-rose-500/40'}`;
                 }
+            });
+            tEl.addEventListener('change', (e) => {
+                inputs[prop] = Math.max(0, Number(e.target.value) || 0);
+                saveInputs();
+                refreshAlocadorResults();
             });
         });
 

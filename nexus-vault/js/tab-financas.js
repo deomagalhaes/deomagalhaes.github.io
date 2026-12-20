@@ -482,6 +482,21 @@
             }
         }
 
+        // Simulação base (ritmo normal) para comparação estável mesmo com aporte anticíclico ativado
+        let simPatBase = stressedPatrimony;
+        let monthsToRecoverBaseDynamic = 0;
+        if (lostCapital > 0 && currentAporte <= 0 && stressedMonthlyRate <= 0) {
+            monthsToRecoverBaseDynamic = null;
+        } else {
+            while (simPatBase < basePatrimony && monthsToRecoverBaseDynamic < maxScan) {
+                simPatBase = simPatBase * (1 + stressedMonthlyRate) + currentAporte;
+                monthsToRecoverBaseDynamic++;
+            }
+            if (simPatBase < basePatrimony && monthsToRecoverBaseDynamic >= maxScan) {
+                monthsToRecoverBaseDynamic = currentAporte > 0 ? Math.round(lostCapital / currentAporte) : null;
+            }
+        }
+
         // Simulação do tempo de recuperação com Aporte Acelerado (+20% Oportunidade)
         let simPatBoost = stressedPatrimony;
         let monthsToRecoverWithBoost = 0;
@@ -603,8 +618,8 @@
 
         const fullyCoveredTiersStressed = stressedCascade.tiers.filter(t => t.isFullyCovered).length;
         const totalTiersCount = stressedCascade.tiers.length;
-        const monthsSavedByBoost = (monthsToRecoverDynamic !== null && monthsToRecoverWithBoost !== null)
-            ? Math.max(0, monthsToRecoverDynamic - monthsToRecoverWithBoost)
+        const monthsSavedByBoost = (monthsToRecoverBaseDynamic !== null && monthsToRecoverWithBoost !== null)
+            ? Math.max(0, monthsToRecoverBaseDynamic - monthsToRecoverWithBoost)
             : null;
 
         // Cascata sob choque ponderada pelo escudo real da carteira (Mix RF/FII/Ações/Global)
@@ -700,7 +715,9 @@
                     portfolioStressedPatrimony: subRes.portfolioStressedPatrimony,
                     stressedMonthlyPassive: subRes.stressedMonthlyPassive,
                     portfolioStressedMonthlyPassive: subRes.portfolioStressedMonthlyPassive,
+                    portfolioIncomeShieldedMonthly: subRes.portfolioIncomeShieldedMonthly,
                     stressedClinicCoveragePct: subRes.stressedClinicCoveragePct,
+                    portfolioClinicCoveragePct: subRes.portfolioClinicCoveragePct,
                     monthsToRecoverDynamic: subRes.monthsToRecoverDynamic,
                     portfolioMonthsToRecoverDynamic: subRes.portfolioMonthsToRecoverDynamic,
                     monthsToRecoverWithBoost: subRes.monthsToRecoverWithBoost,
@@ -744,6 +761,7 @@
             sessionsNeededStressed,
             portfolioSessionsNeededStressed,
             monthsToRecover,
+            monthsToRecoverBaseDynamic,
             monthsToRecoverDynamic,
             portfolioMonthsToRecoverDynamic,
             portfolioMonthsSavedByShield,
@@ -3049,6 +3067,35 @@
             formula: 'Retirada = 0 ∧ Patrimônio > 0 ⇒ P(Ruína) ≡ 0% ∧ |Amostras| = 12',
             passed: Boolean(testMcZero100),
             detail: `Retirada R$ 0/ano: Sucesso ${mcZero100.successRate.toFixed(1)}% com ${mcZero100.trajectoriesSample.length} trajetórias renderizáveis.`
+        });
+
+        // 101. Invariante de monthsSavedByBoost mesmo com Aporte Anticíclico Ativo
+        const boostActive101 = computeStressTest({
+            stressScenario: 'crash30',
+            currentPatrimony: 250000,
+            monthlyContribution: 4000,
+            realAnnualReturn: 7.5,
+            stressBoostContribution: true
+        });
+        const testBoost101 = boostActive101.monthsToRecoverBaseDynamic > boostActive101.monthsToRecoverWithBoost &&
+            boostActive101.monthsSavedByBoost === (boostActive101.monthsToRecoverBaseDynamic - boostActive101.monthsToRecoverWithBoost) &&
+            boostActive101.monthsSavedByBoost > 0;
+        tests.push({
+            name: 'Invariante de Meses Poupados com Aporte Anticíclico (+20%) Ativo',
+            formula: 'Meses_Poupados ≡ Rec_Base − Rec_+20% > 0 (mesmo com boost = true)',
+            passed: Boolean(testBoost101),
+            detail: `Base: ${boostActive101.monthsToRecoverBaseDynamic}m vs +20%: ${boostActive101.monthsToRecoverWithBoost}m (economia constante de ${boostActive101.monthsSavedByBoost}m).`
+        });
+
+        // 102. Cobertura Blindada por Cupom RF na Matriz Comparativa de Cenários
+        const matrix102 = boostActive101.scenariosMatrix || [];
+        const testMatrix102 = matrix102.length === 6 &&
+            matrix102.every(r => Number.isFinite(r.portfolioIncomeShieldedMonthly) && Number.isFinite(r.portfolioClinicCoveragePct) && r.portfolioIncomeShieldedMonthly >= r.portfolioStressedMonthlyPassive - 1e-6);
+        tests.push({
+            name: 'Integridade da Matriz Comparativa com Cupom IPCA+ & Cobertura Mix Real',
+            formula: '∀cenário ∈ Matriz: Renda_Blindada ≥ Renda_Mix_Base',
+            passed: Boolean(testMatrix102),
+            detail: `${matrix102.length} cenários de estresse auditados com exposição de renda blindada e cobertura clínica ponderada.`
         });
 
         const allPassed = tests.every(t => t.passed);

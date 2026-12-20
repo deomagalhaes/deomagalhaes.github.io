@@ -14,11 +14,83 @@
     // =========================================================================
     let desfusaoHistory = [];
     let sighTimerHandle = null;
+    let editingRecordId = null;
+
+    async function copyPlainTextOfflineSafe(txt) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            try {
+                await navigator.clipboard.writeText(txt);
+                return true;
+            } catch (_) {}
+        }
+        try {
+            const ta = document.createElement('textarea');
+            ta.value = txt;
+            ta.style.position = 'fixed';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            const ok = document.execCommand('copy');
+            document.body.removeChild(ta);
+            return Boolean(ok);
+        } catch (_) {
+            return false;
+        }
+    }
+
+    function syncEditModeUI() {
+        const submitBtn = document.getElementById('btn-df-submit-verdict');
+        const submitLbl = document.getElementById('btn-df-submit-label');
+        const cancelBtn = document.getElementById('btn-df-cancel-edit');
+        const isEditing = Boolean(editingRecordId);
+        if (submitLbl) submitLbl.textContent = isEditing ? 'Atualizar Veredito 24h' : 'Registrar Veredito 24h';
+        if (submitBtn) {
+            submitBtn.classList.toggle('bg-cyan-500', isEditing);
+            submitBtn.classList.toggle('hover:bg-cyan-400', isEditing);
+            submitBtn.classList.toggle('bg-emerald-600', !isEditing);
+            submitBtn.classList.toggle('hover:bg-emerald-500', !isEditing);
+        }
+        if (cancelBtn) cancelBtn.classList.toggle('hidden', !isEditing);
+    }
 
     function loadDesfusaoHistory() {
         const C = global.VaultCore;
         const arr = C.store.get(C.STORAGE_KEYS.DESFUSAO, []);
         desfusaoHistory = Array.isArray(arr) ? arr : [];
+    }
+
+    function saveDesfusaoDraft() {
+        const C = global.VaultCore;
+        if (!C || !C.store) return;
+        const draftKey = (C.STORAGE_KEYS && C.STORAGE_KEYS.DESFUSAO_DRAFT) || 'dm_vault_desfusao_draft';
+        const draft = {};
+        const draftInputs = ['df-trigger-category', 'df-core-value', 'df-strict-fact', 'df-emotional-reading', 'df-impulsive-text', 'df-strategic-text', 'df-do-action', 'df-dont-action'];
+        draftInputs.forEach((k) => {
+            const inp = document.getElementById(k);
+            if (inp) draft[k] = inp.value;
+        });
+        const sliders = ['df-autonomic-slider', 'df-autonomic-post-slider', 'df-loss-slider', 'df-esc-slider', 'df-effort-slider', 'df-gain-slider'];
+        sliders.forEach((k) => {
+            const s = document.getElementById(k);
+            if (s) draft[k] = s.value;
+        });
+        const dists = [];
+        document.querySelectorAll('#df-distortions-chips input:checked').forEach((c) => dists.push(c.value));
+        draft.distortions = dists;
+        const checks = {};
+        ['df-chk-routine', 'df-chk-shield', 'df-chk-warmth', 'df-chk-documentation'].forEach((chkId) => {
+            const el = document.getElementById(chkId);
+            if (el) checks[chkId] = el.checked;
+        });
+        draft.checks = checks;
+        try {
+            C.store.set(draftKey, draft);
+            const badge = document.getElementById('df-draft-status-badge');
+            if (badge) badge.textContent = `✓ Rascunho salvo às ${new Date().toLocaleTimeString('pt-BR')}`;
+        } catch (_) {
+            const badge = document.getElementById('df-draft-status-badge');
+            if (badge) badge.textContent = '⚠ Limite LocalStorage atingido';
+        }
     }
 
     function saveDesfusaoHistory() {
@@ -409,9 +481,12 @@
                             </div>
 
                             <div class="flex flex-wrap items-center gap-2 pt-1">
-                                <button type="submit" class="flex-1 min-h-[44px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition">
+                                <button type="submit" id="btn-df-submit-verdict" class="flex-1 min-h-[44px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition">
                                     <i data-lucide="save" class="w-4 h-4"></i>
-                                    <span>Registrar Veredito 24h</span>
+                                    <span id="btn-df-submit-label">Registrar Veredito 24h</span>
+                                </button>
+                                <button type="button" id="btn-df-cancel-edit" class="hidden min-h-[44px] px-3 py-2 rounded-xl bg-cyan-950/70 hover:bg-cyan-900/80 border border-cyan-500/40 text-xs text-cyan-200 font-semibold transition" title="Sair do modo edição e gravar como novo registro">
+                                    Salvar c/ Novo
                                 </button>
                                 <button type="button" id="btn-df-copy-draft" class="min-h-[44px] px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-emerald-300 flex items-center gap-1.5 transition" title="Copiar síntese imediata do rascunho atual (sem precisar registrar antes)">
                                     <i data-lucide="clipboard-check" class="w-4 h-4 text-emerald-400"></i>
@@ -804,15 +879,17 @@
 
                 updateDesfusaoLiveMetrics();
                 saveDesfusaoDraft();
+                editingRecordId = target.id;
+                syncEditModeUI();
 
                 const f = document.getElementById('desfusao-form');
                 if (f) f.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                C.toast('Protocolo carregado no formulário para reavaliação.', 'info');
+                C.toast('Protocolo carregado em modo de edição (ou clique "Salvar c/ Novo").', 'info');
             });
         });
 
         listEl.querySelectorAll('[data-df-quick-copy]').forEach((btn) => {
-            btn.addEventListener('click', () => {
+            btn.addEventListener('click', async () => {
                 const id = btn.getAttribute('data-df-quick-copy');
                 const target = desfusaoHistory.find((x) => x.id === id);
                 if (!target) return;
@@ -822,33 +899,33 @@
                     `• FAREI: ${target.doAction}`,
                     `• NÃO FAREI (VETADO): ${target.dontAction}`
                 ].join('\n');
-                navigator.clipboard.writeText(quickText).then(() => {
-                    C.toast('Síntese de 3 linhas copiada para a área de transferência!', 'success');
-                }).catch(() => {
-                    C.toast('Não foi possível copiar automaticamente.', 'error');
-                });
+                const ok = await copyPlainTextOfflineSafe(quickText);
+                C.toast(ok ? 'Síntese de 3 linhas copiada para a área de transferência!' : 'Não foi possível copiar automaticamente.', ok ? 'success' : 'error');
             });
         });
 
         listEl.querySelectorAll('[data-df-copy]').forEach((btn) => {
-            btn.addEventListener('click', () => {
+            btn.addEventListener('click', async () => {
                 const id = btn.getAttribute('data-df-copy');
                 const target = desfusaoHistory.find((x) => x.id === id);
                 if (!target) return;
+                const postLv = target.postAutonomicLevel !== undefined ? target.postAutonomicLevel : target.autonomicLevel;
+                const advVal = Number(target.netAdvantage || 0);
                 const md = [
                     `### Veredito 24h • ${C.formatDateBR(target.date)} ${target.time || ''}`,
-                    `- **Ativação Autonômica:** ${target.autonomicLevel}/10`,
+                    `- **Domínio / Valor Guia:** ${target.triggerCategory || 'Relacional'} • ${target.coreValue || 'Serenidade & Presença'}`,
+                    `- **Ativação Autonômica:** ${target.autonomicLevel}/10 → Pós-Regulação: ${postLv}/10`,
+                    `- **Saldo Estratégico:** ${advVal >= 0 ? `+${advVal}` : advVal} pts • **Proteção:** ${target.checksPassed || 0}/4`,
                     `- **Fato Objetivo:** ${target.strictFact}`,
                     `- **Leitura Emocional:** ${target.emotionalReading}`,
-                    `- **Distorções:** ${Array.isArray(target.distortions) ? target.distortions.join(', ') : 'Nenhuma'}`,
+                    `- **Distorções:** ${Array.isArray(target.distortions) && target.distortions.length ? target.distortions.join(', ') : 'Nenhuma'}`,
                     `- **O QUE FAREI (24h):** ${target.doAction}`,
-                    `- **O QUE NÃO FAREI (24h):** ${target.dontAction}`
-                ].join('\n');
-                navigator.clipboard.writeText(md).then(() => {
-                    C.toast('Veredito copiado em Markdown para a área de transferência!', 'success');
-                }).catch(() => {
-                    C.toast('Não foi possível copiar automaticamente.', 'error');
-                });
+                    `- **O QUE NÃO FAREI (24h):** ${target.dontAction}`,
+                    target.outcomeStatus ? `- **Desfecho 24h:** ${target.outcomeStatus}` : null,
+                    target.post24hNote ? `- **Aprendizado Pós-24h:** ${target.post24hNote}` : null
+                ].filter(Boolean).join('\n');
+                const ok = await copyPlainTextOfflineSafe(md);
+                C.toast(ok ? 'Veredito copiado em Markdown para a área de transferência!' : 'Não foi possível copiar automaticamente.', ok ? 'success' : 'error');
             });
         });
 
@@ -904,12 +981,18 @@
         listEl.querySelectorAll('[data-df-del]').forEach((btn) => {
             btn.addEventListener('click', () => {
                 const id = btn.getAttribute('data-df-del');
+                if (!window.confirm('Excluir este veredito do histórico local?')) return;
+                if (editingRecordId === id) {
+                    editingRecordId = null;
+                    syncEditModeUI();
+                }
                 desfusaoHistory = desfusaoHistory.filter((x) => x.id !== id);
                 saveDesfusaoHistory();
                 renderDesfusaoHistory(
                     document.getElementById('df-history-search') ? document.getElementById('df-history-search').value : '',
                     document.getElementById('df-history-filter') ? document.getElementById('df-history-filter').value : 'ALL'
                 );
+                C.toast('Veredito removido do histórico.', 'info', 1600);
             });
         });
     }
@@ -1153,12 +1236,8 @@
                     `• FAREI (24h): ${doAct || '—'}`,
                     `• NÃO FAREI (VETADO): ${dontAct || '—'}`
                 ].filter(Boolean).join('\n');
-                if (C.copyToClipboard) {
-                    await C.copyToClipboard(draftText);
-                } else if (navigator.clipboard && navigator.clipboard.writeText) {
-                    await navigator.clipboard.writeText(draftText);
-                }
-                C.toast('Síntese do rascunho atual copiada!', 'success');
+                const ok = await copyPlainTextOfflineSafe(draftText);
+                C.toast(ok ? 'Síntese do rascunho atual copiada!' : 'Não foi possível copiar automaticamente.', ok ? 'success' : 'error');
             });
         }
 
@@ -1173,12 +1252,8 @@
                     `Para manter a rotina e o bem-estar de ${childRef}, seguirei com o seguinte encaminhamento: ${doAct || '[definir ação objetiva em 24h]'}.`,
                     `Fico à disposição para ajustes práticos de horário ou logística pelo canal combinado. Obrigado.`
                 ].join('\n');
-                if (C.copyToClipboard) {
-                    await C.copyToClipboard(biffText);
-                } else if (navigator.clipboard && navigator.clipboard.writeText) {
-                    await navigator.clipboard.writeText(biffText);
-                }
-                C.toast('Modelo BIFF (Breve, Informativo, Amigável, Firme) copiado.', 'success');
+                const ok = await copyPlainTextOfflineSafe(biffText);
+                C.toast(ok ? 'Modelo BIFF (Breve, Informativo, Amigável, Firme) copiado.' : 'Não foi possível copiar automaticamente.', ok ? 'success' : 'error');
             });
         }
 
@@ -1305,7 +1380,22 @@
                 dontAction: document.getElementById('df-dont-action').value.trim()
             };
 
-            desfusaoHistory.unshift(record);
+            const existingIdx = editingRecordId ? desfusaoHistory.findIndex(x => x.id === editingRecordId) : -1;
+            const wasUpdate = existingIdx >= 0;
+            if (wasUpdate) {
+                const prev = desfusaoHistory[existingIdx];
+                desfusaoHistory[existingIdx] = Object.assign({}, prev, record, {
+                    id: prev.id,
+                    date: prev.date,
+                    time: prev.time,
+                    createdAtMs: prev.createdAtMs,
+                    moratoriumUntilMs: prev.moratoriumUntilMs !== undefined ? prev.moratoriumUntilMs : record.moratoriumUntilMs
+                });
+            } else {
+                desfusaoHistory.unshift(record);
+            }
+            editingRecordId = null;
+            syncEditModeUI();
             saveDesfusaoHistory();
             e.target.reset();
             document.querySelectorAll('#df-distortions-chips input').forEach((el) => { el.checked = false; });
@@ -1317,45 +1407,25 @@
             renderDesfusaoHistory();
             C.store.remove(C.STORAGE_KEYS.DESFUSAO_DRAFT || 'dm_vault_desfusao_draft');
             const badge = document.getElementById('df-draft-status-badge');
-            if (badge) badge.textContent = '✓ Veredito salvo • Novo rascunho pronto';
-            C.toast(autoLv >= 7
-                ? 'Veredito gravado com Moratória Estratégica de 24h ativa (ativação ≥ 7).'
-                : 'Veredito operacional de 24h gravado com sucesso.', 'success');
+            if (badge) badge.textContent = wasUpdate ? '✓ Veredito atualizado • Novo rascunho pronto' : '✓ Veredito salvo • Novo rascunho pronto';
+            C.toast(wasUpdate
+                ? 'Veredito existente atualizado no histórico local.'
+                : (autoLv >= 7
+                    ? 'Veredito gravado com Moratória Estratégica de 24h ativa (ativação ≥ 7).'
+                    : 'Veredito operacional de 24h gravado com sucesso.'), 'success');
         });
+
+        const btnCancelEdit = document.getElementById('btn-df-cancel-edit');
+        if (btnCancelEdit) {
+            btnCancelEdit.addEventListener('click', () => {
+                editingRecordId = null;
+                syncEditModeUI();
+                C.toast('Modo edição desativado: ao salvar será criado um novo registro.', 'info', 2000);
+            });
+        }
 
         // Auto-save de rascunho de desfusão integral (textos, seletores, sliders, distorções e checks)
         const DRAFT_KEY = (C && C.STORAGE_KEYS && C.STORAGE_KEYS.DESFUSAO_DRAFT) || 'dm_vault_desfusao_draft';
-
-        function saveDesfusaoDraft() {
-            const draft = {};
-            const draftInputs = ['df-trigger-category', 'df-core-value', 'df-strict-fact', 'df-emotional-reading', 'df-impulsive-text', 'df-strategic-text', 'df-do-action', 'df-dont-action'];
-            draftInputs.forEach((k) => {
-                const inp = document.getElementById(k);
-                if (inp) draft[k] = inp.value;
-            });
-            const sliders = ['df-autonomic-slider', 'df-autonomic-post-slider', 'df-loss-slider', 'df-esc-slider', 'df-effort-slider', 'df-gain-slider'];
-            sliders.forEach((k) => {
-                const s = document.getElementById(k);
-                if (s) draft[k] = s.value;
-            });
-            const dists = [];
-            document.querySelectorAll('#df-distortions-chips input:checked').forEach((c) => dists.push(c.value));
-            draft.distortions = dists;
-            const checks = {};
-            ['df-chk-routine', 'df-chk-shield', 'df-chk-warmth', 'df-chk-documentation'].forEach((chkId) => {
-                const el = document.getElementById(chkId);
-                if (el) checks[chkId] = el.checked;
-            });
-            draft.checks = checks;
-            try {
-                C.store.set(DRAFT_KEY, draft);
-                const badge = document.getElementById('df-draft-status-badge');
-                if (badge) badge.textContent = `✓ Rascunho salvo às ${new Date().toLocaleTimeString('pt-BR')}`;
-            } catch (_) {
-                const badge = document.getElementById('df-draft-status-badge');
-                if (badge) badge.textContent = '⚠ Limite LocalStorage atingido';
-            }
-        }
 
         const btnClearDraft = document.getElementById('btn-df-clear-draft');
         if (btnClearDraft) {
@@ -1461,6 +1531,8 @@
                 setChk('df-chk-warmth', true);
                 setChk('df-chk-documentation', true);
                 C.store.remove(DRAFT_KEY);
+                editingRecordId = null;
+                syncEditModeUI();
                 const badge = document.getElementById('df-draft-status-badge');
                 if (badge) badge.textContent = 'Rascunho limpo';
                 updateDesfusaoLiveMetrics();
