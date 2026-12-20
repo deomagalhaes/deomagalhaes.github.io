@@ -20,6 +20,7 @@ Adicione novos temas, referências ou reflexões que você queira abordar:
 ---
 
 ## ✅ Pautas Publicadas
+- [x] **A Neurobiologia do Falso Self e da Alienação do Desejo Próprio: Por Que Viver Para Corresponder a Papéis Apaga Quem Você É** (Publicado em 20/12/2026)
 - [x] **A Neurobiologia da Mentalidade de Escassez e do Tunelamento Cognitivo: Como o Medo Crônico da Falta Sequestra a Inteligência Executiva** (Publicado em 17/12/2026)
 - [x] **A Neurobiologia da Positividade Compulsiva e da Fobia à Dor: Por Que a Obrigação de Estar Sempre Bem Produz Adoecimento Silencioso** (Publicado em 17/12/2026)
 - [x] **A Neurobiologia da Nostalgia Melancólica e da Fixação no Passado: Por Que o Cérebro Idealiza O Que Já Passou Para Evitar o Risco do Presente** (Publicado em 16/12/2026)

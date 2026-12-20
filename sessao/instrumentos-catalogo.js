@@ -20,6 +20,113 @@
 
 window.SESSAO_CATALOGO_EXTRA = [
     {
+        id: "EMFS_DD",
+        code: "T-71",
+        shortTitle: "EMFS-DD (Falso Self & Desejo)",
+        fullTitle: "Escala Multidimensional de Falso Self, Subjugação Normativa e Desconexão do Desejo Próprio (EMFS-DD / T-71)",
+        cardDescription: "20 itens (4 dimensões). Atuação normativa (dmPFC/TPJ; Lieberman), falso self submisso (Winnicott/Young), embotamento do valor intrínseco e SEEKING (Ínsula/vmPFC; Craig/Panksepp) e alienação no Das Man (Sartre/Heidegger/Kierkegaard).",
+        category: "Regulação & Estresse",
+        icon: "user-check",
+        accentColor: "teal",
+        protocolPrefix: "DM-FSS-",
+        instruction: "Leia cada afirmação abaixo e assinale o quanto ela reflete seu funcionamento nas <strong>últimas semanas</strong>.",
+        options: [
+            { value: 1, label: "Discordo Totalmente", desc: "Não reflete" },
+            { value: 2, label: "Discordo Parcialmente", desc: "Pouco frequente" },
+            { value: 3, label: "Concordo Parcialmente", desc: "Frequente" },
+            { value: 4, label: "Concordo Totalmente", desc: "Reflete muito" }
+        ],
+        subscales: [
+            {
+                id: "atuacao_normativa",
+                label: "Atuação Normativa e Hipermentalização do Olhar Alheio (dmPFC / TPJ / Lieberman)",
+                desc: "Monitoramento contínuo da plateia interna, cálculo automático de imagem e adaptação camaleônica ao grupo.",
+                color: "bg-teal-600"
+            },
+            {
+                id: "falso_self_subjugacao",
+                label: "Falso Self Submisso e Esquema de Subjugação (Winnicott / Young)",
+                desc: "Supressão do gesto espontâneo por medo de perder vínculo, rendição às expectativas externas e culpa ao discordar.",
+                color: "bg-indigo-600"
+            },
+            {
+                id: "embotamento_intrinseco",
+                label: "Embotamento do Valor Intrínseco e Sistema SEEKING (Ínsula / vmPFC / Craig / Panksepp)",
+                desc: "Branco decisório sobre preferências pessoais, atenuação interoceptiva e queda de vitalidade sem cobrança externa.",
+                color: "bg-amber-600"
+            },
+            {
+                id: "alienacao_das_man",
+                label: "Alienação no Das Man e Déficit de Autenticidade (Heidegger / Sartre / Kierkegaard / ACT)",
+                desc: "Fusão com metas convencionais, refúgio na má-fé do papel pronto e angústia diante de escolhas sem aplauso.",
+                color: "bg-rose-600"
+            }
+        ],
+        items: [
+            { id: 1, text: "Antes mesmo de sentir o que acho de uma situação, minha mente já calculou automaticamente o que os outros esperam que eu diga, sinta ou faça.", domain: "atuacao_normativa", domainLabel: "Atuação Normativa", reverse: false },
+            { id: 2, text: "Sinto que interpreto um personagem competente e agradável na maior parte do dia, monitorando tom de voz, postura e reações alheias com esforço exaustivo.", domain: "atuacao_normativa", domainLabel: "Atuação Normativa", reverse: false },
+            { id: 3, text: "Quando recebo um elogio ou admiração por algo que fiz, sinto um estranhamento íntimo, pois sei que aplaudiram a minha fachada e não quem realmente sou.", domain: "atuacao_normativa", domainLabel: "Atuação Normativa", reverse: false },
+            { id: 4, text: "Mudo sutilmente de opinião, humor ou estilo conforme o grupo ou a pessoa com quem estou conversando para evitar qualquer atrito ou desaprovação.", domain: "atuacao_normativa", domainLabel: "Atuação Normativa", reverse: false },
+            { id: 5, text: "Tenho dificuldade em relaxar em ambientes sociais porque uma parte da minha atenção nunca sai do papel de 'fiscalizar a impressão que estou causando'.", domain: "atuacao_normativa", domainLabel: "Atuação Normativa", reverse: false },
+
+            { id: 6, text: "Tenho a sensação interna de que, se eu expressar minhas reais necessidades ou limites sem filtros, as pessoas importantes vão se afastar ou ficar magoadas comigo.", domain: "falso_self_subjugacao", domainLabel: "Falso Self & Subjugação", reverse: false },
+            { id: 7, text: "Costumo dizer 'sim' na hora para pedidos ou convites que não me fazem bem e só percebo horas depois o quanto meu corpo ficou pesado ou ressentido.", domain: "falso_self_subjugacao", domainLabel: "Falso Self & Subjugação", reverse: false },
+            { id: 8, text: "Na minha história, aprendi que o caminho mais seguro para manter a paz era ser 'fácil de lidar', prestativo(a) ou previsível, escondendo minhas próprias frustrações.", domain: "falso_self_subjugacao", domainLabel: "Falso Self & Subjugação", reverse: false },
+            { id: 9, text: "Quando discordo de alguém querido, sinto uma culpa quase imediata e tendo a recuar rapidamente para restaurar a harmonia, mesmo às minhas custas.", domain: "falso_self_subjugacao", domainLabel: "Falso Self & Subjugação", reverse: false },
+            { id: 10, text: "Sinto que minhas decisões carregam sempre uma obrigação invisível de honrar o roteiro que familiares, chefes ou parceiros esperam do meu personagem.", domain: "falso_self_subjugacao", domainLabel: "Falso Self & Subjugação", reverse: false },
+
+            { id: 11, text: "Quando alguém me pergunta genuinamente 'o que você quer fazer agora?' ou 'do que você gosta?', sinto um vazio desconcertante ou respondo 'tanto faz'.", domain: "embotamento_intrinseco", domainLabel: "Embotamento Ínsula/vmPFC", reverse: false },
+            { id: 12, text: "Em dias livres em que ninguém está me cobrando ou observando, minha energia cai drasticamente e não sinto impulso espontâneo para atividades só minhas.", domain: "embotamento_intrinseco", domainLabel: "Embotamento Ínsula/vmPFC", reverse: false },
+            { id: 13, text: "Tenho dificuldade em perceber no próprio corpo sinais simples de prazer, incômodo ou cansaço até que o limite já tenha sido ultrapassado.", domain: "embotamento_intrinseco", domainLabel: "Embotamento Ínsula/vmPFC", reverse: false },
+            { id: 14, text: "Muitas vezes só descubro que algo era realmente importante para mim ou que me incomodava muito tempo depois de já ter aceitado a situação.", domain: "embotamento_intrinseco", domainLabel: "Embotamento Ínsula/vmPFC", reverse: false },
+            { id: 15, text: "Mesmo cumprindo minhas tarefas com eficiência, carrego uma sensação difusa de viver no piloto automático, sem entusiasmo visceral pelos meus próprios passos.", domain: "embotamento_intrinseco", domainLabel: "Embotamento Ínsula/vmPFC", reverse: false },
+
+            { id: 16, text: "Boa parte dos meus objetivos atuais (trabalho, aparência, rotina ou consumo) foi adotada porque 'é o que todo mundo valoriza', e não por convicção minha.", domain: "alienacao_das_man", domainLabel: "Alienação no Das Man", reverse: false },
+            { id: 17, text: "Quando imagino seguir um caminho que ninguém aplaudiria ou compreenderia facilmente, sinto uma paralisia ou angústia intensa.", domain: "alienacao_das_man", domainLabel: "Alienação no Das Man", reverse: false },
+            { id: 18, text: "Escondo-me atrás dos deveres do meu cargo ou função ('não tive escolha, faz parte do meu papel') para não assumir o risco de decidir por conta própria.", domain: "alienacao_das_man", domainLabel: "Alienação no Das Man", reverse: false },
+            { id: 19, text: "Sinto que o medo de parecer estranho(a), egoísta ou inadequado(a) me impede de cultivar interesses e projetos que realmente me fazem sentido.", domain: "alienacao_das_man", domainLabel: "Alienação no Das Man", reverse: false },
+            { id: 20, text: "Tenho a impressão incômoda de estar cumprindo muito bem uma biografia que parece ter sido escrita por outras pessoas para mim.", domain: "alienacao_das_man", domainLabel: "Alienação no Das Man", reverse: false }
+        ],
+        cutoffs: [
+            {
+                max: 35,
+                label: "Soberania do Verdadeiro Self e Clareza de Desejo",
+                badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-300",
+                summary: "Preserva acesso vivo à sinalização interoceptiva da ínsula e à valoração intrínseca do vmPFC, dialogando com papéis sociais sem perder a voz própria."
+            },
+            {
+                max: 52,
+                label: "Adaptação Normativa Moderada / Tensão Entre Papel e Desejo",
+                badgeClass: "bg-yellow-100 text-yellow-800 border-yellow-300",
+                summary: "Em contextos de cobrança profissional ou vínculos sensíveis, tende a silenciar preferências próprias para preservar harmonia ou imagem."
+            },
+            {
+                max: 68,
+                label: "Falso Self Elevado e Subjugação Normativa Ativa",
+                badgeClass: "bg-orange-100 text-orange-800 border-orange-300",
+                summary: "Padrão consistente de hipermentalização do olhar alheio e apagamento do querer intrínseco: eficiência externa acompanhada de vazio e desconexão."
+            },
+            {
+                max: 80,
+                label: "Alienação Severa do Desejo Próprio / Clausura do Falso Self",
+                badgeClass: "bg-red-100 text-red-800 border-red-300",
+                summary: "Ciclo intenso de atuação performativa e desconexão ínsulo-pré-frontal no Das Man. Recomenda-se Terapia do Esquema, ACT e Psicoterapia Existencial."
+            }
+        ],
+        references: [
+            "Craig, A. D. (2009). How do you feel — now? The anterior insula and human awareness. <em>Nature Reviews Neuroscience</em>, 10(1), 59-70.",
+            "Hayes, S. C., Strosahl, K. D., & Wilson, K. G. (2012). <em>Acceptance and Commitment Therapy</em> (2nd ed.). Guilford Press.",
+            "Heidegger, M. (2005). <em>Ser e Tempo</em> (15ª ed.). Vozes.",
+            "Kierkegaard, S. (2010). <em>O Desespero Humano</em>. Editora UNESP.",
+            "Lieberman, M. D. (2013). <em>Social: Why Our Brains Are Wired to Connect</em>. Crown Publishers.",
+            "Panksepp, J. (1998). <em>Affective Neuroscience</em>. Oxford University Press.",
+            "Rangel, A., Camerer, C., & Montague, P. R. (2008). A neuroeconomic model of decision making. <em>Nature Reviews Neuroscience</em>, 9(7), 545-556.",
+            "Sartre, J.-P. (2007). <em>O Ser e o Nada</em> (15ª ed.). Vozes.",
+            "Winnicott, D. W. (1983). Distorção do ego em termos de falso e verdadeiro self. In <em>O Ambiente e os Processos de Maturação</em> (pp. 128-139). Artmed.",
+            "Young, J. E., Klosko, J. S., & Weishaar, M. E. (2008). <em>Terapia do Esquema</em>. Artmed."
+        ]
+    },
+    {
         id: "EMME_TC",
         code: "T-70",
         shortTitle: "EMME-TC (Escassez & Tunelamento)",

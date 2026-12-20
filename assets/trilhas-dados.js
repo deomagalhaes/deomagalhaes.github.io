@@ -987,7 +987,7 @@
             shortDesc: 'Da dor do status relativo e fenômeno do impostor ao cinismo defensivo, devaneio compensatório, nostalgia e tolerância ao silêncio.',
             subtitle: 'Uma investigação sobre como o cérebro fabrica ilusões de insuficiência ou fugas temporais — e como reconquistar enraizamento no presente.',
             coverImage: 'assets/imagens/hero-9.jpg',
-            estimatedTime: '48 min de leitura total',
+            estimatedTime: '57 min de leitura total',
             clinicalRationale: 'Quando o valor próprio depende de rankings externos e o presente parece árido ou ameaçador, o cérebro recorre a defesas identitárias e temporais: compara-se compulsivamente, desconfia das próprias conquistas, blinda-se no cinismo ou refugia-se na fantasia e no passado idealizado. Esta trilha desmonta cada uma dessas fugas até devolver ao leitor a capacidade contemplativa de habitar o silêncio e a realidade imperfeita.',
             steps: [
                 {
@@ -1004,7 +1004,15 @@
                     title: 'A Neurobiologia do Fenômeno do Impostor e a Descalibração Atribucional',
                     url: 'artigos/a-neurobiologia-do-fenomeno-do-impostor.html',
                     summary: 'Por que o cérebro atribui sucessos à sorte e falhas à identidade — e como recalibrar o reconhecimento realista das próprias habilidades.',
-                    bridgeNote: 'Para não sofrer mais com frustrações e expectativas frustradas, muitos adotam uma couraça de descrença antecipada.'
+                    bridgeNote: 'Quando a identidade se organiza exclusivamente ao redor do olhar externo e de papéis de aprovação, até o próprio querer desaparece por trás do falso self.'
+                },
+                {
+                    role: 'Falso Self & Papel Social',
+                    readTime: '9 min',
+                    title: 'A Neurobiologia do Falso Self e da Alienação do Desejo Próprio',
+                    url: 'artigos/a-neurobiologia-do-falso-self-e-alienacao-do-desejo.html',
+                    summary: 'Como a hipermentalização normativa (dmPFC/TPJ) e a subjugação precoce (Winnicott; Young) silenciam a ínsula e o vmPFC, apagando o gesto espontâneo.',
+                    bridgeNote: 'Para não sofrer mais com frustrações e expectativas frustradas após tanta adaptação externa, muitos adotam uma couraça de descrença antecipada.'
                 },
                 {
                     role: 'Couraça da Descrença',
@@ -1053,6 +1061,20 @@
                     desc: 'Avalie dependência de hiperestimulação e capacidade de sustentar pausas contemplativas.',
                     url: 'testes/teste-tedio-cronico-fome-estimulos.html',
                     cta: 'Avaliar Relação com o Silêncio →'
+                },
+                {
+                    type: 'Escala Psicométrica',
+                    title: 'Escala de Falso Self e Desconexão do Desejo (EMFS-DD / T-71)',
+                    desc: 'Avalie atuação normativa, subjugação, silenciamento da ínsula/vmPFC e alienação no Das Man.',
+                    url: 'testes/teste-falso-self-alienacao-desejo.html',
+                    cta: 'Realizar Escala →'
+                },
+                {
+                    type: 'Treino Neurocognitivo',
+                    title: 'Matriz de Soberania do Desejo e Desarme do Falso Self (Dia 70)',
+                    desc: 'Consolide gestos espontâneos e reative a escuta interoceptiva longe das máscaras de má-fé.',
+                    url: 'jogos/jogo-soberania-desejo-falso-self.html',
+                    cta: 'Iniciar Prática →'
                 },
                 {
                     type: 'Treino Contemplativo',

@@ -24,6 +24,7 @@ Acesse a aplicação visual interativa diretamente no navegador:
 
 | Data | Artigo / Tema Base | Arquivo | Status |
 |---|---|---|---|
+| **20/12/2026** | **A Neurobiologia do Falso Self e da Alienação do Desejo Próprio** | [social/2026-12-20-falso-self-alienacao-do-desejo.md](2026-12-20-falso-self-alienacao-do-desejo.md) | ✅ Pronto para postar |
 | **17/12/2026** | **A Neurobiologia da Mentalidade de Escassez e do Tunelamento Cognitivo** | [social/2026-12-17-mentalidade-escassez-tunelamento-cognitivo.md](2026-12-17-mentalidade-escassez-tunelamento-cognitivo.md) | ✅ Pronto para postar |
 | **17/12/2026** | **A Neurobiologia da Positividade Compulsiva e da Fobia à Dor** | [social/2026-12-17-positividade-compulsiva-fobia-a-dor.md](2026-12-17-positividade-compulsiva-fobia-a-dor.md) | ✅ Pronto para postar |
 | **16/12/2026** | **A Neurobiologia da Nostalgia Melancólica e da Fixação no Passado** | [social/2026-12-16-nostalgia-melancolica-fixacao-passado.md](2026-12-16-nostalgia-melancolica-fixacao-passado.md) | ✅ Pronto para postar |

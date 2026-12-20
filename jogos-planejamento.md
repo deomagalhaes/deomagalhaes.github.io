@@ -76,6 +76,7 @@ Este arquivo serve como fila de produção e controle para a criação automatiz
 | **Dia 67** | **Matriz de Presença Temporal e Desarme da Nostalgia Paralisante** | Memória Reconstrutiva e Viés do Afeto Esmaecido (Schacter/Walker), Nostalgia Reflexiva vs. Restaurativa (Boym/Bauman), Esquiva no Estriado (Oba/Hayes) e Repetição Criativa (Kierkegaard/Bergson/Nietzsche) | `jogos/jogo-presenca-temporal-desarme-nostalgia.html` | ✅ **Publicado** |
 | **Dia 68** | **Matriz de Rotulação Afetiva e Desarme da Positividade Compulsiva** | Rotulação Afetiva no rVLPFC (Lieberman), Desarme da Supressão Expressiva (Gross), Aceitação Ativa (Ford/Hayes) e Otimismo Trágico (Frankl/Han/Nietzsche) | `jogos/jogo-rotulacao-afetiva-desarme-positividade.html` | ✅ **Publicado** |
 | **Dia 69** | **Matriz de Largura de Banda e Desarme do Tunelamento Cognitivo** | Proteção da Largura de Banda do dlPFC (Mullainathan/Shafir/Mani), Desarme do Tunelamento Atencional, Controle do Desconto Hiperbólico (Haushofer/Arnsten) e Autarkeia (Epicuro/Sêneca) | `jogos/jogo-largura-banda-desarme-tunelamento.html` | ✅ **Publicado** |
+| **Dia 70** | **Matriz de Soberania do Desejo e Desarme do Falso Self** | Reativação da Ínsula Anterior e vmPFC (Craig/Rangel), Gestos Espontâneos (Winnicott), Sistema SEEKING (Panksepp), Subjugação (Young) e Recusa da Má-Fé e Das Man (Sartre/Heidegger/Kierkegaard) | `jogos/jogo-soberania-desejo-falso-self.html` | ✅ **Publicado** |
 
 ---
 
