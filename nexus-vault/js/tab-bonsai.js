@@ -621,11 +621,23 @@
     }));
 
     const SUBSTRATE_PRESETS = [
+        '31,7% Caqueira / 31,7% Perlita / 31,6% Casca de Arroz Carbonizada / 5% Carvão',
         '60% Caqueira / 30% Pinus / 10% Pedrisco',
         '70% Caqueira / 20% Casca Pinus / 10% Carvão',
         '50% Akadama / 30% Púmice / 20% Rocha Vulcânica',
         '50% Caqueira / 40% Turfa Fibrosa / 10% Areia Grossa',
         '80% Kanuma Ácida / 20% Púmice (Azaleias)'
+    ];
+
+    const DEFAULT_BENCHES = [
+        'Bancada Sol Pleno A',
+        'Bancada Sol Pleno B',
+        'Bancada Meia-Sombra',
+        'Bancada Frutíferas',
+        'Bancada Mame & Shohin',
+        'Bancada Coníferas',
+        'Bancada Nativas Sol Pleno',
+        'Bancada Caudiciformes & Rocha'
     ];
 
     const STAGES = ['Muda', 'Pré-bonsai', 'Bonsai', 'Yamadori'];
@@ -3143,10 +3155,6 @@
                     </div>
 
                     <form id="bonsai-form" class="p-5 space-y-4">
-                        <datalist id="bonsai-species-datalist">
-                            ${SPECIES_GUIDE_DB.map((s) => `<option value="${s.popular}">${s.scientific} (${s.family})</option>`).join('')}
-                        </datalist>
-
                         <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
                             <div class="sm:col-span-3">
                                 <label class="block text-xs font-mono text-slate-400 mb-1">Código ID *</label>
@@ -3154,8 +3162,11 @@
                             </div>
                             <div class="sm:col-span-5">
                                 <label class="block text-xs font-mono text-slate-400 mb-1">Espécie (Nome Popular) *</label>
-                                <input type="text" id="bf-popular" list="bonsai-species-datalist" required placeholder="Ex.: Jabuticabeira Sabará"
-                                    class="w-full min-h-[44px] px-3 py-2 rounded-lg bg-[#090d16] border border-slate-700 text-sm text-slate-100">
+                                <select id="bf-popular" required class="w-full min-h-[44px] px-3 py-2 rounded-lg bg-[#090d16] border border-slate-700 text-sm text-slate-100">
+                                    <option value="">Selecione uma espécie...</option>
+                                </select>
+                                <input type="text" id="bf-popular-custom" placeholder="Digite o nome popular da nova espécie..."
+                                    class="hidden mt-2 w-full min-h-[44px] px-3 py-2 rounded-lg bg-[#090d16] border border-cyan-500/60 text-sm text-slate-100">
                             </div>
                             <div class="sm:col-span-4">
                                 <label class="block text-xs font-mono text-slate-400 mb-1">Nome Científico</label>
@@ -3167,8 +3178,11 @@
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             <div>
                                 <label class="block text-xs font-mono text-slate-400 mb-1">Bancada / Setor *</label>
-                                <input type="text" id="bf-bench" required placeholder="Ex.: Sol Pleno A"
-                                    class="w-full min-h-[44px] px-3 py-2 rounded-lg bg-[#090d16] border border-slate-700 text-sm text-slate-100">
+                                <select id="bf-bench" required class="w-full min-h-[44px] px-3 py-2 rounded-lg bg-[#090d16] border border-slate-700 text-sm text-slate-100">
+                                    <option value="">Selecione uma bancada...</option>
+                                </select>
+                                <input type="text" id="bf-bench-custom" placeholder="Digite o nome da nova bancada..."
+                                    class="hidden mt-2 w-full min-h-[44px] px-3 py-2 rounded-lg bg-[#090d16] border border-cyan-500/60 text-sm text-slate-100">
                             </div>
                             <div>
                                 <label class="block text-xs font-mono text-slate-400 mb-1">Estágio Evolutivo</label>
@@ -3348,7 +3362,7 @@
             </div>
 
             <!-- MODAL DE PROCEDIMENTO IDEAL (MOTOR ASTROBOTÂNICO & SAZONAL) -->
-            <div id="bonsai-procedure-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 overflow-y-auto">
+            <div id="bonsai-procedure-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 overscroll-contain">
                 <div class="bg-[#0f172a] border border-[#1e293b] rounded-2xl w-full max-w-5xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
                     <!-- Cabeçalho Técnico -->
                     <div class="bg-[#0f172a] border-b border-[#1e293b] p-4 flex items-center justify-between shrink-0">
@@ -3357,7 +3371,7 @@
                                 <i data-lucide="compass" class="w-5 h-5"></i>
                             </div>
                             <div>
-                                <h3 class="text-base sm:text-lg font-bold text-slate-100 flex items-center gap-2">
+                                <h3 class="text-base sm:text-lg font-bold text-slate-100 flex flex-wrap items-center gap-2">
                                     <span>Motor de Decisão Fitotécnica • Procedimento Ideal</span>
                                     <span class="px-2 py-0.5 rounded text-[10px] font-mono uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-semibold">Astrobotânica & Sazonalidade</span>
                                 </h3>
@@ -3369,39 +3383,42 @@
                         </button>
                     </div>
 
-                    <!-- Banner Cósmico & Climático em Tempo Real -->
-                    <div id="procedure-cosmic-banner" class="p-4 bg-[#090d16] border-b border-slate-800 shrink-0"></div>
+                    <!-- Área Rolável Unificada (Banner + Filtros + Recomendações) -->
+                    <div id="procedure-modal-scroll" class="flex-1 min-h-0 overflow-y-auto overscroll-contain">
+                        <!-- Banner Cósmico & Climático em Tempo Real -->
+                        <div id="procedure-cosmic-banner" class="p-4 bg-[#090d16] border-b border-slate-800"></div>
 
-                    <!-- Filtros Rápidos por Tipo de Procedimento -->
-                    <div class="p-3 bg-[#0c1220] border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-2 shrink-0">
-                        <div class="flex flex-wrap items-center gap-1.5" id="procedure-filter-chips">
-                            <button type="button" data-proc-filter="ALL" class="proc-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-600 text-slate-950 transition">Todas as Melhores</button>
-                            <button type="button" data-proc-filter="ALPORQUIA" class="proc-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Alporquia</button>
-                            <button type="button" data-proc-filter="ESTAQUIA" class="proc-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Estaquia</button>
-                            <button type="button" data-proc-filter="RAIZES" class="proc-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Poda & Lavagem de Raízes</button>
-                            <button type="button" data-proc-filter="TRANSPLANTE" class="proc-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Transplantes</button>
-                            <button type="button" data-proc-filter="PODA_DRASTICA" class="proc-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Poda Drástica</button>
-                            <button type="button" data-proc-filter="PODA_RAMIFICACAO" class="proc-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Pinçagem & Ramificação</button>
-                            <button type="button" data-proc-filter="DESFOLHA" class="proc-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Desfolha</button>
-                            <button type="button" data-proc-filter="ESTRUTURA" class="proc-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Aramação & Jin</button>
-                            <button type="button" data-proc-filter="FITOSSANIDADE" class="proc-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Calda Sulfocálcica</button>
-                            <button type="button" data-proc-filter="NUTRICAO" class="proc-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Nutrição &amp; Floração</button>
+                        <!-- Filtros Rápidos por Tipo de Procedimento -->
+                        <div class="p-3 bg-[#0c1220] border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex flex-wrap items-center gap-1.5" id="procedure-filter-chips">
+                                <button type="button" data-proc-filter="ALL" class="proc-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-600 text-slate-950 transition">Todas as Melhores</button>
+                                <button type="button" data-proc-filter="ALPORQUIA" class="proc-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Alporquia</button>
+                                <button type="button" data-proc-filter="ESTAQUIA" class="proc-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Estaquia</button>
+                                <button type="button" data-proc-filter="RAIZES" class="proc-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Poda & Lavagem de Raízes</button>
+                                <button type="button" data-proc-filter="TRANSPLANTE" class="proc-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Transplantes</button>
+                                <button type="button" data-proc-filter="PODA_DRASTICA" class="proc-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Poda Drástica</button>
+                                <button type="button" data-proc-filter="PODA_RAMIFICACAO" class="proc-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Pinçagem & Ramificação</button>
+                                <button type="button" data-proc-filter="DESFOLHA" class="proc-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Desfolha</button>
+                                <button type="button" data-proc-filter="ESTRUTURA" class="proc-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Aramação & Jin</button>
+                                <button type="button" data-proc-filter="FITOSSANIDADE" class="proc-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Calda Sulfocálcica</button>
+                                <button type="button" data-proc-filter="NUTRICAO" class="proc-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Nutrição &amp; Floração</button>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0 flex-wrap">
+                                <select id="procedure-score-threshold" class="px-2 py-1.5 rounded-lg bg-[#090d16] border border-slate-700 text-xs text-emerald-300 font-mono focus:outline-none focus:border-cyan-500" title="Nível mínimo de compatibilidade astrobotânica">
+                                    <option value="70">Score &ge; 70% (Seguro)</option>
+                                    <option value="85">Score &ge; 85% (Ótimo)</option>
+                                </select>
+                                <select id="procedure-plant-filter" class="px-2.5 py-1.5 rounded-lg bg-[#090d16] border border-slate-700 text-xs text-cyan-300 font-mono focus:outline-none focus:border-cyan-500">
+                                    <option value="ALL">Todo o Acervo</option>
+                                </select>
+                                <button type="button" id="btn-export-procedures-txt" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-200 text-xs font-mono transition" title="Exportar plano de procedimentos ideais (.txt)">Exportar .TXT</button>
+                                <div class="text-xs text-slate-400 font-mono" id="procedure-match-count">0 recomendações</div>
+                            </div>
                         </div>
-                        <div class="flex items-center gap-2 shrink-0 flex-wrap">
-                            <select id="procedure-score-threshold" class="px-2 py-1.5 rounded-lg bg-[#090d16] border border-slate-700 text-xs text-emerald-300 font-mono focus:outline-none focus:border-cyan-500" title="Nível mínimo de compatibilidade astrobotânica">
-                                <option value="70">Score &ge; 70% (Seguro)</option>
-                                <option value="85">Score &ge; 85% (Ótimo)</option>
-                            </select>
-                            <select id="procedure-plant-filter" class="px-2.5 py-1.5 rounded-lg bg-[#090d16] border border-slate-700 text-xs text-cyan-300 font-mono focus:outline-none focus:border-cyan-500">
-                                <option value="ALL">Todo o Acervo</option>
-                            </select>
-                            <button type="button" id="btn-export-procedures-txt" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-200 text-xs font-mono transition" title="Exportar plano de procedimentos ideais (.txt)">Exportar .TXT</button>
-                            <div class="text-xs text-slate-400 font-mono" id="procedure-match-count">0 recomendações</div>
-                        </div>
+
+                        <!-- Cards de Recomendações Cirúrgicas -->
+                        <div id="procedure-recommendations-list" class="p-4 space-y-4"></div>
                     </div>
-
-                    <!-- Conteúdo Rolável: Cards de Recomendações Cirúrgicas -->
-                    <div id="procedure-recommendations-list" class="flex-1 overflow-y-auto p-4 space-y-4 max-h-[58vh]"></div>
                 </div>
             </div>
 
@@ -4019,6 +4036,75 @@
     // =========================================================================
     // 7. MODAL DE CADASTRO / EDIÇÃO / HISTÓRICO
     // =========================================================================
+    function populateModalSpeciesSelect(selectedValue) {
+        const sel = document.getElementById('bf-popular');
+        const customInput = document.getElementById('bf-popular-custom');
+        if (!sel) return;
+        const C = global.VaultCore;
+        const speciesMap = new Map();
+        SPECIES_GUIDE_DB.forEach((s) => {
+            if (s.popular) speciesMap.set(s.popular.toLowerCase(), s.popular);
+        });
+        plants.forEach((p) => {
+            const name = String(p.popularName || '').trim();
+            if (name && !speciesMap.has(name.toLowerCase())) {
+                speciesMap.set(name.toLowerCase(), name);
+            }
+        });
+        const cleanSelected = String(selectedValue || '').trim();
+        if (cleanSelected && !speciesMap.has(cleanSelected.toLowerCase())) {
+            speciesMap.set(cleanSelected.toLowerCase(), cleanSelected);
+        }
+
+        const sorted = Array.from(speciesMap.values()).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+        const matchedValue = cleanSelected ? (speciesMap.get(cleanSelected.toLowerCase()) || cleanSelected) : '';
+
+        sel.innerHTML =
+            `<option value="" disabled ${!matchedValue ? 'selected' : ''}>Selecione uma espécie...</option>` +
+            sorted.map((sp) => `<option value="${C.esc(sp)}" ${matchedValue === sp ? 'selected' : ''}>${C.esc(sp)}</option>`).join('') +
+            `<option value="__NEW__">+ Acrescentar nova espécie...</option>`;
+
+        if (matchedValue) sel.value = matchedValue;
+        if (customInput) {
+            customInput.value = '';
+            customInput.required = false;
+            customInput.classList.add('hidden');
+        }
+    }
+
+    function populateModalBenchSelect(selectedValue) {
+        const sel = document.getElementById('bf-bench');
+        const customInput = document.getElementById('bf-bench-custom');
+        if (!sel) return;
+        const C = global.VaultCore;
+        const benchMap = new Map();
+        DEFAULT_BENCHES.forEach((b) => benchMap.set(b.toLowerCase(), b));
+        plants.forEach((p) => {
+            const b = String(p.bench || '').trim();
+            if (b && !benchMap.has(b.toLowerCase())) {
+                benchMap.set(b.toLowerCase(), b);
+            }
+        });
+        const cleanSelected = String(selectedValue || '').trim();
+        if (cleanSelected && !benchMap.has(cleanSelected.toLowerCase())) {
+            benchMap.set(cleanSelected.toLowerCase(), cleanSelected);
+        }
+
+        const sorted = Array.from(benchMap.values()).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+        const matchedValue = cleanSelected ? (benchMap.get(cleanSelected.toLowerCase()) || cleanSelected) : sorted[0] || '';
+
+        sel.innerHTML =
+            sorted.map((bn) => `<option value="${C.esc(bn)}" ${matchedValue === bn ? 'selected' : ''}>${C.esc(bn)}</option>`).join('') +
+            `<option value="__NEW__">+ Acrescentar nova bancada...</option>`;
+
+        if (matchedValue) sel.value = matchedValue;
+        if (customInput) {
+            customInput.value = '';
+            customInput.required = false;
+            customInput.classList.add('hidden');
+        }
+    }
+
     function openModal(plantId) {
         const modal = document.getElementById('bonsai-modal');
         if (!modal) return;
@@ -4031,9 +4117,9 @@
             : 'Cadastrar Nova Planta no Acervo';
 
         document.getElementById('bf-id').value = existing ? existing.id : generateNextId();
-        document.getElementById('bf-popular').value = existing ? existing.popularName : '';
+        populateModalSpeciesSelect(existing ? existing.popularName : '');
         document.getElementById('bf-scientific').value = existing ? existing.scientificName : '';
-        document.getElementById('bf-bench').value = existing ? existing.bench : 'Sol Pleno A';
+        populateModalBenchSelect(existing ? existing.bench : 'Bancada Sol Pleno A');
         document.getElementById('bf-stage').value = existing ? existing.stage : 'Pré-bonsai';
         document.getElementById('bf-pot').value = existing ? existing.pot : 'Treino';
         document.getElementById('bf-substrate').value = existing ? existing.substrate : SUBSTRATE_PRESETS[0];
@@ -4270,12 +4356,16 @@
             : global.VaultCore.todayISO();
         renderProcedureModal(currentProcedureFilter);
         modal.classList.remove('hidden');
+        document.body.classList.add('overflow-hidden');
+        const scrollEl = document.getElementById('procedure-modal-scroll');
+        if (scrollEl) scrollEl.scrollTop = 0;
         global.VaultCore.refreshIcons(modal);
     }
 
     function closeProcedureModal() {
         const modal = document.getElementById('bonsai-procedure-modal');
         if (modal) modal.classList.add('hidden');
+        document.body.classList.remove('overflow-hidden');
     }
 
     function renderProcedureModal(filterCategory = 'ALL') {
@@ -5118,14 +5208,54 @@
         document.getElementById('btn-bonsai-modal-close').addEventListener('click', closeModal);
         document.getElementById('btn-bf-cancel').addEventListener('click', closeModal);
 
-        document.getElementById('bf-popular').addEventListener('input', (e) => {
-            const val = e.target.value.trim().toLowerCase();
-            const found = SPECIES_GUIDE_DB.find((s) => s.popular.toLowerCase() === val);
+        document.getElementById('bf-popular').addEventListener('change', (e) => {
+            const rawVal = e.target.value;
+            const customInput = document.getElementById('bf-popular-custom');
             const sciInput = document.getElementById('bf-scientific');
             const subInput = document.getElementById('bf-substrate');
+
+            if (rawVal === '__NEW__') {
+                if (customInput) {
+                    customInput.classList.remove('hidden');
+                    customInput.required = true;
+                    customInput.value = '';
+                    customInput.focus();
+                }
+                if (!editingId && sciInput) sciInput.value = '';
+                return;
+            }
+
+            if (customInput) {
+                customInput.classList.add('hidden');
+                customInput.required = false;
+                customInput.value = '';
+            }
+
+            const val = rawVal.trim().toLowerCase();
+            const found = SPECIES_GUIDE_DB.find((s) => s.popular.toLowerCase() === val);
             if (found) {
-                if (!sciInput.value.trim()) sciInput.value = found.scientific;
-                if (!subInput.value.trim()) subInput.value = found.substrate;
+                if (sciInput) sciInput.value = found.scientific;
+                if (subInput && (!subInput.value.trim() || !editingId)) subInput.value = found.substrate;
+            } else {
+                const existingSameSpecies = plants.find((p) => p.popularName && p.popularName.toLowerCase() === val && p.scientificName);
+                if (existingSameSpecies && sciInput && (!sciInput.value.trim() || !editingId)) {
+                    sciInput.value = existingSameSpecies.scientificName;
+                }
+            }
+        });
+
+        document.getElementById('bf-bench').addEventListener('change', (e) => {
+            const customInput = document.getElementById('bf-bench-custom');
+            if (!customInput) return;
+            if (e.target.value === '__NEW__') {
+                customInput.classList.remove('hidden');
+                customInput.required = true;
+                customInput.value = '';
+                customInput.focus();
+            } else {
+                customInput.classList.add('hidden');
+                customInput.required = false;
+                customInput.value = '';
             }
         });
 
@@ -5204,12 +5334,34 @@
                 return;
             }
 
+            const popularSel = document.getElementById('bf-popular');
+            const popularCustom = document.getElementById('bf-popular-custom');
+            const resolvedPopular = popularSel.value === '__NEW__'
+                ? popularCustom.value.trim()
+                : popularSel.value.trim();
+            if (!resolvedPopular) {
+                C.toast('Informe o nome popular da espécie.', 'error');
+                (popularSel.value === '__NEW__' ? popularCustom : popularSel).focus();
+                return;
+            }
+
+            const benchSel = document.getElementById('bf-bench');
+            const benchCustom = document.getElementById('bf-bench-custom');
+            const resolvedBench = benchSel.value === '__NEW__'
+                ? benchCustom.value.trim()
+                : benchSel.value.trim();
+            if (!resolvedBench) {
+                C.toast('Informe a bancada / setor.', 'error');
+                (benchSel.value === '__NEW__' ? benchCustom : benchSel).focus();
+                return;
+            }
+
             const existing = editingId ? plants.find((p) => p.id === editingId) : null;
             const record = normalizePlant({
                 id: newId,
-                popularName: document.getElementById('bf-popular').value,
+                popularName: resolvedPopular,
                 scientificName: document.getElementById('bf-scientific').value,
-                bench: document.getElementById('bf-bench').value,
+                bench: resolvedBench,
                 stage: document.getElementById('bf-stage').value,
                 pot: document.getElementById('bf-pot').value,
                 substrate: document.getElementById('bf-substrate').value,
