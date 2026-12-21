@@ -7,13 +7,13 @@ Este documento registra o backlog de projetos, histórico de implementações e 
 
 ---
 
-## 🎯 Projeto Prioritário Atual: Fase 27 — Caderno de Cifras, Setlist & Teleprompter de Palco com Transposição Instantânea
+## 🎯 Projeto Prioritário Atual: Fase 28 — Analisador de Acordes & Harmonia Funcional de Cifras / Progressões Livres
 
 - **Status:** ⏳ Próximo na esteira diária
 - **Objetivos Técnicos:**
-  1. Biblioteca de repertório organizada em setlists de apresentação com busca, tags de tom/ritmo, importação/exportação JSON e persistência em `localStorage`.
-  2. Teleprompter de palco em modo alto contraste com rolagem automática calibrada por BPM, controle de fonte, pausa instantânea e pedal/atalhos de teclado (`[Espaço]`, `←`, `→`).
-  3. Transposição instantânea de cifras em tempo real com diagramas sincronizados no braço SVG para Cebolão em Mi/Ré e Violão 6 cordas (Canhoto e Destro).
+  1. Parser textual de cifras completas e progressões livres (com importação direta do Caderno de Cifras da Fase 27) identificando funções tonais, dominantes secundárias (`V7/X`), empréstimo modal (`♭VI`, `♭VII`, `iv`), diminutos de passagem e substituições tritonais.
+  2. Sugestões automáticas de escalas, modos e duadas em terças/sextas por acorde ou trecho harmônico, com audição Web Audio API pura e projeção instantânea no braço SVG (Canhoto e Destro).
+  3. Mapa visual de tensão/resolução harmônica e exportação de progressões analisadas para o Looper 4 Pistas (Fase 21) e Estúdio de Baixarias (Fase 24).
 ---
 
 ## 📋 Backlog de Inovações Futuras (Projetos Proativos)
@@ -68,14 +68,32 @@ O agente autônomo selecionará diariamente o próximo projeto prioritário dest
     - Padrões arpejados com independência dinâmica de polegar (`p`) vs dedos (`i-m-a`), realce de melodia oculta, aceleração progressiva, projeção animada no braço SVG (Canhoto/Destro) e exportação para Tablaturas e Looper 4 Pistas.
 24. **[x] Laboratório de Leitura Rítmica, Partitura ↔ Tablatura & Compassos Compostos (6/8, 9/8, 12/8 e Hemiolas) (Fase 26 Concluída):**
     - Renderização vetorial sincronizada partitura oitavada (`8`) + tablatura numérica em 2/4, 3/4, 4/4, 6/8, 9/8 e 12/8 com hemiola caipira, gerador procedural à primeira vista, ditado rítmico por toque/teclado/microfone RMS e conversão bidirecional com o Editor de Tablaturas.
-25. **[ ] Caderno de Cifras, Setlist & Teleprompter de Palco com Transposição Instantânea (Fase 27):**
-    - Repertório organizado em setlists de apresentação com rolagem automática calibrada por BPM, cifras e diagramas instantâneos em Cebolão/Violão (Canhoto/Destro) e modo alto contraste para palco.
+25. **[x] Caderno de Cifras, Setlist & Teleprompter de Palco com Transposição Instantânea (Fase 27 Concluída):**
+    - Repertório organizado em setlists de apresentação com busca, tags de tom/ritmo, importação/exportação JSON e `.TXT`, conversor de cifra colada para ChordPro, rolagem automática calibrada por BPM, atalhos de pedal/teclado, diagramas SVG instantâneos em Cebolão Mi/Ré e Violão (Canhoto/Destro) e modo alto contraste OLED de palco.
 26. **[ ] Analisador de Acordes & Harmonia Funcional de Cifras / Progressões Livres (Fase 28):**
     - Parser textual de cifras completas identificando funções tonais, dominantes secundárias, empréstimo modal, substituições tritonais, sugestões de escalas/duadas e projeção instantânea no braço SVG (Canhoto/Destro).
 
 ---
 
 ## 📝 Histórico de Implementações Diárias
+
+- **21/12/2026 — Sessão 27** (Fase 27 Concluída):
+  - **Caderno de Cifras, Setlist & Teleprompter de Palco com Transposição Instantânea (`/viola/index.html` + `nexus-vault/js/tab-viola.js`)**:
+    - **Biblioteca de Repertório & Gerenciador de Setlists (`DEFAULT_SONGBOOK_SONGS`, `DEFAULT_SONGBOOK_SETLISTS`, `renderSongbookSection`, `bindSongbookEvents`)**:
+      - Acervo inicial com 6 cifras didáticas/domínio público completas (*Moda do Estradão em Mi*, *Pagode da Porteira em Lá*, *Alvorada da Folia*, *Toada da Ribeira*, *Guarânia do Vale Verde* e *Cateretê do Cruzeiro*) e 2 setlists prontos (*Roda de Viola* e *Noite de Seresta & Toadas*).
+      - CRUD completo de cifras (criar, editar, duplicar, excluir) e setlists (criar, renomear, excluir, adicionar/remover e reordenar `▲`/`▼` a fila de palco), busca textual em tempo real, filtros por ritmo e tom, importação/exportação JSON e exportação `.TXT` da cifra já transposta.
+    - **Motor de Transposição Instantânea & Editor ChordPro (`parseStageChordSymbol`, `sbTransposeChordSymbol`, `sbShouldUseFlats`, `convertStackedToChordPro`, `parseChordProSong`)**:
+      - Transposição algorítmica de `−11` a `+11` semitons preservando extensões (`7`, `m7`, `7M`, `°`, `ø`, `sus4`, `add9`) e baixos invertidos (`/G#`, `/F#`), com seleção enarmônica automática ou manual (`♯` / `♭`), leitura de Capotraste (tom soando vs forma) e transposição permanente no editor.
+      - Conversor automático de cifras tradicionais coladas (acordes em linha acima da letra) para colchetes `[Acorde]` inline e pré-visualização ao vivo sincronizada.
+    - **Diagramas SVG Sincronizados Canhoto/Destro & Áudio Web Audio (`resolveStageChordVoicings`, `renderMiniChordDiagramSVG`, `ensureSongbookAudioGraph`, `playSongbookChordAudio`, `startSongbookPulse`)**:
+      - Resolução de shapes para **Viola Cebolão em Mi**, **Viola Cebolão em Ré** (mapeamento intervalar exato `+2 st`), **Violão 6 cordas** e demais afinações históricas da plataforma (com priorização de baixos invertidos `/3`, `/5`).
+      - Mini-diagramas SVG horizontais espelhados nativamente para **Canhoto** (pestana à direita) e **Destro** (pestana à esquerda), respeitando perspectiva *Diagrama* / *Músico*, com projeção sincronizada no braço principal SVG (`displayMode: 'SONG_BOOK'`), alternância de voicings ao clicar repetidamente no acorde e dedilhado Web Audio API protegido por limiter (`−4 dB`).
+      - Pulso de metrônomo Lookahead sincronizado ao BPM e compasso da música (`2/4`, `3/4`, `4/4`, `6/8`) com indicador visual em ambos os modos (embutido e fullscreen).
+    - **Teleprompter de Palco Sem Rolagem Externa (`toggleSongbookScroll`, `songbookScrollTick`, `navigateSongbookSetlist`)**:
+      - Modo embutido com altura travada (`overflow-y-auto`) e **Tela Cheia Palco** (`fixed inset-0`, zero rolagem externa), tema alto contraste **OLED** (`#000000`, cifras em âmbar e letras em branco), opção **2 Colunas**, barra de progresso clicável, ajuste fino de fonte (`14–40 px`) e velocidade (`0.40×–2.50×`).
+      - Rolagem `requestAnimationFrame` com acumulador fracionário calibrada pelo BPM/compasso e atalhos completos de pedal/teclado: `[Espaço]` (Play/Pausa), `[←]`/`[→]` (Setlist), `[↑]`/`[↓]` (velocidade ou passo), `[+]`/`[−]` (fonte), `[T]`/`[G]` (tom), `[M]` (pulso), `[C]` (OLED), `[R]` (topo), `[F]`/`[Esc]` (Tela Palco).
+    - **Integração na Plataforma Independente (`/viola/index.html`)**:
+      - Registrada como recurso #29 (`caderno-cifras`) na Estação 2 (*Repertório & Tablaturas*) com `defaultShowFretboard: true`, botão de acesso rápido na Visão Geral (`Caderno & Teleprompter`), contadores atualizados (`28` → `29`), persistência sanitizada (`loadViolaState`/`saveViolaState`) e parada limpa em `stopAllAudio()`, mantendo `nexus-vault/index.html` intacto.
 
 - **20/12/2026 — Sessão 26** (Fase 26 Concluída):
   - **Laboratório de Leitura Rítmica, Partitura ↔ Tablatura & Compassos Compostos (`/viola/index.html` + `nexus-vault/js/tab-viola.js`)**:

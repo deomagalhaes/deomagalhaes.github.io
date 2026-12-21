@@ -5493,6 +5493,298 @@ const DEFAULT_RHYTHM_LAB_STATE = {
     activeEventIdx: 0
 };
 
+// =============================================================================
+// FASE 27 — CADERNO DE CIFRAS, SETLIST & TELEPROMPTER DE PALCO
+// =============================================================================
+const SONGBOOK_KEYS_OPTIONS = [
+    'C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B',
+    'Am', 'Bbm', 'Bm', 'Cm', 'C#m', 'Dm', 'Ebm', 'Em', 'Fm', 'F#m', 'Gm', 'G#m'
+];
+
+const SONGBOOK_RHYTHM_TAGS = [
+    { id: 'all', label: 'Todos os Ritmos' },
+    { id: 'Cururu', label: 'Cururu' },
+    { id: 'Pagode', label: 'Pagode de Viola' },
+    { id: 'Toada', label: 'Toada' },
+    { id: 'Guarânia', label: 'Guarânia' },
+    { id: 'Folia', label: 'Folia de Reis' },
+    { id: 'Cateretê', label: 'Cateretê / Catira' },
+    { id: 'Seresta', label: 'Seresta / Valsa' }
+];
+
+const DEFAULT_SONGBOOK_SONGS = [
+    {
+        id: 'moda_estradao_mi',
+        title: 'Moda do Estradão em Mi',
+        artist: 'Original Didática • Viola Studio',
+        originalKey: 'E',
+        bpm: 88,
+        timeSignature: '2/4',
+        rhythmTag: 'Cururu',
+        tags: ['cebolao-mi', 'cururu', 'dupla', 'raiz'],
+        capo: 0,
+        notes: 'Abertura em terças nos pares 1 e 2 (casas 0-2, 4-5, 2-4, 0-0). Polegar firme no 5º e 4º par.',
+        updatedAt: '2026-12-21T15:30:00.000Z',
+        lyrics: [
+            '{section: INTRO — Ponteio em Terças}',
+            '[E]   [A]   [B7]   [E]   [E/G#]   [A]   [B7]   [E]',
+            '',
+            '{section: VERSO 1}',
+            '[E]Quando o sol desponta [B7]atrás da serra azul',
+            '[B7]Canta o bem-te-vi no [E]galho do ipê',
+            '[E]Desço pela estrada [E7]rumo ao verde [A]sul',
+            '[A]Trazendo na [B7]viola tudo o que eu sei [E]fazer',
+            '',
+            '{section: REFRÃO}',
+            '[A]Roda, roda, viola, [E]canta o meu sertão',
+            '[B7]Cada par oitavado [E]bate no coração',
+            '[A]Se a saudade [F#m]aperta dentro do meu [B7]peito',
+            '[E]Um cururu bem [B7]feito cura qualquer [E]dor',
+            '',
+            '{section: VERSO 2}',
+            '[E]Poeirinha fina [B7]sobe no estradão',
+            '[B7]Cheiro de café [E]torrado no fogão',
+            '[E]Na varanda antiga [E7]espera o violeiro [A]',
+            '[A]Afinando a [B7]turina sem nenhum [E]temor',
+            '',
+            '{section: REFRÃO}',
+            '[A]Roda, roda, viola, [E]canta o meu sertão',
+            '[B7]Cada par oitavado [E]bate no coração',
+            '[A]Se a saudade [F#m]aperta dentro do meu [B7]peito',
+            '[E]Um cururu bem [B7]feito cura qualquer [E]dor',
+            '',
+            '{section: FINAL}',
+            '[E/G#]   [A]   [B7]   [E]'
+        ].join('\n')
+    },
+    {
+        id: 'pagode_porteira_la',
+        title: 'Pagode da Porteira em Lá',
+        artist: 'Original Didática • Viola Studio',
+        originalKey: 'A',
+        bpm: 108,
+        timeSignature: '2/4',
+        rhythmTag: 'Pagode',
+        tags: ['pagode', 'cebolao-mi', 'repique', 'animada'],
+        capo: 0,
+        notes: 'Use repique de bordão e batida seca de tampo [TAP] no contratempo da 2ª semicolcheia.',
+        updatedAt: '2026-12-21T15:30:00.000Z',
+        lyrics: [
+            '{section: INTRO — Repique & Rasqueado}',
+            '[A]   [E7]   [D]   [E7]   [A]',
+            '',
+            '{section: VERSO 1}',
+            '[A]Cheguei na fazenda já [E7]era madrugada',
+            '[E7]Galo no terreiro [A]tocava alvorada',
+            '[A]Peguei minha viola [A7]na ponta da [D]mesa',
+            '[D]Abri no pagode com [E7]toda a firmeza [A]',
+            '',
+            '{section: REFRÃO}',
+            '[D]Bate o pé no [E7]chão, deixa o pó [A]subir',
+            '[F#m]Quando a prima [B7]chora ninguém quer [E7]dormir',
+            '[D]Repica o [E7]bordão até o sol [A]raiar',
+            '[E7]Pagode de viola é [D]festa no [A]lugar',
+            '',
+            '{section: SOLO — Subida em Sextas}',
+            '[A]   [A7]   [D]   [E7]   [A]   [F#m]   [B7]   [E7]',
+            '',
+            '{section: VERSO 2}',
+            '[A]A lua clareia o [E7]gado no pasto',
+            '[E7]Berrante ecoando [A]no horizonte vasto',
+            '[A]Quem sabe a cadência [A7]do velho [D]sertão',
+            '[D]Leva o compasso [E7]firme na palha da [A]mão',
+            '',
+            '{section: REFRÃO FINAL}',
+            '[D]Bate o pé no [E7]chão, deixa o pó [A]subir',
+            '[F#m]Quando a prima [B7]chora ninguém quer [E7]dormir',
+            '[E7]Segura o repique: [D]   [E7]   [A]'
+        ].join('\n')
+    },
+    {
+        id: 'alvorada_folia_re',
+        title: 'Alvorada da Folia (Tradicional)',
+        artist: 'Domínio Público • Folia de Reis',
+        originalKey: 'D',
+        bpm: 82,
+        timeSignature: '3/4',
+        rhythmTag: 'Folia',
+        tags: ['folia', 'cebolao-d', 'devocional', 'lidia'],
+        capo: 0,
+        notes: 'Cadência modal lídia (D — E — D) típica das saudações de Minas e Goiás. Experimente Cebolão em Ré.',
+        updatedAt: '2026-12-21T15:30:00.000Z',
+        lyrics: [
+            '{section: ABERTURA — Toque Lídio}',
+            '[D]   [E]   [D]   [E]   [G]   [A7]   [D]',
+            '',
+            '{section: ESTROFE 1 — Mestre}',
+            '[D]Abre a porta e [E]acende a luz do [D]altar',
+            '[D]Que a bandeira santa [G]acaba de [A7]chegar',
+            '[Bm]Trazendo a estrela [G]do amanhecer',
+            '[D]Paz e fartura [A7]pra quem receber [D]',
+            '',
+            '{section: RESPOSTA — Contra-Mestre}',
+            '[D]Vem chegando a [E]aurora sobre a [D]serra',
+            '[G]E a viola [A7]benta canta nesta [D]terra',
+            '[Bm]Em terças claras [G]sobe a oração',
+            '[D]Abençoando [A7]toda a plantação [D]',
+            '',
+            '{section: DESPEDIDA}',
+            '[G]   [A7]   [D]   [E]   [D]'
+        ].join('\n')
+    },
+    {
+        id: 'toada_ribeira_sol',
+        title: 'Toada da Ribeira',
+        artist: 'Original Didática • Viola Studio',
+        originalKey: 'G',
+        bpm: 74,
+        timeSignature: '6/8',
+        rhythmTag: 'Toada',
+        tags: ['toada', 'rio-abaixo', 'violao', 'seresta'],
+        capo: 0,
+        notes: 'Arpejo em 6/8 (p-i-m-a-m-i) destacando baixos caminhantes G → D/F# → Em.',
+        updatedAt: '2026-12-21T15:30:00.000Z',
+        lyrics: [
+            '{section: INTRO — Arpejo 6/8}',
+            '[G]   [D/F#]   [Em]   [C]   [D7]   [G]',
+            '',
+            '{section: VERSO 1}',
+            '[G]Água mansa corre [D/F#]junto ao [Em]salgueiro',
+            '[C]Leva a folha seca [Am]pro lado do [D7]mar',
+            '[G]Vai levando o eco [B7]do meu [Em]canto',
+            '[C]Onde o pensamento [D7]gosta de [G]pousar',
+            '',
+            '{section: REFRÃO}',
+            '[C]Canta ribeira, [D7]canta sem [G]parar',
+            '[Em]A mesma toada [Am]que me faz [D7]lembrar',
+            '[G]Do tempo sereno [D/F#]da casa de [Em]adobe',
+            '[C]Do rio que abraça [D7]o meu velho [G]lar',
+            '',
+            '{section: VERSO 2}',
+            '[G]Quando cai a tarde [D/F#]cor de [Em]tangerina',
+            '[C]A viola fica [Am]cheia de [D7]emoção',
+            '[G]Cada nota solta [B7]brilha na [Em]varanda',
+            '[C]Como vagalume [D7]na escuridão [G]',
+            '',
+            '{section: FINAL}',
+            '[C]   [D7]   [G]   [Em]   [C]   [D7]   [G]'
+        ].join('\n')
+    },
+    {
+        id: 'guarania_vale_bm',
+        title: 'Guarânia do Vale Verde',
+        artist: 'Original Didática • Viola Studio',
+        originalKey: 'Bm',
+        bpm: 78,
+        timeSignature: '3/4',
+        rhythmTag: 'Guarânia',
+        tags: ['guarania', 'menor', 'romantica', 'violao'],
+        capo: 0,
+        notes: 'Acentuação típica no 2º e 3º tempos. Sobre F#7 experimente escala harmônica de Si menor (nota A#).',
+        updatedAt: '2026-12-21T15:30:00.000Z',
+        lyrics: [
+            '{section: INTRO — Lamento em Si Menor}',
+            '[Bm]   [Em]   [A7]   [D]   [F#7]   [Bm]',
+            '',
+            '{section: VERSO 1}',
+            '[Bm]No silêncio doce deste [Em]vale verde',
+            '[A7]Desce a neblina [D]devagar demais',
+            '[G]Lembro das promessas [Em]que ficaram longe',
+            '[F#7]Num retrato antigo [Bm]que não volta mais',
+            '',
+            '{section: REFRÃO}',
+            '[Em]Vento da montanha, [A7]diz por onde [D]anda',
+            '[G]A lembrança mansa [Em]que eu guardei em [F#7]mim',
+            '[Bm]Toca uma guarânia [Em]suave na viola',
+            '[F#7]Que a saudade boa [Bm]nunca tem mais fim',
+            '',
+            '{section: PONTE}',
+            '[G]   [A7]   [D]   [F#7]   [Bm]',
+            '',
+            '{section: FINAL}',
+            '[Em]   [F#7]   [Bm]'
+        ].join('\n')
+    },
+    {
+        id: 'caterete_cruzeiro_mi',
+        title: 'Cateretê do Cruzeiro',
+        artist: 'Tradicional • Domínio Público',
+        originalKey: 'E',
+        bpm: 116,
+        timeSignature: '2/4',
+        rhythmTag: 'Cateretê',
+        tags: ['caterete', 'catira', 'cebolao-mi', 'palmas'],
+        capo: 0,
+        notes: 'Ideal para acompanhamento de palmas e sapateado (catira). Rasqueado firme com abafamento [CHOCK].',
+        updatedAt: '2026-12-21T15:30:00.000Z',
+        lyrics: [
+            '{section: INTRO — Chamada da Catira}',
+            '[E]   [B7]   [E]   [A]   [B7]   [E]',
+            '',
+            '{section: VERSO 1}',
+            '[E]Bate palma, bate pé, [B7]entra na fileira',
+            '[B7]Que a moda de viola [E]já chegou inteira',
+            '[E]Do lado de cima [C#m]vem o [F#m]sapateado',
+            '[B7]E o rasqueado firme [E]deixa tudo animado',
+            '',
+            '{section: REFRÃO}',
+            '[A]Segura no passo, [E]não pode atrasar',
+            '[B7]Que a turma da roda [E]quer comemorar',
+            '[A]E quando a viola [F#m]vira lá pro [B7]Ré',
+            '[D]Puxa no [B7]balanço que é o [E]cateretê',
+            '',
+            '{section: FINAL — Sapateado}',
+            '[E]   [D]   [A]   [B7]   [E]'
+        ].join('\n')
+    }
+];
+
+const DEFAULT_SONGBOOK_SETLISTS = [
+    {
+        id: 'setlist_roda_cebolao',
+        name: 'Roda de Viola (Cebolão em Mi)',
+        description: 'Repertório vibrante para encontro caipira, cururu, pagode e catira.',
+        songIds: ['moda_estradao_mi', 'pagode_porteira_la', 'caterete_cruzeiro_mi', 'alvorada_folia_re']
+    },
+    {
+        id: 'setlist_noite_seresta',
+        name: 'Noite de Seresta & Toadas',
+        description: 'Andamentos calmos em 6/8 e 3/4 para viola ou violão em duo.',
+        songIds: ['toada_ribeira_sol', 'guarania_vale_bm', 'alvorada_folia_re', 'moda_estradao_mi']
+    }
+];
+
+const DEFAULT_SONGBOOK_STATE = {
+    subTab: 'library',              // 'library' | 'editor' | 'teleprompter'
+    activeSongId: 'moda_estradao_mi',
+    activeSetlistId: 'setlist_roda_cebolao', // setlist id ou '__all__'
+    searchQuery: '',
+    filterRhythm: 'all',
+    filterKey: 'all',
+    // Transposição & Teleprompter
+    songTransposes: {},             // { [songId]: semitones (-11..+11) }
+    preferFlats: false,
+    autoEnharmonic: true,
+    capoFret: 0,                    // 0..9
+    fontSizePx: 22,                 // 14..40
+    highContrast: true,
+    twoColumnStage: false,
+    showInlineDiagrams: true,
+    autoScrollBpmSync: true,
+    scrollSpeedMul: 1.0,            // 0.4..2.5
+    metronomeOnScroll: false,
+    metronomeVol: 0.55,
+    selectedChordSymbol: null,
+    selectedVoicingIdx: 0,
+    // Dados persistentes
+    songs: JSON.parse(JSON.stringify(DEFAULT_SONGBOOK_SONGS)),
+    setlists: JSON.parse(JSON.stringify(DEFAULT_SONGBOOK_SETLISTS)),
+    // Flags voláteis (sanitizadas ao salvar/carregar)
+    isScrolling: false,
+    isStageFullscreen: false,
+    pulseRunning: false
+};
+
 
 const DEFAULT_SOLFEGE_STATE = {
     subTab: 'interval', // 'interval' | 'dictation'
@@ -5881,7 +6173,8 @@ const CAIPIRA_DICTATION_PHRASES = [
         rasqueadoLab: JSON.parse(JSON.stringify(DEFAULT_RASQUEADO_STATE)),
         baixariaLab: JSON.parse(JSON.stringify(DEFAULT_BAIXARIA_STATE)),
         arpejoLab: JSON.parse(JSON.stringify(DEFAULT_ARPEJO_STATE)),
-        rhythmLab: JSON.parse(JSON.stringify(DEFAULT_RHYTHM_LAB_STATE))
+        rhythmLab: JSON.parse(JSON.stringify(DEFAULT_RHYTHM_LAB_STATE)),
+        songbook: JSON.parse(JSON.stringify(DEFAULT_SONGBOOK_STATE))
     };
 
     // Estado do Web Audio API e Metrônomo Lookahead
@@ -6123,6 +6416,21 @@ const CAIPIRA_DICTATION_PHRASES = [
         captureHits: [],
         lastEval: null,
         liveStatus: 'Clique em Tocar Leitura, altere entre compassos simples/compostos ou gere uma nova leitura à primeira vista.'
+    };
+
+    // Fase 27: Variáveis de execução do Caderno de Cifras, Setlist & Teleprompter de Palco
+    let songbookAudioGraph = null;
+    let songbookScrollRafId = null;
+    let songbookScrollLastTs = 0;
+    let songbookScrollAccumPx = 0;
+    let songbookPulseTimerId = null;
+    let songbookPulseNextTime = 0;
+    let songbookPulseBeatIdx = 0;
+    let songbookRuntime = {
+        editorDraft: null,          // rascunho em edição (null quando sincronizado)
+        lastUniqueChords: [],
+        lastActiveLineIdx: 0,
+        liveStatus: 'Selecione uma cifra da biblioteca ou abra o Teleprompter de Palco.'
     };
 
     function ensureAudioContext() {
@@ -34538,6 +34846,1861 @@ function bindSolfegeEvents() {
         }
     }
 
+    // =========================================================================
+    // FASE 27 — CADERNO DE CIFRAS, SETLIST & TELEPROMPTER DE PALCO
+    // =========================================================================
+    const SB_NOTES_SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+    const SB_NOTES_FLAT  = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+    const SB_NOTE_MAP = {
+        'C': 0, 'B#': 0, 'C#': 1, 'DB': 1, 'D': 2, 'D#': 3, 'EB': 3,
+        'E': 4, 'FB': 4, 'E#': 5, 'F': 5, 'F#': 6, 'GB': 6, 'G': 7,
+        'G#': 8, 'AB': 8, 'A': 9, 'A#': 10, 'BB': 10, 'B': 11, 'CB': 11
+    };
+    const SB_FLAT_KEYS = new Set(['F', 'Bb', 'Eb', 'Ab', 'Db', 'Gb', 'Dm', 'Gm', 'Cm', 'Fm', 'Bbm', 'Ebm']);
+
+    function sbEscapeHtml(str) {
+        return String(str == null ? '' : str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function sbNormalizeAccidentals(s) {
+        return String(s || '').replace(/♭/g, 'b').replace(/♯/g, '#');
+    }
+
+    function sbNoteToPc(noteStr) {
+        const clean = sbNormalizeAccidentals(noteStr).trim().toUpperCase();
+        return Object.prototype.hasOwnProperty.call(SB_NOTE_MAP, clean) ? SB_NOTE_MAP[clean] : -1;
+    }
+
+    function sbPcToName(pc, useFlats) {
+        const idx = ((pc % 12) + 12) % 12;
+        return useFlats ? SB_NOTES_FLAT[idx] : SB_NOTES_SHARP[idx];
+    }
+
+    function sbShouldUseFlats(origKey, semitones) {
+        const st = state.songbook || DEFAULT_SONGBOOK_STATE;
+        if (!st.autoEnharmonic) return Boolean(st.preferFlats);
+        const transposedKey = sbTransposeChordSymbol(origKey || 'E', semitones, false);
+        const m = transposedKey.match(/^([A-G][#b]?)(m?)/);
+        if (!m) return Boolean(st.preferFlats);
+        const candidate = m[1] + (m[2] || '');
+        if (SB_FLAT_KEYS.has(candidate)) return true;
+        // Também tenta leitura por bemol se o resultado for D#, G#, A#
+        const sharpToFlat = { 'D#': 'Eb', 'G#': 'Ab', 'A#': 'Bb', 'D#m': 'Ebm', 'A#m': 'Bbm', 'C#': 'Db' };
+        if (sharpToFlat[candidate]) return true;
+        return false;
+    }
+
+    function sbTransposeChordSymbol(rawSymbol, semitones, useFlats) {
+        const norm = sbNormalizeAccidentals(String(rawSymbol || '').trim());
+        if (!norm) return '';
+        const m = norm.match(/^([A-G])([#b]?)([^/]*)(?:\/([A-G])([#b]?))?$/);
+        if (!m) return rawSymbol;
+        const rootPc = sbNoteToPc(m[1] + (m[2] || ''));
+        if (rootPc < 0) return rawSymbol;
+        const newRoot = sbPcToName(rootPc + semitones, useFlats);
+        let res = newRoot + (m[3] || '');
+        if (m[4]) {
+            const bassPc = sbNoteToPc(m[4] + (m[5] || ''));
+            if (bassPc >= 0) {
+                res += '/' + sbPcToName(bassPc + semitones, useFlats);
+            }
+        }
+        return res;
+    }
+
+    function parseStageChordSymbol(rawSymbol) {
+        const norm = sbNormalizeAccidentals(String(rawSymbol || '').trim());
+        const m = norm.match(/^([A-G])([#b]?)([^/]*)(?:\/([A-G])([#b]?))?$/);
+        if (!m) return null;
+        const rootPc = sbNoteToPc(m[1] + (m[2] || ''));
+        if (rootPc < 0) return null;
+        const extRaw = (m[3] || '').trim();
+        const extLow = extRaw.toLowerCase();
+        const bassPc = m[4] ? sbNoteToPc(m[4] + (m[5] || '')) : -1;
+
+        let qual = 'maj';
+        let intervals = [0, 4, 7];
+        let ptLabel = 'Maior';
+
+        if (/^(m7\(?b5\)?|ø|m7-5)/.test(extRaw) || /m7b5/.test(extLow)) {
+            qual = 'm7b5';
+            intervals = [0, 3, 6, 10];
+            ptLabel = 'meio-diminuto';
+        } else if (/^(dim|°)/.test(extLow)) {
+            qual = 'dim';
+            intervals = [0, 3, 6];
+            ptLabel = 'diminuto';
+        } else if (/^(?:maj7|7M|\+7|Δ)/i.test(extRaw) && !/^m(?!aj)/i.test(extRaw) && !/^7m(?![a-zA-Z])/.test(extRaw)) {
+            qual = 'maj7';
+            intervals = [0, 4, 7, 11];
+            ptLabel = 'com 7ª Maior';
+        } else if (/^m(?:in)?7/.test(extRaw) && !/^maj/i.test(extRaw)) {
+            qual = 'min7';
+            intervals = [0, 3, 7, 10];
+            ptLabel = 'menor com 7ª';
+        } else if (/^m(?!aj)/.test(extRaw) || /^min/.test(extLow)) {
+            qual = 'min';
+            intervals = [0, 3, 7];
+            ptLabel = 'menor';
+        } else if (/^7/.test(extRaw) || /^dom7/.test(extLow)) {
+            qual = 'dom7';
+            intervals = [0, 4, 7, 10];
+            ptLabel = 'com 7ª';
+        } else if (/^sus4/.test(extLow)) {
+            qual = 'sus4';
+            intervals = [0, 5, 7];
+            ptLabel = 'sus4';
+        } else if (/^sus2/.test(extLow)) {
+            qual = 'sus2';
+            intervals = [0, 2, 7];
+            ptLabel = 'sus2';
+        } else if (/^6/.test(extRaw)) {
+            qual = 'maj';
+            intervals = [0, 4, 7, 9];
+            ptLabel = 'com 6ª';
+        }
+
+        const rootSharp = NOTE_NAMES[rootPc];
+        const pitchClasses = intervals.map((iv) => (rootPc + iv) % 12);
+        return {
+            raw: rawSymbol,
+            symbol: norm,
+            rootPc,
+            bassPc,
+            quality: qual,
+            chordCode: `${rootSharp}_${qual}`,
+            chordNamePT: `${NOTE_NAMES_PT[rootPc]} ${ptLabel}` + (bassPc >= 0 ? ` c/ baixo em ${NOTE_NAMES_PT[bassPc]}` : ''),
+            pitchClasses
+        };
+    }
+
+    function resolveStageChordVoicings(chordSymbol, inst) {
+        const parsed = parseStageChordSymbol(chordSymbol);
+        if (!parsed) return [];
+        const targetInst = inst || INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+        let candidates = null;
+
+        if (targetInst.id === 'viola_cebolao_e') {
+            candidates = VIOLA_CHORD_SHAPES[parsed.chordCode];
+        } else if (targetInst.id === 'viola_cebolao_d') {
+            // Cebolão em Ré possui a mesma geometria intervalar do Cebolão em Mi, 2 semitons abaixo
+            const shiftedCode = `${NOTE_NAMES[(parsed.rootPc + 2) % 12]}_${parsed.quality}`;
+            candidates = VIOLA_CHORD_SHAPES[shiftedCode];
+        } else if (targetInst.id === 'violao_padrao') {
+            candidates = VIOLAO_CHORD_SHAPES[parsed.chordCode];
+        } else {
+            // Atalho de cordas soltas para afinações históricas compatíveis
+            if (targetInst.id === 'viola_rio_abaixo' && parsed.chordCode === 'G_maj') candidates = [[0, 0, 0, 0, 0], [5, 5, 5, 5, 5]];
+            if (targetInst.id === 'viola_rio_acima_c' && parsed.chordCode === 'C_maj') candidates = [[0, 0, 0, 0, 0], [5, 5, 5, 5, 5]];
+            if (targetInst.id === 'viola_cana_verde' && parsed.chordCode === 'Bm_min') candidates = [[0, 0, 0, 0, 0], [7, 7, 7, 7, 7]];
+            if (targetInst.id === 'viola_sao_lourenco' && parsed.chordCode === 'D_maj') candidates = [[0, 0, 0, 0, 0], [7, 7, 7, 7, 7]];
+        }
+
+        if (!candidates || candidates.length === 0) {
+            const baseQual = parsed.quality === 'sus4' || parsed.quality === 'sus2' ? null : parsed.quality;
+            candidates = [];
+            if (baseQual) {
+                const v0 = solveAlgorithmicVoicing(targetInst, parsed.rootPc, parsed.pitchClasses, 0);
+                const v4 = solveAlgorithmicVoicing(targetInst, parsed.rootPc, parsed.pitchClasses, 4);
+                candidates.push(v0);
+                if (JSON.stringify(v4) !== JSON.stringify(v0)) candidates.push(v4);
+            } else {
+                candidates.push(solveAlgorithmicVoicing(targetInst, parsed.rootPc, parsed.pitchClasses, 0));
+                candidates.push(solveAlgorithmicVoicing(targetInst, parsed.rootPc, parsed.pitchClasses, 3));
+            }
+        }
+
+        // Prioriza voicing com baixo correspondente quando houver barra (ex: D/F#, E/G#)
+        if (parsed.bassPc >= 0 && candidates.length > 1) {
+            const reordered = candidates.slice().sort((a, b) => {
+                const lowestPc = (shape) => {
+                    for (let i = targetInst.courses.length - 1; i >= 0; i--) {
+                        if (shape[i] >= 0) return (targetInst.courses[i].pitchClass + shape[i]) % 12;
+                    }
+                    return -1;
+                };
+                const aMatch = lowestPc(a) === parsed.bassPc ? 0 : 1;
+                const bMatch = lowestPc(b) === parsed.bassPc ? 0 : 1;
+                return aMatch - bMatch;
+            });
+            return reordered;
+        }
+        return candidates;
+    }
+
+    function sbIsChordOnlyLine(line) {
+        const trimmed = String(line || '').trim();
+        if (!trimmed) return false;
+        const parts = trimmed.split(/\s+/).filter(Boolean);
+        if (parts.length === 0) return false;
+        const chordLike = parts.filter((p) => {
+            const c = sbNormalizeAccidentals(p.replace(/[|(),]/g, ''));
+            return /^[A-G][#b]?(?:m|maj|min|dim|aug|sus|add|M|\d|°|ø|-|\+|\/[A-G][#b]?|\([b#\d]+\))*$/.test(c);
+        });
+        return chordLike.length === parts.length;
+    }
+
+    function convertStackedToChordPro(rawText) {
+        const lines = String(rawText || '').replace(/\r\n/g, '\n').split('\n');
+        const out = [];
+        for (let i = 0; i < lines.length; i++) {
+            const line = lines[i];
+            const trim = line.trim();
+            if (!trim) { out.push(''); continue; }
+            // Já contém colchetes ChordPro ou diretiva
+            if (/^\{[^}]+\}$/.test(trim) || /\[[A-G][#b]?[^\]]*\]/.test(line)) {
+                out.push(line);
+                continue;
+            }
+            if (/^\[(?:intro|verso|refr[aã]o|ponte|solo|final|estrofe|resposta)/i.test(trim)) {
+                out.push(`{section: ${trim.replace(/^\[|\]$/g, '')}}`);
+                continue;
+            }
+            const nextLine = i + 1 < lines.length ? lines[i + 1] : '';
+            if (sbIsChordOnlyLine(line) && nextLine.trim() && !sbIsChordOnlyLine(nextLine) && !/^\{/.test(nextLine.trim())) {
+                // Coleta posições de acordes e injeta na linha de letra seguinte
+                const matches = [];
+                const re = /\S+/g;
+                let m;
+                while ((m = re.exec(line)) !== null) {
+                    const tok = m[0].replace(/^\|+|\|+$/g, '');
+                    if (tok) matches.push({ pos: m.index, chord: tok });
+                }
+                let merged = nextLine;
+                for (let j = matches.length - 1; j >= 0; j--) {
+                    const mc = matches[j];
+                    if (mc.pos > merged.length) {
+                        merged = merged + ' '.repeat(mc.pos - merged.length) + `[${mc.chord}]`;
+                    } else {
+                        merged = merged.slice(0, mc.pos) + `[${mc.chord}]` + merged.slice(mc.pos);
+                    }
+                }
+                out.push(merged);
+                i++;
+            } else if (sbIsChordOnlyLine(line)) {
+                const toks = trim.split(/\s+/).map((t) => `[${t}]`).join('   ');
+                out.push(toks);
+            } else {
+                out.push(line);
+            }
+        }
+        return out.join('\n');
+    }
+
+    function parseChordProSong(rawText, transposeSemi, useFlats) {
+        const lines = String(rawText || '').replace(/\r\n/g, '\n').split('\n');
+        const rows = [];
+        const uniqueChords = [];
+        const seenChords = new Set();
+        let totalChordHits = 0;
+
+        lines.forEach((rawLine) => {
+            const trim = rawLine.trim();
+            if (!trim) {
+                rows.push({ type: 'empty' });
+                return;
+            }
+            const secMatch = trim.match(/^\{(?:section|c|comment|s):\s*([^}]+)\}$/i);
+            if (secMatch) {
+                rows.push({ type: 'section', text: secMatch[1].trim() });
+                return;
+            }
+            if (/^\[(?:INTRO|VERSO|REFR[AÃ]O|PONTE|SOLO|FINAL|ESTROFE|RESPOSTA|ABERTURA|DESPEDIDA)[^\]]*\]$/i.test(trim)) {
+                rows.push({ type: 'section', text: trim.slice(1, -1).trim() });
+                return;
+            }
+
+            // Parser de colchetes ChordPro [Acorde]
+            const regex = /\[([^\]]+)\]/g;
+            if (regex.test(rawLine)) {
+                regex.lastIndex = 0;
+                const segments = [];
+                let lastIdx = 0;
+                let match;
+                let hasAnyChord = false;
+                while ((match = regex.exec(rawLine)) !== null) {
+                    if (match.index > lastIdx) {
+                        const prefix = rawLine.slice(lastIdx, match.index);
+                        if (segments.length === 0) {
+                            segments.push({ chord: '', lyric: prefix });
+                        } else {
+                            segments[segments.length - 1].lyric += prefix;
+                        }
+                    }
+                    const origChord = match[1].trim();
+                    const transposed = sbTransposeChordSymbol(origChord, transposeSemi, useFlats);
+                    if (transposed) {
+                        hasAnyChord = true;
+                        totalChordHits++;
+                        if (!seenChords.has(transposed)) {
+                            seenChords.add(transposed);
+                            uniqueChords.push(transposed);
+                        }
+                    }
+                    segments.push({ chord: transposed, lyric: '' });
+                    lastIdx = regex.lastIndex;
+                }
+                if (lastIdx < rawLine.length) {
+                    const tail = rawLine.slice(lastIdx);
+                    if (segments.length === 0) segments.push({ chord: '', lyric: tail });
+                    else segments[segments.length - 1].lyric += tail;
+                }
+                const isInstrumental = segments.every((s) => !s.lyric.trim());
+                rows.push({ type: isInstrumental ? 'chords_only' : 'pair', segments, hasAnyChord });
+                return;
+            }
+
+            // Suporta linha pura de acordes mesmo sem colchetes
+            if (sbIsChordOnlyLine(rawLine)) {
+                const parts = trim.split(/\s+/).filter(Boolean);
+                const segments = parts.map((p) => {
+                    const tr = sbTransposeChordSymbol(p, transposeSemi, useFlats);
+                    totalChordHits++;
+                    if (tr && !seenChords.has(tr)) {
+                        seenChords.add(tr);
+                        uniqueChords.push(tr);
+                    }
+                    return { chord: tr, lyric: '' };
+                });
+                rows.push({ type: 'chords_only', segments, hasAnyChord: true });
+                return;
+            }
+
+            rows.push({ type: 'lyric', text: rawLine });
+        });
+
+        return { rows, uniqueChords, totalChordHits };
+    }
+
+    function exportSongAsPlainText(song, semitones, useFlats) {
+        const parsed = parseChordProSong(song.lyrics, semitones, useFlats);
+        const effKey = sbTransposeChordSymbol(song.originalKey || 'E', semitones, useFlats);
+        const lines = [
+            `${song.title} — ${song.artist || ''}`.trim(),
+            `Tom: ${effKey}${semitones !== 0 ? ` (original: ${song.originalKey}, ${semitones > 0 ? '+' : ''}${semitones} st)` : ''} | ${song.bpm || 88} BPM | ${song.timeSignature || '2/4'} | ${song.rhythmTag || 'Caipira'}`,
+            song.notes ? `Nota: ${song.notes}` : '',
+            '------------------------------------------------------------'
+        ].filter(Boolean);
+
+        parsed.rows.forEach((row) => {
+            if (row.type === 'empty') lines.push('');
+            else if (row.type === 'section') lines.push(`\n[${row.text}]`);
+            else if (row.type === 'lyric') lines.push(row.text);
+            else if (row.type === 'chords_only') lines.push(row.segments.map((s) => s.chord).join('   '));
+            else if (row.type === 'pair') {
+                let chordLine = '';
+                let lyricLine = '';
+                row.segments.forEach((seg) => {
+                    const lText = seg.lyric || '';
+                    const cText = seg.chord || '';
+                    const width = Math.max(lText.length, cText ? cText.length + 1 : 0);
+                    chordLine += cText.padEnd(width, ' ');
+                    lyricLine += lText.padEnd(width, ' ');
+                });
+                if (chordLine.trim()) lines.push(chordLine.replace(/\s+$/, ''));
+                lines.push(lyricLine.replace(/\s+$/, ''));
+            }
+        });
+        return lines.join('\n');
+    }
+
+    function getSongbookActiveSong() {
+        const st = state.songbook || DEFAULT_SONGBOOK_STATE;
+        const songs = Array.isArray(st.songs) && st.songs.length > 0 ? st.songs : DEFAULT_SONGBOOK_SONGS;
+        return songs.find((s) => s.id === st.activeSongId) || songs[0];
+    }
+
+    function getSongbookTranspose(songId) {
+        const st = state.songbook || DEFAULT_SONGBOOK_STATE;
+        if (st.songTransposes && typeof st.songTransposes[songId] === 'number') {
+            return st.songTransposes[songId];
+        }
+        return 0;
+    }
+
+    function setSongbookTranspose(songId, semitones) {
+        const st = state.songbook || DEFAULT_SONGBOOK_STATE;
+        if (!st.songTransposes) st.songTransposes = {};
+        let v = parseInt(semitones, 10) || 0;
+        while (v > 11) v -= 12;
+        while (v < -11) v += 12;
+        st.songTransposes[songId] = v;
+        st.selectedVoicingIdx = 0;
+        const song = getSongbookActiveSong();
+        const useFlats = sbShouldUseFlats(song.originalKey, v);
+        const parsed = parseChordProSong(song.lyrics, v, useFlats);
+        st.selectedChordSymbol = parsed.uniqueChords[0] || sbTransposeChordSymbol(song.originalKey || 'E', v, useFlats);
+    }
+
+    function getSongbookQueueSongs() {
+        const st = state.songbook || DEFAULT_SONGBOOK_STATE;
+        const songs = Array.isArray(st.songs) ? st.songs : [];
+        if (st.activeSetlistId && st.activeSetlistId !== '__all__') {
+            const sl = (st.setlists || []).find((x) => x.id === st.activeSetlistId);
+            if (sl && Array.isArray(sl.songIds)) {
+                return sl.songIds.map((id) => songs.find((s) => s.id === id)).filter(Boolean);
+            }
+        }
+        return songs;
+    }
+
+    function navigateSongbookSetlist(delta) {
+        const queue = getSongbookQueueSongs();
+        if (queue.length === 0) return;
+        const st = state.songbook || DEFAULT_SONGBOOK_STATE;
+        const curIdx = queue.findIndex((s) => s.id === st.activeSongId);
+        const nextIdx = (curIdx + delta + queue.length) % queue.length;
+        const nextSong = queue[nextIdx];
+        if (!nextSong) return;
+        stopSongbookPulse();
+        st.isScrolling = false;
+        st.activeSongId = nextSong.id;
+        st.selectedVoicingIdx = 0;
+        const semi = getSongbookTranspose(nextSong.id);
+        const useFlats = sbShouldUseFlats(nextSong.originalKey, semi);
+        const parsed = parseChordProSong(nextSong.lyrics, semi, useFlats);
+        st.selectedChordSymbol = parsed.uniqueChords[0] || sbTransposeChordSymbol(nextSong.originalKey || 'E', semi, useFlats);
+        songbookScrollAccumPx = 0;
+        saveViolaState();
+        renderSongbookSection();
+        if (state.displayMode === 'SONG_BOOK') renderFretboardSVG();
+        const scroller = getSongbookActiveScroller();
+        if (scroller) scroller.scrollTop = 0;
+        if (window.showToast) window.showToast(`Setlist: ${nextSong.title} (${nextIdx + 1}/${queue.length})`);
+    }
+
+    // ---- Mini-Diagrama SVG Horizontal (Espelhado Canhoto / Destro & Perspectiva) ----
+    function renderMiniChordDiagramSVG(chordSymbol, inst, voicingIdx, isLeftHanded, viewPerspective) {
+        const parsed = parseStageChordSymbol(chordSymbol);
+        const targetInst = inst || INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+        const voicings = parsed ? resolveStageChordVoicings(chordSymbol, targetInst) : [];
+        const shape = voicings.length > 0 ? voicings[(voicingIdx || 0) % voicings.length] : targetInst.courses.map(() => -1);
+
+        const numCourses = targetInst.courses.length;
+        const fretted = shape.filter((f) => f > 0);
+        const minF = fretted.length > 0 ? Math.min(...fretted) : 1;
+        const maxF = fretted.length > 0 ? Math.max(...fretted) : 1;
+        const startFret = maxF <= 4 ? 1 : Math.max(1, minF);
+        const numFrets = 4;
+
+        const w = 104;
+        const h = numCourses === 6 ? 88 : 76;
+        const padX = 16;
+        const topY = 18;
+        const gridW = w - padX * 2;
+        const rowGap = numCourses === 6 ? 10 : 11;
+        const botY = topY + (numCourses - 1) * rowGap;
+        const fretW = gridW / numFrets;
+
+        const nutX = isLeftHanded ? (padX + gridW) : padX;
+        const getFretLine = (relIdx) => isLeftHanded ? (nutX - relIdx * fretW) : (nutX + relIdx * fretW);
+        const getDotX = (absFret) => {
+            if (absFret === 0) return isLeftHanded ? (nutX + 8) : (nutX - 8);
+            const rel = absFret - startFret + 0.5;
+            return isLeftHanded ? (nutX - rel * fretW) : (nutX + rel * fretW);
+        };
+        const getRowY = (cIdx) => {
+            const visualRow = viewPerspective === 'diagram' ? cIdx : (numCourses - 1 - cIdx);
+            return topY + visualRow * rowGap;
+        };
+
+        let gridSvg = '';
+        for (let i = 0; i <= numFrets; i++) {
+            const x = getFretLine(i);
+            const isNut = i === 0 && startFret === 1;
+            gridSvg += `<line x1="${x.toFixed(1)}" y1="${topY}" x2="${x.toFixed(1)}" y2="${botY}" stroke="${isNut ? '#f8fafc' : '#334155'}" stroke-width="${isNut ? 2.6 : 1}"/>`;
+        }
+        for (let c = 0; c < numCourses; c++) {
+            const y = getRowY(c);
+            const thick = 0.85 + (c / Math.max(1, numCourses - 1)) * 1.1;
+            gridSvg += `<line x1="${padX}" y1="${y}" x2="${padX + gridW}" y2="${y}" stroke="#64748b" stroke-width="${thick.toFixed(2)}" opacity="0.85"/>`;
+        }
+
+        let dotsSvg = '';
+        shape.forEach((f, cIdx) => {
+            const y = getRowY(cIdx);
+            if (f < 0) {
+                const mx = isLeftHanded ? (nutX + 8) : (nutX - 8);
+                dotsSvg += `<text x="${mx}" y="${y + 3}" text-anchor="middle" fill="#f43f5e" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700">×</text>`;
+            } else if (f === 0) {
+                const ox = getDotX(0);
+                const pc = targetInst.courses[cIdx].pitchClass;
+                const role = parsed ? getIntervalRole(pc, parsed) : '';
+                const col = role === 'T' ? '#10b981' : (role.startsWith('3') ? '#06b6d4' : (role.startsWith('7') ? '#a855f7' : '#f59e0b'));
+                dotsSvg += `<circle cx="${ox}" cy="${y}" r="3.2" fill="none" stroke="${col}" stroke-width="1.5"/>`;
+            } else if (f >= startFret && f < startFret + numFrets) {
+                const dx = getDotX(f);
+                const pc = (targetInst.courses[cIdx].pitchClass + f) % 12;
+                const role = parsed ? getIntervalRole(pc, parsed) : '';
+                const col = role === 'T' ? '#10b981' : (role.startsWith('3') ? '#06b6d4' : (role.startsWith('7') ? '#a855f7' : '#f59e0b'));
+                dotsSvg += `<circle cx="${dx.toFixed(1)}" cy="${y}" r="3.9" fill="${col}" stroke="#020617" stroke-width="0.9"/>`;
+            }
+        });
+
+        const posLabel = startFret > 1
+            ? `<text x="${isLeftHanded ? (nutX - 3) : (nutX + 3)}" y="${topY - 5}" text-anchor="${isLeftHanded ? 'end' : 'start'}" fill="#fbbf24" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700">${startFret}ª casa</text>`
+            : `<text x="${isLeftHanded ? (nutX - 3) : (nutX + 3)}" y="${topY - 5}" text-anchor="${isLeftHanded ? 'end' : 'start'}" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="7.5">${isLeftHanded ? 'Canh.' : 'Dest.'}</text>`;
+
+        return `<svg viewBox="0 0 ${w} ${h}" class="w-full h-auto block" role="img" aria-label="Diagrama ${sbEscapeHtml(chordSymbol)}">${posLabel}${gridSvg}${dotsSvg}</svg>`;
+    }
+
+    // ---- Web Audio Graph (Limiter -4 dB) para Acordes & Pulso de Palco ----
+    function ensureSongbookAudioGraph() {
+        const ctx = ensureAudioContext();
+        if (!ctx) return null;
+        if (songbookAudioGraph && songbookAudioGraph.ctx === ctx) return songbookAudioGraph;
+
+        const limiter = ctx.createDynamicsCompressor();
+        limiter.threshold.setValueAtTime(-4, ctx.currentTime);
+        limiter.knee.setValueAtTime(6, ctx.currentTime);
+        limiter.ratio.setValueAtTime(16, ctx.currentTime);
+        limiter.attack.setValueAtTime(0.002, ctx.currentTime);
+        limiter.release.setValueAtTime(0.12, ctx.currentTime);
+        limiter.connect(ctx.destination);
+
+        const clickBus = ctx.createGain();
+        clickBus.gain.setValueAtTime(0.65, ctx.currentTime);
+        clickBus.connect(limiter);
+
+        songbookAudioGraph = { ctx, limiter, clickBus };
+        return songbookAudioGraph;
+    }
+
+    function playSongbookChordAudio(chordSymbol, voicingIdx) {
+        const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+        const voicings = resolveStageChordVoicings(chordSymbol, inst);
+        if (!voicings.length) return;
+        const shape = voicings[(voicingIdx || 0) % voicings.length];
+        let step = 0;
+        for (let cIdx = inst.courses.length - 1; cIdx >= 0; cIdx--) {
+            const fret = shape[cIdx];
+            if (fret >= 0) {
+                playCourseAtFret(cIdx, fret, step * 0.042);
+                if (state.displayMode === 'SONG_BOOK') {
+                    flashFretCell(cIdx, fret, step * 42);
+                }
+                step++;
+            }
+        }
+    }
+
+    function sbPlayPulseTick(time, isDownbeat, vol) {
+        const g = ensureSongbookAudioGraph();
+        if (!g) return;
+        const { ctx, clickBus } = g;
+        const t = Math.max(ctx.currentTime + 0.001, time);
+        const osc = ctx.createOscillator();
+        const env = ctx.createGain();
+        osc.type = isDownbeat ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(isDownbeat ? 1120 : 780, t);
+        osc.frequency.exponentialRampToValueAtTime(isDownbeat ? 360 : 480, t + 0.042);
+        env.gain.setValueAtTime(0.0001, t);
+        env.gain.linearRampToValueAtTime(Math.max(0.02, Math.min(0.85, vol * (isDownbeat ? 0.52 : 0.28))), t + 0.003);
+        env.gain.exponentialRampToValueAtTime(0.0001, t + 0.055);
+        osc.connect(env);
+        env.connect(clickBus);
+        osc.start(t);
+        osc.stop(t + 0.06);
+    }
+
+    function sbGetBeatsPerBar(sig) {
+        if (sig === '3/4') return 3;
+        if (sig === '4/4') return 4;
+        if (sig === '6/8') return 6;
+        return 2;
+    }
+
+    function startSongbookPulse() {
+        const g = ensureSongbookAudioGraph();
+        if (!g) return;
+        stopSongbookPulse();
+        const st = state.songbook || DEFAULT_SONGBOOK_STATE;
+        const song = getSongbookActiveSong();
+        st.pulseRunning = true;
+        songbookPulseBeatIdx = 0;
+        songbookPulseNextTime = g.ctx.currentTime + 0.03;
+
+        const scheduler = () => {
+            if (!st.pulseRunning) return;
+            const curSong = getSongbookActiveSong();
+            const bpm = Math.max(40, Math.min(220, curSong.bpm || 88));
+            const bpb = sbGetBeatsPerBar(curSong.timeSignature || '2/4');
+            const beatSec = curSong.timeSignature === '6/8' ? (60 / bpm) / 2 : (60 / bpm);
+            while (songbookPulseNextTime < g.ctx.currentTime + 0.12) {
+                const isDown = (songbookPulseBeatIdx % bpb) === 0;
+                sbPlayPulseTick(songbookPulseNextTime, isDown, st.metronomeVol || 0.55);
+                const visualBeat = (songbookPulseBeatIdx % bpb) + 1;
+                const delayMs = Math.max(0, (songbookPulseNextTime - g.ctx.currentTime) * 1000);
+                setTimeout(() => {
+                    document.querySelectorAll('[data-sb-pulse-led]').forEach((led) => {
+                        if (st.pulseRunning) {
+                            led.textContent = `${visualBeat}/${bpb}`;
+                            led.className = isDown
+                                ? 'px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-amber-400 text-slate-950'
+                                : 'px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-emerald-500/30 text-emerald-200 border border-emerald-400/50';
+                        }
+                    });
+                }, delayMs);
+                songbookPulseNextTime += beatSec;
+                songbookPulseBeatIdx++;
+            }
+            songbookPulseTimerId = setTimeout(scheduler, 25);
+        };
+        scheduler();
+    }
+
+    function stopSongbookPulse() {
+        if (songbookPulseTimerId) {
+            clearTimeout(songbookPulseTimerId);
+            songbookPulseTimerId = null;
+        }
+        if (state.songbook) state.songbook.pulseRunning = false;
+        document.querySelectorAll('[data-sb-pulse-led]').forEach((led) => {
+            led.textContent = '—';
+            led.className = 'px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-slate-800 text-slate-400';
+        });
+    }
+
+    function getSongbookActiveScroller() {
+        const st = state.songbook || DEFAULT_SONGBOOK_STATE;
+        if (st.isStageFullscreen) {
+            return document.getElementById('viola-sb-fs-scroller');
+        }
+        return document.getElementById('viola-sb-scroller');
+    }
+
+    function computeSongbookDurationSec(song, speedMul) {
+        const st = state.songbook || DEFAULT_SONGBOOK_STATE;
+        if (!st.autoScrollBpmSync) {
+            return Math.max(20, 120 / Math.max(0.3, speedMul || 1.0));
+        }
+        const parsed = parseChordProSong(song.lyrics, 0, false);
+        const chordCount = Math.max(8, parsed.totalChordHits || 16);
+        const bpb = sbGetBeatsPerBar(song.timeSignature || '2/4');
+        const bpm = Math.max(40, Math.min(220, song.bpm || 88));
+        // Cada acorde dura em média 1 compasso (aprox. para calibração realista de palco)
+        const baseBars = Math.max(12, chordCount * 1.15);
+        const effectiveBeatSec = song.timeSignature === '6/8' ? (60 / bpm) * 1.5 : (60 / bpm);
+        const rawSec = baseBars * (song.timeSignature === '6/8' ? 2 : bpb) * effectiveBeatSec;
+        return Math.max(25, Math.min(480, rawSec / Math.max(0.35, speedMul || 1.0)));
+    }
+
+    function updateSongbookProgressUI(scroller) {
+        if (!scroller) return;
+        const maxScroll = Math.max(1, scroller.scrollHeight - scroller.clientHeight);
+        const pct = Math.max(0, Math.min(100, (scroller.scrollTop / maxScroll) * 100));
+        document.querySelectorAll('[data-sb-progress-bar]').forEach((bar) => {
+            bar.style.width = `${pct.toFixed(1)}%`;
+        });
+        document.querySelectorAll('[data-sb-progress-pct]').forEach((pctEl) => {
+            pctEl.textContent = `${Math.round(pct)}%`;
+        });
+    }
+
+    function songbookScrollTick(ts) {
+        const st = state.songbook || DEFAULT_SONGBOOK_STATE;
+        if (!st.isScrolling) {
+            songbookScrollRafId = null;
+            return;
+        }
+        const scroller = getSongbookActiveScroller();
+        if (!scroller) {
+            st.isScrolling = false;
+            songbookScrollRafId = null;
+            return;
+        }
+        if (!songbookScrollLastTs) songbookScrollLastTs = ts;
+        const dt = Math.min(0.1, (ts - songbookScrollLastTs) / 1000);
+        songbookScrollLastTs = ts;
+
+        const maxScroll = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+        if (maxScroll > 0) {
+            const song = getSongbookActiveSong();
+            const durSec = computeSongbookDurationSec(song, st.scrollSpeedMul || 1.0);
+            const pxPerSec = maxScroll / durSec;
+            songbookScrollAccumPx += pxPerSec * dt;
+            if (songbookScrollAccumPx >= 0.5) {
+                const whole = Math.floor(songbookScrollAccumPx);
+                if (whole > 0) {
+                    scroller.scrollTop = Math.min(maxScroll, scroller.scrollTop + whole);
+                    songbookScrollAccumPx -= whole;
+                }
+            }
+            updateSongbookProgressUI(scroller);
+            if (scroller.scrollTop >= maxScroll - 1) {
+                st.isScrolling = false;
+                stopSongbookPulse();
+                songbookScrollRafId = null;
+                syncSongbookPlayButtons();
+                if (window.showToast) window.showToast('Fim da cifra alcançado!');
+                return;
+            }
+        }
+        songbookScrollRafId = requestAnimationFrame(songbookScrollTick);
+    }
+
+    function toggleSongbookScroll(forceState) {
+        const st = state.songbook || DEFAULT_SONGBOOK_STATE;
+        const next = typeof forceState === 'boolean' ? forceState : !st.isScrolling;
+        st.isScrolling = next;
+        if (next) {
+            songbookScrollLastTs = 0;
+            songbookScrollAccumPx = 0;
+            if (st.metronomeOnScroll) startSongbookPulse();
+            if (songbookScrollRafId) cancelAnimationFrame(songbookScrollRafId);
+            songbookScrollRafId = requestAnimationFrame(songbookScrollTick);
+        } else {
+            if (songbookScrollRafId) {
+                cancelAnimationFrame(songbookScrollRafId);
+                songbookScrollRafId = null;
+            }
+            stopSongbookPulse();
+        }
+        syncSongbookPlayButtons();
+    }
+
+    function syncSongbookPlayButtons() {
+        const st = state.songbook || DEFAULT_SONGBOOK_STATE;
+        document.querySelectorAll('[data-sb-play-toggle]').forEach((btn) => {
+            btn.innerHTML = st.isScrolling
+                ? '<span>⏸ Pausar</span><kbd class="hidden sm:inline px-1 rounded bg-black/25 text-[10px]">Espaço</kbd>'
+                : '<span>▶ Rolar Palco</span><kbd class="hidden sm:inline px-1 rounded bg-black/25 text-[10px]">Espaço</kbd>';
+            btn.className = st.isScrolling
+                ? 'h-9 px-3.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs font-mono flex items-center gap-1.5 shadow transition'
+                : 'h-9 px-3.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs font-mono flex items-center gap-1.5 shadow transition';
+        });
+    }
+
+    function stopSongbookAudioAndScroll() {
+        if (songbookScrollRafId) {
+            cancelAnimationFrame(songbookScrollRafId);
+            songbookScrollRafId = null;
+        }
+        songbookScrollLastTs = 0;
+        songbookScrollAccumPx = 0;
+        stopSongbookPulse();
+        if (state.songbook) {
+            state.songbook.isScrolling = false;
+            state.songbook.pulseRunning = false;
+        }
+        syncSongbookPlayButtons();
+    }
+
+    function sbRenderLyricsHTML(parsedRows, fontSizePx, highContrast, twoCol, activeChord) {
+        const chordCls = highContrast
+            ? 'text-amber-300 hover:text-amber-200 hover:bg-amber-500/20 font-bold'
+            : 'text-cyan-300 hover:text-cyan-200 hover:bg-cyan-500/20 font-bold';
+        const lyricCls = highContrast ? 'text-white' : 'text-slate-100';
+        const sectionCls = highContrast
+            ? 'text-emerald-300 border-emerald-500/50 bg-emerald-950/50'
+            : 'text-amber-300 border-amber-500/40 bg-slate-900/80';
+
+        const inner = parsedRows.map((row) => {
+            if (row.type === 'empty') {
+                return `<div style="height:${Math.round(fontSizePx * 0.65)}px;"></div>`;
+            }
+            if (row.type === 'section') {
+                return `<div class="mt-4 mb-2 inline-block px-2.5 py-0.5 rounded border text-[0.65em] font-mono uppercase tracking-widest font-bold ${sectionCls}">${sbEscapeHtml(row.text)}</div>`;
+            }
+            if (row.type === 'lyric') {
+                return `<div class="${lyricCls} font-mono whitespace-pre-wrap leading-relaxed" style="font-size:${fontSizePx}px;">${sbEscapeHtml(row.text)}</div>`;
+            }
+            if (row.type === 'chords_only') {
+                return `<div class="flex flex-wrap items-center gap-2 my-1.5" style="font-size:${Math.round(fontSizePx * 0.92)}px;">` +
+                    row.segments.map((seg) => {
+                        const isSel = activeChord && seg.chord === activeChord;
+                        return `<button type="button" data-sb-chord-click="${sbEscapeHtml(seg.chord)}" class="px-2 py-0.5 rounded font-mono border transition ${
+                            isSel ? 'bg-amber-400 text-slate-950 border-amber-300 font-extrabold shadow' : `${chordCls} border-slate-700/80 bg-black/40`
+                        }">${sbEscapeHtml(seg.chord)}</button>`;
+                    }).join('') +
+                `</div>`;
+            }
+            // 'pair' — renderização empilhada sem perda de alinhamento
+            return `<div class="flex flex-wrap items-end my-1 break-inside-avoid" style="font-size:${fontSizePx}px; line-height:1.25;">` +
+                row.segments.map((seg) => {
+                    const isSel = activeChord && seg.chord === activeChord;
+                    const cHtml = seg.chord
+                        ? `<button type="button" data-sb-chord-click="${sbEscapeHtml(seg.chord)}" class="text-left block px-1 -ml-1 rounded font-mono leading-tight transition ${
+                            isSel ? 'bg-amber-400 text-slate-950 font-extrabold' : chordCls
+                        }" style="font-size:0.86em;">${sbEscapeHtml(seg.chord)}</button>`
+                        : `<span class="block leading-tight select-none" style="font-size:0.86em;">&nbsp;</span>`;
+                    const lText = seg.lyric ? sbEscapeHtml(seg.lyric).replace(/ /g, '&nbsp;') : '&nbsp;';
+                    return `<span class="inline-flex flex-col align-bottom mr-[0.02em]">${cHtml}<span class="${lyricCls} font-mono whitespace-pre">${lText}</span></span>`;
+                }).join('') +
+            `</div>`;
+        }).join('');
+
+        return `<div class="${twoCol ? 'md:columns-2 md:gap-10' : ''} pb-[42vh]">${inner}</div>`;
+    }
+
+    function sbRenderChordStripHTML(uniqueChords, inst, st) {
+        if (!uniqueChords || uniqueChords.length === 0) return '';
+        return `
+            <div class="flex items-stretch gap-2 overflow-x-auto pb-1.5" id="viola-sb-chord-strip">
+                ${uniqueChords.map((sym) => {
+                    const isSel = st.selectedChordSymbol === sym;
+                    const voicings = resolveStageChordVoicings(sym, inst);
+                    const vIdx = isSel ? ((st.selectedVoicingIdx || 0) % Math.max(1, voicings.length)) : 0;
+                    return `
+                        <button type="button" data-sb-chord-click="${sbEscapeHtml(sym)}"
+                            title="Clique para ouvir ${sbEscapeHtml(sym)} e projetar no braço SVG (${voicings.length} shape(s))"
+                            class="shrink-0 w-[112px] p-1.5 rounded-xl border text-left transition flex flex-col gap-0.5 ${
+                                isSel
+                                    ? 'bg-amber-500/20 border-amber-400 shadow-lg shadow-amber-500/15'
+                                    : (st.highContrast ? 'bg-[#0b0f17] hover:bg-slate-900 border-slate-700' : 'bg-[#090d16] hover:bg-slate-800 border-slate-800')
+                            }">
+                            <div class="flex items-center justify-between gap-1 px-0.5">
+                                <span class="font-mono font-extrabold text-xs ${isSel ? 'text-amber-300' : 'text-amber-200'} truncate">${sbEscapeHtml(sym)}</span>
+                                ${voicings.length > 1 ? `<span class="text-[9px] font-mono text-slate-400">${vIdx + 1}/${voicings.length}</span>` : ''}
+                            </div>
+                            ${renderMiniChordDiagramSVG(sym, inst, vIdx, state.isLeftHanded, state.viewPerspective)}
+                        </button>
+                    `;
+                }).join('')}
+            </div>
+        `;
+    }
+
+    function sbRenderTeleprompterControlsHTML(song, queue, effKey, semi, useFlats, st, inst, isFullscreen) {
+        const qIdx = queue.findIndex((s) => s.id === song.id);
+        const shapeKey = st.capoFret > 0 ? sbTransposeChordSymbol(effKey, -st.capoFret, useFlats) : effKey;
+        const durSec = Math.round(computeSongbookDurationSec(song, st.scrollSpeedMul || 1.0));
+        const durLabel = `${Math.floor(durSec / 60)}:${String(durSec % 60).padStart(2, '0')}`;
+
+        return `
+            <div class="${isFullscreen ? 'bg-[#070a10] border-b border-slate-800 px-4 py-2.5' : 'bg-[#090d16] border border-slate-800 rounded-xl p-2.5'} flex flex-wrap items-center justify-between gap-2 shrink-0">
+                <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+                    <button type="button" data-sb-nav="-1" title="Música anterior do Setlist (←)"
+                        class="h-9 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 text-xs font-mono font-bold transition">←</button>
+                    <select data-sb-song-pick="1" aria-label="Selecionar música no palco"
+                        class="h-9 max-w-[210px] sm:max-w-[270px] px-2.5 rounded-lg bg-[#0f172a] border border-slate-700 text-xs font-semibold text-amber-200 focus:border-amber-400 focus:outline-none">
+                        ${queue.map((s, i) => `<option value="${sbEscapeHtml(s.id)}" ${s.id === song.id ? 'selected' : ''}>${i + 1}. ${sbEscapeHtml(s.title)}</option>`).join('')}
+                    </select>
+                    <button type="button" data-sb-nav="1" title="Próxima música do Setlist (→)"
+                        class="h-9 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 text-xs font-mono font-bold transition">→</button>
+                    <span class="hidden md:inline-block px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-[10px] font-mono text-slate-400">${qIdx + 1}/${queue.length}</span>
+                </div>
+
+                <!-- Transposição & Capo -->
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <div class="inline-flex items-center rounded-lg bg-[#0f172a] border border-slate-700 overflow-hidden">
+                        <button type="button" data-sb-trans="-1" title="Descer ½ tom (T)" class="h-9 px-2 hover:bg-slate-800 text-amber-300 font-mono text-xs font-bold">−</button>
+                        <button type="button" data-sb-trans-reset="1" title="Voltar ao tom original (${sbEscapeHtml(song.originalKey)})"
+                            class="h-9 px-2.5 border-x border-slate-800 font-mono text-xs font-bold text-slate-100 min-w-[74px]">
+                            Tom ${sbEscapeHtml(effKey)}${semi !== 0 ? ` <span class="text-[10px] text-amber-300">(${semi > 0 ? '+' : ''}${semi})</span>` : ''}
+                        </button>
+                        <button type="button" data-sb-trans="1" title="Subir ½ tom (G)" class="h-9 px-2 hover:bg-slate-800 text-amber-300 font-mono text-xs font-bold">+</button>
+                    </div>
+
+                    <button type="button" data-sb-toggle-flat="1" title="Alternar enarmonia Sustenidos (♯) / Bemóis (♭)"
+                        class="h-9 px-2 rounded-lg border text-[11px] font-mono font-bold transition ${useFlats ? 'bg-cyan-500/20 border-cyan-400/50 text-cyan-200' : 'bg-slate-800 border-slate-700 text-slate-300'}">${useFlats ? '♭' : '♯'}</button>
+
+                    <select data-sb-capo="1" aria-label="Capotraste" title="Capotraste: exibe tom soando vs forma"
+                        class="h-9 px-2 rounded-lg bg-[#0f172a] border border-slate-700 text-[11px] font-mono text-slate-200">
+                        ${[0,1,2,3,4,5,6,7,8,9].map((k) => `<option value="${k}" ${(st.capoFret || 0) === k ? 'selected' : ''}>${k === 0 ? 'Sem Capo' : `Capo ${k}ª (F:${shapeKey})`}</option>`).join('')}
+                    </select>
+                </div>
+
+                <!-- Rolagem, Fonte, Pulso & Tela Cheia -->
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <div class="inline-flex items-center rounded-lg bg-[#0f172a] border border-slate-700 overflow-hidden">
+                        <button type="button" data-sb-font="-2" title="Diminuir fonte (−)" class="h-9 px-2 hover:bg-slate-800 text-xs font-mono text-slate-200">A−</button>
+                        <span class="px-1.5 text-[10px] font-mono text-slate-400">${st.fontSizePx}</span>
+                        <button type="button" data-sb-font="2" title="Aumentar fonte (+)" class="h-9 px-2 hover:bg-slate-800 text-xs font-mono text-slate-200">A+</button>
+                    </div>
+
+                    <div class="inline-flex items-center rounded-lg bg-[#0f172a] border border-slate-700 overflow-hidden" title="Velocidade da rolagem calibrada por ${song.bpm || 88} BPM (~${durLabel})">
+                        <button type="button" data-sb-speed="-0.15" class="h-9 px-2 hover:bg-slate-800 text-xs font-mono text-slate-200">−</button>
+                        <span class="px-1.5 text-[10px] font-mono text-emerald-300 font-bold">${(st.scrollSpeedMul || 1.0).toFixed(2)}×</span>
+                        <button type="button" data-sb-speed="0.15" class="h-9 px-2 hover:bg-slate-800 text-xs font-mono text-slate-200">+</button>
+                    </div>
+
+                    <button type="button" data-sb-pulse="1" title="Metrônomo Web Audio no andamento da música (M)"
+                        class="h-9 px-2.5 rounded-lg border text-[11px] font-mono flex items-center gap-1.5 transition ${st.metronomeOnScroll || st.pulseRunning ? 'bg-amber-500/20 border-amber-400/60 text-amber-200' : 'bg-slate-800 border-slate-700 text-slate-300'}">
+                        <span>♩ ${song.bpm || 88}</span>
+                        <span data-sb-pulse-led="1" class="px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-slate-800 text-slate-400">—</span>
+                    </button>
+
+                    <button type="button" data-sb-contrast="1" title="Alto contraste OLED de palco (C)"
+                        class="h-9 px-2 rounded-lg border text-[11px] font-mono transition ${st.highContrast ? 'bg-yellow-400 text-slate-950 border-yellow-300 font-bold' : 'bg-slate-800 border-slate-700 text-slate-300'}">OLED</button>
+
+                    <button type="button" data-sb-diagrams="1" title="Mostrar ou ocultar diagramas de acordes"
+                        class="h-9 px-2 rounded-lg border text-[11px] font-mono transition ${st.showInlineDiagrams ? 'bg-cyan-500/20 border-cyan-400/50 text-cyan-200' : 'bg-slate-800 border-slate-700 text-slate-400'}">Diag.</button>
+
+                    <button type="button" data-sb-twocol="1" title="Alternar 1 ou 2 colunas no palco"
+                        class="hidden sm:inline-flex h-9 px-2 rounded-lg border text-[11px] font-mono items-center transition ${st.twoColumnStage ? 'bg-violet-500/20 border-violet-400/50 text-violet-200' : 'bg-slate-800 border-slate-700 text-slate-400'}">2 Col</button>
+
+                    <button type="button" data-sb-reset-scroll="1" title="Voltar ao topo da cifra (R)"
+                        class="h-9 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-mono">↺</button>
+
+                    <button type="button" data-sb-play-toggle="1"
+                        class="h-9 px-3.5 rounded-lg ${st.isScrolling ? 'bg-amber-400 hover:bg-amber-300' : 'bg-emerald-500 hover:bg-emerald-400'} text-slate-950 font-bold text-xs font-mono flex items-center gap-1.5 shadow transition">
+                        <span>${st.isScrolling ? '⏸ Pausar' : '▶ Rolar Palco'}</span>
+                        <kbd class="hidden sm:inline px-1 rounded bg-black/25 text-[10px]">Espaço</kbd>
+                    </button>
+
+                    <button type="button" data-sb-fullscreen="1" title="${isFullscreen ? 'Sair da Tela Palco (Esc / F)' : 'Expandir Tela Palco sem distrações (F)'}"
+                        class="h-9 px-2.5 rounded-lg border font-mono text-xs font-bold transition ${isFullscreen ? 'bg-rose-500/20 border-rose-400/60 text-rose-200 hover:bg-rose-500/30' : 'bg-slate-800 hover:bg-slate-700 border-slate-600 text-slate-100'}">${isFullscreen ? '✕ Sair' : '⛶ Palco'}</button>
+                </div>
+            </div>
+        `;
+    }
+
+    function renderSongbookSection() {
+        const container = document.getElementById('viola-songbook-container');
+        if (!container) return;
+
+        const st = state.songbook || DEFAULT_SONGBOOK_STATE;
+        if (!Array.isArray(st.songs) || st.songs.length === 0) {
+            st.songs = JSON.parse(JSON.stringify(DEFAULT_SONGBOOK_SONGS));
+        }
+        if (!Array.isArray(st.setlists)) {
+            st.setlists = JSON.parse(JSON.stringify(DEFAULT_SONGBOOK_SETLISTS));
+        }
+
+        const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+        const song = getSongbookActiveSong();
+        const semi = getSongbookTranspose(song.id);
+        const useFlats = sbShouldUseFlats(song.originalKey, semi);
+        const effKey = sbTransposeChordSymbol(song.originalKey || 'E', semi, useFlats);
+        const parsed = parseChordProSong(song.lyrics, semi, useFlats);
+        songbookRuntime.lastUniqueChords = parsed.uniqueChords;
+        if (!st.selectedChordSymbol || !parsed.uniqueChords.includes(st.selectedChordSymbol)) {
+            st.selectedChordSymbol = parsed.uniqueChords[0] || effKey;
+        }
+
+        const queue = getSongbookQueueSongs();
+        const qFiltered = (st.searchQuery || '').trim().toLowerCase();
+        const filteredSongs = st.songs.filter((s) => {
+            if (st.activeSetlistId && st.activeSetlistId !== '__all__' && st.subTab === 'library') {
+                const sl = st.setlists.find((x) => x.id === st.activeSetlistId);
+                if (sl && !sl.songIds.includes(s.id) && !qFiltered) return false;
+            }
+            if (st.filterRhythm && st.filterRhythm !== 'all' && s.rhythmTag !== st.filterRhythm) return false;
+            if (st.filterKey && st.filterKey !== 'all' && s.originalKey !== st.filterKey) return false;
+            if (!qFiltered) return true;
+            const hay = `${s.title} ${s.artist} ${s.originalKey} ${s.rhythmTag} ${(s.tags || []).join(' ')} ${s.lyrics}`.toLowerCase();
+            return hay.includes(qFiltered);
+        });
+
+        const activeSetlist = st.setlists.find((x) => x.id === st.activeSetlistId) || null;
+        const orientLabel = state.isLeftHanded ? 'Canhoto' : 'Destro';
+        const perspLabel = state.viewPerspective === 'diagram' ? 'Diagrama' : 'Músico';
+
+        // Preserva scroll anterior do teleprompter entre re-renders rápidos
+        const prevScroller = getSongbookActiveScroller();
+        const prevScrollTop = prevScroller ? prevScroller.scrollTop : 0;
+
+        // Cabeçalho compacto das 3 sub-abas
+        let bodyHtml = '';
+
+        if (st.subTab === 'library') {
+            const setlistRowsHtml = st.setlists.map((sl) => {
+                const isAct = st.activeSetlistId === sl.id;
+                return `
+                    <div class="p-2.5 rounded-xl border transition ${isAct ? 'bg-amber-500/15 border-amber-400/50' : 'bg-[#090d16] border-slate-800 hover:border-slate-700'}">
+                        <div class="flex items-start justify-between gap-2">
+                            <button type="button" data-sb-pick-setlist="${sbEscapeHtml(sl.id)}" class="text-left min-w-0 flex-1">
+                                <div class="text-xs font-bold ${isAct ? 'text-amber-200' : 'text-slate-100'} truncate">${sbEscapeHtml(sl.name)}</div>
+                                <div class="text-[10px] font-mono text-slate-400 mt-0.5">${sl.songIds.length} música(s)</div>
+                            </button>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button type="button" data-sb-rename-setlist="${sbEscapeHtml(sl.id)}" title="Renomear Setlist" class="p-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px]">✎</button>
+                                <button type="button" data-sb-del-setlist="${sbEscapeHtml(sl.id)}" title="Excluir Setlist" class="p-1 rounded bg-slate-800 hover:bg-rose-900/70 text-rose-300 text-[10px]">✕</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const activeQueueHtml = activeSetlist ? `
+                <div class="pt-3 border-t border-slate-800 space-y-1.5">
+                    <div class="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-slate-400">
+                        <span>Ordem no Palco</span>
+                        <span class="text-amber-300">${activeSetlist.songIds.length} itens</span>
+                    </div>
+                    ${activeSetlist.songIds.length === 0
+                        ? '<div class="text-[11px] font-mono text-slate-500 py-2">Adicione músicas pelo botão "+ Setlist" nos cards →</div>'
+                        : activeSetlist.songIds.map((sid, idx) => {
+                            const sItem = st.songs.find((x) => x.id === sid);
+                            if (!sItem) return '';
+                            return `
+                                <div class="flex items-center justify-between gap-1.5 px-2 py-1.5 rounded-lg bg-[#090d16] border border-slate-800 text-[11px]">
+                                    <button type="button" data-sb-open-stage="${sbEscapeHtml(sItem.id)}" class="flex-1 text-left truncate text-slate-200 hover:text-amber-200">
+                                        <span class="font-mono text-slate-500 mr-1">${idx + 1}.</span>${sbEscapeHtml(sItem.title)}
+                                    </button>
+                                    <button type="button" data-sb-move-up="${idx}" title="Subir" class="px-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">▲</button>
+                                    <button type="button" data-sb-move-dn="${idx}" title="Descer" class="px-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">▼</button>
+                                    <button type="button" data-sb-rem-from-sl="${sbEscapeHtml(sid)}" title="Remover do Setlist" class="px-1 rounded bg-slate-800 hover:bg-rose-900/70 text-rose-300">×</button>
+                                </div>
+                            `;
+                        }).join('')
+                    }
+                </div>
+            ` : '';
+
+            bodyHtml = `
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                    <!-- Coluna Esquerda: Setlists -->
+                    <aside class="lg:col-span-4 xl:col-span-3 space-y-3 bg-[#0c1322] border border-slate-800 rounded-xl p-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-mono font-bold uppercase tracking-wider text-amber-300">Setlists de Palco</span>
+                            <button type="button" id="btn-sb-new-setlist" class="px-2 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-bold font-mono">+ Setlist</button>
+                        </div>
+                        <button type="button" data-sb-pick-setlist="__all__"
+                            class="w-full p-2.5 rounded-xl border text-left transition ${st.activeSetlistId === '__all__' ? 'bg-cyan-500/15 border-cyan-400/50 text-cyan-200' : 'bg-[#090d16] border-slate-800 text-slate-300 hover:border-slate-700'}">
+                            <div class="text-xs font-bold">Todas as Cifras</div>
+                            <div class="text-[10px] font-mono text-slate-400 mt-0.5">${st.songs.length} música(s) no caderno</div>
+                        </button>
+                        <div class="space-y-2 max-h-[220px] overflow-y-auto pr-0.5">${setlistRowsHtml}</div>
+                        ${activeQueueHtml}
+                        <div class="pt-3 border-t border-slate-800 grid grid-cols-2 gap-1.5">
+                            <button type="button" id="btn-sb-export-json" class="h-8 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-mono text-emerald-300">↓ Exportar JSON</button>
+                            <button type="button" id="btn-sb-import-json" class="h-8 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-mono text-cyan-300">↑ Importar JSON</button>
+                            <input type="file" id="input-sb-import-file" accept=".json,application/json" class="hidden">
+                        </div>
+                    </aside>
+
+                    <!-- Coluna Direita: Busca, Filtros e Cards -->
+                    <div class="lg:col-span-8 xl:col-span-9 space-y-3">
+                        <div class="flex flex-wrap items-center gap-2 bg-[#090d16] border border-slate-800 rounded-xl p-2.5">
+                            <input type="text" id="input-sb-search" value="${sbEscapeHtml(st.searchQuery || '')}" placeholder="Buscar por título, ritmo, tag ou trecho da letra..."
+                                class="flex-1 min-w-[180px] h-9 px-3 rounded-lg bg-[#0f172a] border border-slate-700 text-xs text-slate-100 placeholder-slate-500 focus:border-amber-400 focus:outline-none">
+                            <select id="select-sb-filter-rhythm" aria-label="Filtrar por ritmo"
+                                class="h-9 px-2.5 rounded-lg bg-[#0f172a] border border-slate-700 text-xs font-mono text-slate-200">
+                                ${SONGBOOK_RHYTHM_TAGS.map((rt) => `<option value="${sbEscapeHtml(rt.id)}" ${st.filterRhythm === rt.id ? 'selected' : ''}>${sbEscapeHtml(rt.label)}</option>`).join('')}
+                            </select>
+                            <select id="select-sb-filter-key" aria-label="Filtrar por tom"
+                                class="h-9 px-2.5 rounded-lg bg-[#0f172a] border border-slate-700 text-xs font-mono text-slate-200">
+                                <option value="all" ${st.filterKey === 'all' ? 'selected' : ''}>Todos os Tons</option>
+                                ${SONGBOOK_KEYS_OPTIONS.map((k) => `<option value="${k}" ${st.filterKey === k ? 'selected' : ''}>Tom ${k}</option>`).join('')}
+                            </select>
+                            <button type="button" id="btn-sb-new-song" class="h-9 px-3 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs font-mono">+ Nova Cifra</button>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[calc(100vh-330px)] overflow-y-auto pr-1">
+                            ${filteredSongs.length === 0
+                                ? `<div class="md:col-span-2 p-8 text-center rounded-xl bg-[#090d16] border border-slate-800 text-xs font-mono text-slate-400">Nenhuma cifra encontrada com este filtro. Clique em "Todas as Cifras" ou crie uma nova cifra.</div>`
+                                : filteredSongs.map((s) => {
+                                    const sSemi = getSongbookTranspose(s.id);
+                                    const sFlat = sbShouldUseFlats(s.originalKey, sSemi);
+                                    const sEffKey = sbTransposeChordSymbol(s.originalKey || 'E', sSemi, sFlat);
+                                    const sParsed = parseChordProSong(s.lyrics, sSemi, sFlat);
+                                    const isActive = s.id === song.id;
+                                    const inSetlist = activeSetlist ? activeSetlist.songIds.includes(s.id) : false;
+                                    return `
+                                        <div class="p-3.5 rounded-xl border transition flex flex-col justify-between gap-2.5 ${isActive ? 'bg-[#121c30] border-amber-400/50 shadow-lg' : 'bg-[#090d16] border-slate-800 hover:border-slate-700'}">
+                                            <div class="space-y-1.5">
+                                                <div class="flex items-start justify-between gap-2">
+                                                    <div class="min-w-0">
+                                                        <div class="font-bold text-sm text-slate-100 truncate">${sbEscapeHtml(s.title)}</div>
+                                                        <div class="text-[11px] text-slate-400 truncate">${sbEscapeHtml(s.artist || 'Autor não informado')}</div>
+                                                    </div>
+                                                    <span class="shrink-0 px-2 py-0.5 rounded-md font-mono text-xs font-extrabold bg-amber-500/20 border border-amber-400/40 text-amber-300">
+                                                        ${sbEscapeHtml(sEffKey)}${sSemi !== 0 ? ` (${sSemi > 0 ? '+' : ''}${sSemi})` : ''}
+                                                    </span>
+                                                </div>
+                                                <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
+                                                    <span class="px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300">${sbEscapeHtml(s.rhythmTag || 'Caipira')}</span>
+                                                    <span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">${s.bpm || 88} BPM</span>
+                                                    <span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">${sbEscapeHtml(s.timeSignature || '2/4')}</span>
+                                                    ${(s.tags || []).slice(0, 2).map((tg) => `<span class="px-1.5 py-0.5 rounded bg-slate-900 text-slate-400 border border-slate-800">#${sbEscapeHtml(tg)}</span>`).join('')}
+                                                </div>
+                                                <div class="flex flex-wrap gap-1 pt-0.5">
+                                                    ${sParsed.uniqueChords.slice(0, 7).map((ch) => `<button type="button" data-sb-chord-click="${sbEscapeHtml(ch)}" class="px-1.5 py-0.5 rounded bg-slate-900 hover:bg-amber-500/20 border border-slate-800 hover:border-amber-400/50 text-[10px] font-mono text-amber-200 transition">${sbEscapeHtml(ch)}</button>`).join('')}
+                                                    ${sParsed.uniqueChords.length > 7 ? `<span class="text-[10px] font-mono text-slate-500 self-center">+${sParsed.uniqueChords.length - 7}</span>` : ''}
+                                                </div>
+                                            </div>
+                                            <div class="pt-2 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-1.5">
+                                                <div class="flex items-center gap-1.5">
+                                                    <button type="button" data-sb-open-stage="${sbEscapeHtml(s.id)}" class="px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[11px] font-mono">▶ Palco</button>
+                                                    <button type="button" data-sb-edit-song="${sbEscapeHtml(s.id)}" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-mono">Editar</button>
+                                                    ${activeSetlist ? `<button type="button" data-sb-toggle-in-sl="${sbEscapeHtml(s.id)}" class="px-2 py-1.5 rounded-lg border text-[10px] font-mono ${inSetlist ? 'bg-amber-500/15 border-amber-400/40 text-amber-200' : 'bg-slate-900 border-slate-700 text-slate-300'}">${inSetlist ? '✓ No Setlist' : '+ Setlist'}</button>` : ''}
+                                                </div>
+                                                <div class="flex items-center gap-1">
+                                                    <button type="button" data-sb-dup-song="${sbEscapeHtml(s.id)}" title="Duplicar" class="px-1.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px]">⧉</button>
+                                                    <button type="button" data-sb-del-song="${sbEscapeHtml(s.id)}" title="Excluir" class="px-1.5 py-1 rounded bg-slate-800 hover:bg-rose-900/70 text-rose-300 text-[10px]">✕</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    `;
+                                }).join('')
+                            }
+                        </div>
+                    </div>
+                </div>
+            `;
+        } else if (st.subTab === 'editor') {
+            const draft = songbookRuntime.editorDraft || song;
+            const draftSemi = getSongbookTranspose(draft.id);
+            const draftFlats = sbShouldUseFlats(draft.originalKey, draftSemi);
+            const draftParsed = parseChordProSong(draft.lyrics || '', draftSemi, draftFlats);
+            bodyHtml = `
+                <div class="space-y-3">
+                    <div class="grid grid-cols-2 md:grid-cols-6 gap-2 bg-[#090d16] border border-slate-800 rounded-xl p-3">
+                        <label class="col-span-2 text-[10px] font-mono text-slate-400 flex flex-col gap-1">Título
+                            <input type="text" id="sb-ed-title" value="${sbEscapeHtml(draft.title || '')}" class="h-8 px-2.5 rounded bg-[#0f172a] border border-slate-700 text-xs text-slate-100">
+                        </label>
+                        <label class="col-span-2 text-[10px] font-mono text-slate-400 flex flex-col gap-1">Artista / Origem
+                            <input type="text" id="sb-ed-artist" value="${sbEscapeHtml(draft.artist || '')}" class="h-8 px-2.5 rounded bg-[#0f172a] border border-slate-700 text-xs text-slate-100">
+                        </label>
+                        <label class="text-[10px] font-mono text-slate-400 flex flex-col gap-1">Tom Original
+                            <select id="sb-ed-key" class="h-8 px-2 rounded bg-[#0f172a] border border-slate-700 text-xs font-mono text-amber-300">
+                                ${SONGBOOK_KEYS_OPTIONS.map((k) => `<option value="${k}" ${draft.originalKey === k ? 'selected' : ''}>${k}</option>`).join('')}
+                            </select>
+                        </label>
+                        <label class="text-[10px] font-mono text-slate-400 flex flex-col gap-1">BPM
+                            <input type="number" id="sb-ed-bpm" min="40" max="220" value="${draft.bpm || 88}" class="h-8 px-2 rounded bg-[#0f172a] border border-slate-700 text-xs font-mono text-slate-100">
+                        </label>
+                        <label class="text-[10px] font-mono text-slate-400 flex flex-col gap-1">Compasso
+                            <select id="sb-ed-sig" class="h-8 px-2 rounded bg-[#0f172a] border border-slate-700 text-xs font-mono text-slate-200">
+                                ${['2/4', '3/4', '4/4', '6/8'].map((sg) => `<option value="${sg}" ${(draft.timeSignature || '2/4') === sg ? 'selected' : ''}>${sg}</option>`).join('')}
+                            </select>
+                        </label>
+                        <label class="text-[10px] font-mono text-slate-400 flex flex-col gap-1">Ritmo
+                            <select id="sb-ed-rhythm" class="h-8 px-2 rounded bg-[#0f172a] border border-slate-700 text-xs font-mono text-slate-200">
+                                ${SONGBOOK_RHYTHM_TAGS.filter((r) => r.id !== 'all').map((rt) => `<option value="${sbEscapeHtml(rt.id)}" ${draft.rhythmTag === rt.id ? 'selected' : ''}>${sbEscapeHtml(rt.label)}</option>`).join('')}
+                            </select>
+                        </label>
+                        <label class="col-span-2 text-[10px] font-mono text-slate-400 flex flex-col gap-1">Tags (vírgula)
+                            <input type="text" id="sb-ed-tags" value="${sbEscapeHtml((draft.tags || []).join(', '))}" class="h-8 px-2.5 rounded bg-[#0f172a] border border-slate-700 text-xs font-mono text-slate-200">
+                        </label>
+                        <label class="col-span-2 text-[10px] font-mono text-slate-400 flex flex-col gap-1">Notas de Execução / Intro
+                            <input type="text" id="sb-ed-notes" value="${sbEscapeHtml(draft.notes || '')}" class="h-8 px-2.5 rounded bg-[#0f172a] border border-slate-700 text-xs text-slate-200">
+                        </label>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button type="button" id="btn-sb-convert-stacked" class="px-2.5 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-200 text-[11px] font-mono">⇄ Converter Cifra Colada p/ [Colchetes]</button>
+                            <button type="button" id="btn-sb-insert-section" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[11px] font-mono">+ Seção</button>
+                            <button type="button" id="btn-sb-perm-trans-dn" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-[11px] font-mono">Transpor Base −1</button>
+                            <button type="button" id="btn-sb-perm-trans-up" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-[11px] font-mono">Transpor Base +1</button>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" id="btn-sb-export-txt" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[11px] font-mono">↓ .TXT</button>
+                            <button type="button" id="btn-sb-save-song" class="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs font-mono">Salvar Cifra</button>
+                            <button type="button" id="btn-sb-save-open-stage" class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs font-mono">Salvar &amp; Ir p/ Palco ▶</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                        <textarea id="sb-ed-lyrics" spellcheck="false"
+                            placeholder="Use [E]Acorde inline ou cole cifras tradicionais e clique em 'Converter Cifra Colada'..."
+                            class="w-full h-[380px] p-3 rounded-xl bg-[#070b12] border border-slate-700 focus:border-amber-400 focus:outline-none font-mono text-xs text-amber-100 leading-relaxed resize-none">${sbEscapeHtml(draft.lyrics || '')}</textarea>
+                        <div class="h-[380px] overflow-y-auto p-4 rounded-xl bg-black border border-slate-800">
+                            <div class="text-[10px] font-mono uppercase tracking-wider text-emerald-400 mb-2">Pré-visualização ao Vivo (Tom ${sbEscapeHtml(sbTransposeChordSymbol(draft.originalKey || 'E', draftSemi, draftFlats))})</div>
+                            ${sbRenderLyricsHTML(draftParsed.rows, 15, true, false, st.selectedChordSymbol)}
+                        </div>
+                    </div>
+                </div>
+            `;
+        } else {
+            // Sub-aba Teleprompter de Palco (zero rolagem externa!)
+            const controlsHtml = sbRenderTeleprompterControlsHTML(song, queue, effKey, semi, useFlats, st, inst, false);
+            const diagramStripHtml = st.showInlineDiagrams ? sbRenderChordStripHTML(parsed.uniqueChords, inst, st) : '';
+            const sheetBg = st.highContrast ? 'bg-[#000000] border-slate-700' : 'bg-[#090d16] border-slate-800';
+            const selMeta = parseStageChordSymbol(st.selectedChordSymbol || effKey);
+
+            bodyHtml = `
+                <div class="flex flex-col gap-2.5">
+                    ${controlsHtml}
+                    ${diagramStripHtml}
+                    <div class="relative rounded-2xl border overflow-hidden ${sheetBg}">
+                        <div class="h-1 bg-slate-900 w-full cursor-pointer" data-sb-progress-track="1" title="Clique para saltar na música">
+                            <div data-sb-progress-bar="1" class="h-full bg-gradient-to-r from-amber-400 to-emerald-400 transition-all duration-75" style="width:0%;"></div>
+                        </div>
+                        <div class="px-4 py-1.5 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono ${st.highContrast ? 'bg-[#05070b]' : 'bg-[#0c1322]'}">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="font-bold text-slate-100 truncate">${sbEscapeHtml(song.title)}</span>
+                                <span class="text-slate-500">•</span>
+                                <span class="text-amber-300">${sbEscapeHtml(song.rhythmTag || 'Caipira')} (${sbEscapeHtml(song.timeSignature || '2/4')})</span>
+                                ${song.notes ? `<span class="hidden lg:inline text-slate-400 truncate max-w-[380px]" title="${sbEscapeHtml(song.notes)}">— ${sbEscapeHtml(song.notes)}</span>` : ''}
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0 text-[10px]">
+                                <span class="text-emerald-300">${selMeta ? `${sbEscapeHtml(selMeta.symbol)} (${selMeta.chordNamePT})` : ''}</span>
+                                <span class="text-slate-500">|</span>
+                                <span class="text-slate-400">${inst.shortName} • ${orientLabel}/${perspLabel}</span>
+                                <span data-sb-progress-pct="1" class="px-1.5 py-0.5 rounded bg-slate-900 text-amber-300 font-bold">0%</span>
+                            </div>
+                        </div>
+                        <div id="viola-sb-scroller" class="px-5 sm:px-8 pt-5 overflow-y-auto h-[calc(100vh-330px)] min-h-[300px] max-h-[66vh] scroll-auto">
+                            ${sbRenderLyricsHTML(parsed.rows, st.fontSizePx || 22, st.highContrast, st.twoColumnStage, st.selectedChordSymbol)}
+                        </div>
+                        <div class="px-4 py-1.5 border-t border-slate-800/80 bg-[#05070b] flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-slate-400">
+                            <span>Pedais/Atalhos: <kbd class="px-1 rounded bg-slate-800 text-slate-200">Espaço</kbd> Play/Pausa • <kbd class="px-1 rounded bg-slate-800 text-slate-200">← →</kbd> Setlist • <kbd class="px-1 rounded bg-slate-800 text-slate-200">T / G</kbd> Tom • <kbd class="px-1 rounded bg-slate-800 text-slate-200">+ / −</kbd> Fonte • <kbd class="px-1 rounded bg-slate-800 text-slate-200">M</kbd> Pulso • <kbd class="px-1 rounded bg-slate-800 text-slate-200">F</kbd> Tela Palco</span>
+                            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                                <input type="checkbox" id="check-sb-bpm-sync" ${st.autoScrollBpmSync ? 'checked' : ''} class="accent-emerald-500">
+                                <span>Calibrar p/ ${song.bpm || 88} BPM</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Overlay de Tela Cheia de Palco (zero rolagem externa absoluta!)
+        const fullscreenOverlayHtml = st.isStageFullscreen ? `
+            <div id="viola-sb-fs-overlay" class="fixed inset-0 z-[70] flex flex-col overflow-hidden ${st.highContrast ? 'bg-[#000000]' : 'bg-[#070b12]'}">
+                ${sbRenderTeleprompterControlsHTML(song, queue, effKey, semi, useFlats, st, inst, true)}
+                ${st.showInlineDiagrams ? `<div class="px-4 py-2 border-b border-slate-800/80 bg-[#05080f] shrink-0">${sbRenderChordStripHTML(parsed.uniqueChords, inst, st)}</div>` : ''}
+                <div class="h-1 bg-slate-900 w-full cursor-pointer shrink-0" data-sb-progress-track="1">
+                    <div data-sb-progress-bar="1" class="h-full bg-gradient-to-r from-amber-400 to-emerald-400" style="width:0%;"></div>
+                </div>
+                <div id="viola-sb-fs-scroller" class="flex-1 overflow-y-auto px-6 sm:px-14 pt-6">
+                    <div class="max-w-6xl mx-auto">
+                        <div class="mb-4 pb-3 border-b border-slate-800/70 flex flex-wrap items-baseline justify-between gap-2">
+                            <h2 class="text-2xl sm:text-3xl font-extrabold text-amber-300 tracking-tight">${sbEscapeHtml(song.title)}</h2>
+                            <span class="font-mono text-sm text-slate-300">${sbEscapeHtml(song.artist || '')} • ${sbEscapeHtml(song.rhythmTag || '')} • ${song.bpm || 88} BPM • ${orientLabel}</span>
+                        </div>
+                        ${sbRenderLyricsHTML(parsed.rows, Math.max(20, st.fontSizePx || 26), st.highContrast, st.twoColumnStage, st.selectedChordSymbol)}
+                    </div>
+                </div>
+                <div class="px-5 py-1.5 border-t border-slate-800/80 bg-[#05070b] flex items-center justify-between text-[11px] font-mono text-slate-400 shrink-0">
+                    <span>[Espaço] Rolar/Pausar • [← →] Setlist • [↑ ↓] Vel. • [T / G] Tom • [M] Pulso • [C] OLED • [Esc] Sair</span>
+                    <span data-sb-progress-pct="1" class="text-amber-300 font-bold">0%</span>
+                </div>
+            </div>
+        ` : '';
+
+        container.innerHTML = `
+            <div class="bg-[#0f172a] border border-[#1e293b] rounded-2xl p-4 space-y-3 shadow-lg">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 pb-2.5 border-b border-slate-800">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/35 text-amber-300 text-[10px] font-mono font-bold">FASE 27</span>
+                            <h3 class="text-sm font-bold text-slate-100 uppercase tracking-wider font-mono">Caderno de Cifras, Setlist &amp; Teleprompter de Palco</h3>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-0.5">Transposição instantânea com diagramas ${inst.shortName} (${orientLabel}/${perspLabel}) e rolagem calibrada por BPM</p>
+                    </div>
+                    <div class="inline-flex rounded-lg bg-[#090d16] border border-slate-700 p-0.5 self-start">
+                        <button type="button" data-sb-subtab="library" class="px-3 py-1.5 rounded-md text-xs font-mono font-semibold transition ${st.subTab === 'library' ? 'bg-amber-500 text-slate-950 font-bold' : 'text-slate-400 hover:text-slate-100'}">Biblioteca &amp; Setlists (${st.songs.length})</button>
+                        <button type="button" data-sb-subtab="editor" class="px-3 py-1.5 rounded-md text-xs font-mono font-semibold transition ${st.subTab === 'editor' ? 'bg-cyan-500 text-slate-950 font-bold' : 'text-slate-400 hover:text-slate-100'}">Editor de Cifra</button>
+                        <button type="button" data-sb-subtab="teleprompter" class="px-3 py-1.5 rounded-md text-xs font-mono font-semibold transition ${st.subTab === 'teleprompter' ? 'bg-emerald-500 text-slate-950 font-bold' : 'text-slate-400 hover:text-slate-100'}">Teleprompter de Palco</button>
+                    </div>
+                </div>
+                ${bodyHtml}
+            </div>
+            ${fullscreenOverlayHtml}
+        `;
+
+        // Restaura posição de rolagem
+        const nextScroller = getSongbookActiveScroller();
+        if (nextScroller && prevScrollTop > 0) {
+            nextScroller.scrollTop = prevScrollTop;
+            updateSongbookProgressUI(nextScroller);
+        }
+
+        bindSongbookEvents();
+    }
+
+    function sbReadEditorDraftFromDOM() {
+        const song = getSongbookActiveSong();
+        const cur = songbookRuntime.editorDraft || Object.assign({}, song);
+        const gVal = (id, fb) => {
+            const el = document.getElementById(id);
+            return el ? el.value : fb;
+        };
+        const rawTags = gVal('sb-ed-tags', (cur.tags || []).join(', '));
+        return Object.assign({}, cur, {
+            title: gVal('sb-ed-title', cur.title).trim() || 'Sem Título',
+            artist: gVal('sb-ed-artist', cur.artist).trim(),
+            originalKey: gVal('sb-ed-key', cur.originalKey || 'E'),
+            bpm: Math.max(40, Math.min(220, parseInt(gVal('sb-ed-bpm', cur.bpm || 88), 10) || 88)),
+            timeSignature: gVal('sb-ed-sig', cur.timeSignature || '2/4'),
+            rhythmTag: gVal('sb-ed-rhythm', cur.rhythmTag || 'Cururu'),
+            tags: rawTags.split(',').map((t) => t.trim()).filter(Boolean),
+            notes: gVal('sb-ed-notes', cur.notes || '').trim(),
+            lyrics: gVal('sb-ed-lyrics', cur.lyrics || ''),
+            updatedAt: new Date().toISOString()
+        });
+    }
+
+    function sbCommitDraftToSongs(draft) {
+        const st = state.songbook || DEFAULT_SONGBOOK_STATE;
+        const idx = st.songs.findIndex((s) => s.id === draft.id);
+        if (idx >= 0) st.songs[idx] = draft;
+        else st.songs.unshift(draft);
+        st.activeSongId = draft.id;
+        songbookRuntime.editorDraft = null;
+        saveViolaState();
+    }
+
+    function bindSongbookEvents() {
+        const st = state.songbook || DEFAULT_SONGBOOK_STATE;
+
+        // Sub-abas
+        document.querySelectorAll('[data-sb-subtab]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const tab = btn.getAttribute('data-sb-subtab');
+                if (tab !== 'teleprompter') stopSongbookAudioAndScroll();
+                if (tab === 'editor') {
+                    songbookRuntime.editorDraft = JSON.parse(JSON.stringify(getSongbookActiveSong()));
+                }
+                st.subTab = tab;
+                saveViolaState();
+                renderSongbookSection();
+                if (state.displayMode === 'SONG_BOOK') renderFretboardSVG();
+            });
+        });
+
+        // Cliques em acordes (em qualquer sub-aba ou fullscreen): toca som + projeta no braço SVG + alterna voicing
+        document.querySelectorAll('[data-sb-chord-click]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const sym = btn.getAttribute('data-sb-chord-click');
+                if (!sym) return;
+                const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+                const voicings = resolveStageChordVoicings(sym, inst);
+                if (st.selectedChordSymbol === sym && voicings.length > 1) {
+                    st.selectedVoicingIdx = ((st.selectedVoicingIdx || 0) + 1) % voicings.length;
+                } else {
+                    st.selectedChordSymbol = sym;
+                    st.selectedVoicingIdx = 0;
+                }
+                playSongbookChordAudio(sym, st.selectedVoicingIdx);
+                saveViolaState();
+                if (state.displayMode === 'SONG_BOOK') renderFretboardSVG();
+                renderSongbookSection();
+            });
+        });
+
+        // Setlists & Biblioteca
+        document.querySelectorAll('[data-sb-pick-setlist]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                st.activeSetlistId = btn.getAttribute('data-sb-pick-setlist');
+                saveViolaState();
+                renderSongbookSection();
+            });
+        });
+
+        const newSlBtn = document.getElementById('btn-sb-new-setlist');
+        if (newSlBtn) {
+            newSlBtn.addEventListener('click', () => {
+                const name = window.prompt('Nome do novo Setlist:', 'Apresentação Sábado');
+                if (!name || !name.trim()) return;
+                const id = 'setlist_' + Date.now();
+                st.setlists.push({ id, name: name.trim(), description: '', songIds: [st.activeSongId] });
+                st.activeSetlistId = id;
+                saveViolaState();
+                renderSongbookSection();
+            });
+        }
+
+        document.querySelectorAll('[data-sb-rename-setlist]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const id = btn.getAttribute('data-sb-rename-setlist');
+                const sl = st.setlists.find((x) => x.id === id);
+                if (!sl) return;
+                const next = window.prompt('Novo nome para o Setlist:', sl.name);
+                if (!next || !next.trim()) return;
+                sl.name = next.trim();
+                saveViolaState();
+                renderSongbookSection();
+            });
+        });
+
+        document.querySelectorAll('[data-sb-del-setlist]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const id = btn.getAttribute('data-sb-del-setlist');
+                if (!window.confirm('Excluir este Setlist? (As cifras permanecerão salvas na biblioteca.)')) return;
+                st.setlists = st.setlists.filter((x) => x.id !== id);
+                if (st.activeSetlistId === id) st.activeSetlistId = '__all__';
+                saveViolaState();
+                renderSongbookSection();
+            });
+        });
+
+        document.querySelectorAll('[data-sb-toggle-in-sl]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const sid = btn.getAttribute('data-sb-toggle-in-sl');
+                const sl = st.setlists.find((x) => x.id === st.activeSetlistId);
+                if (!sl) return;
+                const idx = sl.songIds.indexOf(sid);
+                if (idx >= 0) sl.songIds.splice(idx, 1);
+                else sl.songIds.push(sid);
+                saveViolaState();
+                renderSongbookSection();
+            });
+        });
+
+        document.querySelectorAll('[data-sb-move-up]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const idx = parseInt(btn.getAttribute('data-sb-move-up'), 10);
+                const sl = st.setlists.find((x) => x.id === st.activeSetlistId);
+                if (!sl || idx <= 0) return;
+                const tmp = sl.songIds[idx - 1];
+                sl.songIds[idx - 1] = sl.songIds[idx];
+                sl.songIds[idx] = tmp;
+                saveViolaState();
+                renderSongbookSection();
+            });
+        });
+
+        document.querySelectorAll('[data-sb-move-dn]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const idx = parseInt(btn.getAttribute('data-sb-move-dn'), 10);
+                const sl = st.setlists.find((x) => x.id === st.activeSetlistId);
+                if (!sl || idx >= sl.songIds.length - 1) return;
+                const tmp = sl.songIds[idx + 1];
+                sl.songIds[idx + 1] = sl.songIds[idx];
+                sl.songIds[idx] = tmp;
+                saveViolaState();
+                renderSongbookSection();
+            });
+        });
+
+        document.querySelectorAll('[data-sb-rem-from-sl]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const sid = btn.getAttribute('data-sb-rem-from-sl');
+                const sl = st.setlists.find((x) => x.id === st.activeSetlistId);
+                if (!sl) return;
+                sl.songIds = sl.songIds.filter((x) => x !== sid);
+                saveViolaState();
+                renderSongbookSection();
+            });
+        });
+
+        const searchEl = document.getElementById('input-sb-search');
+        if (searchEl) {
+            searchEl.addEventListener('input', (e) => {
+                st.searchQuery = e.target.value || '';
+                const pos = searchEl.selectionStart;
+                renderSongbookSection();
+                const nextSearch = document.getElementById('input-sb-search');
+                if (nextSearch) {
+                    nextSearch.focus();
+                    try { nextSearch.setSelectionRange(pos, pos); } catch (_) {}
+                }
+            });
+        }
+
+        const rhythmSel = document.getElementById('select-sb-filter-rhythm');
+        if (rhythmSel) {
+            rhythmSel.addEventListener('change', (e) => {
+                st.filterRhythm = e.target.value;
+                saveViolaState();
+                renderSongbookSection();
+            });
+        }
+
+        const keySel = document.getElementById('select-sb-filter-key');
+        if (keySel) {
+            keySel.addEventListener('change', (e) => {
+                st.filterKey = e.target.value;
+                saveViolaState();
+                renderSongbookSection();
+            });
+        }
+
+        const newSongBtn = document.getElementById('btn-sb-new-song');
+        if (newSongBtn) {
+            newSongBtn.addEventListener('click', () => {
+                const newSong = {
+                    id: 'cifra_' + Date.now(),
+                    title: 'Nova Cifra Caipira',
+                    artist: 'Autoral',
+                    originalKey: 'E',
+                    bpm: 90,
+                    timeSignature: '2/4',
+                    rhythmTag: 'Cururu',
+                    tags: ['autoral', 'cebolao-mi'],
+                    capo: 0,
+                    notes: '',
+                    updatedAt: new Date().toISOString(),
+                    lyrics: '{section: INTRO}\n[E]   [A]   [B7]   [E]\n\n{section: VERSO 1}\n[E]Escreva sua letra [B7]aqui usando acordes entre [E]colchetes\n[A]A transposição e os diagramas [B7]atualizam em tempo [E]real'
+                };
+                songbookRuntime.editorDraft = newSong;
+                st.subTab = 'editor';
+                renderSongbookSection();
+            });
+        }
+
+        document.querySelectorAll('[data-sb-open-stage]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const sid = btn.getAttribute('data-sb-open-stage');
+                stopSongbookAudioAndScroll();
+                st.activeSongId = sid;
+                st.subTab = 'teleprompter';
+                st.selectedVoicingIdx = 0;
+                const sObj = getSongbookActiveSong();
+                const semi = getSongbookTranspose(sObj.id);
+                const fl = sbShouldUseFlats(sObj.originalKey, semi);
+                const p = parseChordProSong(sObj.lyrics, semi, fl);
+                st.selectedChordSymbol = p.uniqueChords[0] || sbTransposeChordSymbol(sObj.originalKey, semi, fl);
+                saveViolaState();
+                renderSongbookSection();
+                if (state.displayMode === 'SONG_BOOK') renderFretboardSVG();
+                const sc = getSongbookActiveScroller();
+                if (sc) sc.scrollTop = 0;
+            });
+        });
+
+        document.querySelectorAll('[data-sb-edit-song]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const sid = btn.getAttribute('data-sb-edit-song');
+                const target = st.songs.find((x) => x.id === sid);
+                if (!target) return;
+                st.activeSongId = sid;
+                songbookRuntime.editorDraft = JSON.parse(JSON.stringify(target));
+                st.subTab = 'editor';
+                renderSongbookSection();
+            });
+        });
+
+        document.querySelectorAll('[data-sb-dup-song]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const sid = btn.getAttribute('data-sb-dup-song');
+                const target = st.songs.find((x) => x.id === sid);
+                if (!target) return;
+                const clone = JSON.parse(JSON.stringify(target));
+                clone.id = 'cifra_' + Date.now();
+                clone.title = target.title + ' (Cópia)';
+                clone.updatedAt = new Date().toISOString();
+                st.songs.unshift(clone);
+                saveViolaState();
+                renderSongbookSection();
+                if (window.showToast) window.showToast('Cifra duplicada!');
+            });
+        });
+
+        document.querySelectorAll('[data-sb-del-song]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const sid = btn.getAttribute('data-sb-del-song');
+                if (st.songs.length <= 1) {
+                    if (window.showToast) window.showToast('Mantenha ao menos uma cifra na biblioteca.', 'error');
+                    return;
+                }
+                if (!window.confirm('Excluir esta cifra permanentemente do caderno?')) return;
+                st.songs = st.songs.filter((x) => x.id !== sid);
+                st.setlists.forEach((sl) => { sl.songIds = sl.songIds.filter((id) => id !== sid); });
+                if (st.activeSongId === sid) st.activeSongId = st.songs[0].id;
+                saveViolaState();
+                renderSongbookSection();
+            });
+        });
+
+        // Exportar / Importar JSON
+        const expJsonBtn = document.getElementById('btn-sb-export-json');
+        if (expJsonBtn) {
+            expJsonBtn.addEventListener('click', () => {
+                const payload = {
+                    app: 'viola-studio-songbook',
+                    version: '1.0',
+                    exportedAt: new Date().toISOString(),
+                    songs: st.songs,
+                    setlists: st.setlists,
+                    songTransposes: st.songTransposes || {}
+                };
+                const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `caderno-cifras-viola-${new Date().toISOString().slice(0, 10)}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                if (window.showToast) window.showToast('Caderno de Cifras & Setlists exportado (.json)!');
+            });
+        }
+
+        const impJsonBtn = document.getElementById('btn-sb-import-json');
+        const impFile = document.getElementById('input-sb-import-file');
+        if (impJsonBtn && impFile) {
+            impJsonBtn.addEventListener('click', () => { impFile.value = ''; impFile.click(); });
+            impFile.addEventListener('change', (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    try {
+                        const data = JSON.parse(ev.target.result);
+                        if (!data || !Array.isArray(data.songs)) {
+                            if (window.showToast) window.showToast('JSON inválido para o Caderno de Cifras.', 'error');
+                            return;
+                        }
+                        let added = 0;
+                        data.songs.forEach((s) => {
+                            if (s && s.title && s.lyrics) {
+                                const sid = s.id && !st.songs.some((x) => x.id === s.id) ? s.id : ('imp_' + Date.now() + '_' + added);
+                                st.songs.unshift(Object.assign({}, s, { id: sid }));
+                                added++;
+                            }
+                        });
+                        if (Array.isArray(data.setlists)) {
+                            data.setlists.forEach((sl, idx) => {
+                                if (sl && sl.name && Array.isArray(sl.songIds) && !st.setlists.some((x) => x.id === sl.id)) {
+                                    st.setlists.push(Object.assign({}, sl, { id: sl.id || ('sl_imp_' + Date.now() + '_' + idx) }));
+                                }
+                            });
+                        }
+                        saveViolaState();
+                        renderSongbookSection();
+                        if (window.showToast) window.showToast(`${added} cifra(s) importada(s) com sucesso!`);
+                    } catch (_) {
+                        if (window.showToast) window.showToast('Erro ao interpretar arquivo JSON.', 'error');
+                    }
+                };
+                reader.readAsText(file);
+            });
+        }
+
+        // Editor
+        const edLyrics = document.getElementById('sb-ed-lyrics');
+        if (edLyrics) {
+            edLyrics.addEventListener('input', () => {
+                songbookRuntime.editorDraft = sbReadEditorDraftFromDOM();
+                // Atualiza apenas o painel de pré-visualização mantendo cursor intacto
+                const prevBox = edLyrics.nextElementSibling;
+                if (prevBox) {
+                    const dr = songbookRuntime.editorDraft;
+                    const sm = getSongbookTranspose(dr.id);
+                    const fl = sbShouldUseFlats(dr.originalKey, sm);
+                    const p = parseChordProSong(dr.lyrics, sm, fl);
+                    prevBox.innerHTML = `<div class="text-[10px] font-mono uppercase tracking-wider text-emerald-400 mb-2">Pré-visualização ao Vivo (Tom ${sbEscapeHtml(sbTransposeChordSymbol(dr.originalKey || 'E', sm, fl))})</div>` +
+                        sbRenderLyricsHTML(p.rows, 15, true, false, st.selectedChordSymbol);
+                }
+            });
+        }
+
+        const convBtn = document.getElementById('btn-sb-convert-stacked');
+        if (convBtn) {
+            convBtn.addEventListener('click', () => {
+                const dr = sbReadEditorDraftFromDOM();
+                dr.lyrics = convertStackedToChordPro(dr.lyrics);
+                songbookRuntime.editorDraft = dr;
+                renderSongbookSection();
+                if (window.showToast) window.showToast('Cifra convertida para formato [ChordPro]!');
+            });
+        }
+
+        const insSecBtn = document.getElementById('btn-sb-insert-section');
+        if (insSecBtn) {
+            insSecBtn.addEventListener('click', () => {
+                const dr = sbReadEditorDraftFromDOM();
+                dr.lyrics = (dr.lyrics ? dr.lyrics + '\n\n' : '') + '{section: REFRÃO}\n[E]   [B7]   [E]';
+                songbookRuntime.editorDraft = dr;
+                renderSongbookSection();
+            });
+        }
+
+        const permTrans = (delta) => {
+            const dr = sbReadEditorDraftFromDOM();
+            const fl = sbShouldUseFlats(dr.originalKey, delta);
+            dr.originalKey = sbTransposeChordSymbol(dr.originalKey || 'E', delta, fl);
+            dr.lyrics = String(dr.lyrics || '').replace(/\[([^\]]+)\]/g, (_, ch) => `[${sbTransposeChordSymbol(ch, delta, fl)}]`);
+            songbookRuntime.editorDraft = dr;
+            renderSongbookSection();
+        };
+        const pDn = document.getElementById('btn-sb-perm-trans-dn');
+        const pUp = document.getElementById('btn-sb-perm-trans-up');
+        if (pDn) pDn.addEventListener('click', () => permTrans(-1));
+        if (pUp) pUp.addEventListener('click', () => permTrans(1));
+
+        const expTxtBtn = document.getElementById('btn-sb-export-txt');
+        if (expTxtBtn) {
+            expTxtBtn.addEventListener('click', () => {
+                const dr = sbReadEditorDraftFromDOM();
+                const sm = getSongbookTranspose(dr.id);
+                const fl = sbShouldUseFlats(dr.originalKey, sm);
+                const txt = exportSongAsPlainText(dr, sm, fl);
+                const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${dr.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.txt`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                if (window.showToast) window.showToast('Cifra exportada em .TXT!');
+            });
+        }
+
+        const saveSongBtn = document.getElementById('btn-sb-save-song');
+        if (saveSongBtn) {
+            saveSongBtn.addEventListener('click', () => {
+                const dr = sbReadEditorDraftFromDOM();
+                sbCommitDraftToSongs(dr);
+                renderSongbookSection();
+                if (state.displayMode === 'SONG_BOOK') renderFretboardSVG();
+                if (window.showToast) window.showToast(`Cifra "${dr.title}" salva no cofre!`);
+            });
+        }
+
+        const saveOpenBtn = document.getElementById('btn-sb-save-open-stage');
+        if (saveOpenBtn) {
+            saveOpenBtn.addEventListener('click', () => {
+                const dr = sbReadEditorDraftFromDOM();
+                sbCommitDraftToSongs(dr);
+                st.subTab = 'teleprompter';
+                saveViolaState();
+                renderSongbookSection();
+                if (state.displayMode === 'SONG_BOOK') renderFretboardSVG();
+            });
+        }
+
+        // Controles do Teleprompter (funcionam tanto no modo embutido quanto em Tela Palco)
+        document.querySelectorAll('[data-sb-nav]').forEach((btn) => {
+            btn.addEventListener('click', () => navigateSongbookSetlist(parseInt(btn.getAttribute('data-sb-nav'), 10)));
+        });
+        document.querySelectorAll('[data-sb-song-pick]').forEach((sel) => {
+            sel.addEventListener('change', (e) => {
+                stopSongbookAudioAndScroll();
+                st.activeSongId = e.target.value;
+                st.selectedVoicingIdx = 0;
+                const sObj = getSongbookActiveSong();
+                const sm = getSongbookTranspose(sObj.id);
+                const fl = sbShouldUseFlats(sObj.originalKey, sm);
+                const p = parseChordProSong(sObj.lyrics, sm, fl);
+                st.selectedChordSymbol = p.uniqueChords[0] || sbTransposeChordSymbol(sObj.originalKey, sm, fl);
+                saveViolaState();
+                renderSongbookSection();
+                if (state.displayMode === 'SONG_BOOK') renderFretboardSVG();
+            });
+        });
+        document.querySelectorAll('[data-sb-trans]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const song = getSongbookActiveSong();
+                const delta = parseInt(btn.getAttribute('data-sb-trans'), 10);
+                setSongbookTranspose(song.id, getSongbookTranspose(song.id) + delta);
+                saveViolaState();
+                renderSongbookSection();
+                if (state.displayMode === 'SONG_BOOK') renderFretboardSVG();
+            });
+        });
+        document.querySelectorAll('[data-sb-trans-reset]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const song = getSongbookActiveSong();
+                setSongbookTranspose(song.id, 0);
+                saveViolaState();
+                renderSongbookSection();
+                if (state.displayMode === 'SONG_BOOK') renderFretboardSVG();
+            });
+        });
+        document.querySelectorAll('[data-sb-toggle-flat]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                st.autoEnharmonic = false;
+                st.preferFlats = !st.preferFlats;
+                saveViolaState();
+                renderSongbookSection();
+                if (state.displayMode === 'SONG_BOOK') renderFretboardSVG();
+            });
+        });
+        document.querySelectorAll('[data-sb-capo]').forEach((sel) => {
+            sel.addEventListener('change', (e) => {
+                st.capoFret = parseInt(e.target.value, 10) || 0;
+                saveViolaState();
+                renderSongbookSection();
+            });
+        });
+        document.querySelectorAll('[data-sb-font]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                st.fontSizePx = Math.max(14, Math.min(40, (st.fontSizePx || 22) + parseInt(btn.getAttribute('data-sb-font'), 10)));
+                saveViolaState();
+                renderSongbookSection();
+            });
+        });
+        document.querySelectorAll('[data-sb-speed]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const next = Math.round(((st.scrollSpeedMul || 1.0) + parseFloat(btn.getAttribute('data-sb-speed'))) * 20) / 20;
+                st.scrollSpeedMul = Math.max(0.4, Math.min(2.5, next));
+                saveViolaState();
+                renderSongbookSection();
+            });
+        });
+        document.querySelectorAll('[data-sb-pulse]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                if (st.pulseRunning) {
+                    st.metronomeOnScroll = false;
+                    stopSongbookPulse();
+                } else {
+                    st.metronomeOnScroll = true;
+                    startSongbookPulse();
+                }
+                saveViolaState();
+                renderSongbookSection();
+            });
+        });
+        document.querySelectorAll('[data-sb-contrast]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                st.highContrast = !st.highContrast;
+                saveViolaState();
+                renderSongbookSection();
+            });
+        });
+        document.querySelectorAll('[data-sb-diagrams]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                st.showInlineDiagrams = !st.showInlineDiagrams;
+                saveViolaState();
+                renderSongbookSection();
+            });
+        });
+        document.querySelectorAll('[data-sb-twocol]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                st.twoColumnStage = !st.twoColumnStage;
+                saveViolaState();
+                renderSongbookSection();
+            });
+        });
+        document.querySelectorAll('[data-sb-reset-scroll]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const sc = getSongbookActiveScroller();
+                if (sc) {
+                    sc.scrollTop = 0;
+                    songbookScrollAccumPx = 0;
+                    updateSongbookProgressUI(sc);
+                }
+            });
+        });
+        document.querySelectorAll('[data-sb-play-toggle]').forEach((btn) => {
+            btn.addEventListener('click', () => toggleSongbookScroll());
+        });
+        document.querySelectorAll('[data-sb-fullscreen]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const curSc = getSongbookActiveScroller();
+                const ratio = curSc && curSc.scrollHeight > curSc.clientHeight
+                    ? curSc.scrollTop / (curSc.scrollHeight - curSc.clientHeight) : 0;
+                st.isStageFullscreen = !st.isStageFullscreen;
+                renderSongbookSection();
+                const newSc = getSongbookActiveScroller();
+                if (newSc) {
+                    newSc.scrollTop = ratio * Math.max(0, newSc.scrollHeight - newSc.clientHeight);
+                    updateSongbookProgressUI(newSc);
+                }
+            });
+        });
+
+        const bpmSyncCheck = document.getElementById('check-sb-bpm-sync');
+        if (bpmSyncCheck) {
+            bpmSyncCheck.addEventListener('change', (e) => {
+                st.autoScrollBpmSync = e.target.checked;
+                saveViolaState();
+                renderSongbookSection();
+            });
+        }
+
+        const scroller = getSongbookActiveScroller();
+        if (scroller) {
+            scroller.addEventListener('scroll', () => updateSongbookProgressUI(scroller), { passive: true });
+        }
+
+        document.querySelectorAll('[data-sb-progress-track]').forEach((pTrack) => {
+            if (!scroller) return;
+            pTrack.addEventListener('click', (e) => {
+                const rect = pTrack.getBoundingClientRect();
+                const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
+                scroller.scrollTop = ratio * Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+                updateSongbookProgressUI(scroller);
+            });
+        });
+    }
+
     let tunerOsc = null;
     let tunerGain = null;
     let activeTunerCourse = null;
@@ -37572,6 +39735,33 @@ function bindSolfegeEvents() {
                         });
                     }
                 }
+            } else if (state.displayMode === 'SONG_BOOK') {
+                // FASE 27: Caderno de Cifras & Teleprompter de Palco — projeção sincronizada do acorde selecionado
+                const stSb = state.songbook || DEFAULT_SONGBOOK_STATE;
+                const songSb = getSongbookActiveSong();
+                const semiSb = getSongbookTranspose(songSb.id);
+                const flatSb = sbShouldUseFlats(songSb.originalKey, semiSb);
+                const effSym = stSb.selectedChordSymbol || sbTransposeChordSymbol(songSb.originalKey || 'E', semiSb, flatSb);
+                const parsedSb = parseStageChordSymbol(effSym);
+                if (parsedSb) {
+                    const voicingsSb = resolveStageChordVoicings(effSym, inst);
+                    const shapeSb = voicingsSb.length > 0 ? voicingsSb[(stSb.selectedVoicingIdx || 0) % voicingsSb.length] : [];
+                    shapeSb.forEach((fret, cIdx) => {
+                        if (fret < 0) {
+                            mutedCourses.add(cIdx);
+                        } else if (fret <= maxFret) {
+                            const pc = (inst.courses[cIdx].pitchClass + fret) % 12;
+                            const role = getIntervalRole(pc, parsedSb);
+                            activeMarkers.push({
+                                courseIdx: cIdx,
+                                fret,
+                                label: NOTE_NAMES[pc],
+                                sub: role || (pc === parsedSb.bassPc ? 'Bx' : ''),
+                                color: role === 'T' ? '#10b981' : (role.startsWith('3') ? '#06b6d4' : (role.startsWith('7') ? '#a855f7' : '#f59e0b'))
+                            });
+                        }
+                    });
+                }
             }
 
         // Construção SVG
@@ -37579,7 +39769,7 @@ function bindSolfegeEvents() {
         let capoDeadZoneSvg = '';
         let capoClampSvg = '';
         const capoK = state.capoDuo.capoFret || 0;
-        if (capoK > 0 && capoK <= maxFret && state.displayMode !== 'IMPROVISO' && state.displayMode !== 'EXPRESSIVE' && state.displayMode !== 'RASQUEADO' && state.displayMode !== 'BAIXARIA' && state.displayMode !== 'ARPEJO' && state.displayMode !== 'RHYTHM') {
+        if (capoK > 0 && capoK <= maxFret && state.displayMode !== 'IMPROVISO' && state.displayMode !== 'EXPRESSIVE' && state.displayMode !== 'RASQUEADO' && state.displayMode !== 'BAIXARIA' && state.displayMode !== 'ARPEJO' && state.displayMode !== 'RHYTHM' && state.displayMode !== 'SONG_BOOK') {
             const fretX = getFretLineX(capoK);
             let deadX, deadW, clampX, knobX;
 
@@ -38148,6 +40338,11 @@ function bindSolfegeEvents() {
                         const sEl = document.getElementById('viola-rhythm-status-text');
                         if (sEl) sEl.textContent = `Audição no braço: ${course.num}º ${inst.isPaired ? 'Par' : 'Corda'} • Casa ${f} (${NOTE_NAMES[(course.pitchClass + f) % 12]})`;
                     }
+                    return;
+                }
+                if (state.displayMode === 'SONG_BOOK') {
+                    playCourseAtFret(cIdx, f, 0);
+                    flashFretCell(cIdx, f, 0);
                     return;
                 }
                 playCourseAtFret(cIdx, f, 0);
@@ -38901,6 +41096,28 @@ function bindSolfegeEvents() {
             } else {
                 state.rhythmLab = JSON.parse(JSON.stringify(DEFAULT_RHYTHM_LAB_STATE));
             }
+
+            if (saved.songbook && typeof saved.songbook === 'object') {
+                const sbSongs = Array.isArray(saved.songbook.songs) && saved.songbook.songs.length > 0
+                    ? saved.songbook.songs
+                    : JSON.parse(JSON.stringify(DEFAULT_SONGBOOK_SONGS));
+                const sbSetlists = Array.isArray(saved.songbook.setlists)
+                    ? saved.songbook.setlists
+                    : JSON.parse(JSON.stringify(DEFAULT_SONGBOOK_SETLISTS));
+                const sbTrans = (saved.songbook.songTransposes && typeof saved.songbook.songTransposes === 'object')
+                    ? saved.songbook.songTransposes
+                    : {};
+                state.songbook = Object.assign({}, DEFAULT_SONGBOOK_STATE, saved.songbook, {
+                    songs: sbSongs,
+                    setlists: sbSetlists,
+                    songTransposes: sbTrans,
+                    isScrolling: false,
+                    isStageFullscreen: false,
+                    pulseRunning: false
+                });
+            } else {
+                state.songbook = JSON.parse(JSON.stringify(DEFAULT_SONGBOOK_STATE));
+            }
         }
     }
 
@@ -39068,6 +41285,13 @@ function bindSolfegeEvents() {
                 activeEventIdx: 0
             });
         }
+        if (copy.songbook) {
+            copy.songbook = Object.assign({}, copy.songbook, {
+                isScrolling: false,
+                isStageFullscreen: false,
+                pulseRunning: false
+            });
+        }
         C.store.set(C.STORAGE_KEYS.VIOLA, copy);
     }
 
@@ -39091,7 +41315,7 @@ function bindSolfegeEvents() {
             shortLabel: 'Repertório & Tab',
             icon: 'file-music',
             accent: 'amber',
-            desc: 'Ponteios clássicos, introduções de pagode de viola, Folia de Reis, contraponto a 2 violas, editor de tablaturas e leitura rítmica/partitura.'
+            desc: 'Ponteios clássicos, introduções de pagode de viola, Folia de Reis, contraponto a 2 violas, editor de tablaturas, leitura rítmica/partitura e caderno de cifras com teleprompter de palco.'
         },
         {
             id: 'afinacao',
@@ -39268,6 +41492,17 @@ function bindSolfegeEvents() {
             fretboardMode: 'RHYTHM',
             defaultShowFretboard: true,
             desc: 'Partitura oitavada (8) + TAB vetoriais em 2/4, 3/4, 4/4, 6/8, 9/8 e 12/8, hemiola caipira, ditado rítmico e conversão bidirecional.'
+        },
+        {
+            id: 'caderno-cifras',
+            categoryId: 'repertorio',
+            title: 'Caderno de Cifras, Setlist & Teleprompter de Palco',
+            shortTitle: 'Caderno & Teleprompter',
+            badge: 'Fase 27',
+            icon: 'book-open',
+            fretboardMode: 'SONG_BOOK',
+            defaultShowFretboard: true,
+            desc: 'Biblioteca de cifras com setlists, transposição instantânea em Cebolão Mi/Ré e Violão (Canhoto/Destro) e teleprompter OLED calibrado por BPM.'
         },
 
         // 3. AFINAÇÃO & PERCEPÇÃO AUDITIVA (5)
@@ -39465,7 +41700,8 @@ function bindSolfegeEvents() {
         RASQUEADO: 'rasqueados-repiques',
         BAIXARIA: 'baixarias-contraponto',
         ARPEJO: 'arpejos-pima',
-        RHYTHM: 'leitura-ritmica'
+        RHYTHM: 'leitura-ritmica',
+        SONG_BOOK: 'caderno-cifras'
     };
 
     let lastSyncedDisplayMode = null;
@@ -39568,6 +41804,9 @@ function bindSolfegeEvents() {
                 break;
             case 'leitura-ritmica':
                 renderRhythmLabSection();
+                break;
+            case 'caderno-cifras':
+                renderSongbookSection();
                 break;
         }
     }
@@ -39965,6 +42204,7 @@ function bindSolfegeEvents() {
                                     <button type="button" id="btn-viola-mode-baixaria" class="px-2 py-0.5 text-[11px] font-mono rounded font-semibold transition text-slate-400 hover:text-slate-200">🎸 Baixarias</button>
                                     <button type="button" id="btn-viola-mode-arpejo" class="px-2 py-0.5 text-[11px] font-mono rounded font-semibold transition text-slate-400 hover:text-slate-200">🪶 Arpejos PIMA</button>
                                     <button type="button" id="btn-viola-mode-rhythm" class="px-2 py-0.5 text-[11px] font-mono rounded font-semibold transition text-slate-400 hover:text-slate-200">🎼 Partitura &amp; Ritmo</button>
+                                    <button type="button" id="btn-viola-mode-songbook" class="px-2 py-0.5 text-[11px] font-mono rounded font-semibold transition text-slate-400 hover:text-slate-200">📖 Cifras &amp; Palco</button>
                                 </div>
                             </div>
                             ${isStandalonePage ? `
@@ -40345,6 +42585,11 @@ function bindSolfegeEvents() {
                     <div data-viola-tool-panel="leitura-ritmica">
                         <div id="viola-rhythm-lab-container" class="space-y-4"></div>
                     </div>
+
+                    <!-- [29] Caderno de Cifras, Setlist & Teleprompter de Palco (Fase 27) -->
+                    <div data-viola-tool-panel="caderno-cifras">
+                        <div id="viola-songbook-container" class="space-y-4"></div>
+                    </div>
                 </div>
 
                 <!-- 3. MODAL DE CATÁLOGO RÁPIDO DAS ${VIOLA_STUDIO_TOOLS.length} FERRAMENTAS (Ctrl+K) -->
@@ -40468,7 +42713,8 @@ function bindSolfegeEvents() {
             { id: 'btn-viola-mode-rasqueado', mode: 'RASQUEADO', activeClass: 'bg-amber-500 text-slate-950 shadow' },
             { id: 'btn-viola-mode-baixaria', mode: 'BAIXARIA', activeClass: 'bg-cyan-500 text-slate-950 shadow' },
             { id: 'btn-viola-mode-arpejo', mode: 'ARPEJO', activeClass: 'bg-amber-500 text-slate-950 shadow' },
-            { id: 'btn-viola-mode-rhythm', mode: 'RHYTHM', activeClass: 'bg-rose-500 text-white shadow' }
+            { id: 'btn-viola-mode-rhythm', mode: 'RHYTHM', activeClass: 'bg-rose-500 text-white shadow' },
+            { id: 'btn-viola-mode-songbook', mode: 'SONG_BOOK', activeClass: 'bg-amber-500 text-slate-950 shadow' }
         ];
 
         modeButtons.forEach((b) => {
@@ -40520,6 +42766,7 @@ function bindSolfegeEvents() {
         stopArpejoLab();
         stopRhythmLab();
         stopRhythmMicCapture();
+        stopSongbookAudioAndScroll();
     }
 
     function bindEvents() {
@@ -40706,7 +42953,8 @@ function bindSolfegeEvents() {
             { id: 'btn-viola-mode-rasqueado', mode: 'RASQUEADO' },
             { id: 'btn-viola-mode-baixaria', mode: 'BAIXARIA' },
             { id: 'btn-viola-mode-arpejo', mode: 'ARPEJO' },
-            { id: 'btn-viola-mode-rhythm', mode: 'RHYTHM' }
+            { id: 'btn-viola-mode-rhythm', mode: 'RHYTHM' },
+            { id: 'btn-viola-mode-songbook', mode: 'SONG_BOOK' }
         ];
 
         modeList.forEach((item) => {
@@ -41029,6 +43277,94 @@ function bindSolfegeEvents() {
                     return;
                 }
             }
+            if (state.activeToolId === 'caderno-cifras' && state.songbook && (state.songbook.subTab === 'teleprompter' || state.songbook.isStageFullscreen)) {
+                const sb = state.songbook;
+                if (k === ' ') {
+                    e.preventDefault();
+                    if (tag === 'button' && e.target && typeof e.target.blur === 'function') e.target.blur();
+                    toggleSongbookScroll();
+                    return;
+                }
+                if (e.key === 'ArrowLeft') { e.preventDefault(); navigateSongbookSetlist(-1); return; }
+                if (e.key === 'ArrowRight') { e.preventDefault(); navigateSongbookSetlist(1); return; }
+                if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    if (sb.isScrolling) {
+                        sb.scrollSpeedMul = Math.min(2.5, Math.round(((sb.scrollSpeedMul || 1) + 0.1) * 20) / 20);
+                        saveViolaState();
+                        renderSongbookSection();
+                    } else {
+                        const sc = getSongbookActiveScroller();
+                        if (sc) sc.scrollTop = Math.max(0, sc.scrollTop - 120);
+                    }
+                    return;
+                }
+                if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    if (sb.isScrolling) {
+                        sb.scrollSpeedMul = Math.max(0.4, Math.round(((sb.scrollSpeedMul || 1) - 0.1) * 20) / 20);
+                        saveViolaState();
+                        renderSongbookSection();
+                    } else {
+                        const sc = getSongbookActiveScroller();
+                        if (sc) sc.scrollTop += 120;
+                    }
+                    return;
+                }
+                if (e.key === '+' || e.key === '=') {
+                    e.preventDefault();
+                    sb.fontSizePx = Math.min(40, (sb.fontSizePx || 22) + 2);
+                    saveViolaState(); renderSongbookSection(); return;
+                }
+                if (e.key === '-' || e.key === '_') {
+                    e.preventDefault();
+                    sb.fontSizePx = Math.max(14, (sb.fontSizePx || 22) - 2);
+                    saveViolaState(); renderSongbookSection(); return;
+                }
+                if (k === 't') {
+                    e.preventDefault();
+                    const s = getSongbookActiveSong();
+                    setSongbookTranspose(s.id, getSongbookTranspose(s.id) - 1);
+                    saveViolaState(); renderSongbookSection();
+                    if (state.displayMode === 'SONG_BOOK') renderFretboardSVG();
+                    return;
+                }
+                if (k === 'g') {
+                    e.preventDefault();
+                    const s = getSongbookActiveSong();
+                    setSongbookTranspose(s.id, getSongbookTranspose(s.id) + 1);
+                    saveViolaState(); renderSongbookSection();
+                    if (state.displayMode === 'SONG_BOOK') renderFretboardSVG();
+                    return;
+                }
+                if (k === 'm') {
+                    e.preventDefault();
+                    if (sb.pulseRunning) { sb.metronomeOnScroll = false; stopSongbookPulse(); }
+                    else { sb.metronomeOnScroll = true; startSongbookPulse(); }
+                    saveViolaState(); renderSongbookSection(); return;
+                }
+                if (k === 'c') {
+                    e.preventDefault();
+                    sb.highContrast = !sb.highContrast;
+                    saveViolaState(); renderSongbookSection(); return;
+                }
+                if (k === 'r') {
+                    e.preventDefault();
+                    const sc = getSongbookActiveScroller();
+                    if (sc) { sc.scrollTop = 0; songbookScrollAccumPx = 0; updateSongbookProgressUI(sc); }
+                    return;
+                }
+                if (k === 'f') {
+                    e.preventDefault();
+                    sb.isStageFullscreen = !sb.isStageFullscreen;
+                    renderSongbookSection(); return;
+                }
+                if (e.key === 'Escape' && sb.isStageFullscreen) {
+                    e.preventDefault();
+                    sb.isStageFullscreen = false;
+                    renderSongbookSection(); return;
+                }
+            }
             if (state.activeToolId !== 'improviso-looper') return;
 
             if (k >= '1' && k <= '8') {
@@ -41133,6 +43469,7 @@ function bindSolfegeEvents() {
         renderBaixariaLabSection();
         renderArpejoLabSection();
         renderRhythmLabSection();
+        renderSongbookSection();
         renderMetronomeControls();
     }
 
