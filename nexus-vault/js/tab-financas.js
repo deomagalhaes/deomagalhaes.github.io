@@ -200,6 +200,7 @@
         const netPerHour = model.netEffectiveHourly > 0 ? model.netEffectiveHourly : 150;
 
         const raw = customInputs || (global.VaultTabIndependencia && global.VaultTabIndependencia.getInputs ? global.VaultTabIndependencia.getInputs() : {});
+        const swrPct = Math.max(0.1, Math.min(10, numOr(raw.safeWithdrawalRate, 4.0)));
         const numOrDefault = (val, def) => (val !== undefined && val !== null && val !== '' && Number.isFinite(Number(val))) ? Math.max(0, Number(val)) : def;
         const tiers = [
             {
@@ -312,9 +313,13 @@
             const monthsToCoverTier = calcMonthsToPassive(endAcc);
             const remainingMonthlyPassiveToCover = Math.max(0, endAcc - passive);
             const remainingCapitalToCover = monthlyRate > 0 ? (remainingMonthlyPassiveToCover / monthlyRate) : 0;
+            const annualCost = t.cost * 12;
+            const swrCapitalNeeded = swrPct > 0 ? (annualCost / (swrPct / 100)) : 0;
 
             return Object.assign({}, t, {
                 accumulatedCost: endAcc,
+                annualCost,
+                swrCapitalNeeded,
                 coveragePct: Math.min(100, Math.max(0, coverage)),
                 isFullyCovered: coverage >= 100,
                 capitalNeeded,
@@ -328,6 +333,9 @@
         });
 
         const totalCost = accumulated;
+        processed.forEach((t) => {
+            t.tierSharePct = totalCost > 0 ? (t.cost / totalCost) * 100 : 0;
+        });
         const globalCoverage = totalCost > 0 ? (passive / totalCost) * 100 : 0;
         const totalCapitalNeeded = monthlyRate > 0 ? (totalCost / monthlyRate) : 0;
 
@@ -690,6 +698,16 @@
         const recPenalty = portfolioMonthsToRecoverDynamic === null ? 25 : Math.min(25, (portfolioMonthsToRecoverDynamic / 48) * 25);
         const resilienceScore = Math.max(0, Math.min(100, Math.round(retainedRatio * 40 + covScore + (25 - recPenalty))));
 
+        const portfolioIncomeRetainedPct = baseMonthlyPassive > 0
+            ? Math.min(100, (portfolioIncomeShieldedMonthly / baseMonthlyPassive) * 100)
+            : 100;
+        const crashBreakEvenPriceGainPct = dropPatrimonyPct > 0
+            ? ((1 / Math.max(0.25, 1 - dropPatrimonyPct / 100)) - 1) * 100
+            : 0;
+        const tacticalImmediateYieldOnCostPct = discountDivisor > 0
+            ? ((stressedMonthlyRate / discountDivisor) * 12) * 100
+            : 0;
+
         let scenariosMatrix = [];
         if (!raw._skipMatrix) {
             const presets = [
@@ -716,6 +734,7 @@
                     stressedMonthlyPassive: subRes.stressedMonthlyPassive,
                     portfolioStressedMonthlyPassive: subRes.portfolioStressedMonthlyPassive,
                     portfolioIncomeShieldedMonthly: subRes.portfolioIncomeShieldedMonthly,
+                    portfolioIncomeRetainedPct: subRes.portfolioIncomeRetainedPct,
                     stressedClinicCoveragePct: subRes.stressedClinicCoveragePct,
                     portfolioClinicCoveragePct: subRes.portfolioClinicCoveragePct,
                     monthsToRecoverDynamic: subRes.monthsToRecoverDynamic,
@@ -741,8 +760,11 @@
             portfolioStressedPatrimony,
             portfolioStressedMonthlyPassive,
             portfolioIncomeShieldedMonthly,
+            portfolioIncomeRetainedPct,
             portfolioClinicCoveragePct,
             diversificationShieldPct,
+            crashBreakEvenPriceGainPct,
+            tacticalImmediateYieldOnCostPct,
             tacticalCashAmount,
             tacticalYieldOnCostBoostPct,
             tacticalRecoveryValueTarget,
@@ -881,6 +903,12 @@
      * com alocação ótima e saldo residual para a reserva de oportunidade
      */
     function computeAporteByTickers(classes, customTickers, maxTickersPerClass, opts) {
+        let effMax = maxTickersPerClass;
+        let effOpts = opts;
+        if (typeof maxTickersPerClass === 'object' && maxTickersPerClass !== null && !opts) {
+            effOpts = maxTickersPerClass;
+            effMax = undefined;
+        }
         const result = [];
         let totalResidualAll = 0;
         let totalSpentAll = 0;
@@ -890,8 +918,8 @@
             ? global.VaultTabIndependencia.getInputs()
             : {};
         const tickerCatalog = customTickers || (global.VaultTabIndependencia && global.VaultTabIndependencia.TICKER_DIRECTORY) || DEFAULT_TICKERS;
-        const sliceLimit = Math.max(1, Math.min(6, Number(maxTickersPerClass || baseInputs.tickersPerClass) || 2));
-        const options = opts && typeof opts === 'object' ? opts : {};
+        const sliceLimit = Math.max(1, Math.min(6, Number(effMax || baseInputs.tickersPerClass) || 2));
+        const options = effOpts && typeof effOpts === 'object' ? effOpts : {};
         const rawDiscountPct = options.crisisDiscountPct !== undefined
             ? Number(options.crisisDiscountPct)
             : (!customTickers && baseInputs.simulateCrisisPrices ? numOr(baseInputs.crisisDiscountPct, 30) : 0);
@@ -3096,6 +3124,136 @@
             formula: '∀cenário ∈ Matriz: Renda_Blindada ≥ Renda_Mix_Base',
             passed: Boolean(testMatrix102),
             detail: `${matrix102.length} cenários de estresse auditados com exposição de renda blindada e cobertura clínica ponderada.`
+        });
+
+        // 103. Compatibilidade de Assinatura 3-args e 4-args em computeAporteByTickers
+        const cls103 = [{ key: 'FII', name: 'FIIs', recommendedAporte: 1000 }];
+        const res3Arg103 = computeAporteByTickers(cls103, null, { crisisDiscountPct: 30, allocationMode: 'yield_weighted' });
+        const res4Arg103 = computeAporteByTickers(cls103, null, 2, { crisisDiscountPct: 30, allocationMode: 'yield_weighted' });
+        const testSig103 = res3Arg103.crisisDiscountPct === 30 && Math.abs(res3Arg103.totalSpent - res4Arg103.totalSpent) < 1e-6;
+        tests.push({
+            name: 'Compatibilidade Polimórfica de Assinatura em computeAporteByTickers',
+            formula: 'computeAporteByTickers(cls, null, opts) ≡ computeAporteByTickers(cls, null, k, opts)',
+            passed: Boolean(testSig103),
+            detail: `Gasto 3-args (${res3Arg103.totalSpent.toFixed(2)}) idêntico ao 4-args (${res4Arg103.totalSpent.toFixed(2)}) com −30% crise.`
+        });
+
+        // 104. Partição Exata de Participação (%) e SWR por Degrau na Cascata Editável
+        const casc104 = computeExpenseCascade({
+            expenseEssential: 2500,
+            expenseClinic: 2600,
+            expenseFamily: 3500,
+            expenseLifestyle: 2000,
+            safeWithdrawalRate: 4.0,
+            currentPatrimony: 250000,
+            realAnnualReturn: 7.5
+        });
+        const shareSum104 = casc104.tiers.reduce((a, t) => a + (t.tierSharePct || 0), 0);
+        const testCasc104 = Math.abs(shareSum104 - 100) < 1e-4 &&
+            casc104.tiers.every(t => Math.abs(t.swrCapitalNeeded - ((t.cost * 12) / 0.04)) < 1e-2);
+        tests.push({
+            name: 'Partição Exata (%) e Capital SWR (4%) por Degrau da Cascata Editável',
+            formula: 'Σ tierSharePct_k ≡ 100% ∧ SWR_Capital_k ≡ (Custo_k × 12) ÷ 0,04',
+            passed: Boolean(testCasc104),
+            detail: `Soma das participações: ${shareSum104.toFixed(4)}% ao longo de ${casc104.tiers.length} degraus editáveis.`
+        });
+
+        // 105. Matemática de Break-Even Assimétrico de Quedas (−30% → +42,86%)
+        const st105 = computeStressTest({ stressScenario: 'crash30', currentPatrimony: 200000, realAnnualReturn: 7.5 });
+        const expGain105 = ((1 / 0.70) - 1) * 100;
+        const testGain105 = Math.abs(st105.crashBreakEvenPriceGainPct - expGain105) < 1e-3;
+        tests.push({
+            name: 'Assimetria Matemática de Recuperação Pós-Queda (−30% ⇒ +42,86%)',
+            formula: 'Ganho_BreakEven = (1 ÷ (1 − d)) − 1',
+            passed: Boolean(testGain105),
+            detail: `Queda de −30% exige alta de +${st105.crashBreakEvenPriceGainPct.toFixed(2)}% sem aportes para retorno ao topo.`
+        });
+
+        // 106. Preservação Superior de Renda com Escudo RF IPCA+ vs Carteira 100% Ações
+        const stRf106 = computeStressTest({
+            stressScenario: 'crash30',
+            currentPatrimony: 200000,
+            currentAllocFII: 40000,
+            currentAllocRF: 100000,
+            currentAllocAcoes: 40000,
+            currentAllocGlobal: 20000
+        });
+        const stEq106 = computeStressTest({
+            stressScenario: 'crash30',
+            currentPatrimony: 200000,
+            currentAllocFII: 0,
+            currentAllocRF: 0,
+            currentAllocAcoes: 200000,
+            currentAllocGlobal: 0
+        });
+        const testShield106 = stRf106.portfolioIncomeRetainedPct > stEq106.portfolioIncomeRetainedPct &&
+            stRf106.portfolioStressedPatrimony > stEq106.portfolioStressedPatrimony;
+        tests.push({
+            name: 'Dominância de Preservação de Renda da Carteira com Renda Fixa IPCA+',
+            formula: 'Retenção_Renda(Mix RF) > Retenção_Renda(100% Ações) sob −30%',
+            passed: Boolean(testShield106),
+            detail: `Mix RF IPCA+ preserva ${stRf106.portfolioIncomeRetainedPct.toFixed(1)}% da renda vs ${stEq106.portfolioIncomeRetainedPct.toFixed(1)}% em 100% ações.`
+        });
+
+        // 107. Fallback Proporcional do Alocador Quando Todos os Saldos Estão Acima da Meta
+        const alloc107 = computeAporteAllocation({
+            customAporteValue: 4000,
+            targetAllocFII: 25,
+            targetAllocRF: 25,
+            targetAllocAcoes: 25,
+            targetAllocGlobal: 25,
+            currentAllocFII: 25000,
+            currentAllocRF: 25000,
+            currentAllocAcoes: 25000,
+            currentAllocGlobal: 25000
+        });
+        const testAlloc107 = alloc107.classes.every(c => Math.abs(c.recommendedAporte - 1000) < 1e-4);
+        tests.push({
+            name: 'Fallback Proporcional Exato Quando Carteira Já Está 100% Equilibrada',
+            formula: '∀i Déficit_i = 0 ⇒ Aporte_i ≡ Aporte × w_i',
+            passed: Boolean(testAlloc107),
+            detail: `Carteira já balanceada (25% cada): aporte de R$ 4.000 distribuído em R$ 1.000,00 exatos por classe.`
+        });
+
+        // 108. Estratégia Mínimo Troco (min_residual) Reduz Sobras em Ativos Caros vs Peso Igual
+        const mixedPrices108 = {
+            RF: [
+                { ticker: 'CARO11', name: 'Título Longo', price: 3200, yield: 6.4, type: 'Tesouro' },
+                { ticker: 'BARATO11', name: 'ETF IMA-B', price: 80, yield: 6.2, type: 'ETF' }
+            ]
+        };
+        const minRes108 = computeAporteByTickers([{ key: 'RF', name: 'RF', recommendedAporte: 1000 }], mixedPrices108, 2, { allocationMode: 'min_residual' });
+        const eqRes108 = computeAporteByTickers([{ key: 'RF', name: 'RF', recommendedAporte: 1000 }], mixedPrices108, 2, { allocationMode: 'equal' });
+        const testMinRes108 = minRes108.totalResidual <= eqRes108.totalResidual && minRes108.totalSpent >= eqRes108.totalSpent;
+        tests.push({
+            name: 'Eficiência de Caixa da Estratégia Mínimo Troco (min_residual)',
+            formula: 'Troco(min_residual) ≤ Troco(equal) ∧ Gasto + Troco ≡ Orçamento',
+            passed: Boolean(testMinRes108),
+            detail: `min_residual sobrou R$ ${minRes108.totalResidual.toFixed(2)} vs R$ ${eqRes108.totalResidual.toFixed(2)} no peso igual.`
+        });
+
+        // 109. Abertura de Dispersão P90−P10 em Monte Carlo Sob Maior Volatilidade
+        const mcLow109 = runMonteCarloSimulation({ currentPatrimony: 500000, realAnnualReturn: 7.5, mcVolatility: 5, mcYears: 20, mcSimulations: 400, annualWithdrawal: 12000 });
+        const mcHigh109 = runMonteCarloSimulation({ currentPatrimony: 500000, realAnnualReturn: 7.5, mcVolatility: 25, mcYears: 20, mcSimulations: 400, annualWithdrawal: 12000 });
+        const spreadLow109 = mcLow109.p90 - mcLow109.p10;
+        const spreadHigh109 = mcHigh109.p90 - mcHigh109.p10;
+        const testMc109 = spreadHigh109 > spreadLow109;
+        tests.push({
+            name: 'Sensibilidade de Dispersão Estocástica em Monte Carlo (σ = 25% vs 5%)',
+            formula: '(P90 − P10)_{σ=25%} > (P90 − P10)_{σ=5%}',
+            passed: Boolean(testMc109),
+            detail: `Amplitude P90−P10 ampliou de R$ ${Math.round(spreadLow109).toLocaleString('pt-BR')} (5%) para R$ ${Math.round(spreadHigh109).toLocaleString('pt-BR')} (25%).`
+        });
+
+        // 110. Consistência Bidirecional Meta FIRE vs Taxa Mensal Composta
+        const m110 = computeFinancialModel({ weeklySessions: 20, weeksPerMonth: 4.2, avgTicket: 300, monthlyCosts: 3200, safeWithdrawalRate: 4.0 });
+        const testFire110 = Math.abs(m110.targetFullFire - (m110.annualNet / 0.04)) < 1e-4 &&
+            Math.abs(m110.targetClinicalFire - (m110.targetFullFire * 0.5)) < 1e-4;
+        tests.push({
+            name: 'Invariante Proporcional entre Meia-Jornada (50%) e Full FIRE (100%)',
+            formula: 'Meta_Clínica_50% ≡ 0,5 × Meta_Full_FIRE ∧ Meta_Full_FIRE ≡ Receita_Anual ÷ SWR',
+            passed: Boolean(testFire110),
+            detail: `Full FIRE: R$ ${Math.round(m110.targetFullFire).toLocaleString('pt-BR')} | Meia-Jornada: R$ ${Math.round(m110.targetClinicalFire).toLocaleString('pt-BR')}.`
         });
 
         const allPassed = tests.every(t => t.passed);

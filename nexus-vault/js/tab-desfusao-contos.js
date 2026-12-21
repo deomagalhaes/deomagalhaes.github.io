@@ -540,13 +540,24 @@
                                 <option value="Financeiro">Financeiro</option>
                                 <option value="Existencial">Existencial</option>
                             </select>
+                            <select id="df-history-distortion-filter" class="min-h-[34px] px-2.5 py-1 rounded-lg bg-[#090d16] border border-slate-700 text-xs text-rose-200 focus:outline-none focus:border-cyan-400" title="Filtrar por distorção cognitiva">
+                                <option value="ALL">Todas as Distorções</option>
+                                <option value="Leitura Mental">Leitura Mental</option>
+                                <option value="Catastrofização">Catastrofização</option>
+                                <option value="Tudo ou Nada">Tudo ou Nada</option>
+                                <option value="Personalização">Personalização</option>
+                                <option value="Raciocínio Emocional">Raciocínio Emocional</option>
+                                <option value="Filtro Negativo">Filtro Negativo</option>
+                                <option value='Imperativo ("Deveria")'>Imperativo ("Deveria")</option>
+                            </select>
                             <input type="text" id="df-history-search" placeholder="Buscar no histórico..."
-                                class="min-h-[34px] px-3 py-1 rounded-lg bg-[#090d16] border border-slate-700 text-xs text-slate-200 focus:outline-none focus:border-cyan-400 w-full sm:w-56">
+                                class="min-h-[34px] px-3 py-1 rounded-lg bg-[#090d16] border border-slate-700 text-xs text-slate-200 focus:outline-none focus:border-cyan-400 w-full sm:w-52">
                         </div>
                     </div>
 
                     <!-- Métricas Rápidas do Histórico -->
                     <div id="df-history-metrics-bar" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-mono"></div>
+                    <div id="df-distortion-analytics" class="hidden bg-[#090d16] border border-slate-800 rounded-lg p-3 space-y-2 text-[11px] font-mono"></div>
 
                     <div id="df-history-list" class="space-y-2"></div>
                 </div>
@@ -732,12 +743,66 @@
             }
         }
 
+        const distAnalyticsEl = document.getElementById('df-distortion-analytics');
+        if (distAnalyticsEl) {
+            if (totalCount < 2) {
+                distAnalyticsEl.classList.add('hidden');
+                distAnalyticsEl.innerHTML = '';
+            } else {
+                const distCounts = {};
+                desfusaoHistory.forEach((it) => {
+                    (Array.isArray(it.distortions) ? it.distortions : []).forEach((d) => {
+                        distCounts[d] = (distCounts[d] || 0) + 1;
+                    });
+                });
+                const topEntries = Object.entries(distCounts).sort((a, b) => b[1] - a[1]).slice(0, 4);
+                if (topEntries.length === 0) {
+                    distAnalyticsEl.classList.add('hidden');
+                    distAnalyticsEl.innerHTML = '';
+                } else {
+                    const maxFreq = topEntries[0][1];
+                    distAnalyticsEl.classList.remove('hidden');
+                    distAnalyticsEl.innerHTML = `
+                        <div class="flex items-center justify-between text-slate-400">
+                            <span class="uppercase tracking-wider text-[10px]">Mapa Longitudinal de Distorções Recorrentes</span>
+                            <span class="text-[10px] text-cyan-300">Clique p/ filtrar</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                            ${topEntries.map(([name, cnt]) => {
+                                const wPct = Math.max(12, Math.round((cnt / maxFreq) * 100));
+                                return `
+                                    <button type="button" data-df-pick-dist="${C.esc(name)}" class="text-left p-2 rounded bg-[#0f172a] hover:border-rose-500/40 border border-slate-800 space-y-1 transition">
+                                        <div class="flex justify-between text-[10px]">
+                                            <span class="text-rose-200 truncate">${C.esc(name)}</span>
+                                            <strong class="text-slate-300">${cnt}×</strong>
+                                        </div>
+                                        <div class="w-full h-1 rounded-full bg-slate-800 overflow-hidden">
+                                            <div class="h-full bg-rose-400" style="width: ${wPct}%"></div>
+                                        </div>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    `;
+                    distAnalyticsEl.querySelectorAll('[data-df-pick-dist]').forEach((btn) => {
+                        btn.addEventListener('click', () => {
+                            const dName = btn.getAttribute('data-df-pick-dist');
+                            const dSel = document.getElementById('df-history-distortion-filter');
+                            if (dSel) dSel.value = dName;
+                            renderDesfusaoHistory(document.getElementById('df-history-search')?.value || '');
+                        });
+                    });
+                }
+            }
+        }
+
         if (totalCount === 0) {
             listEl.innerHTML = `<p class="text-xs text-slate-500 italic py-2">Nenhum protocolo salvo ainda neste dispositivo.</p>`;
             return;
         }
 
         const q = String(filterText || '').toLowerCase().trim();
+        const activeDistFilter = document.getElementById('df-history-distortion-filter')?.value || 'ALL';
         const nowMs = Date.now();
         const filtered = desfusaoHistory.filter((item) => {
             if (activeCatFilter === 'MORATORIA') {
@@ -746,6 +811,10 @@
                 if (item.outcomeStatus || (item.createdAtMs && (nowMs - Number(item.createdAtMs)) < 86400000)) return false;
             } else if (activeCatFilter && activeCatFilter !== 'ALL') {
                 if ((item.triggerCategory || 'Relacional') !== activeCatFilter) return false;
+            }
+            if (activeDistFilter && activeDistFilter !== 'ALL') {
+                const dists = Array.isArray(item.distortions) ? item.distortions : [];
+                if (!dists.includes(activeDistFilter)) return false;
             }
             if (!q) return true;
             return (
@@ -803,6 +872,11 @@
                     <p class="text-xs text-emerald-300"><strong>FAREI (24h):</strong> ${C.esc(item.doAction)}</p>
                     <p class="text-xs text-rose-300"><strong>VETADO (24h):</strong> ${C.esc(item.dontAction)}</p>
                     ${item.post24hNote ? `<p class="text-[11px] text-purple-300 italic"><strong>Aprendizado Pós-24h:</strong> ${C.esc(item.post24hNote)}</p>` : ''}
+                    <div id="df-inline-note-box-${C.esc(item.id)}" class="hidden pt-1.5 flex flex-wrap items-center gap-1.5">
+                        <input type="text" id="df-inline-note-input-${C.esc(item.id)}" value="${C.esc(item.post24hNote || '')}" placeholder="Registrar aprendizado objetivo após 24h..."
+                            class="flex-1 min-w-[200px] px-2.5 py-1 rounded bg-[#0f172a] border border-purple-500/40 text-xs text-slate-100 focus:outline-none">
+                        <button type="button" data-df-save-note="${C.esc(item.id)}" class="px-2.5 py-1 rounded bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold">Salvar Nota</button>
+                    </div>
                 </div>
                 <div class="flex items-center gap-1.5 self-end md:self-center shrink-0 flex-wrap justify-end">
                     ${moratoriumActive ? `
@@ -932,11 +1006,21 @@
         listEl.querySelectorAll('[data-df-note]').forEach((btn) => {
             btn.addEventListener('click', () => {
                 const id = btn.getAttribute('data-df-note');
+                const box = document.getElementById(`df-inline-note-box-${id}`);
+                const inp = document.getElementById(`df-inline-note-input-${id}`);
+                if (!box) return;
+                box.classList.toggle('hidden');
+                if (!box.classList.contains('hidden') && inp) inp.focus();
+            });
+        });
+
+        listEl.querySelectorAll('[data-df-save-note]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const id = btn.getAttribute('data-df-save-note');
                 const target = desfusaoHistory.find((x) => x.id === id);
-                if (!target) return;
-                const val = window.prompt('Registrar aprendizado objetivo após 24h:', target.post24hNote || '');
-                if (val === null) return;
-                target.post24hNote = val.trim();
+                const inp = document.getElementById(`df-inline-note-input-${id}`);
+                if (!target || !inp) return;
+                target.post24hNote = inp.value.trim();
                 saveDesfusaoHistory();
                 renderDesfusaoHistory(
                     document.getElementById('df-history-search') ? document.getElementById('df-history-search').value : '',
@@ -1010,6 +1094,12 @@
         if (filterSel) {
             filterSel.addEventListener('change', () => {
                 renderDesfusaoHistory(searchInp ? searchInp.value : '', filterSel.value);
+            });
+        }
+        const distFilterSel = document.getElementById('df-history-distortion-filter');
+        if (distFilterSel) {
+            distFilterSel.addEventListener('change', () => {
+                renderDesfusaoHistory(searchInp ? searchInp.value : '');
             });
         }
 
@@ -1511,6 +1601,9 @@
         });
 
         restoreDesfusaoDraft();
+
+        window.addEventListener('beforeunload', saveDesfusaoDraft);
+        window.addEventListener('pagehide', saveDesfusaoDraft);
 
         const btnResetForm = document.getElementById('btn-df-reset-form');
         if (btnResetForm) {

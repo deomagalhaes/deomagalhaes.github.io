@@ -2131,7 +2131,7 @@
                         </span>
                     </div>
 
-                    <!-- Régua Horizontal de Segmentos -->
+                    <!-- Régua Horizontal de Segmentos com Marcador de Renda Passiva -->
                     <div class="space-y-1.5">
                         <div class="w-full h-5 rounded-lg bg-[#090d16] border border-slate-800 overflow-hidden flex relative p-0.5">
                             ${cascade.tiers.map((t) => {
@@ -2139,18 +2139,20 @@
                                 const isFilled = t.isFullyCovered;
                                 const partial = !isFilled && t.coveragePct > 0;
                                 return `
-                                    <div style="width: ${widthPct}%" class="h-full relative group transition-all duration-300 px-0.5" title="${t.name}: ${C.formatBRL(t.cost)}/mês (${C.formatNum(t.coveragePct, 1)}% coberto)">
-                                        <div class="h-full rounded ${isFilled ? 'bg-emerald-500' : partial ? 'bg-cyan-500/80' : 'bg-slate-800/80'} border ${isFilled ? 'border-emerald-400/50' : partial ? 'border-cyan-400/40' : 'border-slate-700/50'}"></div>
+                                    <div style="width: ${widthPct}%" class="h-full relative group transition-all duration-300 px-0.5" title="${C.esc(t.name)}: ${C.formatBRL(t.cost)}/mês (${C.formatNum(t.coveragePct, 1)}% coberto)">
+                                        <div class="h-full rounded relative overflow-hidden bg-slate-800/80 border ${isFilled ? 'border-emerald-400/50' : partial ? 'border-cyan-400/40' : 'border-slate-700/50'}">
+                                            <div class="h-full ${isFilled ? 'bg-emerald-500' : 'bg-cyan-500/80'}" style="width: ${Math.min(100, Math.max(0, t.coveragePct))}%"></div>
+                                        </div>
                                     </div>
                                 `;
                             }).join('')}
                         </div>
                         <!-- Marcadores de Legenda dos Níveis -->
-                        <div class="flex items-center justify-between text-[10px] font-mono text-slate-500 overflow-x-auto pt-1">
+                        <div class="flex items-center justify-between text-[10px] font-mono text-slate-500 overflow-x-auto pt-1 gap-2">
                             ${cascade.tiers.map((t) => `
                                 <span class="flex items-center gap-1 shrink-0 ${t.isFullyCovered ? 'text-emerald-400 font-semibold' : 'text-slate-400'}">
-                                    <span class="w-2 h-2 rounded-full ${t.isFullyCovered ? 'bg-emerald-400' : 'bg-slate-600'}"></span>
-                                    <span>N${t.level}: ${t.isFullyCovered ? '100%' : `${C.formatNum(t.coveragePct, 0)}%`}</span>
+                                    <span class="w-2 h-2 rounded-full ${t.isFullyCovered ? 'bg-emerald-400' : (t.coveragePct > 0 ? 'bg-cyan-400' : 'bg-slate-600')}"></span>
+                                    <span>N${t.level} (${C.formatNum(t.tierSharePct !== undefined ? t.tierSharePct : (cascade.totalCost > 0 ? (t.cost / cascade.totalCost) * 100 : 0), 0)}%): ${t.isFullyCovered ? '100%' : `${C.formatNum(t.coveragePct, 0)}%`}</span>
                                 </span>
                             `).join('')}
                         </div>
@@ -2265,7 +2267,7 @@
                                         ${stressTiersMap[t.id] ? `<span class="px-1.5 py-0.5 rounded text-[10px] border ${stressTiersMap[t.id].isFullyCovered ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30' : 'bg-rose-500/10 text-rose-300 border-rose-500/30'}">Choque Unif.: ${C.formatNum(stressTiersMap[t.id].coveragePct, 0)}%</span>` : ''}
                                         ${stressMixTiersMap[t.id] ? `<span class="px-1.5 py-0.5 rounded text-[10px] border ${stressMixTiersMap[t.id].isFullyCovered ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30' : 'bg-cyan-500/10 text-cyan-300 border-cyan-500/30'}">Mix RF: ${C.formatNum(stressMixTiersMap[t.id].coveragePct, 0)}%</span>` : ''}
                                     </span>
-                                    <span class="text-slate-400">Acumulado até aqui: <strong class="text-slate-200">${C.formatBRL(t.accumulatedCost)}/mês</strong></span>
+                                    <span class="text-slate-400">Peso: <strong class="text-cyan-300">${C.formatNum(t.tierSharePct !== undefined ? t.tierSharePct : (cascade.totalCost > 0 ? (t.cost / cascade.totalCost) * 100 : 0), 1)}%</strong> • Acumulado: <strong class="text-slate-200">${C.formatBRL(t.accumulatedCost)}/mês</strong></span>
                                 </div>
                                 <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
                                     <div class="h-full ${t.isFullyCovered ? 'bg-gradient-to-r from-emerald-500 to-emerald-400' : 'bg-gradient-to-r from-cyan-600 to-cyan-400'} transition-all duration-300" style="width: ${t.coveragePct}%"></div>
@@ -2896,22 +2898,23 @@
                                 <div class="h-full bg-rose-500/60" style="width: ${st.dropPatrimonyPct}%"></div>
                             </div>
                             <div class="flex justify-between text-[10px] font-mono text-slate-500">
-                                <span>Sob Choque: ${C.formatBRL(st.stressedPatrimony)}</span>
-                                <span>Base: ${C.formatBRL(st.basePatrimony)}</span>
+                                <span>Sob Choque: ${C.formatBRL(st.stressedPatrimony)} (Mix RF: ${C.formatBRL(st.portfolioStressedPatrimony !== undefined ? st.portfolioStressedPatrimony : st.stressedPatrimony)})</span>
+                                <span>Alta p/ Topo: +${C.formatNum(st.crashBreakEvenPriceGainPct || 0, 1)}%</span>
                             </div>
                         </div>
 
                         <div class="bg-[#090d16] border border-slate-800 rounded-lg p-3 space-y-1.5">
                             <div class="flex justify-between items-center text-xs font-mono">
-                                <span class="text-slate-400">Termômetro de Imunização Clínica</span>
-                                <span class="font-bold ${st.stressedClinicCoveragePct >= 100 ? 'text-emerald-400' : 'text-amber-400'}">${C.formatNum(st.stressedClinicCoveragePct, 1)}%</span>
+                                <span class="text-slate-400">Imunização Clínica (Unif. / Mix RF)</span>
+                                <span class="font-bold ${(st.portfolioClinicCoveragePct || st.stressedClinicCoveragePct) >= 100 ? 'text-emerald-400' : 'text-amber-400'}">${C.formatNum(st.stressedClinicCoveragePct, 1)}% / <span class="text-cyan-300">${C.formatNum(st.portfolioClinicCoveragePct !== undefined ? st.portfolioClinicCoveragePct : st.stressedClinicCoveragePct, 1)}%</span></span>
                             </div>
-                            <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
-                                <div class="h-full ${st.stressedClinicCoveragePct >= 100 ? 'bg-emerald-400' : (st.stressedClinicCoveragePct >= 50 ? 'bg-amber-400' : 'bg-rose-500')}" style="width: ${Math.min(100, st.stressedClinicCoveragePct)}%"></div>
+                            <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden relative">
+                                <div class="h-full ${(st.portfolioClinicCoveragePct || st.stressedClinicCoveragePct) >= 100 ? 'bg-emerald-500/40' : 'bg-cyan-500/40'} absolute inset-y-0 left-0" style="width: ${Math.min(100, st.portfolioClinicCoveragePct !== undefined ? st.portfolioClinicCoveragePct : st.stressedClinicCoveragePct)}%"></div>
+                                <div class="h-full ${st.stressedClinicCoveragePct >= 100 ? 'bg-emerald-400' : (st.stressedClinicCoveragePct >= 50 ? 'bg-amber-400' : 'bg-rose-500')} relative" style="width: ${Math.min(100, st.stressedClinicCoveragePct)}%"></div>
                             </div>
                             <div class="flex justify-between text-[10px] font-mono text-slate-500">
-                                <span>Renda Sob Choque: ${C.formatBRL(st.stressedMonthlyPassive)}/mês</span>
-                                <span>Custos Consultório: ${C.formatBRL(st.stressedClinicCosts)}/mês</span>
+                                <span>Mix Blindado: <strong class="text-emerald-300">${C.formatBRL(st.portfolioIncomeShieldedMonthly !== undefined ? st.portfolioIncomeShieldedMonthly : st.stressedMonthlyPassive)}/mês</strong> (${C.formatNum(st.portfolioIncomeRetainedPct !== undefined ? st.portfolioIncomeRetainedPct : 100, 0)}% retida)</span>
+                                <span>Custos: ${C.formatBRL(st.stressedClinicCosts)}/mês</span>
                             </div>
                         </div>
                     </div>
@@ -3123,16 +3126,26 @@
                             <span class="text-[11px] font-mono text-cyan-300">Peso real no portfólio atual</span>
                         </div>
                         <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
-                            ${st.classBreakdown.map((cb) => `
-                                <div class="bg-[#090d16] border border-slate-800 rounded-lg p-3 space-y-1 text-xs font-mono">
+                            ${st.classBreakdown.map((cb) => {
+                                const retainedPct = Math.max(0, Math.min(100, 100 - (cb.dropPct || 0)));
+                                return `
+                                <div class="bg-[#090d16] border border-slate-800 rounded-lg p-3 space-y-1.5 text-xs font-mono">
                                     <div class="flex items-center justify-between">
                                         <strong class="text-slate-200">${C.esc(cb.name)}</strong>
                                         <span class="text-[10px] text-slate-400">${C.formatNum(cb.weightPct, 1)}%</span>
                                     </div>
                                     <div class="text-sm font-bold ${cb.dropPct <= 8 ? 'text-emerald-300' : 'text-rose-300'}">−${C.formatNum(cb.dropPct, 1)}% choque</div>
-                                    <div class="text-[10px] text-slate-400">Retido: ${C.formatBRL(cb.stressedVal)}</div>
+                                    <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden flex">
+                                        <div class="h-full ${cb.dropPct <= 8 ? 'bg-emerald-400' : 'bg-cyan-400'}" style="width: ${retainedPct}%"></div>
+                                        <div class="h-full bg-rose-500/70" style="width: ${100 - retainedPct}%"></div>
+                                    </div>
+                                    <div class="flex items-center justify-between text-[10px] text-slate-400">
+                                        <span>Retido: ${C.formatBRL(cb.stressedVal)}</span>
+                                        <span class="text-rose-300/80">−${C.formatBRL(cb.lossVal || 0)}</span>
+                                    </div>
                                 </div>
-                            `).join('')}
+                            `;
+                            }).join('')}
                         </div>
                     </div>
                 ` : ''}

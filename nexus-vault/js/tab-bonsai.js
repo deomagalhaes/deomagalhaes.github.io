@@ -2367,7 +2367,11 @@
 
                 // 5. Ajuste Fisiológico Baseado no Histórico Real & Calendário Fitotécnico
                 if (proc.category === 'NUTRICAO') {
-                    if (fertDiffAtTarget !== null && fertDiffAtTarget < 0 && seasonInfo.season !== 'Inverno') {
+                    if (isRecentlyRepotted && proc.id !== 'ADUBACAO_FOLIAR') {
+                        // Proteção radicular: adubação sólida de solo nos primeiros 45 dias pós-transplante pode queimar radicelas novas
+                        score -= 35;
+                        historyDelta -= 35;
+                    } else if (fertDiffAtTarget !== null && fertDiffAtTarget < 0 && seasonInfo.season !== 'Inverno') {
                         score += 22;
                         historyDelta += 22;
                     }
@@ -2696,9 +2700,15 @@
                 }
 
                 if (proc.id === 'DESARAME_SEGURANCA') {
+                    const styleDiffDays = plant.lastStyling ? daysBetweenISO(plant.lastStyling, targetISO) : null;
+                    const fastGrower = popName.includes('ficus') || popName.includes('jabuticaba') || popName.includes('amora') || popName.includes('acerola') || popName.includes('premna') || popName.includes('ingá') || popName.includes('primavera');
+                    const growthWireRisk = fastGrower && (seasonInfo.season === 'Primavera' || seasonInfo.season === 'Verão') && styleDiffDays !== null && styleDiffDays >= 45 && styleDiffDays <= 140;
                     if (wiringDiffAtTarget !== null && wiringDiffAtTarget <= 7) {
                         score += 42;
                         historyDelta += 42;
+                    } else if (growthWireRisk) {
+                        score += 36;
+                        historyDelta += 36;
                     } else {
                         score -= 45; // Só recomendar desaramamento preventivo quando houver arame próximo do prazo
                         historyDelta -= 45;
@@ -3483,6 +3493,12 @@
             list = list.filter(({ plant: p }) =>
                 cal.speciesInFocus.some((sp) => p.popularName.toLowerCase().includes(sp.toLowerCase()))
             );
+        } else if (filters.statusMode === 'REPOT_WINDOW') {
+            const cal = SEASONAL_CALENDAR_SH[selectedCalendarMonth] || SEASONAL_CALENDAR_SH[new Date().getMonth()];
+            list = list.filter(({ plant: p }) => {
+                const g = findSpeciesGuideMatch(p);
+                return Boolean(g && isMonthInRepotRangeText(g.repotSeason, cal.monthIndex) === true);
+            });
         }
 
         list.sort((a, b) => {
@@ -4436,10 +4452,14 @@
         const nowDate = new Date();
         const isCurrentMonth = selectedCalendarMonth === nowDate.getMonth() && selectedCalendarYear === nowDate.getFullYear();
 
-        // Identifica no acervo as plantas que são das espécies em foco
+        // Identifica no acervo as plantas que são das espécies em foco e as que estão na janela ideal de transplante do Guia Botânico
         const focusPlantsInCollection = plants.filter((p) =>
             cal.speciesInFocus.some((sp) => p.popularName.toLowerCase().includes(sp.toLowerCase()))
         );
+        const repotWindowPlants = plants.filter((p) => {
+            const g = findSpeciesGuideMatch(p);
+            return Boolean(g && isMonthInRepotRangeText(g.repotSeason, cal.monthIndex) === true);
+        });
         const lunarWindows = getMonthLunarWindows(selectedCalendarYear, cal.monthIndex);
 
         // Próximas intervenções agendadas no acervo (prioriza o mês e ano selecionados no calendário)
@@ -4596,15 +4616,23 @@
                     <div class="mt-3 pt-2.5 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
                         <span class="text-slate-400">
                             Exemplares deste grupo: <strong class="text-cyan-300">${focusPlantsInCollection.length} planta(s)</strong>
+                            ${repotWindowPlants.length > 0 ? ` • <strong class="text-emerald-300">${repotWindowPlants.length} em janela de transplante</strong>` : ''}
                             ${scheduledInMonth.length > 0 ? ` • <strong class="text-amber-300">${scheduledInMonth.length} agendada(s) em ${cal.name}/${selectedCalendarYear}</strong>` : ''}
                             • <span class="font-mono text-[11px] text-emerald-300" title="Manejos registrados no histórico neste mês/ano">Histórico ${cal.name}/${selectedCalendarYear}: ${monthPruneCount} podas • ${monthFertCount} adub. • ${monthRepotCount} transp.</span>
                         </span>
-                        ${focusPlantsInCollection.length > 0 ? `
-                            <button type="button" id="btn-filter-seasonal-focus" class="text-cyan-400 hover:text-cyan-300 font-medium underline flex items-center gap-1">
-                                <span>Filtrar exemplares na lista</span>
-                                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-                            </button>
-                        ` : ''}
+                        <div class="flex flex-wrap items-center gap-3">
+                            ${repotWindowPlants.length > 0 ? `
+                                <button type="button" id="btn-filter-repot-window" class="text-emerald-400 hover:text-emerald-300 font-medium underline flex items-center gap-1" title="Filtrar apenas plantas cujo Guia Botânico indica transplante em ${cal.name}">
+                                    <span>Ver janela transplante (${repotWindowPlants.length})</span>
+                                </button>
+                            ` : ''}
+                            ${focusPlantsInCollection.length > 0 ? `
+                                <button type="button" id="btn-filter-seasonal-focus" class="text-cyan-400 hover:text-cyan-300 font-medium underline flex items-center gap-1">
+                                    <span>Filtrar exemplares na lista</span>
+                                    <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                                </button>
+                            ` : ''}
+                        </div>
                     </div>
                 </div>
             </div>
@@ -4701,6 +4729,18 @@
                 const sIn = document.getElementById('bonsai-search');
                 if (sIn) sIn.value = '';
                 renderAll();
+            });
+        }
+
+        const repotWinBtn = document.getElementById('btn-filter-repot-window');
+        if (repotWinBtn) {
+            repotWinBtn.addEventListener('click', () => {
+                filters.statusMode = 'REPOT_WINDOW';
+                filters.search = '';
+                const sIn = document.getElementById('bonsai-search');
+                if (sIn) sIn.value = '';
+                renderAll();
+                C.toast(`Exibindo ${repotWindowPlants.length} planta(s) em janela ideal de transplante para ${cal.name}.`, 'info', 2200);
             });
         }
 
@@ -5560,7 +5600,8 @@
 
         const countEl = document.getElementById('procedure-match-count');
         if (countEl) {
-            countEl.textContent = `${filtered.length} intervenção(ões) altamente recomendada(s)`;
+            const uniquePlants = new Set(filtered.map(r => r.plant.id)).size;
+            countEl.textContent = `${filtered.length} intervenção(ões) em ${uniquePlants} planta(s)`;
         }
 
         const listEl = document.getElementById('procedure-recommendations-list');
@@ -5918,15 +5959,21 @@
             const allPrunings = collectGlobalPruningTimeline('PRUNING', '');
             const inRecovery = collectGlobalPruningTimeline('RECOVERY', '');
             const readyCount = collectGlobalPruningTimeline('READY', '').length;
+            const pincCount = allPrunings.filter(r => String(r.type || '').toLowerCase().includes('pinç')).length;
+            const desfCount = allPrunings.filter(r => String(r.type || '').toLowerCase().includes('desfolh')).length;
+            const drastCount = allPrunings.filter(r => String(r.type || '').toLowerCase().includes('drást') || String(r.type || '').toLowerCase().includes('drast') || String(r.type || '').toLowerCase().includes('estrutur')).length;
             kpiBar.innerHTML = `
                 <div class="bg-[#090d16] border border-slate-800 rounded-lg px-3 py-1.5">
                     <span class="text-slate-400">Podas Registradas:</span> <strong class="text-emerald-300">${allPrunings.length}</strong>
+                    <div class="text-[10px] text-slate-500 mt-0.5">Pinç: ${pincCount} • Estrut: ${drastCount} • Desf: ${desfCount}</div>
                 </div>
                 <div class="bg-[#090d16] border border-slate-800 rounded-lg px-3 py-1.5">
                     <span class="text-slate-400">Em Recuperação (&lt;30d):</span> <strong class="text-amber-300">${inRecovery.length} planta(s)</strong>
+                    <div class="text-[10px] text-slate-500 mt-0.5">Preservando reservas de amido</div>
                 </div>
                 <div class="bg-[#090d16] border border-slate-800 rounded-lg px-3 py-1.5">
                     <span class="text-slate-400">Prontas p/ Refino (&ge;60d):</span> <strong class="text-cyan-300">${readyCount} planta(s)</strong>
+                    <div class="text-[10px] text-slate-500 mt-0.5">Apta p/ condução &amp; pinçagem</div>
                 </div>
             `;
         }
@@ -6893,8 +6940,11 @@
         if (btnExportPruneCsv) {
             btnExportPruneCsv.addEventListener('click', () => {
                 const rows = collectGlobalPruningTimeline(currentPruneHistoryFilter, currentPruneHistoryQuery);
-                const headers = ['Data', 'ID', 'Espécie', 'Bancada', 'Tipo', 'Detalhe'];
-                const csvRows = rows.map(r => [r.date, r.plantId, r.popularName, r.bench, r.type, r.detail]);
+                const headers = ['Data', 'Fase Lunar', 'ID', 'Espécie', 'Bancada', 'Tipo', 'Detalhe'];
+                const csvRows = rows.map((r) => {
+                    const lm = (r.date && /^\d{4}-\d{2}-\d{2}$/.test(r.date)) ? getMoonPhase(new Date(r.date + 'T12:00:00')).phaseName : '—';
+                    return [r.date, lm, r.plantId, r.popularName, r.bench, r.type, r.detail];
+                });
                 C.exportCSV(`historico-podas-bonsai-${C.todayISO()}.csv`, headers, csvRows);
                 C.toast('Histórico de podas exportado em CSV!', 'success');
             });

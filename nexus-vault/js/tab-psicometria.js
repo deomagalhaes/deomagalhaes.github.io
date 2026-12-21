@@ -5007,7 +5007,10 @@ Criança de 9 anos, 4º ano fundamental, destro. Mãe e professora relatam muita
                 rciHistHost.innerHTML = `<div class="text-[10px] font-mono text-slate-500">Nenhuma comparação longitudinal RCI salva neste protocolo (${C.esc(prot.code)}).</div>`;
                 return;
             }
-            rciHistHost.innerHTML = list.map((item, idx) => `
+            const isRciCsvBtn = list.length > 0
+                ? `<div class="flex justify-end pb-1"><button type="button" id="btn-univ-export-rci-csv" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 text-[10px] font-mono">Exportar RCI (.csv)</button></div>`
+                : '';
+            rciHistHost.innerHTML = isRciCsvBtn + list.map((item, idx) => `
                 <div class="flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#0f172a] border border-slate-800 text-[11px] font-mono">
                     <div class="min-w-0">
                         <strong class="text-cyan-300">${C.esc(item.instrument)}</strong> <span class="text-slate-400">(${C.esc(item.subtest)})</span>:
@@ -5018,6 +5021,15 @@ Criança de 9 anos, 4º ano fundamental, destro. Mãe e professora relatam muita
                     <button type="button" data-del-rci="${idx}" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-rose-950/60 text-slate-400 hover:text-rose-300" title="Remover registro RCI">×</button>
                 </div>
             `).join('');
+            const btnExpRci = document.getElementById('btn-univ-export-rci-csv');
+            if (btnExpRci) {
+                btnExpRci.addEventListener('click', () => {
+                    const headers = ['Data', 'Instrumento', 'Subteste', 'Pre', 'Pos', 'RCI', 'Significativo', 'Classificacao'];
+                    const rows = list.map(it => [it.date || C.todayISO(), it.instrument, it.subtest, it.pre, it.post, it.rciStr, it.significant ? 'Sim' : 'Não', it.label]);
+                    C.exportCSV(`rci-longitudinal-${prot.code.replace(/[^a-zA-Z0-9_-]/g, '_')}.csv`, headers, rows);
+                    C.toast('Histórico longitudinal RCI exportado em CSV!', 'success');
+                });
+            }
             rciHistHost.querySelectorAll('[data-del-rci]').forEach((btn) => {
                 btn.addEventListener('click', () => {
                     const i = parseInt(btn.getAttribute('data-del-rci'), 10);
@@ -6302,7 +6314,51 @@ ${bodyRowsHtml}
                         </div>`;
                     })() + `
                         <div class="bg-[#090d16] border border-slate-800 rounded-xl p-3 space-y-1.5 max-h-60 overflow-y-auto">
-                            <div class="text-[11px] font-mono uppercase text-slate-400 mb-1">Gerenciar Linhas da Tabela (Reordenar ↑/↓, Incluir na Curva Z, Editar ou Remover)</div>
+                            <div class="text-[11px] font-mono uppercase text-slate-400 mb-1">Gerenciar Linhas da Tabela (Reordenar ↑/↓, Incluir na Curva Z, Editar Inline ou Remover)</div>
+                            <div id="abnt-inline-row-editor" class="hidden bg-[#0f172a] border border-amber-500/40 rounded-lg p-3 mb-2 space-y-2 text-xs">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-mono font-bold text-amber-300 text-[11px] uppercase">Editar Linha Selecionada</span>
+                                    <button type="button" id="btn-abnt-edit-cancel" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px]">× Cancelar</button>
+                                </div>
+                                <input type="hidden" id="abnt-edit-idx" value="-1">
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                    <div>
+                                        <label class="block text-[10px] font-mono text-slate-400 mb-0.5">Instrumento</label>
+                                        <input type="text" id="abnt-edit-inst" class="w-full px-2 py-1 rounded bg-[#090d16] border border-slate-700 text-slate-100">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] font-mono text-slate-400 mb-0.5">Subteste / Índice</label>
+                                        <input type="text" id="abnt-edit-meas" class="w-full px-2 py-1 rounded bg-[#090d16] border border-slate-700 text-slate-100">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] font-mono text-slate-400 mb-0.5">Domínio</label>
+                                        <select id="abnt-edit-dom" class="w-full px-2 py-1 rounded bg-[#090d16] border border-slate-700 text-slate-200">
+                                            ${COGNITIVE_DOMAINS.map((d) => `<option value="${C.esc(d)}">${C.esc(d)}</option>`).join('')}
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                    <div>
+                                        <label class="block text-[10px] font-mono text-slate-400 mb-0.5">Bruto</label>
+                                        <input type="text" id="abnt-edit-raw" class="w-full px-2 py-1 rounded bg-[#090d16] border border-slate-700 font-mono text-slate-100">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] font-mono text-slate-400 mb-0.5">Escore Z</label>
+                                        <input type="text" inputmode="decimal" id="abnt-edit-z" class="w-full px-2 py-1 rounded bg-[#090d16] border border-slate-700 font-mono text-cyan-200">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] font-mono text-slate-400 mb-0.5">Percentil</label>
+                                        <input type="text" id="abnt-edit-pct" class="w-full px-2 py-1 rounded bg-[#090d16] border border-slate-700 font-mono text-emerald-200">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] font-mono text-slate-400 mb-0.5">Classificação</label>
+                                        <input type="text" id="abnt-edit-cls" class="w-full px-2 py-1 rounded bg-[#090d16] border border-slate-700 text-amber-200">
+                                    </div>
+                                </div>
+                                <div class="flex justify-end">
+                                    <button type="button" id="btn-abnt-edit-save" class="px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition">✓ Salvar Alterações na Tabela</button>
+                                </div>
+                            </div>
                             ${rep.rows.map((r, idx) => `
                                 <div class="flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800 text-xs">
                                     <div class="flex items-center gap-2 min-w-0">
@@ -6487,27 +6543,59 @@ ${bodyRowsHtml}
             });
         });
 
+        const inlineEdBox = document.getElementById('abnt-inline-row-editor');
+        const btnEdCancel = document.getElementById('btn-abnt-edit-cancel');
+        const btnEdSave = document.getElementById('btn-abnt-edit-save');
+        if (btnEdCancel && inlineEdBox) {
+            btnEdCancel.addEventListener('click', () => inlineEdBox.classList.add('hidden'));
+        }
+        if (btnEdSave && inlineEdBox) {
+            btnEdSave.addEventListener('click', () => {
+                const idx = Number(document.getElementById('abnt-edit-idx')?.value);
+                const row = rep.rows[idx];
+                if (!row) return;
+                const newInst = (document.getElementById('abnt-edit-inst')?.value || '').trim();
+                const newMeas = (document.getElementById('abnt-edit-meas')?.value || '').trim();
+                const newDom = (document.getElementById('abnt-edit-dom')?.value || '').trim();
+                const newRaw = (document.getElementById('abnt-edit-raw')?.value || '').trim();
+                const newZParsed = parseNumInput(document.getElementById('abnt-edit-z')?.value);
+                const newPct = (document.getElementById('abnt-edit-pct')?.value || '').trim();
+                const newCls = (document.getElementById('abnt-edit-cls')?.value || '').trim();
+
+                if (newInst) row.instrument = newInst;
+                if (newMeas) row.measure = newMeas;
+                if (newDom) row.domain = newDom;
+                row.raw = newRaw || '—';
+                if (newZParsed !== null && Number.isFinite(newZParsed)) {
+                    row.z = newZParsed;
+                }
+                row.pct = newPct || '—';
+                row.classification = newCls || '—';
+                inlineEdBox.classList.add('hidden');
+                saveState();
+                renderSubTabLaudo(viewport);
+                C.refreshIcons(viewport);
+                C.toast('Linha da Tabela ABNT atualizada!', 'success', 1800);
+            });
+        }
+
         viewport.querySelectorAll('[data-row-edit]').forEach((btn) => {
             btn.addEventListener('click', () => {
                 const idx = Number(btn.getAttribute('data-row-edit'));
                 const row = rep.rows[idx];
-                if (!row) return;
-                const newMeasure = window.prompt('Editar nome do Subteste / Índice:', row.measure);
-                if (newMeasure === null) return;
-                const newRaw = window.prompt('Editar Pontuação Bruta exibida:', row.raw);
-                if (newRaw === null) return;
-                const newPct = window.prompt('Editar Percentil exibido:', row.pct);
-                if (newPct === null) return;
-                const newCls = window.prompt('Editar Classificação Clínica:', row.classification);
-                if (newCls === null) return;
-
-                row.measure = newMeasure.trim() || row.measure;
-                row.raw = newRaw.trim() || '—';
-                row.pct = newPct.trim() || '—';
-                row.classification = newCls.trim() || '—';
-                saveState();
-                renderSubTabLaudo(viewport);
-                C.refreshIcons(viewport);
+                if (!row || !inlineEdBox) return;
+                document.getElementById('abnt-edit-idx').value = String(idx);
+                document.getElementById('abnt-edit-inst').value = row.instrument || '';
+                document.getElementById('abnt-edit-meas').value = row.measure || '';
+                const domSel = document.getElementById('abnt-edit-dom');
+                if (domSel && row.domain) domSel.value = row.domain;
+                document.getElementById('abnt-edit-raw').value = row.raw || '—';
+                document.getElementById('abnt-edit-z').value = (row.z !== null && row.z !== undefined) ? String(row.z) : '';
+                document.getElementById('abnt-edit-pct').value = row.pct || '—';
+                document.getElementById('abnt-edit-cls').value = row.classification || '—';
+                inlineEdBox.classList.remove('hidden');
+                inlineEdBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                document.getElementById('abnt-edit-meas')?.focus();
             });
         });
 
