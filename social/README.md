@@ -24,6 +24,7 @@ Acesse a aplicação visual interativa diretamente no navegador:
 
 | Data | Artigo / Tema Base | Arquivo | Status |
 |---|---|---|---|
+| **21/12/2026** | **A Neurobiologia da Ambivalência Afetiva e do Medo da Intimidade** | [social/2026-12-21-ambivalencia-afetiva-medo-intimidade.md](2026-12-21-ambivalencia-afetiva-medo-intimidade.md) | ✅ Pronto para postar |
 | **20/12/2026** | **A Neurobiologia do Falso Self e da Alienação do Desejo Próprio** | [social/2026-12-20-falso-self-alienacao-do-desejo.md](2026-12-20-falso-self-alienacao-do-desejo.md) | ✅ Pronto para postar |
 | **17/12/2026** | **A Neurobiologia da Mentalidade de Escassez e do Tunelamento Cognitivo** | [social/2026-12-17-mentalidade-escassez-tunelamento-cognitivo.md](2026-12-17-mentalidade-escassez-tunelamento-cognitivo.md) | ✅ Pronto para postar |
 | **17/12/2026** | **A Neurobiologia da Positividade Compulsiva e da Fobia à Dor** | [social/2026-12-17-positividade-compulsiva-fobia-a-dor.md](2026-12-17-positividade-compulsiva-fobia-a-dor.md) | ✅ Pronto para postar |

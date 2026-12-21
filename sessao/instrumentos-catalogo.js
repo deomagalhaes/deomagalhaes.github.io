@@ -20,6 +20,112 @@
 
 window.SESSAO_CATALOGO_EXTRA = [
     {
+        id: "EMAA_MI",
+        code: "T-72",
+        shortTitle: "EMAA-MI (Ambivalência & Intimidade)",
+        fullTitle: "Escala Multidimensional de Ambivalência Afetiva, Conflito Aproximação–Evitação e Medo da Intimidade (EMAA-MI / T-72)",
+        cardDescription: "20 itens (4 dimensões). Oscilação aproximação–recuo (Main & Hesse; Estriado–BNST), desativação e hipercrítica (Mikulincer & Shaver; BIS/dACC), alarme à vulnerabilidade (Young; Schore) e blindagem Eu-Isso (Buber; Schopenhauer; Beauvoir).",
+        category: "Apego & Vínculos",
+        icon: "git-branch",
+        accentColor: "teal",
+        protocolPrefix: "DM-AAI-",
+        instruction: "Leia cada afirmação abaixo e assinale o quanto ela reflete seu padrão nos <strong>vínculos afetivos e relacionamentos próximos</strong>.",
+        options: [
+            { value: 1, label: "Discordo Totalmente", desc: "Não reflete" },
+            { value: 2, label: "Discordo Parcialmente", desc: "Pouco frequente" },
+            { value: 3, label: "Concordo Parcialmente", desc: "Frequente" },
+            { value: 4, label: "Concordo Totalmente", desc: "Reflete muito" }
+        ],
+        subscales: [
+            {
+                id: "oscilacao_puxa_empurra",
+                label: "Oscilação Aproximação–Recuo e Pavor da Entrega (Main & Hesse / Estriado–BNST)",
+                desc: "Alternância entre anseio de conexão na distância e impulso súbito de fuga quando a intimidade se concretiza.",
+                color: "bg-teal-600"
+            },
+            {
+                id: "desativacao_sabotagem",
+                label: "Estratégias de Desativação e Sabotagem por Hipercrítica (Mikulincer & Shaver / BIS)",
+                desc: "Ampliação de falhas menores do outro, racionalização do afastamento e dúvida ruminativa no Sistema BIS/dACC.",
+                color: "bg-indigo-600"
+            },
+            {
+                id: "alarme_vulnerabilidade",
+                label: "Alarme à Vulnerabilidade e Esquema de Desconfiança (Young / Amígdala–Ínsula)",
+                desc: "Associação implícita entre exposição afetiva e risco de invasão, traição ou abandono catastrófico.",
+                color: "bg-amber-600"
+            },
+            {
+                id: "recusa_reciprocidade",
+                label: "Blindagem Eu-Isso e Medo da Ambiguidade Relacional (Buber / Schopenhauer / Beauvoir)",
+                desc: "Manutenção de controle unilateral à distância, desaparecimento silencioso e recusa do risco do encontro Eu-Tu.",
+                color: "bg-rose-600"
+            }
+        ],
+        items: [
+            { id: 1, text: "Desejo profundamente viver uma conexão afetiva próxima, mas, quando alguém disponível começa a se aproximar de verdade, sinto uma vontade súbita de recuar.", domain: "oscilacao_puxa_empurra", domainLabel: "Oscilação Aproximação–Recuo", reverse: false },
+            { id: 2, text: "Logo após momentos de grande sintonia, conversa íntima ou carinho genuíno, costumo sentir uma necessidade inexplicável de me fechar ou criar distância emocional.", domain: "oscilacao_puxa_empurra", domainLabel: "Oscilação Aproximação–Recuo", reverse: false },
+            { id: 3, text: "Sinto-me paradoxalmente mais seguro(a) desejando quem está distante ou emocionalmente indisponível do que sustentando uma relação estável no dia a dia.", domain: "oscilacao_puxa_empurra", domainLabel: "Oscilação Aproximação–Recuo", reverse: false },
+            { id: 4, text: "Oscilo rapidamente entre sentir medo de perder a pessoa importante e sentir uma sensação física de sufocamento quando ela demonstra querer ficar por perto.", domain: "oscilacao_puxa_empurra", domainLabel: "Oscilação Aproximação–Recuo", reverse: false },
+            { id: 5, text: "Quando percebo que um vínculo está ficando sério ou previsível demais, uma inquietação silenciosa me faz cogitar terminar antes que algo dê errado.", domain: "oscilacao_puxa_empurra", domainLabel: "Oscilação Aproximação–Recuo", reverse: false },
+
+            { id: 6, text: "Quando alguém passa a gostar genuinamente de mim, começo a notar com lupa pequenos defeitos físicos, hábitos ou falas dessa pessoa que antes não me incomodavam.", domain: "desativacao_sabotagem", domainLabel: "Desativação & Hipercrítica", reverse: false },
+            { id: 7, text: "Costumo construir argumentos racionais impecáveis para me convencer de que 'não vai dar certo' sempre que começo a me envolver emocionalmente demais.", domain: "desativacao_sabotagem", domainLabel: "Desativação & Hipercrítica", reverse: false },
+            { id: 8, text: "Fico preso(a) em dúvidas intermináveis sobre os sentimentos reais da relação — analisando se devo ficar ou ir embora — até esgotar minha própria energia.", domain: "desativacao_sabotagem", domainLabel: "Desativação & Hipercrítica", reverse: false },
+            { id: 9, text: "Em momentos de aproximação, posso reagir com frieza, ironia ou silêncio abrupto para 'testar' ou restabelecer imediatamente uma margem de segurança.", domain: "desativacao_sabotagem", domainLabel: "Desativação & Hipercrítica", reverse: false },
+            { id: 10, text: "Quando sinto que comecei a precisar emocionalmente de alguém, tendo a minimizar a importância daquela pessoa dentro da minha própria cabeça para recuperar o controle.", domain: "desativacao_sabotagem", domainLabel: "Desativação & Hipercrítica", reverse: false },
+
+            { id: 11, text: "Para mim, mostrar fragilidade ou admitir que sinto falta de alguém desperta uma sensação visceral de estar desarmado(a) e em risco.", domain: "alarme_vulnerabilidade", domainLabel: "Alarme à Vulnerabilidade", reverse: false },
+            { id: 12, text: "Carrego uma desconfiança automática de que, se alguém conhecer minhas partes mais vulneráveis sem filtros, acabará usando isso contra mim ou perdendo o interesse.", domain: "alarme_vulnerabilidade", domainLabel: "Alarme à Vulnerabilidade", reverse: false },
+            { id: 13, text: "Sinto medo real de que me entregar a um vínculo faça com que eu perca minha autonomia, minha rotina ou a capacidade de me proteger sozinho(a).", domain: "alarme_vulnerabilidade", domainLabel: "Alarme à Vulnerabilidade", reverse: false },
+            { id: 14, text: "No fundo, parto da expectativa silenciosa de que vínculos profundos sempre terminam em decepção, abandono ou sofrimento desproporcional.", domain: "alarme_vulnerabilidade", domainLabel: "Alarme à Vulnerabilidade", reverse: false },
+            { id: 15, text: "Mesmo quando a outra pessoa demonstra consistência, respeito e paciência, meu corpo continua em alerta esperando o momento em que ela vai mudar ou ir embora.", domain: "alarme_vulnerabilidade", domainLabel: "Alarme à Vulnerabilidade", reverse: false },
+
+            { id: 16, text: "Prefiro manter a maioria dos meus vínculos em um nível cordial, leve ou previsível (Eu-Isso) para não correr o risco de uma intimidade sem garantias.", domain: "recusa_reciprocidade", domainLabel: "Blindagem Eu-Isso", reverse: false },
+            { id: 17, text: "A ideia de depender afetivamente da liberdade de outra pessoa — sabendo que não posso controlar o que ela sente ou escolhe — me parece quase insuportável.", domain: "recusa_reciprocidade", domainLabel: "Blindagem Eu-Isso", reverse: false },
+            { id: 18, text: "Quando preciso de espaço para me regular, tendo a sumir ou esfriar em silêncio em vez de explicar claramente à outra pessoa que continuo no vínculo.", domain: "recusa_reciprocidade", domainLabel: "Blindagem Eu-Isso", reverse: false },
+            { id: 19, text: "Sinto que construí uma armadura tão eficiente contra frustrações que acabo bloqueando também o calor e o cuidado genuíno que poderiam entrar.", domain: "recusa_reciprocidade", domainLabel: "Blindagem Eu-Isso", reverse: false },
+            { id: 20, text: "Vivo frequentemente dividido(a) entre o frio de me manter completamente blindado(a) e o medo de me aproximar e sair ferido(a) pelos 'espinhos' da relação.", domain: "recusa_reciprocidade", domainLabel: "Blindagem Eu-Isso", reverse: false }
+        ],
+        cutoffs: [
+            {
+                max: 35,
+                label: "Segurança Relacional e Capacidade de Entrega Sustentável",
+                badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-300",
+                summary: "Integra desejo de proximidade com autonomia emocional estável, tolerando a vulnerabilidade do encontro Eu-Tu sem estratégias severas de fuga ou hipercrítica."
+            },
+            {
+                max: 52,
+                label: "Ambivalência Afetiva Moderada / Tensão Entre Desejo e Proteção",
+                badgeClass: "bg-yellow-100 text-yellow-800 border-yellow-300",
+                summary: "Em vínculos que ganham intensidade ou previsibilidade, apresenta oscilações pontuais entre anseio de contato e impulsos defensivos de recolhimento ou hiperanálise."
+            },
+            {
+                max: 68,
+                label: "Conflito Aproximação–Evitação Elevado e Desativação Ativa",
+                badgeClass: "bg-orange-100 text-orange-800 border-orange-300",
+                summary: "Padrão consistente de pêndulo afetivo no Sistema BIS/BNST: a proximidade concreta dispara hipercrítica defensiva, sufocamento ou necessidade abrupta de recuo."
+            },
+            {
+                max: 80,
+                label: "Ambivalência Severa / Pêndulo de Medo da Intimidade e Fuga",
+                badgeClass: "bg-red-100 text-red-800 border-red-300",
+                summary: "Ciclo intenso de colisão entre fome de vínculo e pânico de exposição com blindagem Eu-Isso. Recomenda-se Terapia do Esquema, Psicoterapia Focada no Apego e ACT."
+            }
+        ],
+        references: [
+            "Beauvoir, S. de (2005). <em>Por uma Moral da Ambiguidade</em>. Nova Fronteira.",
+            "Bowlby, J. (1989). <em>Uma Base Segura: Aplicações Clínicas da Teoria do Apego</em>. Artmed.",
+            "Buber, M. (2001). <em>Eu e Tu</em> (10ª ed.). Centauro.",
+            "Gray, J. A., & McNaughton, N. (2000). <em>The Neuropsychology of Anxiety</em> (2nd ed.). Oxford University Press.",
+            "Main, M., & Hesse, E. (1990). Parents' unresolved traumatic experiences are related to infant disorganized attachment status. In <em>Attachment in the Preschool Years</em>. University of Chicago Press.",
+            "Mikulincer, M., & Shaver, P. R. (2016). <em>Attachment in Adulthood</em> (2nd ed.). Guilford Press.",
+            "Schopenhauer, A. (2015). <em>Parerga e Paralipomena</em>. Martins Fontes.",
+            "Schore, A. N. (2003). <em>Affect Dysregulation and Disorders of the Self</em>. W. W. Norton.",
+            "Young, J. E., Klosko, J. S., & Weishaar, M. E. (2008). <em>Terapia do Esquema</em>. Artmed."
+        ]
+    },
+    {
         id: "EMFS_DD",
         code: "T-71",
         shortTitle: "EMFS-DD (Falso Self & Desejo)",

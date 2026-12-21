@@ -816,10 +816,10 @@
             areaBadge: 'Relações & Limites',
             categorySlug: 'orientacao-familiar',
             title: 'Vínculo Traumático, Limerência & Armadilhas Relacionais',
-            shortDesc: 'Do reforço intermitente e obsessão romântica ao gaslighting, apaziguamento compulsivo (fawning), codependência e hiperindependência.',
+            shortDesc: 'Do reforço intermitente e obsessão romântica ao gaslighting, apaziguamento compulsivo (fawning), codependência, ambivalência afetiva e hiperindependência.',
             subtitle: 'Um mapa neuropsicológico das dinâmicas de poder, dependência afetiva e autoproteção extrema que se formam em relações marcadas por imprevisibilidade.',
             coverImage: 'assets/imagens/hero-11.jpg',
-            estimatedTime: '50 min de leitura total',
+            estimatedTime: '58 min de leitura total',
             clinicalRationale: 'Por que pessoas lúcidas permanecem presas a relações que drenam sua saúde psíquica — ou, no extremo oposto, erguem muralhas impenetráveis contra qualquer dependência saudável? Esta trilha examina a neurobiologia do aprisionamento e da defesa relacional: do reforço intermitente e da limerência à corrosão da confiança perceptiva no gaslighting, passando pelas respostas de sobrevivência do fawning e do papel de salvador até o fechamento blindado da hiperindependência.',
             steps: [
                 {
@@ -860,6 +860,14 @@
                     title: 'A Neurobiologia da Codependência e do Papel de Salvador',
                     url: 'artigos/a-neurobiologia-da-codependencia-e-papel-de-salvador.html',
                     summary: 'Por que tentar consertar a vida alheia mascara o pavor do abandono, perpetua o desgaste e desconecta o sujeito das próprias necessidades.',
+                    bridgeNote: 'Em outros casos, a dor relacional não gera apenas entrega submissa, mas um pêndulo exaustivo entre desejar vínculo e fugir quando a intimidade fica real.'
+                },
+                {
+                    role: 'Pêndulo Aproximação–Fuga',
+                    readTime: '8 min',
+                    title: 'A Neurobiologia da Ambivalência Afetiva e do Medo da Intimidade',
+                    url: 'artigos/a-neurobiologia-da-ambivalencia-afetiva-e-medo-da-intimidade.html',
+                    summary: 'Como o apego desorganizado (Main & Hesse) e o conflito aproximação–evitação (Estriado, BNST e BIS) transformam proximidade em impulso de fuga.',
                     bridgeNote: 'No pêndulo oposto, após sucessivas decepções, o cérebro pode declarar que depender de alguém nunca mais é seguro.'
                 },
                 {
@@ -885,6 +893,20 @@
                     desc: 'Identifique padrões de supressão da autenticidade e hiper-adaptação ao outro.',
                     url: 'testes/teste-fawning-apaziguamento-social.html',
                     cta: 'Avaliar Padrão Relacional →'
+                },
+                {
+                    type: 'Escala Psicométrica',
+                    title: 'Escala de Ambivalência Afetiva e Medo da Intimidade (EMAA-MI / T-72)',
+                    desc: 'Avalie conflito aproximação–evitação (BIS/BNST), desativação por hipercrítica e bloqueio da reciprocidade.',
+                    url: 'testes/teste-ambivalencia-afetiva-medo-intimidade.html',
+                    cta: 'Realizar Escala →'
+                },
+                {
+                    type: 'Treino Relacional',
+                    title: 'Matriz de Navegação Relacional e Desarme da Ambivalência (Dia 71)',
+                    desc: 'Pratique micro-aproximações honestas e regulação da vulnerabilidade sem recuo defensivo.',
+                    url: 'jogos/jogo-navegacao-intimidade-desarme-ambivalencia.html',
+                    cta: 'Iniciar Prática →'
                 },
                 {
                     type: 'Treino Relacional',
