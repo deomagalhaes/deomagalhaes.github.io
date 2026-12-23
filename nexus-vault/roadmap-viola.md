@@ -7,13 +7,13 @@ Este documento registra o backlog de projetos, histórico de implementações e 
 
 ---
 
-## 🎯 Projeto Prioritário Atual: Fase 28 — Analisador de Acordes & Harmonia Funcional de Cifras / Progressões Livres
+## 🎯 Projeto Prioritário Atual: Fase 29 — Laboratório de Reharmonização Caipira & Substituições Criativas (Smart Reharm)
 
 - **Status:** ⏳ Próximo na esteira diária
 - **Objetivos Técnicos:**
-  1. Parser textual de cifras completas e progressões livres (com importação direta do Caderno de Cifras da Fase 27) identificando funções tonais, dominantes secundárias (`V7/X`), empréstimo modal (`♭VI`, `♭VII`, `iv`), diminutos de passagem e substituições tritonais.
-  2. Sugestões automáticas de escalas, modos e duadas em terças/sextas por acorde ou trecho harmônico, com audição Web Audio API pura e projeção instantânea no braço SVG (Canhoto e Destro).
-  3. Mapa visual de tensão/resolução harmônica e exportação de progressões analisadas para o Looper 4 Pistas (Fase 21) e Estúdio de Baixarias (Fase 24).
+  1. Motor gerador de variações harmônicas em cima de qualquer progressão analisada na Fase 28 (ou importada do Caderno da Fase 27) nos estilos *Moda de Raiz*, *Seresta / Choro*, *Modal / Lídio-Mixolídio* e *Sofisticado (II–V secundários, SubV7 e Empréstimo Modal)*.
+  2. Comparador A/B lado a lado com Web Audio API pura, destaque visual das substituições de trítono/baixo cromático no braço SVG (Canhoto e Destro) e preservação da melodia/função tonal.
+  3. Exportação direta das versões reharmonizadas para o Caderno de Cifras (Fase 27), Estúdio de Baixarias (Fase 24) e Looper 4 Pistas (Fase 21).
 ---
 
 ## 📋 Backlog de Inovações Futuras (Projetos Proativos)
@@ -70,12 +70,33 @@ O agente autônomo selecionará diariamente o próximo projeto prioritário dest
     - Renderização vetorial sincronizada partitura oitavada (`8`) + tablatura numérica em 2/4, 3/4, 4/4, 6/8, 9/8 e 12/8 com hemiola caipira, gerador procedural à primeira vista, ditado rítmico por toque/teclado/microfone RMS e conversão bidirecional com o Editor de Tablaturas.
 25. **[x] Caderno de Cifras, Setlist & Teleprompter de Palco com Transposição Instantânea (Fase 27 Concluída):**
     - Repertório organizado em setlists de apresentação com busca, tags de tom/ritmo, importação/exportação JSON e `.TXT`, conversor de cifra colada para ChordPro, rolagem automática calibrada por BPM, atalhos de pedal/teclado, diagramas SVG instantâneos em Cebolão Mi/Ré e Violão (Canhoto/Destro) e modo alto contraste OLED de palco.
-26. **[ ] Analisador de Acordes & Harmonia Funcional de Cifras / Progressões Livres (Fase 28):**
-    - Parser textual de cifras completas identificando funções tonais, dominantes secundárias, empréstimo modal, substituições tritonais, sugestões de escalas/duadas e projeção instantânea no braço SVG (Canhoto/Destro).
+26. **[x] Analisador de Acordes & Harmonia Funcional de Cifras / Progressões Livres (Fase 28 Concluída):**
+    - Parser textual (progressões livres, ChordPro e cifras empilhadas com importação direta do Caderno de Cifras), detecção automática entre 24 tonalidades, identificação de dominantes secundárias (`V7/X`, `iiø/v`), empréstimo modal (`♭VI`, `♭VII`, `iv`, `II` lídio, `IV7` dórico), diminutos de passagem (`♯I°`, `♯II°`, `♯IV°`) e substituições tritonais (`subV7/X`), sugestões de escalas/duadas em 3ªs e 6ªs, mapa SVG de tensão/resolução e exportação para Looper 4 Pistas e Baixarias.
+27. **[ ] Laboratório de Reharmonização Caipira & Substituições Criativas (Smart Reharm) (Fase 29):**
+    - Geração algorítmica de reharmonizações (*Raiz*, *Seresta/Choro*, *Modal* e *Sofisticada/SubV7*), comparador A/B com áudio Web Audio e envio direto ao Caderno de Cifras, Baixarias e Looper 4 Pistas.
 
 ---
 
 ## 📝 Histórico de Implementações Diárias
+
+- **23/12/2026 — Sessão 28** (Fase 28 Concluída):
+  - **Analisador de Acordes & Harmonia Funcional de Cifras / Progressões Livres (`/viola/index.html` + `nexus-vault/js/tab-viola.js`)**:
+    - **Parser Multiformato & Detector Tonal (`haParseChordToken`, `haParseProgressionInput`, `haIsChordProText`, `haScoreCandidateKey`, `haDetectKeyCandidates`)**:
+      - Suporte nativo a **3 formatos de entrada**: progressões livres com barras/espaços (`| E | C#7 | F#m | B7 |`), **ChordPro** (`[E]letra...`) e **cifras tradicionais empilhadas** (acordes em linha acima da letra, via `convertStackedToChordPro`), com distinção robusta entre tags de seção (`[INTRO]`, `[FINAL]`, `[ABERTURA]`) e acordes entre colchetes.
+      - Algoritmo de detecção tonal avaliando **24 tonalidades (12 Maiores + 12 Menores)** considerando diatonismo, início/fim na tônica, cadências `V(7) → I(i)` / `IV → I`, dominantes secundárias, substituições tritonais e empréstimo modal, com Top 3 candidatos clicáveis e trava manual de tom.
+      - Importação em 1 clique de qualquer música do **Caderno de Cifras (Fase 27)** preservando seções e transposição ativa no palco.
+    - **Motor de Análise Funcional Contextual (`haAnalyzeChordSequence`, `HARMONY_ANALYZER_FN_META`, `HARMONY_ANALYZER_PRESETS`)**:
+      - Classificação contextual de cada acorde olhando antecessor e sucessor: **Tônica**, **Subdominante**, **Dominante** (incluindo `V7` harmônica em tom menor), **Dominante Secundária (`V7/X` e `iiø/v`)**, **Substituição Tritonal (`subV7/X` com cálculo do trítono compartilhado)**, **Empréstimo Modal (`♭VI`, `♭VII`, `iv`, `♭III`, `iiø`, `II` lídio de Folia, `IV7` dórico, `I7` mixolídio e terça de Picardia)** e **Diminutos de Passagem** com grafia cromática correta (`♯I°`, `♯II°`, `♯IV°` ascendentes vs descendentes).
+      - Análise de inversões (`/3`, `/5`, `/7`), movimento cromático/diatônico do baixo e detecção automática de cadências (`ii–V–I`, `Plagal Menor`, `Épica ♭VI–♭VII–I`, `SubV7 Tritonal`, `V7/X` e passagens cromáticas com diminuto).
+      - 6 presets curados prontos para estudo: *Estradão & Dominantes Secundárias (E)*, *Modão com Empréstimo Modal & ♯IV° (E)*, *Guarânia em Bm com SubV7 Tritonal (Bm)*, *Choro & Cadeia de Diminutos (G)*, *Folia Lídia & Cadência Mixolídia (D)* e *Sertanejo Sofisticado & SubV7 em Cadeia (A)*.
+    - **Escalas, Duadas (3ªs/6ªs), Curva de Tensão SVG & Web Audio (`HARMONY_ANALYZER_EXTRA_SCALES`, `haComputeDuadStepsForScale`, `renderTensionMapSVG`, `ensureHarmonyAnalyzerAudioGraph`, `toggleHarmonySequencePlayback`)**:
+      - Biblioteca estendida de escalas (*Lídio ♭7 / Acústica*, *Frígio*, *Lócrio*, *Lócrio ♮2*, *Frígio Dominante / Mixolídio ♭9♭13*, *Diminuta Tom–Semitom de 8 notas*, *Menor Harmônica*, *Menor Melódica* e *Alterada*) integrada a `MODAL_SCALES` e `IMPROV_EXTRA_MODES`.
+      - Cálculo e audição Web Audio API pura de **Acordes**, **Escalas sugeridas**, **Duadas em Terças e Sextas** (suportando escalas de 7 e 8 notas) e **Sequenciador da Progressão Completa** com limiter (`−4 dB`), pulso opcional de baixo e destaque sincronizado no braço SVG.
+      - Projeção sincronizada no braço principal SVG (`displayMode: 'HARMONY_ANALYZER'`) nos modos **Acorde**, **Escala**, **3ªs** e **6ªs**, mais mini-diagramas SVG nos cards — 100% compatíveis com **Canhoto** e **Destro** (e perspectivas Diagrama/Músico).
+      - **Mapa Visual de Tensão / Resolução Harmônica** em SVG responsivo com zonas *Tensão / Movimento / Repouso*, curva Bézier, setas de resolução (`V→I`, `V/X`, `subV`, `½st`) e pontos clicáveis.
+    - **Integração & Exportações (`/viola/index.html`)**:
+      - Registrada como recurso **#30** (`harmonia-funcional`) na Estação 1 (*Harmonia & Acordes*, agora com 8 ferramentas; `30` recursos totais no estúdio), botão de acesso rápido na Visão Geral (`Harmonia Funcional`), atalho `[Espaço]` para Play/Parar, exportação em 1 clique para **Looper 4 Pistas (Fase 21 — Pistas 2 e 3)**, **Estúdio de Baixarias (Fase 24 — `customBars`)** e relatório analítico (Copiar / `.TXT`), persistência sanitizada (`loadViolaState`/`saveViolaState`) e parada limpa em `stopAllAudio()`.
+      - **Validação E2E em Chrome Headless (sem erros fatais JS):** validados os 6 presets, parser `stacked`, importação ChordPro do Caderno, os 4 modos do braço SVG (`scale`, `duad3`, `duad6`, `shape`), alternância `Canhoto → Destro`, exportações para Baixarias e Looper 4P, ausência de `NaN`/`undefined` e layout sem rolagem externa no `body` (`overflow-y: hidden`). `nexus-vault/index.html` permaneceu intacto.
 
 - **21/12/2026 — Sessão 27** (Fase 27 Concluída):
   - **Caderno de Cifras, Setlist & Teleprompter de Palco com Transposição Instantânea (`/viola/index.html` + `nexus-vault/js/tab-viola.js`)**:

@@ -5785,6 +5785,202 @@ const DEFAULT_SONGBOOK_STATE = {
     pulseRunning: false
 };
 
+// =========================================================================
+// FASE 28: ANALISADOR DE ACORDES & HARMONIA FUNCIONAL DE CIFRAS
+// =========================================================================
+const HARMONY_ANALYZER_EXTRA_SCALES = {
+    lydian_dom: {
+        id: 'lydian_dom',
+        name: 'Lídio ♭7 (Acústica / SubV7)',
+        shortName: 'Lídio ♭7',
+        badge: 'SubV7 / Nordestino',
+        intervals: [0, 2, 4, 6, 7, 9, 10],
+        degreeNames: ['1', '2', '3', '♯4', '5', '6', '♭7'],
+        characteristicIntervals: [6, 10],
+        charDegreeLabel: '♯4 e ♭7',
+        description: 'Escala padrão para substituições tritonais (subV7/X) e acordes dominantes de empréstimo (♭VII7).'
+    },
+    phrygian: {
+        id: 'phrygian',
+        name: 'Modo Frígio',
+        shortName: 'Frígio',
+        badge: 'iii / ♭II',
+        intervals: [0, 1, 3, 5, 7, 8, 10],
+        degreeNames: ['1', '♭2', '♭3', '4', '5', '♭6', '♭7'],
+        characteristicIntervals: [1],
+        charDegreeLabel: '2ª Menor (♭2)',
+        description: 'Cor melancólica e tensa natural do III grau menor em tom maior e do acorde napolitano (♭II).'
+    },
+    locrian: {
+        id: 'locrian',
+        name: 'Modo Lócrio',
+        shortName: 'Lócrio',
+        badge: 'iiø / vii°',
+        intervals: [0, 1, 3, 5, 6, 8, 10],
+        degreeNames: ['1', '♭2', '♭3', '4', '♭5', '♭6', '♭7'],
+        characteristicIntervals: [1, 6],
+        charDegreeLabel: '♭2 e ♭5',
+        description: 'Escala natural sobre acordes meio-diminutos (m7♭5 / ø) e preparações de cadência menor.'
+    },
+    locrian_nat2: {
+        id: 'locrian_nat2',
+        name: 'Lócrio ♮2 (Menor Melódica)',
+        shortName: 'Lócrio ♮2',
+        badge: 'iiø Sofisticado',
+        intervals: [0, 2, 3, 5, 6, 8, 10],
+        degreeNames: ['1', '2', '♭3', '4', '♭5', '♭6', '♭7'],
+        characteristicIntervals: [2, 6],
+        charDegreeLabel: '2M e ♭5',
+        description: 'Soa mais cantável sobre acordes meio-diminutos em guarânias e serestas, evitando a ♭2 áspera.'
+    },
+    mixolydian_b9b13: {
+        id: 'mixolydian_b9b13',
+        name: 'Mixolídio ♭9♭13 (Frígio Dom.)',
+        shortName: 'Frígio Dom.',
+        badge: 'V7/ii / V7/vi',
+        intervals: [0, 1, 4, 5, 7, 8, 10],
+        degreeNames: ['1', '♭2', '3', '4', '5', '♭6', '♭7'],
+        characteristicIntervals: [1, 4, 8],
+        charDegreeLabel: '♭2, 3M e ♭6',
+        description: '5º modo da menor harmônica, ideal para dominantes secundárias que resolvem em acordes menores.'
+    },
+    dim_wh: {
+        id: 'dim_wh',
+        name: 'Diminuta (Tom–Semitom)',
+        shortName: 'Dim. T–st',
+        badge: 'Passagem °',
+        intervals: [0, 2, 3, 5, 6, 8, 9, 11],
+        degreeNames: ['1', '2', '♭3', '4', '♭5', '♭6', '6', '7'],
+        characteristicIntervals: [3, 6, 9],
+        charDegreeLabel: 'Simétrica (♭3, ♭5, 6/♭♭7)',
+        description: 'Escala simétrica de 8 notas para acordes diminutos de passagem (♯I°, ♯II°, ♯IV°, ♯V°) e bordaduras.'
+    },
+    harmonic_minor: {
+        id: 'harmonic_minor',
+        name: 'Menor Harmônica',
+        shortName: 'Menor Harm.',
+        badge: 'i → V7',
+        intervals: [0, 2, 3, 5, 7, 8, 11],
+        degreeNames: ['1', '2', '♭3', '4', '5', '♭6', '7'],
+        characteristicIntervals: [8, 11],
+        charDegreeLabel: '♭6 e 7M (sensível)',
+        description: 'Base da harmonia menor funcional, contendo a sensível que sustenta o acorde V7 resolvendo em i.'
+    },
+    altered: {
+        id: 'altered',
+        name: 'Escala Alterada (Superlócrio)',
+        shortName: 'Alterada',
+        badge: 'V7 Alt.',
+        intervals: [0, 1, 3, 4, 6, 8, 10],
+        degreeNames: ['1', '♭2', '♯2', '3', '♭5', '♭6', '♭7'],
+        characteristicIntervals: [1, 3, 6, 8],
+        charDegreeLabel: '♭9, ♯9, ♭5, ♭13',
+        description: 'Tensão máxima sobre dominantes que antecedem resoluções menores ou cadências cromáticas.'
+    },
+    melodic_minor: {
+        id: 'melodic_minor',
+        name: 'Menor Melódica',
+        shortName: 'Menor Mel.',
+        badge: 'iv / i(7M)',
+        intervals: [0, 2, 3, 5, 7, 9, 11],
+        degreeNames: ['1', '2', '♭3', '4', '5', '6', '7'],
+        characteristicIntervals: [3, 9, 11],
+        charDegreeLabel: '♭3, 6M e 7M',
+        description: 'Traz sofisticação sobre o acorde iv de empréstimo modal e tônicas menores de finalização.'
+    }
+};
+
+const HARMONY_ANALYZER_FN_META = {
+    tonic: { label: 'Tônica (Repouso)', short: 'Tônica', color: '#10b981', pillCls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40', dotCls: 'bg-emerald-400' },
+    subdominant: { label: 'Subdominante', short: 'Subdom.', color: '#06b6d4', pillCls: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/40', dotCls: 'bg-cyan-400' },
+    dominant: { label: 'Dominante', short: 'Dom.', color: '#f59e0b', pillCls: 'bg-amber-500/15 text-amber-300 border-amber-500/40', dotCls: 'bg-amber-400' },
+    sec_dom: { label: 'Dominante Secundária', short: 'Dom. Sec.', color: '#f43f5e', pillCls: 'bg-rose-500/15 text-rose-300 border-rose-500/40', dotCls: 'bg-rose-400' },
+    subv7: { label: 'Substituição Tritonal', short: 'SubV7', color: '#d946ef', pillCls: 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/40', dotCls: 'bg-fuchsia-400' },
+    modal_borrow: { label: 'Empréstimo Modal', short: 'Emp. Modal', color: '#a855f7', pillCls: 'bg-purple-500/15 text-purple-300 border-purple-500/40', dotCls: 'bg-purple-400' },
+    dim_pass: { label: 'Diminuto de Passagem', short: 'Dim. Pass.', color: '#fb7185', pillCls: 'bg-pink-500/15 text-pink-300 border-pink-500/40', dotCls: 'bg-pink-400' },
+    chromatic: { label: 'Cromático / De Cor', short: 'Cromático', color: '#818cf8', pillCls: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/40', dotCls: 'bg-indigo-400' }
+};
+
+const HARMONY_ANALYZER_PRESETS = [
+    {
+        id: 'estradao_sec_dom',
+        title: 'Estradão & Dominantes Secundárias',
+        style: 'Moda / Guarânia',
+        keyHint: 'E',
+        bpm: 92,
+        timeSignature: '2/4',
+        desc: 'Clássica subida em Mi Maior usando V7/ii (C#7), V7/IV (E7), empréstimo modal menor (Am) e V7/V (F#7).',
+        text: '[VERSO]\n| E | C#7 | F#m | B7 |\n| E | E7 | A | Am |\n[REFRÃO]\n| E/G# | F#7 | B7 | E |'
+    },
+    {
+        id: 'modao_empr_modal',
+        title: 'Modão com Empréstimo Modal & ♯IV°',
+        style: 'Sertanejo Raiz',
+        keyHint: 'E',
+        bpm: 96,
+        timeSignature: '2/4',
+        desc: 'Alterna ♭VII (D) e ♭VI (C) vindos do modo paralelo menor com o diminuto de passagem A#° preparando E/B.',
+        text: '[INTRO]\n| E | D | A | E |\n[VERSO]\n| E | C | D | E |\n| A | A#° | E/B | B7 | E |'
+    },
+    {
+        id: 'guarania_subv7',
+        title: 'Guarânia em Bm com SubV7 Tritonal',
+        style: 'Guarânia / Seresta',
+        keyHint: 'Bm',
+        bpm: 78,
+        timeSignature: '3/4',
+        desc: 'Explora IV7 dórico (E7), iiø/v (G#ø), V7/v (C#7) e substituição tritonal C7 resolvendo em Bm.',
+        text: '[VERSO]\n| Bm | E7 | A | D |\n| G#ø | C#7 | F#m | C7 |\n[FINAL]\n| Bm | F#7 | Bm |'
+    },
+    {
+        id: 'choro_diminutos',
+        title: 'Choro & Cadeia de Diminutos',
+        style: 'Choro Caipira',
+        keyHint: 'G',
+        bpm: 88,
+        timeSignature: '2/4',
+        desc: 'Baixo cromático ascendente (G → G#° → Am → A#° → G/B), subV7/VI (F7 → E7) e ciclo de quintas.',
+        text: '[PARTE A]\n| G | G#° | Am | A#° |\n| G/B | E7 | Am | D7 |\n[PARTE B]\n| G | F7 | E7 | A7 | D7 | G |'
+    },
+    {
+        id: 'folia_lidia_modal',
+        title: 'Folia Lídia & Cadência Mixolídia',
+        style: 'Folia de Reis',
+        keyHint: 'D',
+        bpm: 84,
+        timeSignature: '3/4',
+        desc: 'Destaca o II maior lídio (E sobre D), o iv menor nostálgico (Gm) e o ♭VII mixolídio (C).',
+        text: '[ABERTURA]\n| D | E | D | E |\n[VERSO]\n| G | Gm | D | C | G | A7 | D |'
+    },
+    {
+        id: 'bossa_sertaneja',
+        title: 'Sertanejo Sofisticado & SubV7 em Cadeia',
+        style: 'MPB / Viola Moderna',
+        keyHint: 'A',
+        bpm: 86,
+        timeSignature: '4/4',
+        desc: 'Harmonia avançada com V7/ii (F#7), subV7/V (F7 → E7), empréstimo modal iv7–♭VII7→♭III7M (Dm7 G7 C7M).',
+        text: '[PARTE A]\n| A7M | F#7 | Bm7 | F7 | E7 |\n| A7M | G7 | F#7 |\n[PONTE]\n| Dm7 | G7 | C7M | E7 | A7M |'
+    }
+];
+
+const DEFAULT_HARMONY_ANALYZER_STATE = {
+    inputText: HARMONY_ANALYZER_PRESETS[0].text,
+    activePresetId: HARMONY_ANALYZER_PRESETS[0].id,
+    keyOverride: 'auto',         // 'auto' | ex: '4_major' | '11_minor'
+    subTab: 'map',               // 'map' | 'scales' | 'annotated' | 'presets'
+    fretView: 'shape',           // 'shape' | 'scale' | 'duad3' | 'duad6'
+    selectedChordIdx: 0,
+    selectedScaleIdx: 0,
+    voicingIdx: 0,
+    bpm: 92,
+    beatsPerChord: 2,
+    playCompPulse: true,
+    isLooping: true,
+    isPlaying: false,
+    playingIdx: -1
+};
+
 
 const DEFAULT_SOLFEGE_STATE = {
     subTab: 'interval', // 'interval' | 'dictation'
@@ -6174,7 +6370,8 @@ const CAIPIRA_DICTATION_PHRASES = [
         baixariaLab: JSON.parse(JSON.stringify(DEFAULT_BAIXARIA_STATE)),
         arpejoLab: JSON.parse(JSON.stringify(DEFAULT_ARPEJO_STATE)),
         rhythmLab: JSON.parse(JSON.stringify(DEFAULT_RHYTHM_LAB_STATE)),
-        songbook: JSON.parse(JSON.stringify(DEFAULT_SONGBOOK_STATE))
+        songbook: JSON.parse(JSON.stringify(DEFAULT_SONGBOOK_STATE)),
+        harmonyAnalyzer: JSON.parse(JSON.stringify(DEFAULT_HARMONY_ANALYZER_STATE))
     };
 
     // Estado do Web Audio API e Metrônomo Lookahead
@@ -6432,6 +6629,13 @@ const CAIPIRA_DICTATION_PHRASES = [
         lastActiveLineIdx: 0,
         liveStatus: 'Selecione uma cifra da biblioteca ou abra o Teleprompter de Palco.'
     };
+
+    // Fase 28: Variáveis de execução do Analisador de Harmonia Funcional
+    let haAudioGraph = null;
+    let haSeqTimerId = null;
+    let haLastAnalysis = null;
+    let haImportedTitle = '';
+    let haSeqStepStartMs = 0;
 
     function ensureAudioContext() {
         if (!audioCtx) {
@@ -36701,6 +36905,1950 @@ function bindSolfegeEvents() {
         });
     }
 
+    // =========================================================================
+    // MOTOR FASE 28: ANALISADOR DE ACORDES & HARMONIA FUNCIONAL DE CIFRAS
+    // =========================================================================
+    const HA_DIATONIC_MAJ = [
+        { deg: 0, roman: 'I', semi: 0, qual: 'maj', fn: 'tonic', baseTension: 8, scaleIds: ['ionian', 'lydian'], name: 'Tônica Principal' },
+        { deg: 1, roman: 'ii', semi: 2, qual: 'min', fn: 'subdominant', baseTension: 38, scaleIds: ['dorian', 'aeolian'], name: 'Supertônica (Subdom. Rel.)' },
+        { deg: 2, roman: 'iii', semi: 4, qual: 'min', fn: 'tonic', baseTension: 24, scaleIds: ['phrygian', 'aeolian'], name: 'Mediante (Tônica Relativa)' },
+        { deg: 3, roman: 'IV', semi: 5, qual: 'maj', fn: 'subdominant', baseTension: 44, scaleIds: ['lydian', 'ionian'], name: 'Subdominante' },
+        { deg: 4, roman: 'V', semi: 7, qual: 'dom7', fn: 'dominant', baseTension: 80, scaleIds: ['mixolydian', 'nordestino'], name: 'Dominante Principal' },
+        { deg: 5, roman: 'vi', semi: 9, qual: 'min', fn: 'tonic', baseTension: 18, scaleIds: ['aeolian', 'dorian'], name: 'Relativa Menor (Tônica)' },
+        { deg: 6, roman: 'vii°', semi: 11, qual: 'dim', fn: 'dominant', baseTension: 86, scaleIds: ['locrian', 'locrian_nat2'], name: 'Sensível (Função Dominante)' }
+    ];
+
+    const HA_DIATONIC_MIN = [
+        { deg: 0, roman: 'i', semi: 0, qual: 'min', fn: 'tonic', baseTension: 10, scaleIds: ['aeolian', 'dorian'], name: 'Tônica Menor' },
+        { deg: 1, roman: 'ii°', semi: 2, qual: 'dim', fn: 'subdominant', baseTension: 58, scaleIds: ['locrian', 'locrian_nat2'], name: 'Supertônica Meio-Diminuta' },
+        { deg: 2, roman: 'III', semi: 3, qual: 'maj', fn: 'tonic', baseTension: 20, scaleIds: ['ionian', 'lydian'], name: 'Relativa Maior (Tônica)' },
+        { deg: 3, roman: 'iv', semi: 5, qual: 'min', fn: 'subdominant', baseTension: 46, scaleIds: ['dorian', 'aeolian'], name: 'Subdominante Menor' },
+        { deg: 4, roman: 'v', semi: 7, qual: 'min', fn: 'dominant', baseTension: 62, scaleIds: ['phrygian', 'aeolian'], name: 'Dominante Modal (Menor)' },
+        { deg: 5, roman: 'VI', semi: 8, qual: 'maj', fn: 'subdominant', baseTension: 36, scaleIds: ['lydian', 'ionian'], name: 'Submediante (Subdom.)' },
+        { deg: 6, roman: 'VII', semi: 10, qual: 'maj', fn: 'subdominant', baseTension: 52, scaleIds: ['mixolydian', 'nordestino'], name: 'Subtônica (VII Natural)' }
+    ];
+
+    const HA_ROMAN_ACC_NAMES = ['I', '♭II', 'II', '♭III', 'III', 'IV', '♯IV', 'V', '♭VI', 'VI', '♭VII', 'VII'];
+    const HA_ROMAN_ASC_NAMES = ['I', '♯I', 'II', '♯II', 'III', 'IV', '♯IV', 'V', '♯V', 'VI', '♯VI', 'VII'];
+
+    function haIsSectionTag(str) {
+        return /^\[(?:INTRO|VERSO|REFR[AÃ]O|PONTE|SOLO|FINAL|ESTROFE|PARTE\s*[A-Z0-9]|ABERTURA|DESPEDIDA|RESPOSTA)[^\]]*\]$/i.test(String(str || '').trim());
+    }
+
+    function haIsChordProText(text) {
+        const matches = String(text || '').match(/\[([^\]]+)\]/g);
+        if (!matches) return false;
+        return matches.some((m) => {
+            if (haIsSectionTag(m)) return false;
+            const inner = m.slice(1, -1).trim();
+            return Boolean(haParseChordToken(inner));
+        });
+    }
+
+    function haGetScaleObj(scaleId) {
+        return MODAL_SCALES[scaleId] || IMPROV_EXTRA_MODES[scaleId] || HARMONY_ANALYZER_EXTRA_SCALES[scaleId] || MODAL_SCALES.ionian;
+    }
+
+    function haParseChordToken(rawToken) {
+        const cleaned = String(rawToken || '').trim().replace(/^[\s|:,;()]+|[\s|:,;()]+$/g, '');
+        if (!cleaned) return null;
+        const norm = sbNormalizeAccidentals(cleaned);
+        const m = norm.match(/^([A-G])([#b]?)([^/]*)(?:\/([A-G])([#b]?))?$/);
+        if (!m) return null;
+        const rootPc = sbNoteToPc(m[1] + (m[2] || ''));
+        if (rootPc < 0) return null;
+        const extRaw = (m[3] || '').trim();
+        const extLow = extRaw.toLowerCase();
+        // Valida extensão para evitar falsos positivos em palavras soltas em português
+        if (extRaw && !/^(?:maj|min|m|M|dim|aug|sus|add|dom|ø|°|\+|-|\d|\(|b|#|[0-9]+M?)+$/i.test(extRaw)) {
+            return null;
+        }
+        const bassPc = m[4] ? sbNoteToPc(m[4] + (m[5] || '')) : -1;
+
+        let qual = 'maj';
+        let broad = 'maj'; // 'maj' | 'min' | 'dom7' | 'dim' | 'halfdim' | 'aug' | 'sus' | 'power'
+        let intervals = [0, 4, 7];
+        let ptLabel = 'Maior';
+        let has7 = false;
+        let hasMaj7 = false;
+        let hasMin7 = false;
+
+        if (/^(m7\(?b5\)?|ø|m7-5|min7b5)/i.test(extRaw) || /m7\(?b5\)?/.test(extLow) || extRaw.includes('ø')) {
+            qual = 'm7b5';
+            broad = 'halfdim';
+            intervals = [0, 3, 6, 10];
+            ptLabel = 'meio-diminuto';
+            has7 = true; hasMin7 = true;
+        } else if (/^(dim7|°7)/i.test(extLow)) {
+            qual = 'dim';
+            broad = 'dim';
+            intervals = [0, 3, 6, 9];
+            ptLabel = 'diminuto c/ 7ª dim.';
+            has7 = true;
+        } else if (/^(dim|°)/i.test(extLow)) {
+            qual = 'dim';
+            broad = 'dim';
+            intervals = [0, 3, 6];
+            ptLabel = 'diminuto';
+        } else if (/^(?:maj|Δ)/i.test(extRaw) || (/^7M\b/.test(extRaw) && !/^m/i.test(extRaw)) || /^\+7/.test(extRaw) || /^M7/.test(extRaw)) {
+            qual = 'maj7';
+            broad = 'maj';
+            intervals = [0, 4, 7, 11];
+            ptLabel = 'com 7ª Maior';
+            has7 = true; hasMaj7 = true;
+        } else if (/^m\(?(?:7M|maj7)\)?/i.test(extRaw)) {
+            qual = 'min';
+            broad = 'min';
+            intervals = [0, 3, 7, 11];
+            ptLabel = 'menor c/ 7ª Maior';
+            has7 = true; hasMaj7 = true;
+        } else if (/^m(?:in)?(?:7|9|11|13)/.test(extRaw) && !/^maj/i.test(extRaw)) {
+            qual = 'min7';
+            broad = 'min';
+            intervals = [0, 3, 7, 10];
+            ptLabel = 'menor com 7ª';
+            has7 = true; hasMin7 = true;
+        } else if (/^m(?!aj)/i.test(extRaw) || /^min/.test(extLow)) {
+            qual = 'min';
+            broad = 'min';
+            intervals = extRaw.includes('6') ? [0, 3, 7, 9] : [0, 3, 7];
+            ptLabel = extRaw.includes('6') ? 'menor c/ 6ª' : 'menor';
+        } else if (/^(?:aug|\+|7\(#5\)|7\+)/i.test(extLow)) {
+            qual = extRaw.includes('7') ? 'dom7' : 'maj';
+            broad = extRaw.includes('7') ? 'dom7' : 'aug';
+            intervals = extRaw.includes('7') ? [0, 4, 8, 10] : [0, 4, 8];
+            ptLabel = extRaw.includes('7') ? 'dominante aumentado' : 'aumentado';
+            has7 = extRaw.includes('7');
+        } else if (/^(?:7|9|11|13)/.test(extRaw)) {
+            qual = 'dom7';
+            broad = 'dom7';
+            intervals = [0, 4, 7, 10];
+            ptLabel = extRaw.startsWith('7') ? 'dominante com 7ª' : `dominante (${extRaw})`;
+            has7 = true; hasMin7 = true;
+        } else if (/^sus4/i.test(extLow)) {
+            qual = 'sus4';
+            broad = 'sus';
+            intervals = [0, 5, 7];
+            ptLabel = 'sus4';
+        } else if (/^sus2/i.test(extLow)) {
+            qual = 'sus2';
+            broad = 'sus';
+            intervals = [0, 2, 7];
+            ptLabel = 'sus2';
+        } else if (/^5$/.test(extRaw)) {
+            qual = 'maj';
+            broad = 'power';
+            intervals = [0, 7];
+            ptLabel = 'power chord (5ª)';
+        } else if (/^6/.test(extRaw)) {
+            qual = 'maj';
+            broad = 'maj';
+            intervals = [0, 4, 7, 9];
+            ptLabel = 'maior com 6ª';
+        } else if (/^add9/i.test(extLow)) {
+            qual = 'maj';
+            broad = 'maj';
+            intervals = [0, 4, 7, 2];
+            ptLabel = 'maior com 9ª';
+        }
+
+        const rootSharp = NOTE_NAMES[rootPc];
+        const useFlatsLocal = m[2] === 'b';
+        const dispRoot = sbPcToName(rootPc, useFlatsLocal);
+        const pitchClasses = intervals.map((iv) => (rootPc + iv) % 12);
+        const isInversion = bassPc >= 0 && bassPc !== rootPc;
+        let inversionLabel = '';
+        if (isInversion) {
+            const bassIv = (bassPc - rootPc + 12) % 12;
+            if (bassIv === 3 || bassIv === 4) inversionLabel = '1ª inv. (/3)';
+            else if (bassIv === 7 || bassIv === 6) inversionLabel = '2ª inv. (/5)';
+            else if (bassIv === 10 || bassIv === 11 || bassIv === 9) inversionLabel = '3ª inv. (/7)';
+            else inversionLabel = `baixo em ${NOTE_NAMES[bassPc]}`;
+        }
+
+        return {
+            raw: cleaned,
+            symbol: norm,
+            dispRoot,
+            rootPc,
+            bassPc: bassPc >= 0 ? bassPc : rootPc,
+            explicitBass: bassPc >= 0 && bassPc !== rootPc,
+            bassPcRaw: bassPc,
+            extRaw,
+            quality: qual,
+            broad,
+            has7,
+            hasMaj7,
+            hasMin7,
+            isInversion,
+            inversionLabel,
+            chordCode: `${rootSharp}_${qual === 'sus4' || qual === 'sus2' ? 'maj' : qual}`,
+            chordNamePT: `${NOTE_NAMES_PT[rootPc]} ${ptLabel}` + (isInversion ? ` c/ baixo em ${NOTE_NAMES_PT[bassPc]}` : ''),
+            intervals,
+            pitchClasses
+        };
+    }
+
+    function haSplitProgressionLine(rawLine) {
+        const cleaned = String(rawLine || '').trim();
+        if (!cleaned) return [];
+        const tokens = cleaned.split(/[\s|,;→–—-]+/).filter(Boolean);
+        const found = [];
+        tokens.forEach((tok) => {
+            const p = haParseChordToken(tok);
+            if (p) found.push(p);
+        });
+        return found;
+    }
+
+    function haParseProgressionInput(rawText) {
+        const text = String(rawText || '').replace(/\r\n/g, '\n');
+        const hasChordPro = haIsChordProText(text);
+        const lines = text.split('\n');
+        const chords = [];
+        const annotatedRows = [];
+
+        if (hasChordPro) {
+            const parsedSong = parseChordProSong(text, 0, false);
+            parsedSong.rows.forEach((row) => {
+                if (row.type === 'empty') {
+                    annotatedRows.push({ type: 'empty' });
+                } else if (row.type === 'section') {
+                    annotatedRows.push({ type: 'section', text: row.text });
+                } else if (row.type === 'lyric') {
+                    const fallbackChords = haSplitProgressionLine(row.text);
+                    if (fallbackChords.length > 0 && /^[\s|A-Ga-g#b0-9mMø°+\-/(),]+$/.test(row.text.trim())) {
+                        const segs = fallbackChords.map((p) => {
+                            const idx = chords.length;
+                            chords.push(p);
+                            return { chord: p.symbol, lyric: '', chordIdx: idx };
+                        });
+                        annotatedRows.push({ type: 'chords_only', segments: segs });
+                    } else {
+                        annotatedRows.push({ type: 'lyric', text: row.text });
+                    }
+                } else if (row.type === 'pair' || row.type === 'chords_only') {
+                    const segs = row.segments.map((seg) => {
+                        if (!seg.chord) return { chord: '', lyric: seg.lyric || '', chordIdx: -1 };
+                        const p = haParseChordToken(seg.chord);
+                        if (!p) return { chord: seg.chord, lyric: seg.lyric || '', chordIdx: -1 };
+                        const idx = chords.length;
+                        chords.push(p);
+                        return { chord: p.symbol, lyric: seg.lyric || '', chordIdx: idx };
+                    });
+                    annotatedRows.push({ type: row.type, segments: segs });
+                }
+            });
+            return { chords, annotatedRows, inputFormat: 'chordpro' };
+        }
+
+        // Detecta se é cifra tradicional empilhada (linha de acordes acima de letra)
+        const hasLyricLines = lines.some((l) => {
+            const t = l.trim();
+            if (!t || /^\[.*\]$/.test(t) || /^\{.*\}$/.test(t)) return false;
+            return !sbIsChordOnlyLine(t) && haSplitProgressionLine(t).length === 0 && /[a-zA-ZÀ-ÿ]{3,}/.test(t);
+        });
+
+        if (hasLyricLines) {
+            const cp = convertStackedToChordPro(text);
+            const res = haParseProgressionInput(cp);
+            res.inputFormat = 'stacked';
+            return res;
+        }
+
+        // Progressão livre com barras | E | C#7 | F#m | B7 | ou espaços
+        lines.forEach((line) => {
+            const trim = line.trim();
+            if (!trim) {
+                annotatedRows.push({ type: 'empty' });
+                return;
+            }
+            const secMatch = haIsSectionTag(trim)
+                ? [trim, trim.slice(1, -1).trim()]
+                : trim.match(/^\{(?:section|c|comment|s):\s*([^}]+)\}$/i);
+            if (secMatch) {
+                const label = secMatch[1] ? secMatch[1].trim() : trim.slice(1, -1).trim();
+                annotatedRows.push({ type: 'section', text: label });
+                return;
+            }
+            const lineChords = haSplitProgressionLine(trim);
+            if (lineChords.length > 0) {
+                const segs = lineChords.map((p) => {
+                    const idx = chords.length;
+                    chords.push(p);
+                    return { chord: p.symbol, lyric: '', chordIdx: idx };
+                });
+                annotatedRows.push({ type: 'chords_only', segments: segs });
+            }
+        });
+
+        return { chords, annotatedRows, inputFormat: 'progression' };
+    }
+
+    function haScoreCandidateKey(chords, rootPc, mode) {
+        if (!chords.length) return -999;
+        let score = 0;
+        const first = chords[0];
+        const last = chords[chords.length - 1];
+        const diat = mode === 'major' ? HA_DIATONIC_MAJ : HA_DIATONIC_MIN;
+
+        chords.forEach((c, idx) => {
+            const iv = (c.rootPc - rootPc + 12) % 12;
+            const next = chords[idx + 1] || null;
+            const match = diat.find((d) => d.semi === iv);
+
+            if (match) {
+                const qOk = (match.qual === 'maj' && (c.broad === 'maj' || c.broad === 'sus' || c.broad === 'power'))
+                    || (match.qual === 'min' && c.broad === 'min')
+                    || (match.qual === 'dom7' && (c.broad === 'dom7' || c.broad === 'maj'))
+                    || (match.qual === 'dim' && (c.broad === 'dim' || c.broad === 'halfdim'));
+                if (qOk) score += (iv === 0 ? 3.2 : (iv === 7 ? 2.4 : (iv === 5 ? 2.2 : 1.7)));
+                else if (mode === 'minor' && iv === 7 && (c.broad === 'dom7' || c.broad === 'maj')) score += 2.8;
+                else if (mode === 'minor' && iv === 11 && (c.broad === 'dim' || c.broad === 'halfdim')) score += 2.1;
+                else if (mode === 'major' && iv === 5 && c.broad === 'min') score += 0.9;
+                else if (mode === 'major' && iv === 2 && (c.broad === 'maj' || c.broad === 'dom7')) score += 0.6;
+                else if (mode === 'major' && iv === 0 && c.broad === 'dom7') score += 0.5;
+                else score += 0.35;
+            } else {
+                if (mode === 'major' && ((iv === 10 && c.broad === 'maj') || (iv === 8 && c.broad === 'maj') || (iv === 3 && c.broad === 'maj'))) {
+                    score += 0.7;
+                } else if (mode === 'minor' && ((iv === 5 && (c.broad === 'maj' || c.broad === 'dom7')) || (iv === 0 && c.broad === 'maj'))) {
+                    score += 0.5;
+                } else if (c.broad === 'dim' || c.broad === 'halfdim') {
+                    score += 0.35;
+                } else if (next && (c.broad === 'dom7' || c.broad === 'maj') && ((c.rootPc - next.rootPc + 12) % 12 === 7)) {
+                    score += 1.25;
+                } else if (next && c.broad === 'dom7' && ((c.rootPc - next.rootPc + 12) % 12 === 1)) {
+                    score += 0.75;
+                } else {
+                    score -= 1.05;
+                }
+            }
+
+            if (next && iv === 7 && ((next.rootPc - rootPc + 12) % 12 === 0)) {
+                score += (c.broad === 'dom7' || c.broad === 'maj') ? 2.4 : 0.7;
+            }
+            if (next && iv === 5 && ((next.rootPc - rootPc + 12) % 12 === 0)) {
+                score += 1.0;
+            }
+        });
+
+        const expectedTonicBroad = mode === 'major' ? 'maj' : 'min';
+        if (first.rootPc === rootPc && (first.broad === expectedTonicBroad || first.broad === 'sus')) score += 2.6;
+        if (last.rootPc === rootPc && (last.broad === expectedTonicBroad || last.broad === 'sus')) score += 3.2;
+
+        return score;
+    }
+
+    function haDetectKeyCandidates(chords) {
+        if (!chords.length) return [{ rootPc: 4, mode: 'major', id: '4_major', shortName: 'E', label: 'Mi Maior (E)', useFlats: false, score: 0, pct: 0 }];
+        const results = [];
+        for (let pc = 0; pc < 12; pc++) {
+            ['major', 'minor'].forEach((mode) => {
+                const score = haScoreCandidateKey(chords, pc, mode);
+                const useFlat = (mode === 'major' && [5, 10, 3, 8, 1].includes(pc)) || (mode === 'minor' && [2, 7, 0, 5, 10].includes(pc));
+                const name = sbPcToName(pc, useFlat) + (mode === 'minor' ? 'm' : '');
+                results.push({
+                    rootPc: pc,
+                    mode,
+                    id: `${pc}_${mode}`,
+                    shortName: name,
+                    label: `${NOTE_NAMES_PT[pc]} ${mode === 'major' ? 'Maior' : 'Menor'} (${name})`,
+                    useFlats: useFlat,
+                    score
+                });
+            });
+        }
+        results.sort((a, b) => b.score - a.score);
+        const top = results[0].score;
+        const min = results[Math.min(5, results.length - 1)].score;
+        const denom = Math.max(2, (top - min) + 2);
+        return results.slice(0, 4).map((r) => ({
+            ...r,
+            pct: Math.max(12, Math.min(99, Math.round(52 + ((r.score - min) / denom) * 44)))
+        }));
+    }
+
+    function haFormatIntervalLabel(pc, rootPc) {
+        const iv = (pc - rootPc + 12) % 12;
+        const map = ['T', '♭2', '2M', '3m', '3M', '4J', '♭5/♯4', '5J', '♭6/♯5', '6M/7°', '♭7', '7M'];
+        return map[iv] || '';
+    }
+
+    function haComputeTritoneNotes(rootPc, useFlats) {
+        const third = (rootPc + 4) % 12;
+        const sev = (rootPc + 10) % 12;
+        return `${sbPcToName(third, useFlats)}–${sbPcToName(sev, useFlats)}`;
+    }
+
+    function haAnalyzeChordSequence(chords, keyRootPc, keyMode, useFlats) {
+        const diat = keyMode === 'major' ? HA_DIATONIC_MAJ : HA_DIATONIC_MIN;
+        const getDiatByRoot = (pc) => diat.find((d) => (keyRootPc + d.semi) % 12 === pc) || null;
+        const getDiatTargetRoman = (pc) => {
+            const d = getDiatByRoot(pc);
+            return d ? d.roman : null;
+        };
+
+        const items = chords.map((chord, idx) => {
+            const prev = idx > 0 ? chords[idx - 1] : null;
+            const next = idx < chords.length - 1 ? chords[idx + 1] : null;
+            const iv = (chord.rootPc - keyRootPc + 12) % 12;
+            const diatMatch = diat.find((d) => d.semi === iv) || null;
+
+            let roman = HA_ROMAN_ACC_NAMES[iv] + (chord.broad === 'min' ? 'm' : (chord.broad === 'dim' ? '°' : (chord.broad === 'halfdim' ? 'ø' : '')));
+            let fnGroup = 'chromatic';
+            let fnTitle = 'Acorde Cromático / De Cor';
+            let reason = 'Acorde fora do campo diatônico direto, empregado por cor harmônica ou condução de vozes.';
+            let tension = 64;
+            let arrowTargetIdx = -1;
+            let arrowType = '';
+            let tritoneText = '';
+            let scaleRecs = [];
+
+            const resolvesDown5 = next ? ((chord.rootPc - next.rootPc + 12) % 12 === 7) : false;
+            const resolvesDownHalf = next ? ((chord.rootPc - next.rootPc + 12) % 12 === 1) : false;
+            const nextDiat = next ? getDiatByRoot(next.rootPc) : null;
+            const nextIsTargetMinor = next && next.broad === 'min';
+
+            const isDimLike = chord.broad === 'dim' || chord.broad === 'halfdim';
+            if (isDimLike && !(keyMode === 'major' && iv === 11) && !(keyMode === 'minor' && iv === 2 && chord.broad === 'halfdim') && !(keyMode === 'minor' && iv === 2 && chord.broad === 'dim')) {
+                const isAsc = next && ((next.rootPc - chord.rootPc + 12) % 12 === 1 || (next.explicitBass && (next.bassPc - chord.rootPc + 12) % 12 === 1));
+                const isDesc = next && ((chord.rootPc - next.rootPc + 12) % 12 === 1);
+                const isAux = next && next.rootPc === chord.rootPc;
+                const isHalfDimSec = chord.broad === 'halfdim' && next && (next.broad === 'dom7' || next.broad === 'maj') && ((chord.rootPc - next.rootPc + 12) % 12 === 7);
+
+                if (isHalfDimSec) {
+                    const targetNext = chords[idx + 2];
+                    const tLabel = targetNext ? (getDiatTargetRoman(targetNext.rootPc) || targetNext.symbol) : next.symbol;
+                    roman = `iiø/${tLabel}`;
+                    fnGroup = 'sec_dom';
+                    fnTitle = `II Meio-Diminuto Secundário (${roman})`;
+                    reason = `Prepara a dominante secundária ${next.symbol} em cadência iiø–V7 rumo ao centro ${targetNext ? targetNext.symbol : 'menor'}.`;
+                    tension = 72;
+                    arrowTargetIdx = idx + 1;
+                    arrowType = 'sec';
+                    scaleRecs = [
+                        { id: 'locrian_nat2', rootPc: chord.rootPc, why: 'Lócrio ♮2 — soa fluido no iiø–V7' },
+                        { id: 'locrian', rootPc: chord.rootPc, why: 'Lócrio puro' }
+                    ];
+                } else if (keyMode === 'minor' && iv === 11) {
+                    roman = 'vii°';
+                    fnGroup = 'dominant';
+                    fnTitle = 'Sensível Harmônica (Dominante)';
+                    reason = 'Diminuto sobre a 7ª maior (sensível) da menor harmônica — forte tração para resolver em i.';
+                    tension = 88;
+                    if (next && next.rootPc === keyRootPc) { arrowTargetIdx = idx + 1; arrowType = 'resolve'; }
+                    tritoneText = haComputeTritoneNotes((keyRootPc + 7) % 12, useFlats);
+                    scaleRecs = [
+                        { id: 'dim_wh', rootPc: chord.rootPc, why: 'Diminuta (Tom–Semitom) p/ sensível' },
+                        { id: 'harmonic_minor', rootPc: keyRootPc, why: 'Menor Harmônica do tom' }
+                    ];
+                } else if (keyMode === 'major' && iv === 2) {
+                    roman = chord.broad === 'halfdim' ? 'iiø' : 'ii°';
+                    fnGroup = 'modal_borrow';
+                    fnTitle = 'Empréstimo Modal (iiø / ii°)';
+                    reason = 'Emprestado do tom paralelo menor (Eólio), escurecendo a preparação subdominante antes do V7.';
+                    tension = 58;
+                    scaleRecs = [
+                        { id: 'locrian_nat2', rootPc: chord.rootPc, why: 'Lócrio ♮2 sobre iiø' },
+                        { id: 'locrian', rootPc: chord.rootPc, why: 'Lócrio clássico' }
+                    ];
+                } else {
+                    const degSym = chord.broad === 'halfdim' ? 'ø' : '°';
+                    const targetLabel = next ? (getDiatTargetRoman(next.rootPc) || next.symbol) : '';
+                    const romanBase = isAsc ? HA_ROMAN_ASC_NAMES[iv] : HA_ROMAN_ACC_NAMES[iv];
+                    roman = `${romanBase}${degSym}`;
+                    fnGroup = 'dim_pass';
+                    if (isAsc) {
+                        fnTitle = `Diminuto de Passagem Ascendente (${roman} → ${next.symbol})`;
+                        reason = `Conduz o baixo meio tom acima em direção a ${next.symbol}${targetLabel ? ` (${targetLabel})` : ''}, típico do choro e da viola seresteira.`;
+                        arrowTargetIdx = idx + 1;
+                        arrowType = 'pass';
+                        tension = 85;
+                    } else if (isDesc) {
+                        fnTitle = `Diminuto de Passagem Descendente (${roman} → ${next.symbol})`;
+                        reason = `Escorrega cromaticamente meio tom abaixo até ${next.symbol}, suavizando a ligação entre acordes vizinhos.`;
+                        arrowTargetIdx = idx + 1;
+                        arrowType = 'pass';
+                        tension = 82;
+                    } else if (isAux) {
+                        fnTitle = `Diminuto Auxiliar (${roman})`;
+                        reason = `Funciona como bordadura de tensão sobre o mesmo baixo (${chord.symbol}).`;
+                        tension = 76;
+                    } else {
+                        fnTitle = `Diminuto Cromático (${roman})`;
+                        reason = 'Acorde simétrico de 3ªs menores empilhadas — gera tensão transitória e múltiplos caminhos de resolução.';
+                        tension = 84;
+                    }
+                    scaleRecs = [
+                        { id: 'dim_wh', rootPc: chord.rootPc, why: 'Diminuta simétrica (8 notas)' },
+                        { id: 'harmonic_minor', rootPc: next ? next.rootPc : keyRootPc, why: 'Menor Harmônica do alvo' }
+                    ];
+                }
+            } else if (diatMatch) {
+                const isMajorOrDom7 = chord.broad === 'dom7' || chord.broad === 'maj';
+                const canBeSecDom = (
+                    (keyMode === 'major' && iv === 0 && chord.broad === 'dom7') ||
+                    (keyMode === 'major' && iv === 2 && isMajorOrDom7) ||
+                    (keyMode === 'major' && iv === 4 && isMajorOrDom7) ||
+                    (keyMode === 'major' && iv === 9 && isMajorOrDom7) ||
+                    (keyMode === 'major' && iv === 11 && isMajorOrDom7) ||
+                    (keyMode === 'minor' && iv === 10 && chord.broad === 'dom7' && resolvesDown5) ||
+                    (keyMode === 'minor' && iv === 2 && isMajorOrDom7 && resolvesDown5) ||
+                    (keyMode === 'minor' && iv === 0 && chord.broad === 'dom7')
+                );
+
+                const isLydianII = keyMode === 'major' && iv === 2 && chord.broad === 'maj' && !resolvesDown5;
+                const isMixolydianTonic = keyMode === 'major' && iv === 0 && chord.broad === 'dom7' && !(next && ((chord.rootPc - next.rootPc + 12) % 12 === 7));
+                const isMinorHarmV = keyMode === 'minor' && iv === 7 && isMajorOrDom7;
+                const isMinorDorianIV = keyMode === 'minor' && iv === 5 && isMajorOrDom7;
+                const isPicardyI = keyMode === 'minor' && iv === 0 && chord.broad === 'maj';
+                const isMajorBorrowiv = keyMode === 'major' && iv === 5 && chord.broad === 'min';
+                const isMajorBorrowv = keyMode === 'major' && iv === 7 && chord.broad === 'min';
+
+                if (isLydianII) {
+                    roman = 'II';
+                    fnGroup = 'modal_borrow';
+                    fnTitle = 'II Maior — Empréstimo Lídio (Folia)';
+                    reason = 'Assinatura luminosa das Folias de Reis mineiras e goianas: introduz a ♯4 do tom sem função de dominante secundária.';
+                    tension = 50;
+                    scaleRecs = [
+                        { id: 'lydian', rootPc: keyRootPc, why: 'Lídio do tom (realça ♯4)' },
+                        { id: 'mixolydian', rootPc: chord.rootPc, why: 'Mixolídio sobre o II grau' }
+                    ];
+                } else if (isMixolydianTonic) {
+                    roman = 'I7';
+                    fnGroup = 'modal_borrow';
+                    fnTitle = 'Tônica Dominante / Mixolídia (I7)';
+                    reason = 'Acorde de tônica com 7ª menor típico do Pagode de Viola, Baião e Blues caipira — cor modal sem obrigação de preparar IV.';
+                    tension = 30;
+                    scaleRecs = [
+                        { id: 'mixolydian', rootPc: keyRootPc, why: 'Mixolídio — balanço caipira' },
+                        { id: 'nordestino', rootPc: keyRootPc, why: 'Lídio ♭7 / Nordestino' }
+                    ];
+                } else if (isMinorHarmV) {
+                    roman = chord.broad === 'dom7' ? 'V7' : 'V';
+                    fnGroup = 'dominant';
+                    fnTitle = 'Dominante Harmônica (V7 → i)';
+                    reason = 'Elevada da escala menor harmônica para criar sensível e resolver com máxima força na tônica menor.';
+                    tension = 86;
+                    tritoneText = haComputeTritoneNotes(chord.rootPc, useFlats);
+                    if (next && next.rootPc === keyRootPc) { arrowTargetIdx = idx + 1; arrowType = 'resolve'; }
+                    scaleRecs = [
+                        { id: 'phrygian_dom', rootPc: chord.rootPc, why: 'Frígio Dominante (sensível + ♭2)' },
+                        { id: 'harmonic_minor', rootPc: keyRootPc, why: 'Menor Harmônica do tom' },
+                        { id: 'altered', rootPc: chord.rootPc, why: 'Alterada p/ tensão jazzística' }
+                    ];
+                } else if (canBeSecDom) {
+                    const targetPc = (chord.rootPc + 5) % 12;
+                    const tDiat = getDiatByRoot(targetPc);
+                    const tRoman = tDiat ? tDiat.roman : HA_ROMAN_ACC_NAMES[(targetPc - keyRootPc + 12) % 12];
+                    const has7Tag = chord.broad === 'dom7' ? '7' : '';
+                    roman = `V${has7Tag}/${tRoman}`;
+                    fnGroup = 'sec_dom';
+                    const targetNote = sbPcToName(targetPc, useFlats);
+                    fnTitle = `Dominante Secundária (${roman})`;
+                    reason = `Cria uma 5ª justa de tensão rumo a ${targetNote} (${tRoman})${resolvesDown5 ? ', resolvendo diretamente no acorde seguinte!' : ' (preparação indireta / deceptiva).'}`;
+                    tension = chord.broad === 'dom7' ? 88 : 82;
+                    tritoneText = haComputeTritoneNotes(chord.rootPc, useFlats);
+                    if (resolvesDown5) { arrowTargetIdx = idx + 1; arrowType = 'sec'; }
+                    const targetIsMin = tDiat && (tDiat.qual === 'min');
+                    scaleRecs = targetIsMin ? [
+                        { id: 'mixolydian_b9b13', rootPc: chord.rootPc, why: 'Frígio Dom. (prepara acorde menor)' },
+                        { id: 'altered', rootPc: chord.rootPc, why: 'Alterada (♭9/♯9)' },
+                        { id: 'mixolydian', rootPc: chord.rootPc, why: 'Mixolídio simples' }
+                    ] : [
+                        { id: 'mixolydian', rootPc: chord.rootPc, why: 'Mixolídio (resolução maior)' },
+                        { id: 'nordestino', rootPc: chord.rootPc, why: 'Lídio ♭7 p/ fraseado caipira' }
+                    ];
+                } else if (isMinorDorianIV) {
+                    roman = chord.broad === 'dom7' ? 'IV7' : 'IV';
+                    fnGroup = 'modal_borrow';
+                    fnTitle = 'Subdominante Dórica (IV)';
+                    reason = 'Empréstimo do modo Dórico trazendo a 6ª maior luminosa ao contexto menor — muito comum em guarânias e toadas.';
+                    tension = 48;
+                    scaleRecs = [
+                        { id: 'dorian', rootPc: keyRootPc, why: 'Dórico do tom (6M luminosa)' },
+                        { id: 'mixolydian', rootPc: chord.rootPc, why: 'Mixolídio sobre IV' }
+                    ];
+                } else if (isPicardyI) {
+                    roman = 'I';
+                    fnGroup = 'modal_borrow';
+                    fnTitle = 'Terça de Picardia / Paralelo Maior (I)';
+                    reason = 'Ilumina a tônica menor substituindo a 3ª menor pela 3ª maior (solução clássica de encerramento).';
+                    tension = 12;
+                    scaleRecs = [
+                        { id: 'ionian', rootPc: keyRootPc, why: 'Jônio paralelo maior' },
+                        { id: 'mixolydian', rootPc: keyRootPc, why: 'Mixolídio' }
+                    ];
+                } else if (isMajorBorrowiv) {
+                    roman = chord.has7 ? 'iv7' : 'iv';
+                    fnGroup = 'modal_borrow';
+                    fnTitle = 'Subdominante Menor — Empréstimo Modal (iv)';
+                    reason = 'Vindo do modo paralelo menor (Eólio), injeta nostalgia intensa (típico da cadência IV → iv → I).';
+                    tension = 58;
+                    if (next && next.rootPc === keyRootPc) { arrowTargetIdx = idx + 1; arrowType = 'resolve'; }
+                    scaleRecs = [
+                        { id: 'dorian', rootPc: chord.rootPc, why: 'Dórico sobre iv (suave e elegante)' },
+                        { id: 'melodic_minor', rootPc: chord.rootPc, why: 'Menor Melódica (iv7M)' },
+                        { id: 'aeolian', rootPc: chord.rootPc, why: 'Eólio natural' }
+                    ];
+                } else if (isMajorBorrowv) {
+                    roman = chord.has7 ? 'v7' : 'v';
+                    fnGroup = 'modal_borrow';
+                    fnTitle = 'Dominante Modal (v menor)';
+                    reason = 'Empréstimo Mixolídio sem sensível — costuma anteceder IV (ii/IV → V7/IV → IV).';
+                    tension = 52;
+                    scaleRecs = [
+                        { id: 'dorian', rootPc: chord.rootPc, why: 'Dórico (funciona como ii/IV)' },
+                        { id: 'mixolydian', rootPc: keyRootPc, why: 'Mixolídio do tom' }
+                    ];
+                } else {
+                    roman = diatMatch.roman + (chord.hasMaj7 ? '7M' : (chord.broad === 'dom7' && !diatMatch.roman.includes('7') ? '7' : (chord.hasMin7 && diatMatch.qual === 'min' ? '7' : '')));
+                    fnGroup = diatMatch.fn;
+                    fnTitle = diatMatch.name;
+                    tension = diatMatch.baseTension;
+                    if (chord.broad === 'dom7' && diatMatch.fn === 'dominant') {
+                        tritoneText = haComputeTritoneNotes(chord.rootPc, useFlats);
+                        tension = 84;
+                    }
+                    if (diatMatch.fn === 'dominant' && next && next.rootPc === keyRootPc) {
+                        reason = `Cadência autêntica ${chord.symbol} → ${next.symbol}: máxima atração de resolução rumo à tônica.`;
+                        arrowTargetIdx = idx + 1; arrowType = 'resolve';
+                    } else if (diatMatch.fn === 'subdominant' && next && next.rootPc === keyRootPc) {
+                        reason = `Cadência plagal ${chord.symbol} → ${next.symbol}: retorno sereno e devocional à tônica.`;
+                        arrowTargetIdx = idx + 1; arrowType = 'resolve';
+                    } else if (diatMatch.fn === 'dominant' && nextDiat && nextDiat.roman === 'vi') {
+                        reason = `Cadência deceptiva (${chord.symbol} → ${next.symbol}): desvia a expectativa para a relativa menor.`;
+                    } else if (diatMatch.fn === 'tonic') {
+                        reason = `Grau diatônico de estabilidade (${roman}). Ideal para repouso melódico em 3ªs e 6ªs.`;
+                    } else if (diatMatch.fn === 'subdominant') {
+                        reason = `Grau diatônico de afastamento (${roman}) que impulsiona o movimento harmônico até a dominante.`;
+                    } else {
+                        reason = `Grau diatônico de tensão (${roman}) preparando o retorno ao centro tonal.`;
+                    }
+                    scaleRecs = diatMatch.scaleIds.map((sid) => ({
+                        id: sid,
+                        rootPc: chord.rootPc,
+                        why: sid === 'lydian' ? 'Brilho modal sobre a 4ª aumentada' : (sid === 'mixolydian' ? 'Cor clássica da dominante / baião' : (sid === 'dorian' ? 'Suingue menor com 6ª maior' : 'Escala diatônica direta do grau'))
+                    }));
+                }
+
+                if (chord.broad === 'min' && next && next.broad === 'dom7' && ((chord.rootPc - next.rootPc + 12) % 12 === 7) && !(keyMode === 'major' && iv === 2)) {
+                    const nextTargetPc = (next.rootPc + 5) % 12;
+                    if (nextTargetPc !== keyRootPc && !getDiatByRoot(nextTargetPc) && chord.rootPc === (keyRootPc + 5) % 12) {
+                        reason += ` Também atua como ii relativo de ${next.symbol} rumo a ${sbPcToName(nextTargetPc, useFlats)}.`;
+                    }
+                }
+            } else {
+                const isSubV7 = (chord.broad === 'dom7' || chord.broad === 'maj') && next && resolvesDownHalf && ((chord.broad === 'dom7') || (iv === 1));
+                const isKnownModalBorrowMajor = keyMode === 'major' && (
+                    (iv === 10 && (chord.broad === 'maj' || chord.broad === 'dom7')) ||
+                    (iv === 8 && (chord.broad === 'maj' || chord.broad === 'dom7')) ||
+                    (iv === 3 && (chord.broad === 'maj')) ||
+                    (iv === 1 && (chord.broad === 'maj'))
+                );
+                const isKnownModalBorrowMinor = keyMode === 'minor' && (
+                    (iv === 1 && (chord.broad === 'maj')) ||
+                    (iv === 9 && chord.broad === 'min')
+                );
+
+                if (isSubV7) {
+                    const tDiat = getDiatByRoot(next.rootPc);
+                    const tRoman = tDiat ? tDiat.roman : HA_ROMAN_ACC_NAMES[(next.rootPc - keyRootPc + 12) % 12];
+                    const replacedDomPc = (next.rootPc + 7) % 12;
+                    const replacedDomName = sbPcToName(replacedDomPc, useFlats) + '7';
+                    roman = `subV7/${tRoman}`;
+                    fnGroup = 'subv7';
+                    fnTitle = `Substituição Tritonal (${roman})`;
+                    tritoneText = haComputeTritoneNotes(chord.rootPc, useFlats);
+                    reason = `Substitui a dominante ${replacedDomName}, compartilhando exatamente o mesmo trítono (${tritoneText}). O baixo desliza meio tom abaixo até ${next.symbol}!`;
+                    tension = 92;
+                    arrowTargetIdx = idx + 1;
+                    arrowType = 'subv';
+                    scaleRecs = [
+                        { id: 'lydian_dom', rootPc: chord.rootPc, why: 'Lídio ♭7 — escala canônica do SubV7!' },
+                        { id: 'altered', rootPc: chord.rootPc, why: 'Alterada para tensão estendida' }
+                    ];
+                } else if ((chord.broad === 'dom7' || chord.broad === 'maj') && resolvesDown5) {
+                    const tDiat = getDiatByRoot(next.rootPc);
+                    const tRoman = tDiat ? tDiat.roman : HA_ROMAN_ACC_NAMES[(next.rootPc - keyRootPc + 12) % 12];
+                    roman = `V${chord.broad === 'dom7' ? '7' : ''}/${tRoman}`;
+                    fnGroup = 'sec_dom';
+                    fnTitle = `Dominante Secundária (${roman})`;
+                    reason = `Prepara diretamente ${next.symbol} (${tRoman}) por movimento de 5ª justa descendente.`;
+                    tension = 86;
+                    tritoneText = haComputeTritoneNotes(chord.rootPc, useFlats);
+                    arrowTargetIdx = idx + 1;
+                    arrowType = 'sec';
+                    scaleRecs = nextIsTargetMinor ? [
+                        { id: 'mixolydian_b9b13', rootPc: chord.rootPc, why: 'Frígio Dom. (prepara menor)' },
+                        { id: 'altered', rootPc: chord.rootPc, why: 'Alterada' }
+                    ] : [
+                        { id: 'mixolydian', rootPc: chord.rootPc, why: 'Mixolídio padrão' },
+                        { id: 'lydian_dom', rootPc: chord.rootPc, why: 'Lídio ♭7' }
+                    ];
+                } else if (isKnownModalBorrowMajor) {
+                    const borrowMap = {
+                        10: { r: '♭VII', mode: 'Mixolídio / Eólio', sc: 'lydian_dom', t: 54, desc: 'Acorde de balanço mixolídio/eólio — traz grandeza modal (ex: E → D → A → E).' },
+                        8: { r: '♭VI', mode: 'Eólio (Paralelo Menor)', sc: 'lydian', t: 60, desc: 'Cor épica e cinematográfica vinda do modo paralelo menor (comum em finais épicos ♭VI → ♭VII → I).' },
+                        3: { r: '♭III', mode: 'Eólio (Paralelo Menor)', sc: 'lydian', t: 48, desc: 'Empréstimo luminoso da terça menor paralela (modão e rock sertanejo).' },
+                        1: { r: '♭II', mode: 'Frígio (Napolitano)', sc: 'lydian', t: 74, desc: 'Acorde napolitano de forte drama cadencial vindo do modo Frígio.' }
+                    };
+                    const info = borrowMap[iv];
+                    roman = info.r + (chord.broad === 'dom7' ? '7' : (chord.hasMaj7 ? '7M' : ''));
+                    fnGroup = 'modal_borrow';
+                    fnTitle = `Empréstimo Modal (${roman} • ${info.mode})`;
+                    reason = info.desc;
+                    tension = info.t;
+                    scaleRecs = [
+                        { id: info.sc, rootPc: chord.rootPc, why: info.sc === 'lydian_dom' ? 'Lídio ♭7 p/ cor modal aberta' : 'Lídio sobre acorde emprestado' },
+                        { id: 'aeolian', rootPc: keyRootPc, why: 'Eólio do tom paralelo' }
+                    ];
+                } else if (isKnownModalBorrowMinor) {
+                    roman = iv === 1 ? '♭II' : 'vi';
+                    fnGroup = 'modal_borrow';
+                    fnTitle = iv === 1 ? 'Acorde Napolitano / Frígio (♭II)' : 'Empréstimo Dórico (vi)';
+                    reason = iv === 1 ? 'Empréstimo frígio dramático que antecede a dominante V7.' : 'Influência dórica elevando a 6ª da escala menor.';
+                    tension = iv === 1 ? 72 : 52;
+                    scaleRecs = [{ id: iv === 1 ? 'lydian' : 'dorian', rootPc: chord.rootPc, why: 'Escala recomendada' }];
+                } else {
+                    if (chord.broad === 'dom7') {
+                        const targetPc = (chord.rootPc + 5) % 12;
+                        const tRoman = getDiatTargetRoman(targetPc);
+                        if (tRoman) {
+                            roman = `V7/${tRoman}`;
+                            fnGroup = 'sec_dom';
+                            fnTitle = `Dominante Secundária (${roman})`;
+                            reason = `Possui trítono resolvendo em ${sbPcToName(targetPc, useFlats)} (${tRoman}), ainda que o próximo acorde desvie a resolução.`;
+                            tritoneText = haComputeTritoneNotes(chord.rootPc, useFlats);
+                            tension = 84;
+                            scaleRecs = [{ id: 'mixolydian', rootPc: chord.rootPc, why: 'Mixolídio padrão' }, { id: 'lydian_dom', rootPc: chord.rootPc, why: 'Lídio ♭7' }];
+                        }
+                    }
+                    if (!scaleRecs.length) {
+                        scaleRecs = [
+                            { id: chord.broad === 'min' ? 'dorian' : (chord.broad === 'dom7' ? 'mixolydian' : 'lydian'), rootPc: chord.rootPc, why: 'Escala compatível com a qualidade do acorde' }
+                        ];
+                    }
+                }
+            }
+
+            let bassMotionNote = '';
+            if (prev && chord.bassPc !== prev.bassPc) {
+                const diff = (chord.bassPc - prev.bassPc + 12) % 12;
+                if (diff === 1) bassMotionNote = `Baixo cromático ↑ (${NOTE_NAMES[prev.bassPc]} → ${NOTE_NAMES[chord.bassPc]})`;
+                else if (diff === 11) bassMotionNote = `Baixo cromático ↓ (${NOTE_NAMES[prev.bassPc]} → ${NOTE_NAMES[chord.bassPc]})`;
+                else if (diff === 2) bassMotionNote = `Baixo diatônico ↑ (${NOTE_NAMES[prev.bassPc]} → ${NOTE_NAMES[chord.bassPc]})`;
+                else if (diff === 10) bassMotionNote = `Baixo diatônico ↓ (${NOTE_NAMES[prev.bassPc]} → ${NOTE_NAMES[chord.bassPc]})`;
+            }
+
+            if (chord.isInversion && (fnGroup === 'tonic' || fnGroup === 'subdominant')) {
+                tension = Math.min(95, tension + 6);
+            }
+
+            return {
+                idx,
+                chord,
+                roman,
+                fnGroup,
+                fnMeta: HARMONY_ANALYZER_FN_META[fnGroup] || HARMONY_ANALYZER_FN_META.chromatic,
+                fnTitle,
+                reason,
+                tension,
+                arrowTargetIdx,
+                arrowType,
+                tritoneText,
+                bassMotionNote,
+                scaleRecs
+            };
+        });
+
+        const cadences = [];
+        for (let i = 0; i < items.length; i++) {
+            const a = items[i];
+            const b = items[i + 1];
+            const c = items[i + 2];
+            if (a && b && c) {
+                const rA = a.roman.replace(/7M?$/, '');
+                const rB = b.roman.replace(/7$/, '');
+                const rC = c.roman.replace(/7M?$/, '');
+                if ((rA === 'ii' || rA === 'ii°' || rA === 'iiø') && (rB === 'V' || rB === 'subV') && (rC === 'I' || rC === 'i')) {
+                    cadences.push({ label: `ii–V–I (${a.chord.symbol} → ${b.chord.symbol} → ${c.chord.symbol})`, startIdx: i, endIdx: i + 2, kind: 'authentic' });
+                } else if (rA === 'IV' && rB === 'iv' && rC === 'I') {
+                    cadences.push({ label: `Plagal Menor (${a.chord.symbol} → ${b.chord.symbol} → ${c.chord.symbol})`, startIdx: i, endIdx: i + 2, kind: 'modal' });
+                } else if (rA === '♭VI' && rB === '♭VII' && (rC === 'I' || rC === 'i')) {
+                    cadences.push({ label: `Épica ♭VI–♭VII–I (${a.chord.symbol} → ${b.chord.symbol} → ${c.chord.symbol})`, startIdx: i, endIdx: i + 2, kind: 'modal' });
+                } else if (a.fnGroup === 'dim_pass' && b && b.chord.rootPc !== a.chord.rootPc && i > 0) {
+                    const prev = items[i - 1];
+                    if (prev && ((a.chord.rootPc - prev.chord.rootPc + 12) % 12 === 1) && ((b.chord.rootPc - a.chord.rootPc + 12) % 12 === 1)) {
+                        cadences.push({ label: `Cromático c/ Dim. (${prev.chord.symbol} → ${a.chord.symbol} → ${b.chord.symbol})`, startIdx: i - 1, endIdx: i + 1, kind: 'pass' });
+                    }
+                }
+            }
+            if (a && b && a.fnGroup === 'subv7' && a.arrowTargetIdx === i + 1) {
+                cadences.push({ label: `SubV7 Tritonal (${a.chord.symbol} → ${b.chord.symbol})`, startIdx: i, endIdx: i + 1, kind: 'subv' });
+            } else if (a && b && a.fnGroup === 'sec_dom' && a.arrowTargetIdx === i + 1) {
+                cadences.push({ label: `${a.roman} (${a.chord.symbol} → ${b.chord.symbol})`, startIdx: i, endIdx: i + 1, kind: 'sec' });
+            }
+        }
+
+        const counts = { tonic: 0, subdominant: 0, dominant: 0, sec_dom: 0, subv7: 0, modal_borrow: 0, dim_pass: 0, chromatic: 0 };
+        items.forEach((it) => { counts[it.fnGroup] = (counts[it.fnGroup] || 0) + 1; });
+        const avgTension = items.length ? Math.round(items.reduce((acc, it) => acc + it.tension, 0) / items.length) : 0;
+
+        return { items, cadences, counts, avgTension };
+    }
+
+    function haComputeDuadStepsForScale(inst, rootPc, scaleObj, intervalType) {
+        if (!inst || !inst.courses || inst.courses.length < 3 || !scaleObj || !Array.isArray(scaleObj.intervals)) return [];
+        const offsets = scaleObj.intervals;
+        if (offsets.length === 7) {
+            return computeModalDuadStepsForConfig(inst, rootPc, offsets, intervalType);
+        }
+        const n = offsets.length;
+        const upperCourse = 0;
+        const lowerCourse = intervalType === '3rd' ? 1 : Math.min(2, inst.courses.length - 1);
+        const uBaseMidi = inst.courses[upperCourse].midi[0];
+        const lBaseMidi = inst.courses[lowerCourse].midi[0];
+        const seen = new Set();
+        const candidates = [];
+        for (let oct = 2; oct <= 6; oct++) {
+            for (let deg = 0; deg < n; deg++) {
+                const baseRootMidi = 12 * oct + rootPc;
+                let uMidi, lMidi;
+                if (intervalType === '3rd') {
+                    lMidi = baseRootMidi + offsets[deg];
+                    const nextDeg = deg + 2;
+                    uMidi = baseRootMidi + (nextDeg >= n ? offsets[nextDeg - n] + 12 : offsets[nextDeg]);
+                } else {
+                    uMidi = baseRootMidi + offsets[deg];
+                    const nextDeg = deg + 2;
+                    lMidi = baseRootMidi + (nextDeg >= n ? offsets[nextDeg - n] + 12 : offsets[nextDeg]) - 12;
+                }
+                const fUpper = uMidi - uBaseMidi;
+                const fLower = lMidi - lBaseMidi;
+                if (fUpper >= 0 && fUpper <= 14 && fLower >= 0 && fLower <= 14) {
+                    const key = `${fUpper}_${fLower}`;
+                    if (!seen.has(key)) {
+                        seen.add(key);
+                        candidates.push({
+                            degIdx: deg,
+                            roman: String(deg + 1),
+                            upperCourse,
+                            lowerCourse,
+                            upperFret: fUpper,
+                            lowerFret: fLower,
+                            upperPc: uMidi % 12,
+                            lowerPc: lMidi % 12,
+                            upperNote: NOTE_NAMES[uMidi % 12],
+                            lowerNote: NOTE_NAMES[lMidi % 12],
+                            sortPitch: intervalType === '3rd' ? lMidi : uMidi
+                        });
+                    }
+                }
+            }
+        }
+        candidates.sort((a, b) => a.sortPitch - b.sortPitch);
+        return candidates;
+    }
+
+    function haRunAnalysis() {
+        const st = state.harmonyAnalyzer || DEFAULT_HARMONY_ANALYZER_STATE;
+        const parsed = haParseProgressionInput(st.inputText);
+        const candidates = haDetectKeyCandidates(parsed.chords);
+        let activeKey = candidates[0];
+
+        if (st.keyOverride && st.keyOverride !== 'auto') {
+            const parts = st.keyOverride.split('_');
+            const rootPc = parseInt(parts[0], 10);
+            const mode = parts[1] === 'minor' ? 'minor' : 'major';
+            if (!isNaN(rootPc)) {
+                const useFlats = (mode === 'major' && [5, 10, 3, 8, 1].includes(rootPc)) || (mode === 'minor' && [2, 7, 0, 5, 10].includes(rootPc));
+                const shortName = sbPcToName(rootPc, useFlats) + (mode === 'minor' ? 'm' : '');
+                activeKey = {
+                    id: st.keyOverride,
+                    rootPc,
+                    mode,
+                    useFlats,
+                    shortName,
+                    label: `${NOTE_NAMES_PT[rootPc]} ${mode === 'major' ? 'Maior' : 'Menor'} (${shortName})`,
+                    pct: 100
+                };
+            }
+        }
+
+        const seq = haAnalyzeChordSequence(parsed.chords, activeKey.rootPc, activeKey.mode, Boolean(activeKey.useFlats));
+        haLastAnalysis = {
+            parsed,
+            candidates,
+            activeKey,
+            ...seq
+        };
+        if (st.selectedChordIdx >= seq.items.length) {
+            st.selectedChordIdx = Math.max(0, seq.items.length - 1);
+            st.selectedScaleIdx = 0;
+            st.voicingIdx = 0;
+        }
+        return haLastAnalysis;
+    }
+
+    function ensureHarmonyAnalyzerAudioGraph() {
+        const ctx = ensureAudioContext();
+        if (!ctx) return null;
+        if (haAudioGraph && haAudioGraph.ctx === ctx) return haAudioGraph;
+        const limiter = ctx.createDynamicsCompressor();
+        limiter.threshold.setValueAtTime(-4, ctx.currentTime);
+        limiter.knee.setValueAtTime(6, ctx.currentTime);
+        limiter.ratio.setValueAtTime(12, ctx.currentTime);
+        limiter.connect(ctx.destination);
+        const bassBus = ctx.createGain();
+        bassBus.gain.setValueAtTime(0.45, ctx.currentTime);
+        bassBus.connect(limiter);
+        haAudioGraph = { ctx, limiter, bassBus };
+        return haAudioGraph;
+    }
+
+    function stopHarmonyAnalyzerAudio() {
+        if (haSeqTimerId) {
+            clearTimeout(haSeqTimerId);
+            haSeqTimerId = null;
+        }
+        if (state.harmonyAnalyzer) {
+            state.harmonyAnalyzer.isPlaying = false;
+            state.harmonyAnalyzer.playingIdx = -1;
+        }
+    }
+
+    function playHarmonyChordAudition(chordItem, voicingIdx, withPulse) {
+        if (!chordItem) return;
+        const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+        const voicings = resolveStageChordVoicings(chordItem.chord.symbol, inst);
+        const shape = voicings.length > 0 ? voicings[(voicingIdx || 0) % voicings.length] : [];
+        let step = 0;
+        for (let cIdx = inst.courses.length - 1; cIdx >= 0; cIdx--) {
+            const fret = shape[cIdx];
+            if (fret >= 0) {
+                playCourseAtFret(cIdx, fret, step * 0.036);
+                if (state.displayMode === 'HARMONY_ANALYZER') {
+                    flashFretCell(cIdx, fret, step * 36);
+                }
+                step++;
+            }
+        }
+        if (withPulse) {
+            const g = ensureHarmonyAnalyzerAudioGraph();
+            if (g) {
+                const t = g.ctx.currentTime + 0.005;
+                const midi = 36 + chordItem.chord.bassPc;
+                const freq = 440 * Math.pow(2, (midi - 69) / 12);
+                const osc = g.ctx.createOscillator();
+                const env = g.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq < 62 ? freq * 2 : freq, t);
+                env.gain.setValueAtTime(0.0001, t);
+                env.gain.linearRampToValueAtTime(0.28, t + 0.015);
+                env.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
+                osc.connect(env);
+                env.connect(g.bassBus);
+                osc.start(t);
+                osc.stop(t + 0.58);
+            }
+        }
+    }
+
+    function playHarmonyScaleAudition(scaleRec) {
+        if (!scaleRec) return;
+        const scObj = haGetScaleObj(scaleRec.id);
+        const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+        const offsets = scObj.intervals.concat([12]);
+        offsets.forEach((off, idx) => {
+            const targetPc = (scaleRec.rootPc + off) % 12;
+            let best = { c: 0, f: 0 };
+            let bestDist = 999;
+            inst.courses.forEach((crs, cIdx) => {
+                const f = (targetPc - crs.pitchClass + 12) % 12;
+                const dist = Math.abs(f - (idx * 0.7)) + (cIdx * 0.8);
+                if (dist < bestDist) {
+                    bestDist = dist;
+                    best = { c: cIdx, f };
+                }
+            });
+            playCourseAtFret(best.c, best.f, idx * 0.16);
+            if (state.displayMode === 'HARMONY_ANALYZER') {
+                flashFretCell(best.c, best.f, idx * 160);
+            }
+        });
+    }
+
+    function playHarmonyDuadsAudition(scaleRec, intervalType) {
+        if (!scaleRec) return;
+        const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+        const scObj = haGetScaleObj(scaleRec.id);
+        const steps = haComputeDuadStepsForScale(inst, scaleRec.rootPc, scObj, intervalType);
+        const slice = steps.slice(0, 8);
+        slice.forEach((d, idx) => {
+            playCourseAtFret(d.upperCourse, d.upperFret, idx * 0.24);
+            playCourseAtFret(d.lowerCourse, d.lowerFret, idx * 0.24 + 0.01);
+            if (state.displayMode === 'HARMONY_ANALYZER') {
+                flashFretCell(d.upperCourse, d.upperFret, idx * 240);
+                flashFretCell(d.lowerCourse, d.lowerFret, idx * 240);
+            }
+        });
+    }
+
+    function toggleHarmonySequencePlayback() {
+        const st = state.harmonyAnalyzer || DEFAULT_HARMONY_ANALYZER_STATE;
+        if (st.isPlaying) {
+            stopHarmonyAnalyzerAudio();
+            renderHarmonyAnalyzerSection();
+            if (state.displayMode === 'HARMONY_ANALYZER') renderFretboardSVG();
+            return;
+        }
+        const analysis = haRunAnalysis();
+        if (!analysis.items.length) return;
+        ensureHarmonyAnalyzerAudioGraph();
+        st.isPlaying = true;
+        st.playingIdx = st.selectedChordIdx >= 0 ? st.selectedChordIdx : 0;
+
+        const stepLoop = () => {
+            if (!st.isPlaying) return;
+            const curItems = haLastAnalysis ? haLastAnalysis.items : [];
+            if (!curItems.length) { stopHarmonyAnalyzerAudio(); return; }
+            if (st.playingIdx >= curItems.length) {
+                if (st.isLooping) st.playingIdx = 0;
+                else {
+                    stopHarmonyAnalyzerAudio();
+                    renderHarmonyAnalyzerSection();
+                    return;
+                }
+            }
+            const item = curItems[st.playingIdx];
+            st.selectedChordIdx = st.playingIdx;
+            st.selectedScaleIdx = 0;
+            st.voicingIdx = 0;
+            haSeqStepStartMs = Date.now();
+            playHarmonyChordAudition(item, 0, st.playCompPulse);
+            renderHarmonyAnalyzerSection();
+            if (state.displayMode === 'HARMONY_ANALYZER') renderFretboardSVG();
+
+            const durMs = Math.max(450, Math.round((60000 / Math.max(45, Math.min(180, st.bpm || 92))) * (st.beatsPerChord || 2)));
+            st.playingIdx++;
+            haSeqTimerId = setTimeout(stepLoop, durMs);
+        };
+        stepLoop();
+    }
+
+    function renderTensionMapSVG(analysis, selectedIdx, playingIdx) {
+        const items = analysis.items || [];
+        if (items.length === 0) {
+            return '<div class="p-6 text-center text-xs text-slate-500 font-mono">Digite ou cole acordes para gerar o Mapa de Tensão / Resolução Harmônica.</div>';
+        }
+        const w = Math.max(620, Math.min(1280, items.length * 92 + 96));
+        const h = 210;
+        const padL = 48;
+        const padR = 32;
+        const padT = 36;
+        const padB = 50;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+        const getX = (i) => items.length === 1 ? (padL + plotW / 2) : (padL + (i / (items.length - 1)) * plotW);
+        const getY = (t) => padT + (1 - Math.max(0, Math.min(100, t)) / 100) * plotH;
+
+        const yHigh = getY(70);
+        const yMid = getY(30);
+
+        const zonesSvg = `
+            <rect x="${padL}" y="${padT}" width="${plotW}" height="${(yHigh - padT).toFixed(1)}" fill="rgba(244,63,94,0.06)"/>
+            <rect x="${padL}" y="${yHigh.toFixed(1)}" width="${plotW}" height="${(yMid - yHigh).toFixed(1)}" fill="rgba(6,182,212,0.05)"/>
+            <rect x="${padL}" y="${yMid.toFixed(1)}" width="${plotW}" height="${(padT + plotH - yMid).toFixed(1)}" fill="rgba(16,185,129,0.07)"/>
+            <line x1="${padL}" y1="${yHigh.toFixed(1)}" x2="${padL + plotW}" y2="${yHigh.toFixed(1)}" stroke="#334155" stroke-dasharray="4 4" stroke-width="1"/>
+            <line x1="${padL}" y1="${yMid.toFixed(1)}" x2="${padL + plotW}" y2="${yMid.toFixed(1)}" stroke="#334155" stroke-dasharray="4 4" stroke-width="1"/>
+            <text x="${padL - 8}" y="${padT + 10}" text-anchor="end" fill="#fb7185" font-family="JetBrains Mono, monospace" font-size="9">TENSÃO</text>
+            <text x="${padL - 8}" y="${((yHigh + yMid) / 2 + 3).toFixed(1)}" text-anchor="end" fill="#22d3ee" font-family="JetBrains Mono, monospace" font-size="9">MOV.</text>
+            <text x="${padL - 8}" y="${padT + plotH - 4}" text-anchor="end" fill="#34d399" font-family="JetBrains Mono, monospace" font-size="9">REPOUSO</text>
+        `;
+
+        let pathD = '';
+        let areaD = '';
+        items.forEach((it, i) => {
+            const x = getX(i);
+            const y = getY(it.tension);
+            if (i === 0) {
+                pathD = `M ${x.toFixed(1)} ${y.toFixed(1)}`;
+                areaD = `M ${x.toFixed(1)} ${(padT + plotH).toFixed(1)} L ${x.toFixed(1)} ${y.toFixed(1)}`;
+            } else {
+                const px = getX(i - 1);
+                const py = getY(items[i - 1].tension);
+                const cx = (px + x) / 2;
+                pathD += ` C ${cx.toFixed(1)} ${py.toFixed(1)}, ${cx.toFixed(1)} ${y.toFixed(1)}, ${x.toFixed(1)} ${y.toFixed(1)}`;
+                areaD += ` C ${cx.toFixed(1)} ${py.toFixed(1)}, ${cx.toFixed(1)} ${y.toFixed(1)}, ${x.toFixed(1)} ${y.toFixed(1)}`;
+            }
+        });
+        areaD += ` L ${getX(items.length - 1).toFixed(1)} ${(padT + plotH).toFixed(1)} Z`;
+
+        let arrowsSvg = '';
+        items.forEach((it, i) => {
+            if (it.arrowTargetIdx === i + 1) {
+                const x1 = getX(i);
+                const x2 = getX(i + 1);
+                const xm = (x1 + x2) / 2;
+                const col = it.arrowType === 'subv' ? '#d946ef' : (it.arrowType === 'sec' ? '#f43f5e' : (it.arrowType === 'pass' ? '#fb7185' : '#f59e0b'));
+                const label = it.arrowType === 'subv' ? 'subV' : (it.arrowType === 'sec' ? 'V/X' : (it.arrowType === 'pass' ? '½st' : 'V→I'));
+                arrowsSvg += `
+                    <path d="M ${x1.toFixed(1)} 22 Q ${xm.toFixed(1)} 4 ${x2.toFixed(1)} 22" fill="none" stroke="${col}" stroke-width="1.6" stroke-dasharray="${it.arrowType === 'subv' ? '3 2' : 'none'}" opacity="0.9"/>
+                    <polygon points="${(x2 - 3.5).toFixed(1)},19 ${(x2 + 2).toFixed(1)},23 ${(x2 - 4).toFixed(1)},25" fill="${col}"/>
+                    <text x="${xm.toFixed(1)}" y="11" text-anchor="middle" fill="${col}" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700">${label}</text>
+                `;
+            }
+        });
+
+        let nodesSvg = '';
+        items.forEach((it, i) => {
+            const x = getX(i);
+            const y = getY(it.tension);
+            const isSel = i === selectedIdx;
+            const isPlay = i === playingIdx;
+            const r = isSel || isPlay ? 7.5 : 5.5;
+            const ring = isPlay
+                ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="13" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.9"/>`
+                : (isSel ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="11.5" fill="none" stroke="${it.fnMeta.color}" stroke-width="1.8" opacity="0.8"/>` : '');
+            nodesSvg += `
+                <g data-ha-pick-idx="${i}" class="cursor-pointer">
+                    <line x1="${x.toFixed(1)}" y1="${padT}" x2="${x.toFixed(1)}" y2="${padT + plotH}" stroke="${isSel || isPlay ? it.fnMeta.color : 'rgba(148,163,184,0.12)'}" stroke-width="${isSel || isPlay ? 1.5 : 1}"/>
+                    ${ring}
+                    <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${it.fnMeta.color}" stroke="#020617" stroke-width="1.8"/>
+                    <text x="${x.toFixed(1)}" y="${(padT + plotH + 17).toFixed(1)}" text-anchor="middle" fill="${isSel ? '#f8fafc' : '#cbd5e1'}" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="${isSel ? '800' : '600'}">${sbEscapeHtml(it.chord.symbol)}</text>
+                    <text x="${x.toFixed(1)}" y="${(padT + plotH + 31).toFixed(1)}" text-anchor="middle" fill="${it.fnMeta.color}" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700">${sbEscapeHtml(it.roman)}</text>
+                    <text x="${x.toFixed(1)}" y="${(padT + plotH + 43).toFixed(1)}" text-anchor="middle" fill="#64748b" font-family="JetBrains Mono, monospace" font-size="8.2">${it.tension}%</text>
+                </g>
+            `;
+        });
+
+        return `
+            <svg viewBox="0 0 ${w} ${h}" class="w-full h-auto min-w-[540px] block" role="img" aria-label="Mapa visual de tensão e resolução harmônica">
+                <defs>
+                    <linearGradient id="haTensionAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.28"/>
+                        <stop offset="55%" stop-color="#06b6d4" stop-opacity="0.14"/>
+                        <stop offset="100%" stop-color="#10b981" stop-opacity="0.06"/>
+                    </linearGradient>
+                </defs>
+                ${zonesSvg}
+                <path d="${areaD}" fill="url(#haTensionAreaGrad)"/>
+                <path d="${pathD}" fill="none" stroke="#e2e8f0" stroke-width="2" opacity="0.78"/>
+                ${arrowsSvg}
+                ${nodesSvg}
+            </svg>
+        `;
+    }
+
+    function haBuildTextReport(analysis) {
+        if (!analysis) return '';
+        const lines = [
+            `ANÁLISE HARMÔNICA FUNCIONAL — Viola Studio`,
+            `Tonalidade: ${analysis.activeKey.label} (${analysis.activeKey.pct}% confiança)`,
+            `Acordes analisados: ${analysis.items.length} | Tensão média: ${analysis.avgTension}%`,
+            '----------------------------------------------------------------'
+        ];
+        analysis.items.forEach((it, i) => {
+            const sc = it.scaleRecs && it.scaleRecs[0] ? haGetScaleObj(it.scaleRecs[0].id).name : '';
+            lines.push(`${String(i + 1).padStart(2, '0')}. ${it.chord.symbol.padEnd(7, ' ')} [${it.roman.padEnd(8, ' ')}] ${it.fnMeta.short} (${it.tension}%) — ${it.reason} | Escala: ${sc}`);
+        });
+        if (analysis.cadences.length) {
+            lines.push('');
+            lines.push('CADÊNCIAS DETECTADAS:');
+            analysis.cadences.forEach((cad) => lines.push(`• ${cad.label}`));
+        }
+        return lines.join('\n');
+    }
+
+    function exportHarmonyToLooper() {
+        stopHarmonyAnalyzerAudio();
+        const analysis = haRunAnalysis();
+        if (!analysis.items.length) {
+            if (window.showToast) window.showToast('Adicione pelo menos um acorde para exportar ao Looper.', 'error');
+            return;
+        }
+        const looper = state.improvStudio;
+        if (!looper || !Array.isArray(looper.tracks) || looper.tracks.length < 3) return;
+        const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+        const backing = getActiveImprovTrack();
+        const tpb = backing.ticksPerBar || 8;
+        const desiredBars = analysis.items.length <= 2 ? 2 : (analysis.items.length <= 4 ? 4 : 8);
+        looper.loopBars = desiredBars;
+        const totalTicks = desiredBars * tpb;
+
+        const compTrack = looper.tracks[1];
+        const bassTrack = looper.tracks[2];
+        compTrack.events = [];
+        bassTrack.events = [];
+
+        const items = analysis.items.slice(0, desiredBars);
+        for (let b = 0; b < desiredBars; b++) {
+            const item = items[b % items.length];
+            const voicings = resolveStageChordVoicings(item.chord.symbol, inst);
+            const shape = voicings.length > 0 ? voicings[0] : [];
+            const chordNotes = [];
+            shape.forEach((f, cIdx) => {
+                if (f >= 0 && chordNotes.length < 4) chordNotes.push({ c: cIdx, f });
+            });
+
+            let bassNote = chordNotes.length ? chordNotes[chordNotes.length - 1] : { c: inst.courses.length - 1, f: 0 };
+            for (let cIdx = inst.courses.length - 1; cIdx >= Math.max(0, inst.courses.length - 2); cIdx--) {
+                const fret = (item.chord.bassPc - inst.courses[cIdx].pitchClass + 12) % 12;
+                if (fret <= 7) {
+                    bassNote = { c: cIdx, f: fret };
+                    break;
+                }
+            }
+
+            const barStart = b * tpb;
+            const half = Math.max(1, Math.floor(tpb / 2));
+            if (chordNotes.length > 0) {
+                compTrack.events.push({
+                    id: `ha_c_${b}_0`,
+                    tick: barStart,
+                    durTicks: half,
+                    notes: chordNotes,
+                    perc: null,
+                    passId: 1,
+                    velocity: 0.78
+                });
+                if (barStart + half < totalTicks) {
+                    compTrack.events.push({
+                        id: `ha_c_${b}_1`,
+                        tick: barStart + half,
+                        durTicks: Math.max(1, tpb - half),
+                        notes: chordNotes.slice(0, 3),
+                        perc: null,
+                        passId: 1,
+                        velocity: 0.66
+                    });
+                }
+            }
+            bassTrack.events.push({
+                id: `ha_b_${b}_0`,
+                tick: barStart,
+                durTicks: Math.max(1, half),
+                notes: [bassNote],
+                perc: null,
+                passId: 1,
+                velocity: 0.92
+            });
+            const nextItem = items[(b + 1) % items.length];
+            if (nextItem && barStart + half < totalTicks) {
+                const fifthPc = (item.chord.rootPc + 7) % 12;
+                const approachPc = (nextItem.chord.bassPc !== item.chord.bassPc && item.fnGroup === 'sec_dom')
+                    ? (nextItem.chord.bassPc + 11) % 12
+                    : fifthPc;
+                let appNote = { c: bassNote.c, f: (approachPc - inst.courses[bassNote.c].pitchClass + 12) % 12 };
+                if (appNote.f > 9) appNote = bassNote;
+                bassTrack.events.push({
+                    id: `ha_b_${b}_1`,
+                    tick: barStart + half,
+                    durTicks: Math.max(1, tpb - half),
+                    notes: [appNote],
+                    perc: null,
+                    passId: 1,
+                    velocity: 0.78
+                });
+            }
+        }
+
+        compTrack.passCounter = 1;
+        compTrack.mode = compTrack.events.length ? 'playing' : 'idle';
+        bassTrack.passCounter = 1;
+        bassTrack.mode = bassTrack.events.length ? 'playing' : 'idle';
+        improvRuntime.liveStatus = `Progressão (${analysis.activeKey.shortName}) enviada às Pistas 2 e 3 do Looper (${desiredBars} compassos)!`;
+
+        state.displayMode = 'IMPROVISO';
+        state.activeCategoryId = 'ritmos';
+        state.activeToolId = 'improviso-looper';
+        saveViolaState();
+        renderAll();
+        if (window.showToast) window.showToast(improvRuntime.liveStatus);
+    }
+
+    function exportHarmonyToBaixarias() {
+        stopHarmonyAnalyzerAudio();
+        const analysis = haRunAnalysis();
+        if (!analysis.items.length) {
+            if (window.showToast) window.showToast('Adicione pelo menos um acorde para exportar às Baixarias.', 'error');
+            return;
+        }
+        const bx = state.baixariaLab;
+        if (!bx) return;
+        const bars = analysis.items.slice(0, 8).map((it) => ({
+            chord: it.chord.symbol,
+            chordCode: it.chord.chordCode,
+            roman: it.roman,
+            rootPc: it.chord.rootPc,
+            quality: it.chord.quality === 'sus4' || it.chord.quality === 'sus2' ? 'maj' : it.chord.quality,
+            tones: it.chord.pitchClasses.slice(0, 4),
+            bassPc: it.chord.bassPc
+        }));
+        if (bars.length === 1) bars.push(Object.assign({}, bars[0]));
+
+        bx.customBars = bars;
+        bx.sourceMode = 'custom';
+        bx.activeBarIdx = 0;
+        bx.activeStepIdx = 0;
+
+        const matchingKey = HARMONIC_KEYS.find((k) => k.root === analysis.activeKey.rootPc && k.mode === analysis.activeKey.mode);
+        if (matchingKey) bx.harmonicKeyId = matchingKey.id;
+
+        state.displayMode = 'BAIXARIA';
+        state.activeCategoryId = 'harmonia';
+        state.activeToolId = 'baixarias-contraponto';
+        saveViolaState();
+        renderAll();
+        if (window.showToast) window.showToast(`${bars.length} acordes exportados para o Estúdio de Baixarias!`);
+    }
+
+    function renderHarmonyAnalyzerSection() {
+        const container = document.getElementById('viola-harmony-analyzer-container');
+        if (!container) return;
+        const st = state.harmonyAnalyzer || DEFAULT_HARMONY_ANALYZER_STATE;
+        const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+        const analysis = haRunAnalysis();
+        const items = analysis.items;
+        const selItem = items[st.selectedChordIdx] || items[0] || null;
+        const selScaleRec = (selItem && selItem.scaleRecs && selItem.scaleRecs[st.selectedScaleIdx]) || (selItem && selItem.scaleRecs && selItem.scaleRecs[0]) || null;
+        const selScaleObj = selScaleRec ? haGetScaleObj(selScaleRec.id) : MODAL_SCALES.ionian;
+
+        const sbSongs = (state.songbook && Array.isArray(state.songbook.songs) && state.songbook.songs.length)
+            ? state.songbook.songs
+            : DEFAULT_SONGBOOK_SONGS;
+
+        const keyOptions = ['<option value="auto"' + (st.keyOverride === 'auto' ? ' selected' : '') + '>Auto (' + sbEscapeHtml(analysis.activeKey.shortName) + ' • ' + analysis.activeKey.pct + '%)</option>'];
+        for (let pc = 0; pc < 12; pc++) {
+            const uf = [5, 10, 3, 8, 1].includes(pc);
+            const idM = `${pc}_major`;
+            keyOptions.push(`<option value="${idM}" ${st.keyOverride === idM ? 'selected' : ''}>${NOTE_NAMES_PT[pc]} Maior (${sbPcToName(pc, uf)})</option>`);
+        }
+        for (let pc = 0; pc < 12; pc++) {
+            const uf = [2, 7, 0, 5, 10].includes(pc);
+            const idm = `${pc}_minor`;
+            keyOptions.push(`<option value="${idm}" ${st.keyOverride === idm ? 'selected' : ''}>${NOTE_NAMES_PT[pc]} Menor (${sbPcToName(pc, uf)}m)</option>`);
+        }
+
+        const legendBadges = [
+            { k: 'tonic', n: analysis.counts.tonic },
+            { k: 'subdominant', n: analysis.counts.subdominant },
+            { k: 'dominant', n: analysis.counts.dominant },
+            { k: 'sec_dom', n: analysis.counts.sec_dom },
+            { k: 'subv7', n: analysis.counts.subv7 },
+            { k: 'modal_borrow', n: analysis.counts.modal_borrow },
+            { k: 'dim_pass', n: analysis.counts.dim_pass }
+        ].filter((x) => x.n > 0).map((x) => {
+            const m = HARMONY_ANALYZER_FN_META[x.k];
+            return `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono border ${m.pillCls}"><span class="w-1.5 h-1.5 rounded-full ${m.dotCls}"></span>${m.short}: ${x.n}</span>`;
+        }).join('');
+
+        let subTabBody = '';
+        if (st.subTab === 'map') {
+            const cardsHtml = items.map((it, idx) => {
+                const isSel = idx === st.selectedChordIdx;
+                const isPlay = idx === st.playingIdx;
+                const vIdx = isSel ? (st.voicingIdx || 0) : 0;
+                const miniSvg = renderMiniChordDiagramSVG(it.chord.symbol, inst, vIdx, state.isLeftHanded, state.viewPerspective);
+                return `
+                    <button type="button" data-ha-pick-idx="${idx}"
+                        class="text-left p-2.5 rounded-xl border transition flex flex-col gap-1.5 ${isPlay ? 'bg-slate-800/95 border-white shadow-lg shadow-amber-500/15' : (isSel ? 'bg-slate-800/80 border-amber-400/70 shadow-md' : 'bg-[#090d16] border-slate-800/90 hover:border-slate-600')}">
+                        <div class="flex items-center justify-between gap-1 w-full">
+                            <span class="text-[10px] font-mono text-slate-500">#${idx + 1}</span>
+                            <span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold border ${it.fnMeta.pillCls}">${sbEscapeHtml(it.roman)}</span>
+                        </div>
+                        <div class="flex items-baseline justify-between gap-1 w-full">
+                            <span class="text-sm font-extrabold text-white truncate">${sbEscapeHtml(it.chord.symbol)}</span>
+                            <span class="text-[9px] font-mono text-slate-400">${it.tension}%</span>
+                        </div>
+                        <div class="h-1 w-full rounded-full bg-slate-800 overflow-hidden">
+                            <div class="h-full rounded-full transition-all" style="width:${it.tension}%; background:${it.fnMeta.color}"></div>
+                        </div>
+                        <div class="w-full max-w-[96px] mx-auto opacity-95">${miniSvg}</div>
+                        <div class="text-[9px] font-mono truncate text-slate-400" style="color:${it.fnMeta.color}">${sbEscapeHtml(it.fnMeta.short)}</div>
+                    </button>
+                `;
+            }).join('');
+
+            const cadHtml = analysis.cadences.length > 0
+                ? `<div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-800/80">
+                    <span class="text-[10px] font-mono uppercase text-slate-500 self-center mr-1">Cadências:</span>
+                    ${analysis.cadences.slice(0, 8).map((c) => `
+                        <button type="button" data-ha-pick-idx="${c.startIdx}"
+                            class="px-2 py-0.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-[10px] font-mono text-slate-200 transition">
+                            ${sbEscapeHtml(c.label)}
+                        </button>
+                    `).join('')}
+                  </div>`
+                : '';
+
+            subTabBody = `
+                <div class="space-y-3">
+                    <div class="rounded-xl bg-[#070b12] border border-slate-800/90 p-2.5 overflow-x-auto">
+                        <div class="flex items-center justify-between gap-2 px-1 pb-1">
+                            <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Curva de Tensão &amp; Resolução Harmônica</span>
+                            <span class="text-[10px] font-mono text-slate-500">Tensão média: <strong class="text-slate-200">${analysis.avgTension}%</strong> • Clique em qualquer ponto</span>
+                        </div>
+                        ${renderTensionMapSVG(analysis, st.selectedChordIdx, st.playingIdx)}
+                        ${cadHtml}
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-2.5 max-h-[310px] overflow-y-auto pr-1">
+                        ${cardsHtml}
+                    </div>
+                </div>
+            `;
+        } else if (st.subTab === 'scales') {
+            if (!selItem || !selScaleRec) {
+                subTabBody = '<div class="p-6 text-center text-xs text-slate-500 font-mono">Selecione um acorde para inspecionar escalas e duadas.</div>';
+            } else {
+                const duads3 = haComputeDuadStepsForScale(inst, selScaleRec.rootPc, selScaleObj, '3rd').slice(0, 10);
+                const duads6 = haComputeDuadStepsForScale(inst, selScaleRec.rootPc, selScaleObj, '6th').slice(0, 10);
+                const scaleNotes = selScaleObj.intervals.map((iv, k) => {
+                    const pc = (selScaleRec.rootPc + iv) % 12;
+                    const isChar = (selScaleObj.characteristicIntervals || []).includes(iv);
+                    const isChordTone = selItem.chord.pitchClasses.includes(pc);
+                    return `<div class="px-2 py-1.5 rounded-lg border text-center ${isChar ? 'bg-rose-500/15 border-rose-500/40 text-rose-200' : (isChordTone ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-200' : 'bg-slate-900 border-slate-800 text-slate-300')}">
+                        <div class="text-xs font-bold">${sbPcToName(pc, Boolean(analysis.activeKey.useFlats))}</div>
+                        <div class="text-[9px] font-mono opacity-80">${selScaleObj.degreeNames[k] || ''}</div>
+                    </div>`;
+                }).join('');
+
+                subTabBody = `
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+                        <div class="rounded-xl bg-[#090d16] border border-slate-800 p-3.5 space-y-3">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <div class="text-[10px] font-mono uppercase text-slate-400">Escalas &amp; Modos Sugeridos para</div>
+                                    <div class="text-lg font-extrabold text-white flex items-center gap-2">
+                                        <span>${sbEscapeHtml(selItem.chord.symbol)}</span>
+                                        <span class="px-2 py-0.5 rounded text-[11px] font-mono border ${selItem.fnMeta.pillCls}">${sbEscapeHtml(selItem.roman)}</span>
+                                    </div>
+                                </div>
+                                <div class="flex gap-1.5">
+                                    <button type="button" id="btn-ha-play-scale" class="px-2.5 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-200 text-[11px] font-semibold">▶ Escala</button>
+                                </div>
+                            </div>
+                            <div class="space-y-1.5">
+                                ${selItem.scaleRecs.map((rec, rIdx) => {
+                                    const sO = haGetScaleObj(rec.id);
+                                    const active = rIdx === (st.selectedScaleIdx % selItem.scaleRecs.length);
+                                    return `<button type="button" data-ha-scale-idx="${rIdx}" class="w-full text-left p-2.5 rounded-xl border transition ${active ? 'bg-slate-800 border-cyan-400/60' : 'bg-[#0b111e] border-slate-800 hover:border-slate-600'}">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="text-xs font-bold text-slate-100">${sbPcToName(rec.rootPc, Boolean(analysis.activeKey.useFlats))} ${sbEscapeHtml(sO.name)}</span>
+                                            <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-slate-900 text-slate-300 border border-slate-700">${sbEscapeHtml(sO.badge || '')}</span>
+                                        </div>
+                                        <div class="text-[11px] text-slate-400 mt-0.5">${sbEscapeHtml(rec.why)}</div>
+                                    </button>`;
+                                }).join('')}
+                            </div>
+                            <div class="space-y-1.5">
+                                <div class="text-[10px] font-mono uppercase text-slate-500">Notas da escala (verde = acorde • rosa = característica)</div>
+                                <div class="grid grid-cols-4 sm:grid-cols-8 gap-1.5">${scaleNotes}</div>
+                                <p class="text-[11px] text-slate-400 leading-relaxed pt-1">${sbEscapeHtml(selScaleObj.description || '')}</p>
+                            </div>
+                        </div>
+
+                        <div class="rounded-xl bg-[#090d16] border border-slate-800 p-3.5 space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <div>
+                                    <div class="text-[10px] font-mono uppercase text-slate-400">Duadas Caipiras (Terças &amp; Sextas)</div>
+                                    <div class="text-sm font-bold text-slate-100">${sbPcToName(selScaleRec.rootPc, Boolean(analysis.activeKey.useFlats))} ${sbEscapeHtml(selScaleObj.shortName || selScaleObj.name)}</div>
+                                </div>
+                                <div class="flex gap-1.5">
+                                    <button type="button" id="btn-ha-play-duad3" class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-200 text-[11px] font-semibold">▶ 3ªs</button>
+                                    <button type="button" id="btn-ha-play-duad6" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-200 text-[11px] font-semibold">▶ 6ªs</button>
+                                </div>
+                            </div>
+                            <div class="space-y-1.5">
+                                <div class="flex items-center justify-between text-[10px] font-mono text-amber-300">
+                                    <span>TERÇAS (${inst.courses[0].num}º e ${inst.courses[1].num}º ${inst.isPaired ? 'pares' : 'cordas'})</span>
+                                    <button type="button" data-ha-fretview="duad3" class="underline hover:text-amber-200">Projetar no Braço</button>
+                                </div>
+                                <div class="flex flex-wrap gap-1.5">
+                                    ${duads3.map((d) => `<button type="button" data-ha-play-pair="${d.upperCourse},${d.upperFret},${d.lowerCourse},${d.lowerFret}" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-[10px] font-mono text-slate-200">${d.upperFret}/${d.lowerFret} <span class="text-slate-500">${d.upperNote}${d.lowerNote}</span></button>`).join('') || '<span class="text-[11px] text-slate-500">Sem posições na janela 0–14.</span>'}
+                                </div>
+                            </div>
+                            <div class="space-y-1.5 pt-2 border-t border-slate-800/80">
+                                <div class="flex items-center justify-between text-[10px] font-mono text-emerald-300">
+                                    <span>SEXTAS (${inst.courses[0].num}º e ${inst.courses[Math.min(2, inst.courses.length - 1)].num}º ${inst.isPaired ? 'pares' : 'cordas'})</span>
+                                    <button type="button" data-ha-fretview="duad6" class="underline hover:text-emerald-200">Projetar no Braço</button>
+                                </div>
+                                <div class="flex flex-wrap gap-1.5">
+                                    ${duads6.map((d) => `<button type="button" data-ha-play-pair="${d.upperCourse},${d.upperFret},${d.lowerCourse},${d.lowerFret}" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-[10px] font-mono text-slate-200">${d.upperFret}/${d.lowerFret} <span class="text-slate-500">${d.upperNote}${d.lowerNote}</span></button>`).join('') || '<span class="text-[11px] text-slate-500">Sem posições na janela 0–14.</span>'}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+        } else if (st.subTab === 'annotated') {
+            const rowsHtml = analysis.parsed.annotatedRows.map((row) => {
+                if (row.type === 'empty') return '<div class="h-3"></div>';
+                if (row.type === 'section') {
+                    return `<div class="pt-2 pb-0.5 text-[11px] font-mono font-bold uppercase tracking-wider text-amber-400">[${sbEscapeHtml(row.text)}]</div>`;
+                }
+                if (row.type === 'lyric') {
+                    return `<div class="text-sm text-slate-200 leading-relaxed">${sbEscapeHtml(row.text)}</div>`;
+                }
+                if (row.type === 'chords_only') {
+                    return `<div class="flex flex-wrap items-center gap-2 py-1">${row.segments.map((seg) => {
+                        const it = seg.chordIdx >= 0 ? items[seg.chordIdx] : null;
+                        if (!it) return `<span class="text-xs text-slate-400 font-mono">${sbEscapeHtml(seg.chord)}</span>`;
+                        const isSel = seg.chordIdx === st.selectedChordIdx;
+                        return `<button type="button" data-ha-pick-idx="${seg.chordIdx}" class="px-2 py-1 rounded-lg border transition flex items-center gap-1.5 ${isSel ? 'bg-slate-800 border-amber-400' : 'bg-slate-900/90 border-slate-800 hover:border-slate-600'}">
+                            <span class="text-xs font-bold text-white">${sbEscapeHtml(it.chord.symbol)}</span>
+                            <span class="px-1 py-0.5 rounded text-[9px] font-mono font-bold border ${it.fnMeta.pillCls}">${sbEscapeHtml(it.roman)}</span>
+                        </button>`;
+                    }).join('')}</div>`;
+                }
+                return `<div class="flex flex-wrap items-end leading-tight pt-1">${row.segments.map((seg) => {
+                    const it = seg.chordIdx >= 0 ? items[seg.chordIdx] : null;
+                    const chordBadge = it
+                        ? `<button type="button" data-ha-pick-idx="${seg.chordIdx}" class="inline-flex items-center gap-1 px-1.5 py-0.5 mb-0.5 rounded border text-[11px] font-mono font-bold transition ${seg.chordIdx === st.selectedChordIdx ? 'bg-slate-800 border-amber-400 text-white' : `${it.fnMeta.pillCls} hover:brightness-125`}">${sbEscapeHtml(it.chord.symbol)} <span class="text-[9px] opacity-90">${sbEscapeHtml(it.roman)}</span></button>`
+                        : `<span class="h-[22px] block"></span>`;
+                    return `<span class="inline-flex flex-col items-start mr-0.5">${chordBadge}<span class="text-sm text-slate-200 whitespace-pre">${sbEscapeHtml(seg.lyric || ' ')}</span></span>`;
+                }).join('')}</div>`;
+            }).join('');
+
+            subTabBody = `
+                <div class="rounded-xl bg-[#070b12] border border-slate-800 p-4 max-h-[420px] overflow-y-auto space-y-0.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2 border-b border-slate-800/80">
+                        <span class="text-[11px] font-mono text-slate-400">Formato detectado: <strong class="text-slate-200">${analysis.parsed.inputFormat.toUpperCase()}</strong>${haImportedTitle ? ` • Importada: <strong class="text-amber-300">${sbEscapeHtml(haImportedTitle)}</strong>` : ''}</span>
+                        <span class="text-[10px] font-mono text-slate-500">Clique em qualquer cifra para ouvir e projetar no braço</span>
+                    </div>
+                    ${rowsHtml || '<div class="text-xs text-slate-500 font-mono">Sem conteúdo para exibir.</div>'}
+                </div>
+            `;
+        } else {
+            const presetsHtml = HARMONY_ANALYZER_PRESETS.map((p) => {
+                const isAct = st.activePresetId === p.id;
+                return `<button type="button" data-ha-preset="${p.id}" class="text-left p-3 rounded-xl border transition ${isAct ? 'bg-slate-800 border-amber-400/70' : 'bg-[#090d16] border-slate-800 hover:border-slate-600'}">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-slate-100">${sbEscapeHtml(p.title)}</span>
+                        <span class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-[9px] font-mono text-amber-300">${sbEscapeHtml(p.keyHint)} • ${sbEscapeHtml(p.style)}</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">${sbEscapeHtml(p.desc)}</p>
+                </button>`;
+            }).join('');
+
+            subTabBody = `
+                <div class="space-y-3">
+                    <div class="rounded-xl bg-[#090d16] border border-slate-800 p-3 flex flex-col sm:flex-row sm:items-center gap-2.5">
+                        <div class="flex-1 min-w-0">
+                            <div class="text-xs font-bold text-slate-100">Importar do Caderno de Cifras (Fase 27)</div>
+                            <div class="text-[11px] text-slate-400">Analisa a cifra completa respeitando seções e transposição atual do palco.</div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select id="ha-select-songbook-song" class="h-9 px-2.5 rounded-lg bg-[#070b12] border border-slate-700 text-xs text-slate-200 max-w-[240px]">
+                                ${sbSongs.map((s) => `<option value="${sbEscapeHtml(s.id)}">${sbEscapeHtml(s.title)} (${sbEscapeHtml(s.originalKey || 'E')})</option>`).join('')}
+                            </select>
+                            <button type="button" id="btn-ha-import-songbook" class="h-9 px-3 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition">Importar</button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5">${presetsHtml}</div>
+                    <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-800/80">
+                        <button type="button" id="btn-ha-copy-report" class="h-9 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 font-semibold">Copiar Relatório Analítico</button>
+                        <button type="button" id="btn-ha-download-report" class="h-9 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 font-semibold">Baixar .TXT</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        const inspectorHtml = selItem ? `
+            <div class="rounded-xl bg-[#0b111e] border border-slate-800/90 p-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                <div class="space-y-1 min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-base font-extrabold text-white">${sbEscapeHtml(selItem.chord.symbol)}</span>
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-mono font-bold border ${selItem.fnMeta.pillCls}">${sbEscapeHtml(selItem.roman)} • ${sbEscapeHtml(selItem.fnTitle)}</span>
+                        ${selItem.chord.isInversion ? `<span class="px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300 border border-slate-700 text-[10px] font-mono">${sbEscapeHtml(selItem.chord.inversionLabel)}</span>` : ''}
+                        ${selItem.tritoneText ? `<span class="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-200 border border-rose-500/35 text-[10px] font-mono">Trítono: ${sbEscapeHtml(selItem.tritoneText)}</span>` : ''}
+                    </div>
+                    <p class="text-xs text-slate-300 leading-relaxed">${sbEscapeHtml(selItem.reason)}${selItem.bassMotionNote ? ` <span class="text-cyan-300 font-mono text-[11px]">• ${sbEscapeHtml(selItem.bassMotionNote)}</span>` : ''}</p>
+                    <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-mono text-slate-400">
+                        <span>Notas:</span>
+                        ${selItem.chord.pitchClasses.map((pc) => `<span class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-200">${sbPcToName(pc, Boolean(analysis.activeKey.useFlats))} <span class="text-slate-500">${haFormatIntervalLabel(pc, selItem.chord.rootPc)}</span></span>`).join('')}
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                    <button type="button" id="btn-ha-audition-chord" class="h-8 px-2.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-200 text-[11px] font-semibold">▶ Acorde</button>
+                    <button type="button" id="btn-ha-cycle-voicing" class="h-8 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[11px] font-mono">Shape ${(st.voicingIdx || 0) + 1}</button>
+                    <div class="inline-flex rounded-lg bg-[#070b12] border border-slate-800 p-0.5 text-[10px] font-mono">
+                        ${[
+                            { id: 'shape', label: 'Acorde' },
+                            { id: 'scale', label: 'Escala' },
+                            { id: 'duad3', label: '3ªs' },
+                            { id: 'duad6', label: '6ªs' }
+                        ].map((fv) => `<button type="button" data-ha-fretview="${fv.id}" class="px-2 py-1 rounded ${st.fretView === fv.id ? 'bg-amber-500 text-slate-950 font-bold' : 'text-slate-400 hover:text-slate-200'}">${fv.label}</button>`).join('')}
+                    </div>
+                </div>
+            </div>
+        ` : '';
+
+        container.innerHTML = `
+            <div class="bg-[#0f172a] border border-slate-800/90 rounded-2xl p-4 space-y-3.5 shadow-xl">
+                <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3 pb-3 border-b border-slate-800/80">
+                    <div class="space-y-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2 py-0.5 text-[10px] font-mono rounded-full bg-fuchsia-500/15 text-fuchsia-300 border border-fuchsia-500/35">Fase 28 • Harmonia Funcional</span>
+                            <span class="px-2 py-0.5 text-[10px] font-mono rounded-full bg-slate-800 text-slate-300 border border-slate-700">${state.isLeftHanded ? 'Canhoto' : 'Destro'} • ${sbEscapeHtml(inst.shortName)}</span>
+                            <span class="px-2 py-0.5 text-[10px] font-mono rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">Tom: ${sbEscapeHtml(analysis.activeKey.label)}</span>
+                        </div>
+                        <p class="text-xs text-slate-400">Cole progressões livres, cifras ChordPro ou cifras empilhadas para mapear funções tonais, V7/X, empréstimo modal, diminutos de passagem e subV7.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                        <button type="button" id="btn-ha-play-seq" class="h-9 px-3 rounded-lg ${st.isPlaying ? 'bg-rose-500 hover:bg-rose-400 text-white' : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'} font-bold text-xs flex items-center gap-1.5 transition">
+                            ${st.isPlaying ? '■ Parar Sequência' : '▶ Tocar Progressão'}
+                        </button>
+                        <button type="button" id="btn-ha-export-looper" class="h-9 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-200 text-xs font-semibold transition">→ Looper 4P</button>
+                        <button type="button" id="btn-ha-export-baixaria" class="h-9 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-200 text-xs font-semibold transition">→ Baixarias</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-stretch">
+                    <div class="lg:col-span-7 flex flex-col gap-1.5">
+                        <textarea id="ha-input-textarea" rows="3" spellcheck="false"
+                            placeholder="Ex: | E | C#7 | F#m | B7 | E | E7 | A | Am | E/G# | F#7 | B7 | E | ou cole uma cifra completa..."
+                            class="w-full p-2.5 rounded-xl bg-[#070b12] border border-slate-700/90 focus:border-amber-500/70 focus:outline-none text-xs font-mono text-slate-100 placeholder-slate-500 resize-y leading-relaxed">${sbEscapeHtml(st.inputText || '')}</textarea>
+                    </div>
+                    <div class="lg:col-span-5 rounded-xl bg-[#090d16] border border-slate-800/90 p-2.5 flex flex-col justify-between gap-2">
+                        <div class="grid grid-cols-2 gap-2">
+                            <label class="space-y-0.5 text-[10px] font-mono text-slate-400">
+                                <span>Tonalidade</span>
+                                <select id="ha-select-key" class="w-full h-8 px-2 rounded-lg bg-[#070b12] border border-slate-700 text-[11px] text-slate-100">${keyOptions.join('')}</select>
+                            </label>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <label class="space-y-0.5 text-[10px] font-mono text-slate-400">
+                                    <span>BPM</span>
+                                    <input type="number" id="ha-input-bpm" min="45" max="180" value="${st.bpm || 92}" class="w-full h-8 px-2 rounded-lg bg-[#070b12] border border-slate-700 text-[11px] text-slate-100">
+                                </label>
+                                <label class="space-y-0.5 text-[10px] font-mono text-slate-400">
+                                    <span>Tempos</span>
+                                    <select id="ha-select-beats" class="w-full h-8 px-1.5 rounded-lg bg-[#070b12] border border-slate-700 text-[11px] text-slate-100">
+                                        ${[1, 2, 3, 4].map((b) => `<option value="${b}" ${(st.beatsPerChord || 2) === b ? 'selected' : ''}>${b}t</option>`).join('')}
+                                    </select>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex flex-wrap items-center gap-1">${legendBadges || '<span class="text-[10px] font-mono text-slate-500">Sem acordes detectados</span>'}</div>
+                            <button type="button" id="btn-ha-analyze-now" class="h-8 px-3 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] transition shrink-0">Analisar</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="inline-flex rounded-xl bg-[#070b12] border border-slate-800 p-1 gap-1">
+                        ${[
+                            { id: 'map', label: 'Mapa Funcional' },
+                            { id: 'scales', label: 'Escalas & Duadas' },
+                            { id: 'annotated', label: 'Cifra Anotada' },
+                            { id: 'presets', label: 'Presets & Caderno' }
+                        ].map((tab) => `<button type="button" data-ha-subtab="${tab.id}" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold transition ${st.subTab === tab.id ? 'bg-amber-500 text-slate-950 shadow' : 'text-slate-400 hover:text-slate-100'}">${tab.label}</button>`).join('')}
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-mono text-slate-500">
+                        <span>Candidatos:</span>
+                        ${analysis.candidates.slice(0, 3).map((c) => `<button type="button" data-ha-key-pick="${c.id}" class="px-2 py-0.5 rounded border transition ${analysis.activeKey.id === c.id ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40' : 'bg-slate-900 text-slate-400 border-slate-800 hover:border-slate-600'}">${sbEscapeHtml(c.shortName)} ${c.pct}%</button>`).join('')}
+                    </div>
+                </div>
+
+                ${subTabBody}
+
+                ${inspectorHtml}
+            </div>
+        `;
+
+        bindHarmonyAnalyzerEvents();
+    }
+
+    function bindHarmonyAnalyzerEvents() {
+        const st = state.harmonyAnalyzer || DEFAULT_HARMONY_ANALYZER_STATE;
+        const inputEl = document.getElementById('ha-input-textarea');
+        const btnAnalyze = document.getElementById('btn-ha-analyze-now');
+        if (inputEl) {
+            inputEl.addEventListener('input', () => {
+                st.inputText = inputEl.value;
+            });
+            inputEl.addEventListener('keydown', (e) => {
+                if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                    e.preventDefault();
+                    st.inputText = inputEl.value;
+                    st.selectedChordIdx = 0;
+                    st.selectedScaleIdx = 0;
+                    st.voicingIdx = 0;
+                    saveViolaState();
+                    renderHarmonyAnalyzerSection();
+                    if (state.displayMode === 'HARMONY_ANALYZER') renderFretboardSVG();
+                }
+            });
+        }
+        if (btnAnalyze) {
+            btnAnalyze.addEventListener('click', () => {
+                if (inputEl) st.inputText = inputEl.value;
+                st.activePresetId = null;
+                st.selectedChordIdx = 0;
+                st.selectedScaleIdx = 0;
+                st.voicingIdx = 0;
+                saveViolaState();
+                renderHarmonyAnalyzerSection();
+                if (state.displayMode === 'HARMONY_ANALYZER') renderFretboardSVG();
+            });
+        }
+
+        const keySel = document.getElementById('ha-select-key');
+        if (keySel) {
+            keySel.addEventListener('change', (e) => {
+                st.keyOverride = e.target.value;
+                saveViolaState();
+                renderHarmonyAnalyzerSection();
+                if (state.displayMode === 'HARMONY_ANALYZER') renderFretboardSVG();
+            });
+        }
+
+        document.querySelectorAll('[data-ha-key-pick]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const kid = btn.getAttribute('data-ha-key-pick');
+                st.keyOverride = st.keyOverride === kid ? 'auto' : kid;
+                saveViolaState();
+                renderHarmonyAnalyzerSection();
+                if (state.displayMode === 'HARMONY_ANALYZER') renderFretboardSVG();
+            });
+        });
+
+        const bpmInput = document.getElementById('ha-input-bpm');
+        if (bpmInput) {
+            bpmInput.addEventListener('change', (e) => {
+                st.bpm = Math.max(45, Math.min(180, parseInt(e.target.value, 10) || 92));
+                saveViolaState();
+            });
+        }
+        const beatsSel = document.getElementById('ha-select-beats');
+        if (beatsSel) {
+            beatsSel.addEventListener('change', (e) => {
+                st.beatsPerChord = Math.max(1, Math.min(4, parseInt(e.target.value, 10) || 2));
+                saveViolaState();
+            });
+        }
+
+        const btnPlaySeq = document.getElementById('btn-ha-play-seq');
+        if (btnPlaySeq) btnPlaySeq.addEventListener('click', toggleHarmonySequencePlayback);
+
+        const btnExpLooper = document.getElementById('btn-ha-export-looper');
+        if (btnExpLooper) btnExpLooper.addEventListener('click', exportHarmonyToLooper);
+
+        const btnExpBx = document.getElementById('btn-ha-export-baixaria');
+        if (btnExpBx) btnExpBx.addEventListener('click', exportHarmonyToBaixarias);
+
+        document.querySelectorAll('[data-ha-subtab]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                st.subTab = btn.getAttribute('data-ha-subtab');
+                saveViolaState();
+                renderHarmonyAnalyzerSection();
+            });
+        });
+
+        document.querySelectorAll('[data-ha-pick-idx]').forEach((el) => {
+            el.addEventListener('click', () => {
+                const idx = parseInt(el.getAttribute('data-ha-pick-idx'), 10);
+                if (isNaN(idx)) return;
+                const same = idx === st.selectedChordIdx;
+                st.selectedChordIdx = idx;
+                st.selectedScaleIdx = 0;
+                if (same) {
+                    const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+                    const item = haLastAnalysis && haLastAnalysis.items[idx];
+                    const vs = item ? resolveStageChordVoicings(item.chord.symbol, inst) : [];
+                    st.voicingIdx = vs.length > 1 ? ((st.voicingIdx || 0) + 1) % vs.length : 0;
+                } else {
+                    st.voicingIdx = 0;
+                }
+                const item = haLastAnalysis && haLastAnalysis.items[idx];
+                if (item) playHarmonyChordAudition(item, st.voicingIdx, false);
+                saveViolaState();
+                renderHarmonyAnalyzerSection();
+                if (state.displayMode === 'HARMONY_ANALYZER') renderFretboardSVG();
+            });
+        });
+
+        document.querySelectorAll('[data-ha-scale-idx]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                st.selectedScaleIdx = parseInt(btn.getAttribute('data-ha-scale-idx'), 10) || 0;
+                st.fretView = 'scale';
+                const item = haLastAnalysis && haLastAnalysis.items[st.selectedChordIdx];
+                const rec = item && item.scaleRecs && item.scaleRecs[st.selectedScaleIdx];
+                if (rec) playHarmonyScaleAudition(rec);
+                saveViolaState();
+                renderHarmonyAnalyzerSection();
+                if (state.displayMode === 'HARMONY_ANALYZER') renderFretboardSVG();
+            });
+        });
+
+        document.querySelectorAll('[data-ha-fretview]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                st.fretView = btn.getAttribute('data-ha-fretview');
+                saveViolaState();
+                renderHarmonyAnalyzerSection();
+                if (state.displayMode === 'HARMONY_ANALYZER') renderFretboardSVG();
+            });
+        });
+
+        const btnAudChord = document.getElementById('btn-ha-audition-chord');
+        if (btnAudChord) {
+            btnAudChord.addEventListener('click', () => {
+                const item = haLastAnalysis && haLastAnalysis.items[st.selectedChordIdx];
+                if (item) playHarmonyChordAudition(item, st.voicingIdx || 0, true);
+            });
+        }
+        const btnCycleVoice = document.getElementById('btn-ha-cycle-voicing');
+        if (btnCycleVoice) {
+            btnCycleVoice.addEventListener('click', () => {
+                const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+                const item = haLastAnalysis && haLastAnalysis.items[st.selectedChordIdx];
+                if (!item) return;
+                const vs = resolveStageChordVoicings(item.chord.symbol, inst);
+                st.voicingIdx = vs.length > 1 ? ((st.voicingIdx || 0) + 1) % vs.length : 0;
+                st.fretView = 'shape';
+                playHarmonyChordAudition(item, st.voicingIdx, false);
+                saveViolaState();
+                renderHarmonyAnalyzerSection();
+                if (state.displayMode === 'HARMONY_ANALYZER') renderFretboardSVG();
+            });
+        }
+
+        const btnPlayScale = document.getElementById('btn-ha-play-scale');
+        if (btnPlayScale) {
+            btnPlayScale.addEventListener('click', () => {
+                const item = haLastAnalysis && haLastAnalysis.items[st.selectedChordIdx];
+                const rec = item && item.scaleRecs && (item.scaleRecs[st.selectedScaleIdx] || item.scaleRecs[0]);
+                if (rec) {
+                    st.fretView = 'scale';
+                    playHarmonyScaleAudition(rec);
+                    renderFretboardSVG();
+                }
+            });
+        }
+        const btnPlayD3 = document.getElementById('btn-ha-play-duad3');
+        if (btnPlayD3) {
+            btnPlayD3.addEventListener('click', () => {
+                const item = haLastAnalysis && haLastAnalysis.items[st.selectedChordIdx];
+                const rec = item && item.scaleRecs && (item.scaleRecs[st.selectedScaleIdx] || item.scaleRecs[0]);
+                if (rec) {
+                    st.fretView = 'duad3';
+                    playHarmonyDuadsAudition(rec, '3rd');
+                    renderFretboardSVG();
+                }
+            });
+        }
+        const btnPlayD6 = document.getElementById('btn-ha-play-duad6');
+        if (btnPlayD6) {
+            btnPlayD6.addEventListener('click', () => {
+                const item = haLastAnalysis && haLastAnalysis.items[st.selectedChordIdx];
+                const rec = item && item.scaleRecs && (item.scaleRecs[st.selectedScaleIdx] || item.scaleRecs[0]);
+                if (rec) {
+                    st.fretView = 'duad6';
+                    playHarmonyDuadsAudition(rec, '6th');
+                    renderFretboardSVG();
+                }
+            });
+        }
+
+        document.querySelectorAll('[data-ha-play-pair]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const nums = btn.getAttribute('data-ha-play-pair').split(',').map((v) => parseInt(v, 10));
+                if (nums.length === 4) {
+                    playCourseAtFret(nums[0], nums[1], 0);
+                    playCourseAtFret(nums[2], nums[3], 0.012);
+                    if (state.displayMode === 'HARMONY_ANALYZER') {
+                        flashFretCell(nums[0], nums[1], 0);
+                        flashFretCell(nums[2], nums[3], 0);
+                    }
+                }
+            });
+        });
+
+        document.querySelectorAll('[data-ha-preset]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const pid = btn.getAttribute('data-ha-preset');
+                const p = HARMONY_ANALYZER_PRESETS.find((x) => x.id === pid);
+                if (!p) return;
+                stopHarmonyAnalyzerAudio();
+                st.activePresetId = p.id;
+                st.inputText = p.text;
+                st.keyOverride = 'auto';
+                st.bpm = p.bpm || 92;
+                st.selectedChordIdx = 0;
+                st.selectedScaleIdx = 0;
+                st.voicingIdx = 0;
+                st.subTab = 'map';
+                haImportedTitle = p.title;
+                saveViolaState();
+                renderHarmonyAnalyzerSection();
+                if (state.displayMode === 'HARMONY_ANALYZER') renderFretboardSVG();
+            });
+        });
+
+        const btnImportSb = document.getElementById('btn-ha-import-songbook');
+        if (btnImportSb) {
+            btnImportSb.addEventListener('click', () => {
+                const sel = document.getElementById('ha-select-songbook-song');
+                const songs = (state.songbook && Array.isArray(state.songbook.songs) && state.songbook.songs.length)
+                    ? state.songbook.songs
+                    : DEFAULT_SONGBOOK_SONGS;
+                const song = (sel && songs.find((s) => s.id === sel.value)) || getSongbookActiveSong();
+                if (!song) return;
+                stopHarmonyAnalyzerAudio();
+                const semi = getSongbookTranspose(song.id);
+                const useFlats = sbShouldUseFlats(song.originalKey, semi);
+                const transposedLines = String(song.lyrics || '').replace(/\[([^\]]+)\]/g, (m, ch) => {
+                    const tr = sbTransposeChordSymbol(ch.trim(), semi, useFlats);
+                    return `[${tr || ch}]`;
+                });
+                st.inputText = transposedLines;
+                st.activePresetId = null;
+                st.keyOverride = 'auto';
+                st.bpm = song.bpm || 90;
+                st.selectedChordIdx = 0;
+                st.selectedScaleIdx = 0;
+                st.voicingIdx = 0;
+                st.subTab = 'annotated';
+                haImportedTitle = song.title;
+                saveViolaState();
+                renderHarmonyAnalyzerSection();
+                if (state.displayMode === 'HARMONY_ANALYZER') renderFretboardSVG();
+                if (window.showToast) window.showToast(`Cifra "${song.title}" importada e analisada!`);
+            });
+        }
+
+        const btnCopy = document.getElementById('btn-ha-copy-report');
+        if (btnCopy) {
+            btnCopy.addEventListener('click', () => {
+                const rep = haBuildTextReport(haLastAnalysis || haRunAnalysis());
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(rep).then(() => {
+                        if (window.showToast) window.showToast('Relatório harmônico copiado!');
+                    }).catch(() => {});
+                }
+            });
+        }
+        const btnDl = document.getElementById('btn-ha-download-report');
+        if (btnDl) {
+            btnDl.addEventListener('click', () => {
+                const rep = haBuildTextReport(haLastAnalysis || haRunAnalysis());
+                const blob = new Blob([rep], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `analise-harmonica-${(haLastAnalysis ? haLastAnalysis.activeKey.shortName : 'viola').replace('#', 's')}.txt`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            });
+        }
+    }
+
     let tunerOsc = null;
     let tunerGain = null;
     let activeTunerCourse = null;
@@ -39762,6 +41910,81 @@ function bindSolfegeEvents() {
                         }
                     });
                 }
+            } else if (state.displayMode === 'HARMONY_ANALYZER') {
+                // FASE 28: Analisador de Harmonia Funcional — projeção sincronizada (Acorde / Escala / Duadas 3ªs e 6ªs)
+                const stHa = state.harmonyAnalyzer || DEFAULT_HARMONY_ANALYZER_STATE;
+                const analysisHa = haLastAnalysis || haRunAnalysis();
+                const itemHa = analysisHa && analysisHa.items ? (analysisHa.items[stHa.selectedChordIdx] || analysisHa.items[0]) : null;
+                if (itemHa) {
+                    const recHa = (itemHa.scaleRecs && (itemHa.scaleRecs[stHa.selectedScaleIdx] || itemHa.scaleRecs[0])) || { id: 'ionian', rootPc: itemHa.chord.rootPc };
+                    const scaleObjHa = haGetScaleObj(recHa.id);
+                    if (stHa.fretView === 'scale') {
+                        const scaleSet = new Set(scaleObjHa.intervals.map((iv) => (recHa.rootPc + iv) % 12));
+                        const charSet = new Set((scaleObjHa.characteristicIntervals || []).map((iv) => (recHa.rootPc + iv) % 12));
+                        const chordSet = new Set(itemHa.chord.pitchClasses);
+                        for (let cIdx = 0; cIdx < numCourses; cIdx++) {
+                            const openPc = inst.courses[cIdx].pitchClass;
+                            for (let f = 0; f <= maxFret; f++) {
+                                const pc = (openPc + f) % 12;
+                                if (!scaleSet.has(pc)) continue;
+                                const isRoot = pc === itemHa.chord.rootPc;
+                                const isChar = charSet.has(pc);
+                                const isCT = chordSet.has(pc);
+                                const degIdx = scaleObjHa.intervals.indexOf((pc - recHa.rootPc + 12) % 12);
+                                activeMarkers.push({
+                                    courseIdx: cIdx,
+                                    fret: f,
+                                    label: NOTE_NAMES[pc],
+                                    sub: degIdx >= 0 ? (scaleObjHa.degreeNames[degIdx] || '') : '',
+                                    color: isRoot ? '#10b981' : (isChar ? '#f43f5e' : (isCT ? '#06b6d4' : '#475569')),
+                                    opacity: (isRoot || isChar || isCT) ? '1' : '0.68'
+                                });
+                            }
+                        }
+                    } else if (stHa.fretView === 'duad3' || stHa.fretView === 'duad6') {
+                        const duadsHa = haComputeDuadStepsForScale(inst, recHa.rootPc, scaleObjHa, stHa.fretView === 'duad3' ? '3rd' : '6th');
+                        duadsHa.slice(0, 10).forEach((d, dIdx) => {
+                            if (d.upperFret <= maxFret) {
+                                activeMarkers.push({
+                                    courseIdx: d.upperCourse,
+                                    fret: d.upperFret,
+                                    label: NOTE_NAMES[d.upperPc],
+                                    sub: d.roman,
+                                    color: dIdx === 0 ? '#10b981' : '#f59e0b',
+                                    opacity: '0.95'
+                                });
+                            }
+                            if (d.lowerFret <= maxFret) {
+                                activeMarkers.push({
+                                    courseIdx: d.lowerCourse,
+                                    fret: d.lowerFret,
+                                    label: NOTE_NAMES[d.lowerPc],
+                                    sub: d.roman,
+                                    color: dIdx === 0 ? '#10b981' : '#06b6d4',
+                                    opacity: '0.95'
+                                });
+                            }
+                        });
+                    } else {
+                        const voicingsHa = resolveStageChordVoicings(itemHa.chord.symbol, inst);
+                        const shapeHa = voicingsHa.length > 0 ? voicingsHa[(stHa.voicingIdx || 0) % voicingsHa.length] : [];
+                        shapeHa.forEach((fret, cIdx) => {
+                            if (fret < 0) {
+                                mutedCourses.add(cIdx);
+                            } else if (fret <= maxFret) {
+                                const pc = (inst.courses[cIdx].pitchClass + fret) % 12;
+                                const role = getIntervalRole(pc, itemHa.chord);
+                                activeMarkers.push({
+                                    courseIdx: cIdx,
+                                    fret,
+                                    label: NOTE_NAMES[pc],
+                                    sub: role || (pc === itemHa.chord.bassPc ? 'Bx' : ''),
+                                    color: role === 'T' ? '#10b981' : (role.startsWith('3') ? '#06b6d4' : (role.startsWith('7') ? '#a855f7' : '#f59e0b'))
+                                });
+                            }
+                        });
+                    }
+                }
             }
 
         // Construção SVG
@@ -39769,7 +41992,7 @@ function bindSolfegeEvents() {
         let capoDeadZoneSvg = '';
         let capoClampSvg = '';
         const capoK = state.capoDuo.capoFret || 0;
-        if (capoK > 0 && capoK <= maxFret && state.displayMode !== 'IMPROVISO' && state.displayMode !== 'EXPRESSIVE' && state.displayMode !== 'RASQUEADO' && state.displayMode !== 'BAIXARIA' && state.displayMode !== 'ARPEJO' && state.displayMode !== 'RHYTHM' && state.displayMode !== 'SONG_BOOK') {
+        if (capoK > 0 && capoK <= maxFret && state.displayMode !== 'IMPROVISO' && state.displayMode !== 'EXPRESSIVE' && state.displayMode !== 'RASQUEADO' && state.displayMode !== 'BAIXARIA' && state.displayMode !== 'ARPEJO' && state.displayMode !== 'RHYTHM' && state.displayMode !== 'SONG_BOOK' && state.displayMode !== 'HARMONY_ANALYZER') {
             const fretX = getFretLineX(capoK);
             let deadX, deadW, clampX, knobX;
 
@@ -40340,7 +42563,7 @@ function bindSolfegeEvents() {
                     }
                     return;
                 }
-                if (state.displayMode === 'SONG_BOOK') {
+                if (state.displayMode === 'SONG_BOOK' || state.displayMode === 'HARMONY_ANALYZER') {
                     playCourseAtFret(cIdx, f, 0);
                     flashFretCell(cIdx, f, 0);
                     return;
@@ -41118,6 +43341,15 @@ function bindSolfegeEvents() {
             } else {
                 state.songbook = JSON.parse(JSON.stringify(DEFAULT_SONGBOOK_STATE));
             }
+
+            if (saved.harmonyAnalyzer && typeof saved.harmonyAnalyzer === 'object') {
+                state.harmonyAnalyzer = Object.assign({}, DEFAULT_HARMONY_ANALYZER_STATE, saved.harmonyAnalyzer, {
+                    isPlaying: false,
+                    playingIdx: -1
+                });
+            } else {
+                state.harmonyAnalyzer = JSON.parse(JSON.stringify(DEFAULT_HARMONY_ANALYZER_STATE));
+            }
         }
     }
 
@@ -41292,6 +43524,12 @@ function bindSolfegeEvents() {
                 pulseRunning: false
             });
         }
+        if (copy.harmonyAnalyzer) {
+            copy.harmonyAnalyzer = Object.assign({}, copy.harmonyAnalyzer, {
+                isPlaying: false,
+                playingIdx: -1
+            });
+        }
         C.store.set(C.STORAGE_KEYS.VIOLA, copy);
     }
 
@@ -41347,7 +43585,7 @@ function bindSolfegeEvents() {
     ];
 
     const VIOLA_STUDIO_TOOLS = [
-        // 1. HARMONIA & ACORDES (7)
+        // 1. HARMONIA & ACORDES (8)
         {
             id: 'campo-harmonico',
             categoryId: 'harmonia',
@@ -41424,6 +43662,17 @@ function bindSolfegeEvents() {
             fretboardMode: 'CAPO',
             defaultShowFretboard: true,
             desc: 'Tessitura vocal de 1ª e 2ª voz, posicionamento de braçadeira (1ª–9ª casa) e equivalência Viola ⟷ Violão.'
+        },
+        {
+            id: 'harmonia-funcional',
+            categoryId: 'harmonia',
+            title: 'Analisador de Acordes & Harmonia Funcional de Cifras',
+            shortTitle: 'Harmonia Funcional',
+            badge: 'Fase 28',
+            icon: 'network',
+            fretboardMode: 'HARMONY_ANALYZER',
+            defaultShowFretboard: true,
+            desc: 'Parser de cifras/progressões (V7/X, subV7, empréstimo modal, diminutos de passagem), escalas/duadas, curva de tensão e exportação p/ Looper e Baixarias.'
         },
 
         // 2. REPERTÓRIO & TABLATURAS (5)
@@ -41701,7 +43950,8 @@ function bindSolfegeEvents() {
         BAIXARIA: 'baixarias-contraponto',
         ARPEJO: 'arpejos-pima',
         RHYTHM: 'leitura-ritmica',
-        SONG_BOOK: 'caderno-cifras'
+        SONG_BOOK: 'caderno-cifras',
+        HARMONY_ANALYZER: 'harmonia-funcional'
     };
 
     let lastSyncedDisplayMode = null;
@@ -42205,6 +44455,7 @@ function bindSolfegeEvents() {
                                     <button type="button" id="btn-viola-mode-arpejo" class="px-2 py-0.5 text-[11px] font-mono rounded font-semibold transition text-slate-400 hover:text-slate-200">🪶 Arpejos PIMA</button>
                                     <button type="button" id="btn-viola-mode-rhythm" class="px-2 py-0.5 text-[11px] font-mono rounded font-semibold transition text-slate-400 hover:text-slate-200">🎼 Partitura &amp; Ritmo</button>
                                     <button type="button" id="btn-viola-mode-songbook" class="px-2 py-0.5 text-[11px] font-mono rounded font-semibold transition text-slate-400 hover:text-slate-200">📖 Cifras &amp; Palco</button>
+                                    <button type="button" id="btn-viola-mode-harmony" class="px-2 py-0.5 text-[11px] font-mono rounded font-semibold transition text-slate-400 hover:text-slate-200">🧬 Funcional</button>
                                 </div>
                             </div>
                             ${isStandalonePage ? `
@@ -42590,6 +44841,11 @@ function bindSolfegeEvents() {
                     <div data-viola-tool-panel="caderno-cifras">
                         <div id="viola-songbook-container" class="space-y-4"></div>
                     </div>
+
+                    <!-- [30] Analisador de Acordes & Harmonia Funcional de Cifras (Fase 28) -->
+                    <div data-viola-tool-panel="harmonia-funcional">
+                        <div id="viola-harmony-analyzer-container" class="space-y-4"></div>
+                    </div>
                 </div>
 
                 <!-- 3. MODAL DE CATÁLOGO RÁPIDO DAS ${VIOLA_STUDIO_TOOLS.length} FERRAMENTAS (Ctrl+K) -->
@@ -42714,7 +44970,8 @@ function bindSolfegeEvents() {
             { id: 'btn-viola-mode-baixaria', mode: 'BAIXARIA', activeClass: 'bg-cyan-500 text-slate-950 shadow' },
             { id: 'btn-viola-mode-arpejo', mode: 'ARPEJO', activeClass: 'bg-amber-500 text-slate-950 shadow' },
             { id: 'btn-viola-mode-rhythm', mode: 'RHYTHM', activeClass: 'bg-rose-500 text-white shadow' },
-            { id: 'btn-viola-mode-songbook', mode: 'SONG_BOOK', activeClass: 'bg-amber-500 text-slate-950 shadow' }
+            { id: 'btn-viola-mode-songbook', mode: 'SONG_BOOK', activeClass: 'bg-amber-500 text-slate-950 shadow' },
+            { id: 'btn-viola-mode-harmony', mode: 'HARMONY_ANALYZER', activeClass: 'bg-fuchsia-500 text-white shadow' }
         ];
 
         modeButtons.forEach((b) => {
@@ -42767,6 +45024,7 @@ function bindSolfegeEvents() {
         stopRhythmLab();
         stopRhythmMicCapture();
         stopSongbookAudioAndScroll();
+        stopHarmonyAnalyzerAudio();
     }
 
     function bindEvents() {
@@ -42954,7 +45212,8 @@ function bindSolfegeEvents() {
             { id: 'btn-viola-mode-baixaria', mode: 'BAIXARIA' },
             { id: 'btn-viola-mode-arpejo', mode: 'ARPEJO' },
             { id: 'btn-viola-mode-rhythm', mode: 'RHYTHM' },
-            { id: 'btn-viola-mode-songbook', mode: 'SONG_BOOK' }
+            { id: 'btn-viola-mode-songbook', mode: 'SONG_BOOK' },
+            { id: 'btn-viola-mode-harmony', mode: 'HARMONY_ANALYZER' }
         ];
 
         modeList.forEach((item) => {
@@ -43365,6 +45624,12 @@ function bindSolfegeEvents() {
                     renderSongbookSection(); return;
                 }
             }
+            if (state.activeToolId === 'harmonia-funcional' && k === ' ') {
+                e.preventDefault();
+                if (tag === 'button' && e.target && typeof e.target.blur === 'function') e.target.blur();
+                toggleHarmonySequencePlayback();
+                return;
+            }
             if (state.activeToolId !== 'improviso-looper') return;
 
             if (k >= '1' && k <= '8') {
@@ -43470,6 +45735,7 @@ function bindSolfegeEvents() {
         renderArpejoLabSection();
         renderRhythmLabSection();
         renderSongbookSection();
+        renderHarmonyAnalyzerSection();
         renderMetronomeControls();
     }
 
