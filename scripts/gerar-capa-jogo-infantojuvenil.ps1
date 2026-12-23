@@ -1,4 +1,4 @@
-# Gerador Determinístico de Capas Ilustradas para Jogos Infantis e Juvenis — Deo Magalhães
+﻿# Gerador Determinístico de Capas Ilustradas para Jogos Infantis e Juvenis — Deo Magalhães
 # Uso:
 #   powershell -NoProfile -ExecutionPolicy Bypass -File scripts/gerar-capa-jogo-infantojuvenil.ps1 -Slug "jogo-semaforo-tartaruga-calma" -Theme "tartaruga-semaforo" -AgeGroup "infantil"
 
@@ -919,6 +919,152 @@ switch -Wildcard ($Theme) {
         $badgeCalmBrush.Dispose()
         $fontBadgeSmall.Dispose()
         $whiteText.Dispose()
+    }
+    "*jardim-atencao*" {
+        # O Jardim da Atencao Compartilhada (Turnos em Familia)
+        # 1. Sol suave dourado e raios no canto superior direito
+        $sunGlow = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(70, 253, 224, 71))
+        $sunCore = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(240, 250, 204, 21))
+        $g.FillEllipse($sunGlow, 600, 15, 110, 110)
+        $g.FillEllipse($sunCore, 622, 37, 66, 66)
+
+        # Arco de conexao luminoso (Atencao Triadica: Crianca <-> Flor <-> Adulto)
+        $arcPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(145, 253, 224, 71), 3.5)
+        $arcPen.DashStyle = [System.Drawing.Drawing2D.DashStyle]::Dash
+        $g.DrawArc($arcPen, 235, 70, 330, 150, 195, 150)
+
+        # 2. Vaso Terracota e Flor Central Luminosa (Foco Compartilhado)
+        $potBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 217, 119, 6))
+        $potRimBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 245, 158, 11))
+        $potPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 146, 64, 14), 3)
+        [System.Drawing.PointF[]]$potPts = @(
+            (New-Object System.Drawing.PointF(355, 215)),
+            (New-Object System.Drawing.PointF(445, 215)),
+            (New-Object System.Drawing.PointF(430, 285)),
+            (New-Object System.Drawing.PointF(370, 285))
+        )
+        $g.FillPolygon($potBrush, $potPts)
+        $g.DrawPolygon($potPen, $potPts)
+        $g.FillRectangle($potRimBrush, 348, 200, 104, 18)
+        $g.DrawRectangle($potPen, 348, 200, 104, 18)
+
+        # Caule e folhas da flor central
+        $stemPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 34, 197, 94), 7)
+        $leafBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 74, 222, 128))
+        $g.DrawLine($stemPen, 400, 200, 400, 125)
+        $g.FillEllipse($leafBrush, 368, 162, 32, 16)
+        $g.FillEllipse($leafBrush, 400, 152, 32, 16)
+
+        # Pétalas da Flor Central Dourada & Coral
+        $flowerGlow = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(80, 251, 191, 36))
+        $petalBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 251, 113, 133))
+        $petalBrush2 = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 253, 164, 175))
+        $centerBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 250, 204, 21))
+        $g.FillEllipse($flowerGlow, 345, 58, 110, 110)
+        for ($a = 0; $a -lt 360; $a += 60) {
+            $rad = [Math]::PI * $a / 180.0
+            $px = [float](400 + 26 * [Math]::Cos($rad) - 18)
+            $py = [float](113 + 26 * [Math]::Sin($rad) - 18)
+            $bUse = if (($a % 120) -eq 0) { $petalBrush } else { $petalBrush2 }
+            $g.FillEllipse($bUse, $px, $py, 36.0, 36.0)
+        }
+        $g.FillEllipse($centerBrush, 381, 94, 38, 38)
+
+        # 3. Personagem Crianca (Esquerda - Coelhinho com Regador Azul/Dourado)
+        $bunnyFur = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 248, 250, 252))
+        $bunnyEarInner = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 244, 114, 182))
+        $bunnyOutline = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 148, 163, 184), 2.5)
+        $eyeDark = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 15, 23, 42))
+        $eyeWhite = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::White)
+
+        # Orelhas do coelhinho
+        $g.FillEllipse($bunnyFur, 188, 92, 22, 58)
+        $g.DrawEllipse($bunnyOutline, 188, 92, 22, 58)
+        $g.FillEllipse($bunnyEarInner, 194, 104, 10, 38)
+        $g.FillEllipse($bunnyFur, 218, 92, 22, 58)
+        $g.DrawEllipse($bunnyOutline, 218, 92, 22, 58)
+        $g.FillEllipse($bunnyEarInner, 224, 104, 10, 38)
+
+        # Cabeca e corpo do coelhinho
+        $g.FillEllipse($bunnyFur, 178, 138, 72, 66)
+        $g.DrawEllipse($bunnyOutline, 178, 138, 72, 66)
+        $g.FillEllipse($bunnyFur, 182, 196, 64, 72)
+        $g.DrawEllipse($bunnyOutline, 182, 196, 64, 72)
+        # Olho voltado para a flor central
+        $g.FillEllipse($eyeDark, 224, 160, 11, 11)
+        $g.FillEllipse($eyeWhite, 228, 162, 4, 4)
+        $g.FillEllipse($bunnyEarInner, 212, 176, 14, 9)
+
+        # Regadorzinho Azul-Ciano nas maos do coelhinho + gotinhas
+        $canBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 56, 189, 248))
+        $canPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 2, 132, 199), 2.5)
+        $g.FillRectangle($canBrush, 248, 204, 38, 30)
+        $g.DrawRectangle($canPen, 248, 204, 38, 30)
+        $g.DrawLine($canPen, 286, 216, 314, 196)
+        $g.FillEllipse($canBrush, 322, 194, 8, 11)
+        $g.FillEllipse($canBrush, 334, 202, 7, 10)
+
+        # 4. Personagem Adulto/Parceiro (Direita - Coruja Acolhedora com Cestinha de Sementes)
+        $owlBody = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 10, 147, 150))
+        $owlBelly = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 233, 216, 166))
+        $owlPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 0, 58, 72), 3)
+        $g.FillEllipse($owlBody, 536, 118, 96, 146)
+        $g.DrawEllipse($owlPen, 536, 118, 96, 146)
+        $g.FillEllipse($owlBelly, 554, 172, 60, 80)
+
+        # Olhos expressivos da coruja voltados para a flor
+        $g.FillEllipse($eyeWhite, 550, 136, 26, 26)
+        $g.FillEllipse($eyeWhite, 584, 136, 26, 26)
+        $g.FillEllipse($eyeDark, 556, 143, 12, 12)
+        $g.FillEllipse($eyeDark, 590, 143, 12, 12)
+        $g.FillEllipse($eyeWhite, 558, 145, 4, 4)
+        $g.FillEllipse($eyeWhite, 592, 145, 4, 4)
+
+        # Bico dourado
+        [System.Drawing.PointF[]]$beakPts = @(
+            (New-Object System.Drawing.PointF(574, 158)),
+            (New-Object System.Drawing.PointF(586, 158)),
+            (New-Object System.Drawing.PointF(580, 170))
+        )
+        $g.FillPolygon($centerBrush, $beakPts)
+
+        # Cestinha de Sementes Douradas
+        $basketBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 238, 155, 0))
+        $g.FillRectangle($basketBrush, 496, 206, 44, 28)
+        $g.DrawRectangle($potPen, 496, 206, 44, 28)
+        $g.DrawArc($potPen, 502, 188, 32, 34, 180, 180)
+
+        # 5. Borboleta Amiga no alto (simbolo de leveza e turnos)
+        $bfBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(230, 251, 191, 36))
+        $g.FillEllipse($bfBrush, 294, 62, 22, 16)
+        $g.FillEllipse($bfBrush, 314, 62, 22, 16)
+        $g.FillEllipse($eyeDark, 312, 60, 6, 22)
+
+        # Limpeza
+        $sunGlow.Dispose()
+        $sunCore.Dispose()
+        $arcPen.Dispose()
+        $potBrush.Dispose()
+        $potRimBrush.Dispose()
+        $potPen.Dispose()
+        $stemPen.Dispose()
+        $leafBrush.Dispose()
+        $flowerGlow.Dispose()
+        $petalBrush.Dispose()
+        $petalBrush2.Dispose()
+        $centerBrush.Dispose()
+        $bunnyFur.Dispose()
+        $bunnyEarInner.Dispose()
+        $bunnyOutline.Dispose()
+        $eyeDark.Dispose()
+        $eyeWhite.Dispose()
+        $canBrush.Dispose()
+        $canPen.Dispose()
+        $owlBody.Dispose()
+        $owlBelly.Dispose()
+        $owlPen.Dispose()
+        $basketBrush.Dispose()
+        $bfBrush.Dispose()
     }
     default {
         # Constelação Neurocognitiva Lúdica Padrão

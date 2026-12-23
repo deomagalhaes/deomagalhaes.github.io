@@ -1,0 +1,2031 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <!-- Google Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-9X4VW4FNZZ"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-9X4VW4FNZZ');
+    </script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>O Jardim da Atenção Compartilhada (Turnos em Família) – Deo Magalhães</title>
+    <meta name="description" content="Jogo terapêutico infantil (4 a 9 anos) para treinar troca de turnos, atenção compartilhada, escuta ativa e vínculo pais e filhos. Por Deo Magalhães.">
+
+    <link rel="icon" href="../assets/favicon2.png" type="image/png">
+    <link rel="stylesheet" href="../assets/style.css">
+
+    <style>
+        :root {
+            --primary: #005f73;
+            --primary-hover: #0a9396;
+            --accent: #ee9b00;
+            --mint: #94d2bd;
+            --leaf: #10b981;
+            --surface: #ffffff;
+            --bg-soft: #f8fafc;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+        }
+
+        .game-shell {
+            background: var(--surface);
+            border-radius: 20px;
+            padding: 28px;
+            margin: 24px 0 36px 0;
+            box-shadow: 0 12px 35px rgba(0, 95, 115, 0.10);
+            border: 2px solid #e2e8f0;
+        }
+
+        @media (max-width: 640px) {
+            .game-shell {
+                padding: 18px 14px;
+            }
+        }
+
+        .top-badges-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 12px;
+        }
+
+        .pill-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            background: #e6f6f4;
+            color: #005f73;
+            border: 1px solid #94d2bd;
+        }
+
+        .pill-badge.amber {
+            background: #fef3c7;
+            color: #92400e;
+            border-color: #fde68a;
+        }
+
+        .pill-badge.green {
+            background: #dcfce7;
+            color: #166534;
+            border-color: #86efac;
+        }
+
+        .game-lead {
+            text-align: center;
+            color: #475569;
+            max-width: 760px;
+            margin: 0 auto 22px auto;
+            font-size: 0.98rem;
+            line-height: 1.55;
+        }
+
+        /* Painel de Nomes da Dupla */
+        .duo-setup-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: flex-end;
+            justify-content: center;
+            background: #f0fdfa;
+            border: 1px solid #99f6e4;
+            border-radius: 16px;
+            padding: 14px 18px;
+            margin-bottom: 20px;
+        }
+
+        .duo-field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 185px;
+            flex: 1 1 185px;
+            max-width: 240px;
+        }
+
+        .duo-field label {
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: #005f73;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .duo-field input {
+            padding: 9px 12px;
+            border-radius: 10px;
+            border: 2px solid #cbd5e1;
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: #0f172a;
+            background: #ffffff;
+            min-height: 44px;
+        }
+
+        .duo-field input:focus {
+            outline: none;
+            border-color: #0a9396;
+        }
+
+        .bot-toggle-btn {
+            padding: 10px 16px;
+            border-radius: 12px;
+            border: 2px solid #cbd5e1;
+            background: #ffffff;
+            color: #334155;
+            font-weight: 700;
+            font-size: 0.86rem;
+            cursor: pointer;
+            min-height: 44px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .bot-toggle-btn.active {
+            background: #fef3c7;
+            border-color: #ee9b00;
+            color: #92400e;
+        }
+
+        /* HUD Superior */
+        .hud-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            background: #001219;
+            color: #ffffff;
+            padding: 14px 20px;
+            border-radius: 16px;
+            margin-bottom: 22px;
+            border-left: 5px solid #ee9b00;
+        }
+
+        .hud-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .hud-stat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .hud-label {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #94d2bd;
+            font-weight: 700;
+        }
+
+        .hud-value {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .hud-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .hud-btn {
+            background: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            min-height: 44px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .hud-btn:hover {
+            background: rgba(255, 255, 255, 0.22);
+        }
+
+        .hud-btn.muted {
+            background: rgba(239, 68, 68, 0.22);
+            border-color: rgba(248, 113, 113, 0.55);
+            color: #fecaca;
+        }
+
+        /* Abas de Modo */
+        .mode-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 22px;
+        }
+
+        .mode-tab-btn {
+            padding: 11px 18px;
+            border-radius: 14px;
+            border: 2px solid #cbd5e1;
+            background: #f8fafc;
+            color: #334155;
+            font-weight: 700;
+            font-size: 0.92rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-height: 46px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .mode-tab-btn:hover {
+            border-color: #0a9396;
+            background: #f0fdfa;
+        }
+
+        .mode-tab-btn.active {
+            background: #005f73;
+            color: #ffffff;
+            border-color: #005f73;
+            box-shadow: 0 4px 14px rgba(0, 95, 115, 0.25);
+        }
+
+        .mode-panel {
+            display: none;
+        }
+
+        .mode-panel.active {
+            display: block;
+            animation: fadeInSoft 0.25s ease;
+        }
+
+        @keyframes fadeInSoft {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Seletor de Dificuldade */
+        .level-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 18px;
+        }
+
+        .level-btn {
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 2px solid #e2e8f0;
+            background: #ffffff;
+            color: #334155;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            min-height: 44px;
+            transition: all 0.2s ease;
+        }
+
+        .level-btn.active {
+            background: #fef3c7;
+            border-color: #ee9b00;
+            color: #92400e;
+        }
+
+        /* Banner de Turno Ativo */
+        .turn-banner {
+            border-radius: 16px;
+            padding: 18px 22px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .turn-banner.turn-child {
+            background: linear-gradient(135deg, #e0f2fe 0%, #ccfbf1 100%);
+            border: 2px solid #0a9396;
+            color: #003845;
+        }
+
+        .turn-banner.turn-adult {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border: 2px solid #d97706;
+            color: #78350f;
+        }
+
+        .turn-banner.turn-celebrate {
+            background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+            border: 2px solid #16a34a;
+            color: #14532d;
+        }
+
+        .turn-who {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .turn-avatar {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+            flex-shrink: 0;
+        }
+
+        .turn-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            margin: 0 0 3px 0;
+        }
+
+        .turn-subtitle {
+            font-size: 0.92rem;
+            margin: 0;
+            font-weight: 600;
+            opacity: 0.92;
+        }
+
+        .turn-step-pill {
+            background: rgba(255, 255, 255, 0.85);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.84rem;
+            font-weight: 800;
+        }
+
+        /* Pista da Borboleta (Atenção Compartilhada) */
+        .butterfly-clue-box {
+            background: #fffbeb;
+            border: 2px dashed #f59e0b;
+            border-radius: 14px;
+            padding: 12px 16px;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.94rem;
+            color: #78350f;
+            font-weight: 600;
+        }
+
+        .butterfly-clue-box .bf-icon {
+            font-size: 1.6rem;
+            animation: floatSlow 2.4s ease-in-out infinite;
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        /* Grade do Canteiro (6 Vasos) */
+        .garden-bed {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+            gap: 14px;
+            background: linear-gradient(180deg, #ecfeff 0%, #dcfce7 100%);
+            border: 2px solid #a7f3d0;
+            border-radius: 18px;
+            padding: 18px;
+            margin-bottom: 22px;
+        }
+
+        .flower-plot {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 14px 10px;
+            text-align: center;
+            border: 2px solid #d1fae5;
+            transition: all 0.25s ease;
+            position: relative;
+        }
+
+        .flower-plot.active-plot {
+            border-color: #ee9b00;
+            box-shadow: 0 0 0 4px rgba(238, 155, 0, 0.22);
+            transform: translateY(-3px);
+        }
+
+        .flower-plot.bloomed {
+            background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);
+            border-color: #10b981;
+        }
+
+        .plot-emoji {
+            font-size: 2.5rem;
+            line-height: 1.15;
+            margin-bottom: 6px;
+            display: block;
+            transition: transform 0.3s ease;
+        }
+
+        .flower-plot.bloomed .plot-emoji {
+            transform: scale(1.1);
+        }
+
+        .plot-name {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 4px;
+        }
+
+        .plot-stage-dots {
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+            margin-top: 6px;
+        }
+
+        .stage-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #e2e8f0;
+        }
+
+        .stage-dot.filled {
+            background: #10b981;
+        }
+
+        /* Painéis de Ação Lado a Lado (Criança vs Adulto) */
+        .players-controls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        .player-station {
+            border-radius: 16px;
+            padding: 18px;
+            border: 2px solid #cbd5e1;
+            background: #f8fafc;
+            transition: all 0.25s ease;
+        }
+
+        .player-station.child-station.is-turn {
+            background: #f0fdfa;
+            border-color: #0a9396;
+            box-shadow: 0 8px 20px rgba(10, 147, 150, 0.14);
+        }
+
+        .player-station.adult-station.is-turn {
+            background: #fffbeb;
+            border-color: #d97706;
+            box-shadow: 0 8px 20px rgba(217, 119, 6, 0.14);
+        }
+
+        .player-station.waiting {
+            opacity: 0.78;
+        }
+
+        .station-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            gap: 8px;
+        }
+
+        .station-name {
+            font-size: 1rem;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .station-status {
+            font-size: 0.76rem;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 12px;
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        .is-turn .station-status {
+            background: #10b981;
+            color: #ffffff;
+        }
+
+        .tools-row {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .tool-action-btn {
+            width: 100%;
+            min-height: 48px;
+            padding: 11px 14px;
+            border-radius: 12px;
+            border: 2px solid #cbd5e1;
+            background: #ffffff;
+            color: #0f172a;
+            font-weight: 700;
+            font-size: 0.94rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            transition: all 0.2s ease;
+            text-align: left;
+        }
+
+        .tool-action-btn:hover {
+            border-color: #0a9396;
+            transform: translateY(-1px);
+            background: #f8fafc;
+        }
+
+        .tool-action-btn.highlighted {
+            border-color: #ee9b00;
+            background: #fffbeb;
+        }
+
+        /* Caixa de Celebração Conjunta */
+        .celebrate-card {
+            background: linear-gradient(135deg, #ecfdf5 0%, #fefce8 100%);
+            border: 2px solid #10b981;
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 18px;
+            display: none;
+        }
+
+        .celebrate-card.show {
+            display: block;
+            animation: fadeInSoft 0.3s ease;
+        }
+
+        .celebrate-card h3 {
+            margin: 0 0 8px 0;
+            color: #065f46;
+            font-size: 1.2rem;
+        }
+
+        .celebrate-question {
+            font-size: 0.98rem;
+            color: #1e293b;
+            font-weight: 600;
+            margin-bottom: 14px;
+        }
+
+        .primary-action-btn {
+            background: #005f73;
+            color: #ffffff;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 0.96rem;
+            cursor: pointer;
+            min-height: 46px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .primary-action-btn:hover {
+            background: #0a9396;
+            transform: translateY(-1px);
+        }
+
+        .primary-action-btn.amber {
+            background: #d97706;
+        }
+
+        .primary-action-btn.amber:hover {
+            background: #b45309;
+        }
+
+        /* Feedback Acolhedor */
+        .feedback-banner {
+            border-radius: 14px;
+            padding: 14px 18px;
+            margin-top: 14px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            font-weight: 600;
+            display: none;
+        }
+
+        .feedback-banner.show {
+            display: block;
+            animation: fadeInSoft 0.25s ease;
+        }
+
+        .feedback-banner.success {
+            background: #ecfdf5;
+            border: 2px solid #6ee7b7;
+            color: #065f46;
+        }
+
+        .feedback-banner.calibrate {
+            background: #fffbeb;
+            border: 2px solid #fcd34d;
+            color: #92400e;
+        }
+
+        /* Modo 2: Ponte da Escuta Ativa */
+        .talk-card {
+            background: #f8fafc;
+            border: 2px solid #cbd5e1;
+            border-radius: 18px;
+            padding: 22px;
+            margin-bottom: 18px;
+        }
+
+        .talk-card-top {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .talk-badge {
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 5px 12px;
+            border-radius: 14px;
+            font-size: 0.8rem;
+            font-weight: 800;
+        }
+
+        .talk-prompt {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #0f172a;
+            margin: 0 0 14px 0;
+        }
+
+        .talk-step-box {
+            background: #ffffff;
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 14px;
+        }
+
+        .talk-step-box.active-step {
+            border-color: #0a9396;
+            background: #f0fdfa;
+        }
+
+        .talk-step-box.done-step {
+            border-color: #10b981;
+            background: #ecfdf5;
+        }
+
+        .talk-choices {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 10px;
+            margin: 12px 0;
+        }
+
+        .talk-choice-btn {
+            padding: 12px;
+            border-radius: 12px;
+            border: 2px solid #cbd5e1;
+            background: #ffffff;
+            color: #1e293b;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            min-height: 46px;
+            text-align: left;
+            transition: all 0.2s ease;
+        }
+
+        .talk-choice-btn:hover {
+            border-color: #0a9396;
+        }
+
+        .talk-choice-btn.selected {
+            background: #005f73;
+            color: #ffffff;
+            border-color: #005f73;
+        }
+
+        /* Modo 3: Respiração em Dupla */
+        .breath-box {
+            text-align: center;
+            padding: 24px 16px;
+            background: linear-gradient(180deg, #f0fdfa 0%, #ecfeff 100%);
+            border-radius: 18px;
+            border: 2px solid #99f6e4;
+        }
+
+        .breath-orb {
+            width: 150px;
+            height: 150px;
+            margin: 22px auto;
+            border-radius: 50%;
+            background: radial-gradient(circle, #fde68a 0%, #0a9396 72%, #005f73 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.4rem;
+            box-shadow: 0 0 30px rgba(10, 147, 150, 0.25);
+            transition: transform 4s ease-in-out, box-shadow 2s ease-in-out;
+        }
+
+        .breath-orb.inhale {
+            transform: scale(1.28);
+            box-shadow: 0 0 45px rgba(238, 155, 0, 0.45);
+        }
+
+        .breath-orb.hold {
+            transform: scale(1.28);
+            box-shadow: 0 0 50px rgba(16, 185, 129, 0.50);
+        }
+
+        .breath-orb.exhale {
+            transform: scale(0.92);
+            box-shadow: 0 0 22px rgba(10, 147, 150, 0.20);
+        }
+
+        /* Barra de Impressão e Compartilhamento */
+        .footer-actions-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 2px dashed #e2e8f0;
+        }
+
+        .secondary-btn {
+            padding: 11px 18px;
+            border-radius: 12px;
+            border: 2px solid #cbd5e1;
+            background: #ffffff;
+            color: #1e293b;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            min-height: 46px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .secondary-btn:hover {
+            border-color: #005f73;
+            background: #f0fdfa;
+        }
+
+        .secondary-btn.whatsapp {
+            background: #16a34a;
+            border-color: #16a34a;
+            color: #ffffff;
+        }
+
+        .secondary-btn.whatsapp:hover {
+            background: #15803d;
+        }
+
+        /* Guias Clínicos e Familiares */
+        .mediation-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 20px;
+            margin-top: 32px;
+        }
+
+        .mediation-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-top: 4px solid #0a9396;
+            border-radius: 14px;
+            padding: 22px;
+        }
+
+        .mediation-card.parents {
+            border-top-color: #ee9b00;
+            background: #fffbeb;
+        }
+
+        .mediation-card h3 {
+            margin-top: 0;
+            color: #001219;
+            font-size: 1.15rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .mediation-card ul {
+            padding-left: 18px;
+            margin: 10px 0 0 0;
+            color: #334155;
+            line-height: 1.6;
+        }
+
+        .mediation-card li {
+            margin-bottom: 8px;
+        }
+
+        /* Certificado / Combinado Imprimível A4 */
+        .printable-certificate {
+            display: none;
+        }
+
+        @media print {
+            .top-bar, #main-header, footer.main-footer, .no-print, .game-shell, .mediation-grid {
+                display: none !important;
+            }
+            body {
+                background: #ffffff !important;
+            }
+            .printable-certificate {
+                display: block !important;
+                border: 6px double #005f73;
+                border-radius: 18px;
+                padding: 32px;
+                margin: 12px;
+                color: #0f172a;
+                background: #ffffff;
+            }
+            .cert-header {
+                text-align: center;
+                border-bottom: 2px solid #94d2bd;
+                padding-bottom: 16px;
+                margin-bottom: 20px;
+            }
+            .cert-stats-grid {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 14px;
+                margin: 20px 0;
+                text-align: center;
+            }
+            .cert-stat-box {
+                border: 2px solid #cbd5e1;
+                border-radius: 12px;
+                padding: 12px;
+            }
+            .cert-pact-box {
+                background: #f8fafc;
+                border: 2px dashed #ee9b00;
+                border-radius: 12px;
+                padding: 18px;
+                margin-top: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Bar Padrão -->
+    <div class="top-bar no-print">
+        <div class="container top-bar-content">
+            <div class="top-bar-left">
+                <a href="https://wa.me/5535933003807" target="_blank" title="WhatsApp"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg></a>
+                <a href="mailto:contato@deomagalhaes.com.br" title="E-mail"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg></a>
+            </div>
+            <div class="top-bar-right">
+                <a href="https://instagram.com/deomagalhaesneuro" target="_blank" title="Instagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg></a>
+                <a href="https://maps.app.goo.gl/RzFpdi8WWzzNNHM96" target="_blank" title="Localização"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header Canônico -->
+    <header id="main-header" class="no-print">
+        <div class="header-content container">
+            <a href="../index.html" class="logo-container">
+                <img src="../assets/logo-deo.png" alt="Logotipo Deo Magalhães">
+                <div class="logo-text">
+                    <span class="name">Deo Magalhães</span>
+                    <span class="subtitle">Neurociência e Comportamento</span>
+                </div>
+            </a>
+            <button class="mobile-menu-btn" aria-label="Abrir menu">☰</button>
+            <nav id="main-nav">
+                <a href="../index.html">Home</a>
+                <a href="../sobre.html">Sobre</a>
+                <a href="../servicos.html">Serviços</a>
+                <a href="../agendamento.html">Agendamento</a>
+                <a href="../artigos.html">Artigos</a>
+                <a href="../testes.html">Testes</a>
+                <a href="../jogos.html" class="active">Jogos</a>
+                <a href="../recursos.html">Recursos</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="container article-container">
+            <header class="article-header no-print">
+                <div class="top-badges-row">
+                    <span class="pill-badge">🧸 Infantil (4–9 anos)</span>
+                    <span class="pill-badge amber">🤝 Troca de Turnos &amp; Vínculo</span>
+                    <span class="pill-badge green">🌿 Uso em Sessão &amp; Em Casa</span>
+                </div>
+                <h1>O Jardim da Atenção Compartilhada (Turnos em Família)</h1>
+                <p class="article-author-date">Por Deo Magalhães - Neuropsicólogo e Neurocientista (CRP 04/42784)</p>
+            </header>
+
+            <div class="game-shell no-print">
+                <p class="game-lead">
+                    Cultivem um jardim mágico juntos! Neste jogo cooperativo para jogar em dupla (criança e terapeuta, ou criança e pais),
+                    cada pessoa tem o seu momento de cuidar da flor enquanto a outra observa, espera a vez com calma e celebra a conquista em equipe.
+                </p>
+
+                <!-- Configuração Rápida da Dupla -->
+                <div class="duo-setup-bar">
+                    <div class="duo-field">
+                        <label for="childNameInput">🧸 Nome da Criança</label>
+                        <input type="text" id="childNameInput" value="Pequeno(a) Jardineiro(a)" maxlength="26" oninput="updatePlayerNames()">
+                    </div>
+                    <div class="duo-field">
+                        <label for="adultNameInput">👨‍👩‍👧 Parceiro(a) (Pais / Terapeuta)</label>
+                        <input type="text" id="adultNameInput" value="Adulto Parceiro" maxlength="26" oninput="updatePlayerNames()">
+                    </div>
+                    <button type="button" id="botToggleBtn" class="bot-toggle-btn" onclick="toggleBotPartner()" title="Ative se a criança estiver treinando turnos sozinha com a Coruja Guia">
+                        🦉 Modo Parceiro Automático: Desligado
+                    </button>
+                </div>
+
+                <!-- HUD -->
+                <div class="hud-bar">
+                    <div class="hud-stats">
+                        <div class="hud-stat">
+                            <span class="hud-label">🌸 Flores Vivas</span>
+                            <span class="hud-value" id="hudFlowers">0 / 6</span>
+                        </div>
+                        <div class="hud-stat">
+                            <span class="hud-label">⭐ Conexão</span>
+                            <span class="hud-value" id="hudStars">0</span>
+                        </div>
+                        <div class="hud-stat">
+                            <span class="hud-label">🤝 Turnos Calmos</span>
+                            <span class="hud-value" id="hudTurns">0</span>
+                        </div>
+                        <div class="hud-stat">
+                            <span class="hud-label">👂 Cartas de Escuta</span>
+                            <span class="hud-value" id="hudTalks">0</span>
+                        </div>
+                    </div>
+                    <div class="hud-controls">
+                        <button type="button" id="soundToggleBtn" class="hud-btn" onclick="toggleSound()">
+                            🔊 Som Ativo
+                        </button>
+                        <button type="button" class="hud-btn" onclick="switchMode('breath')">
+                            🐢 Pausa de Regulação (4s)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Abas de Modo -->
+                <div class="mode-tabs">
+                    <button type="button" class="mode-tab-btn active" data-mode="garden" onclick="switchMode('garden')">
+                        🌱 Modo 1: Canteiro Cooperativo
+                    </button>
+                    <button type="button" class="mode-tab-btn" data-mode="talk" onclick="switchMode('talk')">
+                        👂 Modo 2: Ponte da Escuta Ativa
+                    </button>
+                    <button type="button" class="mode-tab-btn" data-mode="breath" onclick="switchMode('breath')">
+                        🐢 Modo 3: Pausa do Jardim Calmo
+                    </button>
+                </div>
+
+                <!-- MODO 1: CANTEIRO COOPERATIVO -->
+                <section id="panel-garden" class="mode-panel active">
+                    <div class="level-row">
+                        <button type="button" class="level-btn active" data-level="seed" onclick="setGardenLevel('seed')">
+                            🌱 Nível Semente (4–5 anos • 2 turnos)
+                        </button>
+                        <button type="button" class="level-btn" data-level="sprout" onclick="setGardenLevel('sprout')">
+                            🌿 Nível Broto (6–7 anos • 3 turnos)
+                        </button>
+                        <button type="button" class="level-btn" data-level="full" onclick="setGardenLevel('full')">
+                            🌻 Jardim Completo (8–9 anos • Pista Secreta)
+                        </button>
+                    </div>
+
+                    <!-- Banner de Turno Atual -->
+                    <div id="turnBanner" class="turn-banner turn-child">
+                        <div class="turn-who">
+                            <div class="turn-avatar" id="turnAvatar">🧸</div>
+                            <div>
+                                <p class="turn-title" id="turnTitle">Vez de Pequeno(a) Jardineiro(a)!</p>
+                                <p class="turn-subtitle" id="turnSubtitle">Escolha a sementinha certa para plantar no vaso brilhante.</p>
+                            </div>
+                        </div>
+                        <span class="turn-step-pill" id="turnStepPill">Passo 1 de 2</span>
+                    </div>
+
+                    <!-- Pista da Borboleta (Atenção Compartilhada) -->
+                    <div id="butterflyClueBox" class="butterfly-clue-box">
+                        <span class="bf-icon">🦋</span>
+                        <div id="butterflyClueText">
+                            Olhem juntos! A borboleta pousou perto do <strong>Canteiro 1 (Girassol)</strong> — quem está aguardando a vez pode apontar e torcer pelo parceiro!
+                        </div>
+                    </div>
+
+                    <!-- Grade dos 6 Vasos -->
+                    <div class="garden-bed" id="gardenBed"></div>
+
+                    <!-- Card de Celebração Conjunta (Toca Aqui) -->
+                    <div id="celebrateCard" class="celebrate-card">
+                        <h3 id="celebrateTitle">🌸 A flor desabrochou com a ajuda dos dois!</h3>
+                        <p class="celebrate-question" id="celebrateQuestion">
+                            Olhem um para o outro: o que foi mais legal em esperar a vez e cuidar dessa flor juntos?
+                        </p>
+                        <button type="button" class="primary-action-btn amber" onclick="confirmHighFive()">
+                            🙌 Toca Aqui Conjunto! (+2 ⭐)
+                        </button>
+                    </div>
+
+                    <!-- Estações dos Dois Jogadores -->
+                    <div class="players-controls-grid">
+                        <div id="childStation" class="player-station child-station is-turn">
+                            <div class="station-header">
+                                <span class="station-name" id="childStationLabel">🧸 Pequeno(a) Jardineiro(a)</span>
+                                <span class="station-status" id="childStationStatus">SUA VEZ!</span>
+                            </div>
+                            <div class="tools-row" id="childToolsRow"></div>
+                        </div>
+
+                        <div id="adultStation" class="player-station adult-station waiting">
+                            <div class="station-header">
+                                <span class="station-name" id="adultStationLabel">👨‍👩‍👧 Adulto Parceiro</span>
+                                <span class="station-status" id="adultStationStatus">Observando junto</span>
+                            </div>
+                            <div class="tools-row" id="adultToolsRow"></div>
+                        </div>
+                    </div>
+
+                    <div id="gardenFeedback" class="feedback-banner"></div>
+                </section>
+
+                <!-- MODO 2: PONTE DA ESCUTA ATIVA -->
+                <section id="panel-talk" class="mode-panel">
+                    <div class="talk-card">
+                        <div class="talk-card-top">
+                            <span class="talk-badge" id="talkBadge">Carta 1 de 8 • Bastão da Flor Dourada</span>
+                            <div style="display:flex; gap:8px;">
+                                <button type="button" class="level-btn" onclick="prevTalkCard()">⬅️ Anterior</button>
+                                <button type="button" class="level-btn" onclick="nextTalkCard()">Próxima ➡️</button>
+                            </div>
+                        </div>
+
+                        <h3 class="talk-prompt" id="talkPrompt">Carregando situação...</h3>
+
+                        <div id="talkStepChild" class="talk-step-box active-step">
+                            <strong id="talkChildTitle">1. Turno da Criança (Falar ou Escolher):</strong>
+                            <p id="talkChildInstruction" style="margin:6px 0 10px 0; color:#475569; font-size:0.92rem;"></p>
+                            <div class="talk-choices" id="talkChoicesGrid"></div>
+                            <button type="button" id="btnAdultHeard" class="primary-action-btn" onclick="markAdultListened()" style="margin-top:8px;">
+                                👂 Adulto: "Eu olhei e ouvi você com atenção!"
+                            </button>
+                        </div>
+
+                        <div id="talkStepAdult" class="talk-step-box">
+                            <strong id="talkAdultTitle">2. Turno do Adulto (Responder com Carinho):</strong>
+                            <p id="talkAdultInstruction" style="margin:6px 0 12px 0; color:#475569; font-size:0.92rem;"></p>
+                            <button type="button" id="btnChildWaited" class="primary-action-btn amber" onclick="markChildWaited()">
+                                🤝 Criança: "Esperei minha vez e ouvi o adulto!" (+3 ⭐)
+                            </button>
+                        </div>
+
+                        <div id="talkFeedback" class="feedback-banner"></div>
+                    </div>
+                </section>
+
+                <!-- MODO 3: PAUSA DO JARDIM CALMO -->
+                <section id="panel-breath" class="mode-panel">
+                    <div class="breath-box">
+                        <h3 style="margin-top:0; color:#005f73; font-size:1.3rem;">🐢 Pausa do Jardim Calmo (Respiração em Dupla)</h3>
+                        <p style="color:#475569; max-width:560px; margin:0 auto;">
+                            Quando bater impaciência para esperar a vez, façam 4 ciclos juntos! Olhem para a flor mágica abrindo e fechando bem devagar.
+                        </p>
+                        <div id="breathOrb" class="breath-orb">🌸</div>
+                        <p id="breathActionText" style="font-size:1.12rem; font-weight:800; color:#0f172a; margin:8px 0 4px 0;">
+                            Prontos para respirar juntos?
+                        </p>
+                        <p id="breathCountdown" style="font-size:0.95rem; color:#005f73; font-weight:700; margin-bottom:18px;">
+                            Inspire por 4 segundos • Segure 2 segundos • Solte por 4 segundos
+                        </p>
+                        <button type="button" id="breathStartBtn" class="primary-action-btn" onclick="toggleBreathExercise()">
+                            ▶️ Iniciar 4 Ciclos Juntos
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Barra de Ações Finais -->
+                <div class="footer-actions-bar">
+                    <button type="button" class="secondary-btn" onclick="printCertificate()">
+                        🖨️ Imprimir Certificado / Combinado (A4)
+                    </button>
+                    <a href="#" class="secondary-btn whatsapp" onclick="shareOnWhatsApp(event)">
+                        📲 Enviar Conquista para os Pais (WhatsApp)
+                    </a>
+                    <button type="button" class="secondary-btn" onclick="resetGardenProgress()">
+                        🔄 Reiniciar Jardim
+                    </button>
+                </div>
+            </div>
+
+            <!-- Certificado A4 Imprimível -->
+            <section class="printable-certificate" aria-label="Certificado do Jardim da Atenção Compartilhada">
+                <div class="cert-header">
+                    <p style="margin:0; font-size:0.9rem; font-weight:700; color:#005f73; text-transform:uppercase;">
+                        Consultório de Neuropsicologia • Deo Magalhães (CRP 04/42784)
+                    </p>
+                    <h2 style="margin:8px 0 4px 0; font-size:1.75rem; color:#001219;">
+                        🌸 Certificado de Jardineiros da Atenção Compartilhada
+                    </h2>
+                    <p style="margin:0; font-size:1rem; color:#475569;">
+                        Celebrando a paciência para esperar a vez, o olhar amigo e a escuta em família!
+                    </p>
+                </div>
+
+                <p style="font-size:1.08rem; line-height:1.6;">
+                    Certificamos que <strong id="certChildName">Pequeno(a) Jardineiro(a)</strong> e
+                    <strong id="certAdultName">Adulto Parceiro</strong> cuidaram juntos do jardim cooperativo,
+                    praticando a troca de turnos e a celebração em equipe.
+                </p>
+
+                <div class="cert-stats-grid">
+                    <div class="cert-stat-box">
+                        <div style="font-size:0.85rem; color:#64748b;">Flores Cultivadas</div>
+                        <div id="certFlowers" style="font-size:1.6rem; font-weight:800; color:#005f73;">0 / 6</div>
+                    </div>
+                    <div class="cert-stat-box">
+                        <div style="font-size:0.85rem; color:#64748b;">Turnos Calmos</div>
+                        <div id="certTurns" style="font-size:1.6rem; font-weight:800; color:#10b981;">0</div>
+                    </div>
+                    <div class="cert-stat-box">
+                        <div style="font-size:0.85rem; color:#64748b;">Estrelas de Conexão</div>
+                        <div id="certStars" style="font-size:1.6rem; font-weight:800; color:#d97706;">0 ⭐</div>
+                    </div>
+                </div>
+
+                <div class="cert-pact-box">
+                    <h3 style="margin-top:0; color:#92400e;">🏡 Nosso Combinado de Turnos em Casa:</h3>
+                    <p style="margin:6px 0;">1. Quando alguém estiver falando ou usando sua vez, vamos praticar os <strong>"Olhos e Ouvidos Amigos"</strong>.</p>
+                    <p style="margin:6px 0;">2. Se der vontade de interromper, respiramos 4 segundos juntos como a <strong>Flor Calma</strong>.</p>
+                    <p style="margin:6px 0;">3. Sempre celebramos quando o outro acerta com um <strong>"Toca Aqui!"</strong>.</p>
+                    <p style="margin:14px 0 0 0;">Assinatura da Dupla: ____________________________ &amp; ____________________________</p>
+                </div>
+            </section>
+
+            <!-- Guia Duplo Obrigatório: Terapeuta & Pais -->
+            <div class="mediation-grid no-print">
+                <div class="mediation-card">
+                    <h3>🩺 Guia para Sessão de Terapia</h3>
+                    <p>Objetivos neuropsicológicos observáveis durante o jogo cooperativo em consultório:</p>
+                    <ul>
+                        <li><strong>Atenção Triádica (Criança–Adulto–Estímulo):</strong> Observe se a criança alterna o olhar entre a tela, a pista da borboleta e o rosto do terapeuta ao esperar a vez.</li>
+                        <li><strong>Controle Inibitório Sem Punição:</strong> Caso a criança clique no turno do parceiro, acolha a animação impulsiva e modele em voz alta: <em>"Agora é a minha vez de plantar; vamos contar até 3 juntos e já volta para você!"</em>.</li>
+                        <li><strong>Scaffolding Verbal (Nível Broto / Jardim Completo):</strong> Peça para a criança dar pistas verbais para você encontrar a ferramenta certa, invertendo o papel de quem orienta e quem executa.</li>
+                        <li><strong>Indicação Clínica:</strong> Excelente para crianças (4–9 anos) com TEA (nível 1), TDAH com impulsividade, dificuldades de alternância de turno ou rivalidade fraterna.</li>
+                    </ul>
+                </div>
+
+                <div class="mediation-card parents">
+                    <h3>👨‍👩‍👧 Guia para os Pais (Em Casa)</h3>
+                    <p>Como transformar 10 minutos de jogo em fortalecimento do vínculo e da paciência na rotina:</p>
+                    <ul>
+                        <li><strong>Sentem-se Lado a Lado:</strong> Deixem o celular/tablet entre vocês. No turno do adulto, mostre com entusiasmo o que vai fazer; no turno do filho, guarde o silêncio atento para valorizar a escolha dele.</li>
+                        <li><strong>O Poder do "Toca Aqui":</strong> Sempre que uma flor desabrochar, façam o cumprimento físico real (bate aqui!) antes de clicar no botão, reforçando o prazer da conquista compartilhada.</li>
+                        <li><strong>Ponte para o Dia a Dia:</strong> Use o Modo 2 (<em>Ponte da Escuta Ativa</em>) à noite ou no fim de semana e transfira a frase <em>"Agora é o turno da mamãe falar, depois é o seu turno"</em> para a mesa do jantar e brincadeiras com irmãos.</li>
+                        <li><strong>Modo Silencioso:</strong> Se seu filho tiver sensibilidade a sons, ative o botão <strong>🔇 Modo Silencioso</strong> no topo escuro a qualquer momento.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Rodapé Canônico -->
+    <footer class="main-footer no-print">
+        <div class="container footer-grid">
+            <div class="footer-column">
+                <h4>Contato</h4>
+                <ul>
+                    <li><a href="https://wa.me/5535933003807" target="_blank">(35) 9 3300-3807</a></li>
+                    <li><a href="mailto:contato@deomagalhaes.com.br">contato@deomagalhaes.com.br</a></li>
+                    <li><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg> Guaranésia, MG</li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h4>Informações Profissionais</h4>
+                <ul>
+                    <li>CRP 04/42784</li>
+                    <li>Neuropsicólogo Clínico</li>
+                    <li>Especialista em Neurociências</li>
+                    <li>Membro da SBNp</li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h4>Redes Sociais</h4>
+                <ul>
+                    <li><a href="https://instagram.com/deomagalhaesneuro" target="_blank"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg> @deomagalhaesneuro</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="container">
+                <p>&copy; 2026 Deo Magalhães - Neuropsicólogo CRP 04/42784. Todos os direitos reservados.</p>
+                <p>Desenvolvido com tecnologia moderna para melhor experiência do usuário.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../assets/script.js"></script>
+    <script>
+        /* =============================================================
+           O JARDIM DA ATENÇÃO COMPARTILHADA (TURNOS EM FAMÍLIA) — IJ-16
+           ============================================================= */
+        const STORAGE_KEY = 'deo_ij16_jardim_atencao_v1';
+
+        const FLOWERS_CATALOG = [
+            { id: 0, name: 'Girassol Amigo', bloomEmoji: '🌻', celebration: 'Qual foi o passo que vocês mais gostaram de fazer juntos nessa flor?' },
+            { id: 1, name: 'Tulipa da Calma', bloomEmoji: '🌷', celebration: 'O que ajuda você a esperar sua vez com o coração tranquilo?' },
+            { id: 2, name: 'Margarida Brilhante', bloomEmoji: '🌼', celebration: 'Deem um sorriso um para o outro e façam um Toca Aqui bem caprichado!' },
+            { id: 3, name: 'Hibisco da Escuta', bloomEmoji: '🌺', celebration: 'Conte uma coisa legal que você reparou no seu parceiro nesta rodada!' },
+            { id: 4, name: 'Lótus da Paciência', bloomEmoji: '🪷', celebration: 'Como foi ver o brotinho crescer aos poucos com a ajuda dos dois?' },
+            { id: 5, name: 'Rosa Dourada', bloomEmoji: '🌹', celebration: 'Parabéns! Jardim cheio! Qual brincadeira em turnos vocês querem fazer depois?' }
+        ];
+
+        const TOOLS_POOL = [
+            { id: 'seed_gold', emoji: '🌰', label: 'Semente Dourada', stageWord: 'plantar a semente' },
+            { id: 'water_blue', emoji: '💧', label: 'Regador Azul', stageWord: 'regar com carinho' },
+            { id: 'sun_warm', emoji: '☀️', label: 'Luz do Sol', stageWord: 'dar calorzinho do sol' }
+        ];
+
+        const TALK_CARDS = [
+            {
+                badge: 'Carta 1 de 8 • Rotina em Família',
+                prompt: 'Qual foi a parte mais divertida ou surpreendente do seu dia hoje?',
+                childHint: 'A criança escolhe uma pista abaixo ou conta sua história enquanto o adulto ouve sem interromper.',
+                choices: ['🎨 Fiz algo criativo ou brinquei', '🏃 Corri, pulei ou gastei energia', '🤝 Ajudei alguém ou ganhei ajuda', '😴 Estou cansado(a) e quero colo'],
+                adultHint: 'Adulto: conte também um momento curioso do seu dia com palavras simples e agradeça pela escuta!'
+            },
+            {
+                badge: 'Carta 2 de 8 • Dividir e Esperar',
+                prompt: 'Quando o outro está usando um brinquedo ou jogo que eu também quero agora...',
+                childHint: 'Como podemos combinar a troca de turnos sem brigar?',
+                choices: ['⏳ Posso perguntar: "Posso ser o próximo?"', '🤝 Podemos brincar juntos no mesmo jogo', '🐢 Respiro fundo e brinco com outra coisa enquanto espero'],
+                adultHint: 'Adulto: valide o desejo da criança ("Eu sei que é difícil esperar!") e combinem um tempo justo de troca.'
+            },
+            {
+                badge: 'Carta 3 de 8 • Hora de Guardar as Telas',
+                prompt: 'O alarme tocou para desligar o tablet ou a TV. Como fazer uma transição tranquila?',
+                childHint: 'Qual combinado de despedida funciona melhor para você?',
+                choices: ['⏱️ Aviso de "faltam 2 minutinhos" antes', '🏁 Terminar só a fase atual e dar tchau', '🧸 Escolher uma brincadeira legal logo depois'],
+                adultHint: 'Adulto: firme com gentileza! Mostre que desligar a tela abre espaço para um momento especial juntos.'
+            },
+            {
+                badge: 'Carta 4 de 8 • Quando Alguém Está Falando',
+                prompt: 'Lembrei de uma ideia super legal bem na hora que outra pessoa está falando!',
+                childHint: 'O que faço para não esquecer minha ideia e respeitar a vez do outro?',
+                choices: ['✋ Levanto o dedinho devagar como sinal', '🧠 Guardo a ideia na "caixinha da mente" por 10s', '👀 Olho para quem fala até ele terminar'],
+                adultHint: 'Adulto: ao perceber o sinal da criança, faça um aceno com a cabeça mostrando: "Vi que você quer falar, já é sua vez!"'
+            },
+            {
+                badge: 'Carta 5 de 8 • Frustração no Jogo',
+                prompt: 'Errei uma jogada ou a torre de blocos caiu bem no final!',
+                childHint: 'Qual superpoder ajuda a seguir em frente sem jogar as peças?',
+                choices: ['🐢 Pausa da Tartaruga (respirar 4 segundos)', '🛠️ "Tudo bem errar, posso tentar de novo!"', '🫂 Pedir um abraço ou ajuda para reconstruir'],
+                adultHint: 'Adulto: conte uma vez em que você também errou e precisou recomeçar com calma.'
+            },
+            {
+                badge: 'Carta 6 de 8 • Escolha em Equipe',
+                prompt: 'Queremos escolher o lanche ou o filme do fim de semana e cada um quer algo diferente.',
+                childHint: 'Como dois jardineiros decidem juntos com justiça?',
+                choices: ['🔄 Hoje escolho eu, amanhã escolhe você', '🥣 Juntamos um pouquinho da ideia de cada um', '🎲 Fazemos um sorteio divertido juntos'],
+                adultHint: 'Adulto: mostre alegria em ceder quando for a vez da criança escolher, modelando flexibilidade.'
+            },
+            {
+                badge: 'Carta 7 de 8 • Pedir Ajuda',
+                prompt: 'Uma tarefa da escola ou um nó no tênis está muito difícil de fazer sozinho.',
+                childHint: 'Como pedir ajuda usando voz calma e atenção compartilhada?',
+                choices: ['🗣️ "Você pode olhar aqui comigo, por favor?"', '🧩 "Eu tento um passo e você me mostra o outro"', '💛 "Preciso de calma antes de tentar de novo"'],
+                adultHint: 'Adulto: ajude apenas no passo necessário ("andaime"), celebrando o esforço da criança!'
+            },
+            {
+                badge: 'Carta 8 de 8 • Gratidão e Afeto',
+                prompt: 'O que você mais gosta quando fazemos atividades juntos como hoje?',
+                childHint: 'Escolha ou fale algo carinhoso para o seu parceiro de jardim.',
+                choices: ['😂 Gosto quando damos risada juntos', '👂 Gosto quando você me escuta com atenção', '🌟 Gosto quando comemoramos juntos!'],
+                adultHint: 'Adulto: diga especificamente uma qualidade que você admira no seu filho(a) ou paciente hoje!'
+            }
+        ];
+
+        let state = {
+            childName: 'Pequeno(a) Jardineiro(a)',
+            adultName: 'Adulto Parceiro',
+            botEnabled: false,
+            soundEnabled: true,
+            level: 'seed', // seed | sprout | full
+            flowersCount: 0,
+            stars: 0,
+            calmTurns: 0,
+            completedTalkIds: [],
+            plotStages: [0, 0, 0, 0, 0, 0], // 0..maxStages
+            currentPlotIdx: 0,
+            currentTurn: 'child', // 'child' | 'adult' | 'celebrate'
+            expectedToolId: 'seed_gold',
+            talkIdx: 0,
+            talkSelectedChoice: null,
+            talkAdultDone: false,
+            talkChildDone: false
+        };
+
+        let audioCtx = null;
+        let breathRunning = false;
+        let breathTimer = null;
+        let botTimeout = null;
+
+        /* -------------------------------------------------------------
+           WEB AUDIO API SENSORIALMENTE SEGURA
+        ------------------------------------------------------------- */
+        function getAudioCtx() {
+            if (!state.soundEnabled) return null;
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        function playTone(freq, type = 'sine', duration = 0.25, volume = 0.10) {
+            const ctx = getAudioCtx();
+            if (!ctx) return;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, ctx.currentTime);
+            gain.gain.setValueAtTime(0.001, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(volume, ctx.currentTime + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + duration);
+        }
+
+        function playTurnStepSound(isChild) {
+            if (isChild) {
+                playTone(523.25, 'sine', 0.22, 0.09); // C5
+                setTimeout(() => playTone(659.25, 'sine', 0.24, 0.09), 90); // E5
+            } else {
+                playTone(392.00, 'triangle', 0.22, 0.08); // G4
+                setTimeout(() => playTone(493.88, 'triangle', 0.24, 0.08), 90); // B4
+            }
+        }
+
+        function playBloomChord() {
+            [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
+                setTimeout(() => playTone(freq, 'sine', 0.35, 0.08), idx * 80);
+            });
+        }
+
+        function playGentleWaitSound() {
+            // Som macio e calmo para sinalizar troca de turno sem susto
+            playTone(329.63, 'sine', 0.30, 0.06);
+        }
+
+        function toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            updateSoundUI();
+            saveState();
+            if (state.soundEnabled) {
+                playTone(523.25, 'sine', 0.2, 0.08);
+            }
+        }
+
+        function updateSoundUI() {
+            const btn = document.getElementById('soundToggleBtn');
+            if (state.soundEnabled) {
+                btn.textContent = '🔊 Som Ativo';
+                btn.classList.remove('muted');
+            } else {
+                btn.textContent = '🔇 Modo Silencioso';
+                btn.classList.add('muted');
+            }
+        }
+
+        /* -------------------------------------------------------------
+           PERSISTÊNCIA E UTILITÁRIOS
+        ------------------------------------------------------------- */
+        function maxStagesForLevel() {
+            return state.level === 'seed' ? 2 : 3;
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) { /* ignore storage limits */ }
+            updateHUD();
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    state = Object.assign({}, state, parsed);
+                }
+            } catch (e) { /* fallback default */ }
+            document.getElementById('childNameInput').value = state.childName;
+            document.getElementById('adultNameInput').value = state.adultName;
+            updateBotUI();
+            updateSoundUI();
+            updateLevelButtons();
+            updateHUD();
+            renderGarden();
+            renderTalkCard();
+        }
+
+        function updatePlayerNames() {
+            const c = document.getElementById('childNameInput').value.trim();
+            const a = document.getElementById('adultNameInput').value.trim();
+            state.childName = c || 'Pequeno(a) Jardineiro(a)';
+            state.adultName = a || 'Adulto Parceiro';
+            saveState();
+            renderTurnBanner();
+            renderPlayerStations();
+        }
+
+        function toggleBotPartner() {
+            state.botEnabled = !state.botEnabled;
+            updateBotUI();
+            saveState();
+            if (state.botEnabled && state.currentTurn === 'adult') {
+                scheduleBotAction();
+            }
+        }
+
+        function updateBotUI() {
+            const btn = document.getElementById('botToggleBtn');
+            if (state.botEnabled) {
+                btn.textContent = '🦉 Modo Parceiro Automático: Ligado';
+                btn.classList.add('active');
+            } else {
+                btn.textContent = '🦉 Modo Parceiro Automático: Desligado';
+                btn.classList.remove('active');
+            }
+        }
+
+        function updateHUD() {
+            const bloomed = state.plotStages.filter(s => s >= maxStagesForLevel()).length;
+            state.flowersCount = bloomed;
+            document.getElementById('hudFlowers').textContent = `${bloomed} / 6`;
+            document.getElementById('hudStars').textContent = state.stars;
+            document.getElementById('hudTurns').textContent = state.calmTurns;
+            document.getElementById('hudTalks').textContent = `${state.completedTalkIds.length} / ${TALK_CARDS.length}`;
+
+            // Atualizar certificado A4 também
+            document.getElementById('certChildName').textContent = state.childName;
+            document.getElementById('certAdultName').textContent = state.adultName;
+            document.getElementById('certFlowers').textContent = `${bloomed} / 6`;
+            document.getElementById('certTurns').textContent = state.calmTurns;
+            document.getElementById('certStars').textContent = `${state.stars} ⭐`;
+        }
+
+        function switchMode(mode) {
+            document.querySelectorAll('.mode-tab-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.mode === mode);
+            });
+            document.querySelectorAll('.mode-panel').forEach(panel => {
+                panel.classList.toggle('active', panel.id === `panel-${mode}`);
+            });
+            if (mode !== 'breath' && breathRunning) {
+                resetBreathExercise();
+            }
+        }
+
+        /* -------------------------------------------------------------
+           MODO 1: CANTEIRO COOPERATIVO (TROCA DE TURNOS)
+        ------------------------------------------------------------- */
+        function setGardenLevel(lvl) {
+            clearTimeout(botTimeout);
+            state.level = lvl;
+            state.plotStages = [0, 0, 0, 0, 0, 0];
+            state.currentPlotIdx = 0;
+            state.currentTurn = 'child';
+            state.expectedToolId = TOOLS_POOL[0].id;
+            updateLevelButtons();
+            hideGardenFeedback();
+            document.getElementById('celebrateCard').classList.remove('show');
+            saveState();
+            renderGarden();
+        }
+
+        function updateLevelButtons() {
+            document.querySelectorAll('.level-btn[data-level]').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.level === state.level);
+            });
+        }
+
+        function getPlotEmoji(plotIdx, stage) {
+            const maxS = maxStagesForLevel();
+            if (stage === 0) return '🪴';
+            if (stage === 1) return '🌰';
+            if (stage === 2 && maxS === 3) return '🌱';
+            return FLOWERS_CATALOG[plotIdx].bloomEmoji;
+        }
+
+        function renderGarden() {
+            const bed = document.getElementById('gardenBed');
+            bed.innerHTML = '';
+            const maxS = maxStagesForLevel();
+
+            FLOWERS_CATALOG.forEach((flower, idx) => {
+                const stage = state.plotStages[idx] || 0;
+                const isActive = idx === state.currentPlotIdx && stage < maxS;
+                const isBloomed = stage >= maxS;
+
+                const plotEl = document.createElement('div');
+                plotEl.className = `flower-plot ${isActive ? 'active-plot' : ''} ${isBloomed ? 'bloomed' : ''}`;
+
+                let dotsHtml = '';
+                for (let d = 0; d < maxS; d++) {
+                    dotsHtml += `<span class="stage-dot ${d < stage ? 'filled' : ''}"></span>`;
+                }
+
+                plotEl.innerHTML = `
+                    <span class="plot-emoji">${getPlotEmoji(idx, stage)}</span>
+                    <div class="plot-name">${flower.name}</div>
+                    <div style="font-size:0.75rem; color:#64748b; font-weight:700;">
+                        ${isBloomed ? '✨ Desabrochou!' : isActive ? '🦋 Cuidando agora' : 'Na fila'}
+                    </div>
+                    <div class="plot-stage-dots">${dotsHtml}</div>
+                `;
+                bed.appendChild(plotEl);
+            });
+
+            renderTurnBanner();
+            renderPlayerStations();
+        }
+
+        function getToolForStage(stage) {
+            if (stage === 0) return TOOLS_POOL[0]; // seed_gold
+            if (stage === 1) return TOOLS_POOL[1]; // water_blue
+            return TOOLS_POOL[2]; // sun_warm
+        }
+
+        function renderTurnBanner() {
+            const banner = document.getElementById('turnBanner');
+            const avatar = document.getElementById('turnAvatar');
+            const title = document.getElementById('turnTitle');
+            const sub = document.getElementById('turnSubtitle');
+            const pill = document.getElementById('turnStepPill');
+            const clueText = document.getElementById('butterflyClueText');
+
+            const maxS = maxStagesForLevel();
+            const allDone = state.plotStages.every(s => s >= maxS);
+
+            if (allDone && state.currentTurn !== 'celebrate') {
+                banner.className = 'turn-banner turn-celebrate';
+                avatar.textContent = '🏆';
+                title.textContent = 'Todo o Jardim Floresceu em Equipe!';
+                sub.textContent = 'Vocês cuidaram das 6 flores trocando turnos com paciência e amizade.';
+                pill.textContent = '6 de 6 Flores!';
+                clueText.innerHTML = '🌸 Jardim completo! Vocês podem explorar o <strong>Modo 2 (Ponte da Escuta Ativa)</strong> ou imprimir o Certificado A4!';
+                return;
+            }
+
+            const flower = FLOWERS_CATALOG[state.currentPlotIdx];
+            const stage = state.plotStages[state.currentPlotIdx];
+            const expectedTool = getToolForStage(stage);
+            state.expectedToolId = expectedTool.id;
+
+            if (state.currentTurn === 'celebrate') {
+                banner.className = 'turn-banner turn-celebrate';
+                avatar.textContent = '🙌';
+                title.textContent = `Hora do Toca Aqui! ${flower.bloomEmoji} ${flower.name} nasceu!`;
+                sub.textContent = 'Olhem juntos para a flor e celebrem antes de ir para a próxima.';
+                pill.textContent = 'Celebração';
+                clueText.innerHTML = '🦋 A borboleta está aplaudindo a parceria de vocês! Apertem <strong>Toca Aqui Conjunto</strong> abaixo.';
+                return;
+            }
+
+            const isChild = state.currentTurn === 'child';
+            banner.className = `turn-banner ${isChild ? 'turn-child' : 'turn-adult'}`;
+            avatar.textContent = isChild ? '🧸' : (state.botEnabled ? '🦉' : '👨‍👩‍👧');
+            const activeName = isChild ? state.childName : (state.botEnabled ? 'Coruja Parceira' : state.adultName);
+            const waitingName = isChild ? (state.botEnabled ? 'Coruja Parceira' : state.adultName) : state.childName;
+
+            title.textContent = `Vez de ${activeName}!`;
+            sub.textContent = `Missão no ${flower.name}: ${expectedTool.stageWord} (${expectedTool.emoji} ${expectedTool.label}).`;
+            pill.textContent = `Passo ${stage + 1} de ${maxS}`;
+
+            if (state.level === 'full') {
+                clueText.innerHTML = `🦋 <strong>Pista Compartilhada para ${waitingName}:</strong> Conte em voz alta para <strong>${activeName}</strong> clicar em <strong>${expectedTool.emoji} ${expectedTool.label}</strong>!`;
+            } else {
+                clueText.innerHTML = `🦋 <strong>Olhar Junto no ${flower.name}:</strong> Enquanto ${activeName} usa o(a) <strong>${expectedTool.label}</strong>, ${waitingName} espera com calma e torce junto!`;
+            }
+        }
+
+        function renderPlayerStations() {
+            const childSt = document.getElementById('childStation');
+            const adultSt = document.getElementById('adultStation');
+            const childRow = document.getElementById('childToolsRow');
+            const adultRow = document.getElementById('adultToolsRow');
+
+            document.getElementById('childStationLabel').textContent = `🧸 ${state.childName}`;
+            document.getElementById('adultStationLabel').textContent = `${state.botEnabled ? '🦉 Coruja Parceira' : '👨‍👩‍👧 ' + state.adultName}`;
+
+            const isChildTurn = state.currentTurn === 'child';
+            const isAdultTurn = state.currentTurn === 'adult';
+
+            childSt.className = `player-station child-station ${isChildTurn ? 'is-turn' : 'waiting'}`;
+            adultSt.className = `player-station adult-station ${isAdultTurn ? 'is-turn' : 'waiting'}`;
+
+            document.getElementById('childStationStatus').textContent = isChildTurn ? 'SUA VEZ!' : 'Aguardando a vez';
+            document.getElementById('adultStationStatus').textContent = isAdultTurn ? 'SUA VEZ!' : 'Aguardando a vez';
+
+            const maxS = maxStagesForLevel();
+            const toolsToShow = maxS === 2 ? TOOLS_POOL.slice(0, 2) : TOOLS_POOL;
+
+            childRow.innerHTML = '';
+            adultRow.innerHTML = '';
+
+            toolsToShow.forEach(tool => {
+                // Botão da Criança
+                const btnC = document.createElement('button');
+                btnC.type = 'button';
+                const highlightC = isChildTurn && tool.id === state.expectedToolId && state.level !== 'full';
+                btnC.className = `tool-action-btn ${highlightC ? 'highlighted' : ''}`;
+                btnC.innerHTML = `<span>${tool.emoji} ${tool.label}</span><span>${highlightC ? '✨ Usar' : '•'}</span>`;
+                btnC.onclick = () => handleToolClick('child', tool);
+                childRow.appendChild(btnC);
+
+                // Botão do Adulto
+                const btnA = document.createElement('button');
+                btnA.type = 'button';
+                const highlightA = isAdultTurn && tool.id === state.expectedToolId && state.level !== 'full';
+                btnA.className = `tool-action-btn ${highlightA ? 'highlighted' : ''}`;
+                btnA.innerHTML = `<span>${tool.emoji} ${tool.label}</span><span>${highlightA ? '✨ Usar' : '•'}</span>`;
+                btnA.onclick = () => handleToolClick('adult', tool);
+                adultRow.appendChild(btnA);
+            });
+        }
+
+        function handleToolClick(who, tool) {
+            const maxS = maxStagesForLevel();
+            if (state.plotStages.every(s => s >= maxS) && state.currentTurn !== 'celebrate') {
+                showGardenFeedback('success', '🌸 Todas as 6 flores já floresceram! Clique em "Reiniciar Jardim" se quiserem jogar uma nova rodada.');
+                return;
+            }
+
+            if (state.currentTurn === 'celebrate') {
+                playGentleWaitSound();
+                showGardenFeedback('calibrate', '🙌 Primeiro façam o <strong>Toca Aqui Conjunto</strong> acima para comemorar a flor que acabou de nascer!');
+                return;
+            }
+
+            // Checa se clicou fora da própria vez (Treino de Controle Inibitório gentil, zero punição)
+            if (who !== state.currentTurn) {
+                playGentleWaitSound();
+                const ownerName = state.currentTurn === 'child'
+                    ? state.childName
+                    : (state.botEnabled ? 'Coruja Parceira' : state.adultName);
+                showGardenFeedback(
+                    'calibrate',
+                    `🐢 Pausa gentil! Agora é a vez de <strong>${ownerName}</strong>! Vamos praticar esperar olhando juntos (conte 1, 2, 3 devagar) e logo chega o seu turno.`
+                );
+                return;
+            }
+
+            // Checa se escolheu a ferramenta combinada
+            if (tool.id !== state.expectedToolId) {
+                playGentleWaitSound();
+                const expectedTool = TOOLS_POOL.find(t => t.id === state.expectedToolId);
+                showGardenFeedback(
+                    'calibrate',
+                    `🦋 Quase lá! Olhe a pista da borboleta com seu parceiro: para cuidar dessa etapa precisamos de <strong>${expectedTool.emoji} ${expectedTool.label}</strong>.`
+                );
+                return;
+            }
+
+            // Ação correta no turno certo!
+            playTurnStepSound(who === 'child');
+            state.calmTurns += 1;
+            state.stars += 1;
+            state.plotStages[state.currentPlotIdx] += 1;
+
+            const newStage = state.plotStages[state.currentPlotIdx];
+            if (newStage >= maxS) {
+                // Flor desabrochou!
+                playBloomChord();
+                state.currentTurn = 'celebrate';
+                const flower = FLOWERS_CATALOG[state.currentPlotIdx];
+                document.getElementById('celebrateTitle').textContent = `🌸 ${flower.bloomEmoji} ${flower.name} desabrochou!`;
+                document.getElementById('celebrateQuestion').textContent = flower.celebration;
+                document.getElementById('celebrateCard').classList.add('show');
+                showGardenFeedback('success', `🌟 Que trabalho em equipe! Vocês completaram o(a) <strong>${flower.name}</strong> juntos!`);
+            } else {
+                // Passa o bastão do turno para o outro jogador!
+                state.currentTurn = who === 'child' ? 'adult' : 'child';
+                const nextName = state.currentTurn === 'child'
+                    ? state.childName
+                    : (state.botEnabled ? 'Coruja Parceira' : state.adultName);
+                showGardenFeedback('success', `✨ Muito bem! Agora o bastão da vez passou para <strong>${nextName}</strong>!`);
+                if (state.botEnabled && state.currentTurn === 'adult') {
+                    scheduleBotAction();
+                }
+            }
+
+            saveState();
+            renderGarden();
+        }
+
+        function scheduleBotAction() {
+            clearTimeout(botTimeout);
+            botTimeout = setTimeout(() => {
+                if (state.botEnabled && state.currentTurn === 'adult') {
+                    const tool = getToolForStage(state.plotStages[state.currentPlotIdx]);
+                    handleToolClick('adult', tool);
+                }
+            }, 1600);
+        }
+
+        function confirmHighFive() {
+            playBloomChord();
+            state.stars += 2;
+            document.getElementById('celebrateCard').classList.remove('show');
+
+            const maxS = maxStagesForLevel();
+            const nextIdx = state.plotStages.findIndex(s => s < maxS);
+            if (nextIdx !== -1) {
+                state.currentPlotIdx = nextIdx;
+                // Alterna quem inicia a próxima flor para equilibrar protagonismo!
+                state.currentTurn = (nextIdx % 2 === 0) ? 'child' : 'adult';
+                showGardenFeedback('success', `🙌 Toca Aqui registrado (+2 ⭐)! Vamos cuidar agora do(a) <strong>${FLOWERS_CATALOG[nextIdx].name}</strong>!`);
+                if (state.botEnabled && state.currentTurn === 'adult') {
+                    scheduleBotAction();
+                }
+            } else {
+                state.currentTurn = 'child';
+                showGardenFeedback('success', '🏆 Toca Aqui registrado (+2 ⭐)! Todo o jardim de 6 flores está vivo e florido!');
+            }
+
+            saveState();
+            renderGarden();
+        }
+
+        function showGardenFeedback(type, html) {
+            const box = document.getElementById('gardenFeedback');
+            box.className = `feedback-banner show ${type}`;
+            box.innerHTML = html;
+        }
+
+        function hideGardenFeedback() {
+            const box = document.getElementById('gardenFeedback');
+            box.className = 'feedback-banner';
+            box.innerHTML = '';
+        }
+
+        /* -------------------------------------------------------------
+           MODO 2: PONTE DA ESCUTA ATIVA
+        ------------------------------------------------------------- */
+        function renderTalkCard() {
+            const card = TALK_CARDS[state.talkIdx];
+            document.getElementById('talkBadge').textContent = card.badge;
+            document.getElementById('talkPrompt').textContent = card.prompt;
+            document.getElementById('talkChildTitle').textContent = `1. Turno de ${state.childName} (Falar ou Escolher):`;
+            document.getElementById('talkChildInstruction').textContent = card.childHint;
+            document.getElementById('talkAdultTitle').textContent = `2. Turno de ${state.adultName} (Responder com Carinho):`;
+            document.getElementById('talkAdultInstruction').textContent = card.adultHint;
+
+            const choicesGrid = document.getElementById('talkChoicesGrid');
+            choicesGrid.innerHTML = '';
+            card.choices.forEach((choiceText, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `talk-choice-btn ${state.talkSelectedChoice === idx ? 'selected' : ''}`;
+                btn.textContent = choiceText;
+                btn.onclick = () => {
+                    state.talkSelectedChoice = idx;
+                    playTone(440, 'sine', 0.18, 0.08);
+                    renderTalkCard();
+                };
+                choicesGrid.appendChild(btn);
+            });
+
+            const stepC = document.getElementById('talkStepChild');
+            const stepA = document.getElementById('talkStepAdult');
+            stepC.className = `talk-step-box ${state.talkAdultDone ? 'done-step' : 'active-step'}`;
+            stepA.className = `talk-step-box ${state.talkChildDone ? 'done-step' : (state.talkAdultDone ? 'active-step' : '')}`;
+
+            const fb = document.getElementById('talkFeedback');
+            if (state.talkAdultDone && state.talkChildDone) {
+                fb.className = 'feedback-banner show success';
+                fb.innerHTML = '💚 Escuta em dupla concluída! Vocês trocaram o bastão da fala com respeito. Avancem para a próxima carta quando quiserem!';
+            } else {
+                fb.className = 'feedback-banner';
+                fb.innerHTML = '';
+            }
+        }
+
+        function markAdultListened() {
+            if (state.talkSelectedChoice === null) {
+                playGentleWaitSound();
+                const fb = document.getElementById('talkFeedback');
+                fb.className = 'feedback-banner show calibrate';
+                fb.innerHTML = '🧸 Primeiro convide a criança a escolher uma das opções acima (ou contar com suas palavras)!';
+                return;
+            }
+            playTurnStepSound(false);
+            state.talkAdultDone = true;
+            saveState();
+            renderTalkCard();
+        }
+
+        function markChildWaited() {
+            if (!state.talkAdultDone) {
+                playGentleWaitSound();
+                const fb = document.getElementById('talkFeedback');
+                fb.className = 'feedback-banner show calibrate';
+                fb.innerHTML = '👂 Primeiro concluam o Passo 1 (turno da criança falar e adulto confirmar que ouviu com atenção)!';
+                return;
+            }
+            if (!state.talkChildDone) {
+                state.talkChildDone = true;
+                state.calmTurns += 1;
+                state.stars += 3;
+                if (!state.completedTalkIds.includes(state.talkIdx)) {
+                    state.completedTalkIds.push(state.talkIdx);
+                }
+                playBloomChord();
+                saveState();
+            }
+            renderTalkCard();
+        }
+
+        function prevTalkCard() {
+            state.talkIdx = (state.talkIdx - 1 + TALK_CARDS.length) % TALK_CARDS.length;
+            state.talkSelectedChoice = null;
+            state.talkAdultDone = false;
+            state.talkChildDone = false;
+            renderTalkCard();
+        }
+
+        function nextTalkCard() {
+            state.talkIdx = (state.talkIdx + 1) % TALK_CARDS.length;
+            state.talkSelectedChoice = null;
+            state.talkAdultDone = false;
+            state.talkChildDone = false;
+            renderTalkCard();
+        }
+
+        /* -------------------------------------------------------------
+           MODO 3: PAUSA DE REGULAÇÃO EM DUPLA (4 SEGUNDOS)
+        ------------------------------------------------------------- */
+        function toggleBreathExercise() {
+            if (breathRunning) {
+                resetBreathExercise();
+                return;
+            }
+            breathRunning = true;
+            document.getElementById('breathStartBtn').textContent = '⏹️ Parar Respiração';
+            runBreathCycle(1, 4);
+        }
+
+        function runBreathCycle(cycle, total) {
+            if (!breathRunning) return;
+            if (cycle > total) {
+                breathRunning = false;
+                document.getElementById('breathOrb').className = 'breath-orb';
+                document.getElementById('breathActionText').textContent = 'Corações e mentes calmos! Prontos para continuar juntos!';
+                document.getElementById('breathCountdown').textContent = 'Vocês completaram os 4 ciclos de respiração em dupla!';
+                document.getElementById('breathStartBtn').textContent = '▶️ Iniciar 4 Ciclos Juntos';
+                state.stars += 1;
+                saveState();
+                playBloomChord();
+                return;
+            }
+
+            const orb = document.getElementById('breathOrb');
+            const action = document.getElementById('breathActionText');
+            const count = document.getElementById('breathCountdown');
+
+            orb.className = 'breath-orb inhale';
+            action.textContent = `Ciclo ${cycle}/${total} — Puxem o ar devagar pelo nariz juntos...`;
+            count.textContent = 'Inspirem... (4 segundos)';
+            playTone(261.63, 'sine', 1.2, 0.06);
+
+            breathTimer = setTimeout(() => {
+                if (!breathRunning) return;
+                orb.className = 'breath-orb hold';
+                action.textContent = `Ciclo ${cycle}/${total} — Segurem o ar bem levinho...`;
+                count.textContent = 'Mantenham... (2 segundos)';
+
+                breathTimer = setTimeout(() => {
+                    if (!breathRunning) return;
+                    orb.className = 'breath-orb exhale';
+                    action.textContent = `Ciclo ${cycle}/${total} — Soltem o ar devagar como soprando uma flor...`;
+                    count.textContent = 'Expirem... (4 segundos)';
+                    playTone(196.00, 'sine', 1.2, 0.05);
+
+                    breathTimer = setTimeout(() => {
+                        runBreathCycle(cycle + 1, total);
+                    }, 4000);
+                }, 2000);
+            }, 4000);
+        }
+
+        function resetBreathExercise() {
+            breathRunning = false;
+            clearTimeout(breathTimer);
+            document.getElementById('breathOrb').className = 'breath-orb';
+            document.getElementById('breathActionText').textContent = 'Prontos para respirar juntos?';
+            document.getElementById('breathCountdown').textContent = 'Inspire por 4 segundos • Segure 2 segundos • Solte por 4 segundos';
+            document.getElementById('breathStartBtn').textContent = '▶️ Iniciar 4 Ciclos Juntos';
+        }
+
+        /* -------------------------------------------------------------
+           IMPRESSÃO, WHATSAPP E REINÍCIO
+        ------------------------------------------------------------- */
+        function printCertificate() {
+            updateHUD();
+            window.print();
+        }
+
+        function shareOnWhatsApp(event) {
+            event.preventDefault();
+            const bloomed = state.plotStages.filter(s => s >= maxStagesForLevel()).length;
+            const text =
+                `🌸 Conquista em Família no Jardim da Atenção Compartilhada!\n` +
+                `🧸 Dupla: ${state.childName} & ${state.adultName}\n` +
+                `🌻 Flores Cultivadas Juntos: ${bloomed} / 6\n` +
+                `🤝 Turnos Calmos Respeitados: ${state.calmTurns}\n` +
+                `⭐ Estrelas de Conexão: ${state.stars}\n` +
+                `Jogue em casa ou na sessão: https://deomagalhaes.com.br/jogos/jogo-jardim-atencao-compartilhada.html`;
+            const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+            window.open(url, '_blank');
+        }
+
+        function resetGardenProgress() {
+            if (!confirm('Deseja reiniciar o canteiro de flores e as estrelas deste dispositivo?')) return;
+            clearTimeout(botTimeout);
+            state.flowersCount = 0;
+            state.stars = 0;
+            state.calmTurns = 0;
+            state.completedTalkIds = [];
+            state.plotStages = [0, 0, 0, 0, 0, 0];
+            state.currentPlotIdx = 0;
+            state.currentTurn = 'child';
+            state.talkSelectedChoice = null;
+            state.talkAdultDone = false;
+            state.talkChildDone = false;
+            document.getElementById('celebrateCard').classList.remove('show');
+            hideGardenFeedback();
+            saveState();
+            renderGarden();
+            renderTalkCard();
+        }
+
+        document.addEventListener('DOMContentLoaded', loadState);
+    </script>
+</body>
+</html>
