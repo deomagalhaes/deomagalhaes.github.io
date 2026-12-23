@@ -8,7 +8,7 @@
   </url>
   <url>
     <loc>https://deomagalhaes.com.br/artigos.html</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
@@ -92,13 +92,13 @@
   </url>
   <url>
     <loc>https://deomagalhaes.com.br/</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://deomagalhaes.com.br/jogos.html</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
@@ -110,7 +110,7 @@
   </url>
   <url>
     <loc>https://deomagalhaes.com.br/recursos.html</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
@@ -134,7 +134,7 @@
   </url>
   <url>
     <loc>https://deomagalhaes.com.br/testes.html</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
@@ -327,6 +327,12 @@
   <url>
     <loc>https://deomagalhaes.com.br/artigos/a-neurobiologia-da-vergonha-toxica-e-da-culpa.html</loc>
     <lastmod>2026-11-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://deomagalhaes.com.br/artigos/a-neurobiologia-do-apego-ao-conhecido-e-resistencia-a-mudanca.html</loc>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -939,6 +945,12 @@
   <url>
     <loc>https://deomagalhaes.com.br/testes/teste-ansiedade-social.html</loc>
     <lastmod>2026-10-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://deomagalhaes.com.br/testes/teste-apego-conhecido-resistencia-mudanca.html</loc>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
@@ -2053,6 +2065,12 @@
     <priority>0.85</priority>
   </url>
   <url>
+    <loc>https://deomagalhaes.com.br/jogos/jogo-travessia-executiva-desarme-inercia.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
     <loc>https://deomagalhaes.com.br/jogos/jogo-trilha-espera-premiada.html</loc>
     <lastmod>2026-11-20</lastmod>
     <changefreq>monthly</changefreq>
@@ -2156,7 +2174,7 @@
   </url>
   <url>
     <loc>https://deomagalhaes.com.br/ferramentas-clinicas/</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>

@@ -925,7 +925,7 @@
             shortDesc: 'Da janela de tolerância e sensibilização central à adicção à adrenalina, congelamento mascarado, anestesia afetiva e auto-sabotagem.',
             subtitle: 'Uma cartografia do sistema nervoso autônomo quando o organismo esquece como sair do modo de guerra e passa a estranhar a própria paz.',
             coverImage: 'assets/imagens/hero-6.jpg',
-            estimatedTime: '49 min de leitura total',
+            estimatedTime: '57 min de leitura total',
             clinicalRationale: 'Muitas pessoas oscilam entre viver aceleradas em estado de emergência e colapsar em apatia silenciosa — sem perceber que ambos os polos pertencem à mesma desregulação autonômica. Esta trilha começa apresentando o mapa da Janela de Tolerância, investiga a falha do filtro talâmico na hipervigilância e a dependência de adrenalina, revela o congelamento funcional por trás da alta produtividade, analisa a anestesia afetiva e encerra explicando por que o cérebro traumatizado teme a serenidade.',
             steps: [
                 {
@@ -974,7 +974,15 @@
                     title: 'A Neurobiologia da Auto-Sabotagem e do Medo da Serenidade',
                     url: 'artigos/a-neurobiologia-da-auto-sabotagem-e-medo-da-serenidade.html',
                     summary: 'Por que a calmaria soa suspeita para um sistema nervoso moldado no caos e como treinar gradualmente a tolerância ao bem-estar.',
-                    bridgeNote: 'Mapeie sua janela autonômica e pratique a regulação fisiológica nas ferramentas interativas abaixo.'
+                    bridgeNote: 'Mesmo quando enxerga portas abertas para mudar de cenário, esse sistema em busca de previsibilidade pode agarrar-se ao sofrimento familiar.'
+                },
+                {
+                    role: 'Travessia Executiva',
+                    readTime: '8 min',
+                    title: 'A Neurobiologia do Apego ao Conhecido e da Resistência à Mudança',
+                    url: 'artigos/a-neurobiologia-do-apego-ao-conhecido-e-resistencia-a-mudanca.html',
+                    summary: 'Por que o cérebro preditivo prefere uma dor mapeada ao custo metabólico da incerteza e como desarmar a inércia do status quo com micro-desvios.',
+                    bridgeNote: 'Mapeie sua janela autonômica e seu índice de apego ao conhecido nas ferramentas interativas abaixo.'
                 }
             ],
             ecosystem: [
@@ -991,6 +999,20 @@
                     desc: 'Identifique sinais de alta performance externa combinada a paralisia interna.',
                     url: 'testes/teste-congelamento-funcional-exaustao-mascarada.html',
                     cta: 'Fazer Rastreio →'
+                },
+                {
+                    type: 'Escala Psicométrica',
+                    title: 'Escala de Apego ao Conhecido e Status Quo (EMAC-SQ / T-73)',
+                    desc: 'Avalie homeostase preditiva (Friston/Barrett), custos irrecuperáveis e vertigem da liberdade diante da mudança.',
+                    url: 'testes/teste-apego-conhecido-resistencia-mudanca.html',
+                    cta: 'Realizar Escala →'
+                },
+                {
+                    type: 'Treino Neurocognitivo',
+                    title: 'Matriz de Travessia Executiva e Desarme da Inércia (Dia 72)',
+                    desc: 'Pratique micro-desvios graduais, desarme a falácia dos custos irrecuperáveis e alcance o solo inédito.',
+                    url: 'jogos/jogo-travessia-executiva-desarme-inercia.html',
+                    cta: 'Iniciar Prática →'
                 },
                 {
                     type: 'Treino Autonômico',

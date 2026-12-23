@@ -20,6 +20,115 @@
 
 window.SESSAO_CATALOGO_EXTRA = [
     {
+        id: "EMAC_SQ",
+        code: "T-73",
+        shortTitle: "EMAC-SQ (Apego ao Conhecido)",
+        fullTitle: "Escala Multidimensional de Apego ao Conhecido, Viés do Status Quo e Inércia de Mudança (EMAC-SQ / T-73)",
+        cardDescription: "20 itens (4 dimensões). Homeostase preditiva (Friston/Barrett), inércia estriatal e custos irrecuperáveis (Graybiel/Kahneman), homeostase sistêmica e esquemas (Bowen/Young) e vertigem da liberdade (Kierkegaard/Nietzsche/Sartre).",
+        category: "Regulação & Estresse",
+        icon: "compass",
+        accentColor: "teal",
+        protocolPrefix: "DM-ACS-",
+        instruction: "Leia cada afirmação abaixo e assinale o quanto ela reflete seu padrão diante de <strong>mudanças importantes e encerramento de ciclos</strong>.",
+        options: [
+            { value: 1, label: "Discordo Totalmente", desc: "Não reflete" },
+            { value: 2, label: "Discordo Parcialmente", desc: "Pouco frequente" },
+            { value: 3, label: "Concordo Parcialmente", desc: "Frequente" },
+            { value: 4, label: "Concordo Totalmente", desc: "Reflete muito" }
+        ],
+        subscales: [
+            {
+                id: "homeostase_preditiva",
+                label: "Homeostase Preditiva e Alarme de Erro de Predição (Friston / Barrett / Ínsula–dACC)",
+                desc: "Preferência por cenários desgastantes, porém mapeados, para evitar o custo metabólico e a incerteza da mudança.",
+                color: "bg-teal-600"
+            },
+            {
+                id: "inercia_estriatal_perda",
+                label: "Inércia Estriatal, Aversão à Perda e Custos Irrecuperáveis (Graybiel / Kahneman & Tversky)",
+                desc: "Automação comportamental nos gânglios da base e peso desproporcional das perdas e do tempo já investido.",
+                color: "bg-indigo-600"
+            },
+            {
+                id: "esquemas_permanencia",
+                label: "Homeostase Sistêmica e Esquemas de Permanência (Bowen / Young / Hayes)",
+                desc: "Fidelidade a papéis antigos, esquemas de negativismo ou vulnerabilidade ao dano e intolerância ao desconforto da travessia.",
+                color: "bg-amber-600"
+            },
+            {
+                id: "vertigem_liberdade",
+                label: "Vertigem da Liberdade e Refúgio na Repetição (Kierkegaard / Nietzsche / Sartre)",
+                desc: "Angústia diante da abertura das possibilidades e proteção defensiva na inércia do 'sempre foi assim'.",
+                color: "bg-rose-600"
+            }
+        ],
+        items: [
+            { id: 1, text: "Mesmo sabendo que uma situação atual me desgasta profundamente, sinto certo alívio estranho porque já sei exatamente como ela funciona e o que esperar amanhã.", domain: "homeostase_preditiva", domainLabel: "Homeostase Preditiva", reverse: false },
+            { id: 2, text: "Quando imagino começar algo totalmente novo sem garantias prévias, meu corpo reage com cansaço antecipado ou aperto no peito antes mesmo de eu tentar.", domain: "homeostase_preditiva", domainLabel: "Homeostase Preditiva", reverse: false },
+            { id: 3, text: "Costumo permanecer mais tempo do que gostaria em ambientes ou rotinas insuficientes simplesmente porque 'já aprendi a lidar com o incômodo daqui'.", domain: "homeostase_preditiva", domainLabel: "Homeostase Preditiva", reverse: false },
+            { id: 4, text: "A falta de um roteiro previsível para os próximos meses me assusta mais do que a certeza de continuar enfrentando problemas já conhecidos.", domain: "homeostase_preditiva", domainLabel: "Homeostase Preditiva", reverse: false },
+            { id: 5, text: "Quando uma mudança positiva começa a exigir que eu abandone velhos hábitos e improvise respostas inéditas, sinto um impulso forte de recuar para o padrão antigo.", domain: "homeostase_preditiva", domainLabel: "Homeostase Preditiva", reverse: false },
+
+            { id: 6, text: "Penso com frequência 'já investi tempo, energia ou anos demais nisso para simplesmente encerrar e recomeçar do zero'.", domain: "inercia_estriatal_perda", domainLabel: "Inércia Estriatal & Perda", reverse: false },
+            { id: 7, text: "Na hora de decidir uma transição importante, foco muito mais no que posso perder imediatamente do que no desgaste contínuo de ficar onde estou.", domain: "inercia_estriatal_perda", domainLabel: "Inércia Estriatal & Perda", reverse: false },
+            { id: 8, text: "Percebo que sigo repetindo rotinas, respostas automáticas ou compromissos quase sem pensar, mesmo depois de concluir que eles já não fazem sentido para mim.", domain: "inercia_estriatal_perda", domainLabel: "Inércia Estriatal & Perda", reverse: false },
+            { id: 9, text: "Costumo adiar decisões de ruptura esperando um 'momento perfeito e sem perdas', enquanto os meses passam sem alteração prática.", domain: "inercia_estriatal_perda", domainLabel: "Inércia Estriatal & Perda", reverse: false },
+            { id: 10, text: "Mesmo diante de uma porta de saída concreta e viável, sinto que a minha rotina atual exerce uma gravidade silenciosa que me puxa de volta.", domain: "inercia_estriatal_perda", domainLabel: "Inércia Estriatal & Perda", reverse: false },
+
+            { id: 11, text: "Quando penso em mudar radicalmente de rumo, surge uma voz interna dizendo que 'quem tenta mudar demais acaba perdendo o pouco que tem'.", domain: "esquemas_permanencia", domainLabel: "Homeostase & Esquemas", reverse: false },
+            { id: 12, text: "Sinto receio de que, se eu romper com o papel que sempre ocupei nas minhas relações ou no trabalho, as pessoas ao redor se sintam traídas ou me rejeitem.", domain: "esquemas_permanencia", domainLabel: "Homeostase & Esquemas", reverse: false },
+            { id: 13, text: "Duvido silenciosamente da minha própria capacidade de me virar e me reerguer caso uma mudança importante dê errado no meio do caminho.", domain: "esquemas_permanencia", domainLabel: "Homeostase & Esquemas", reverse: false },
+            { id: 14, text: "Quando sinto a ansiedade e a confusão típicas do começo de uma mudança, interpreto esse desconforto como um aviso de que devo voltar atrás.", domain: "esquemas_permanencia", domainLabel: "Homeostase & Esquemas", reverse: false },
+            { id: 15, text: "Prefiro me adaptar e encolher minhas expectativas dentro de uma estrutura conhecida do que atravessar um período de conflito ou instabilidade externa.", domain: "esquemas_permanencia", domainLabel: "Homeostase & Esquemas", reverse: false },
+
+            { id: 16, text: "Quando me vejo inteiramente livre para escolher um novo rumo de vida, sinto mais vertigem e paralisia do que entusiasmo.", domain: "vertigem_liberdade", domainLabel: "Vertigem da Liberdade", reverse: false },
+            { id: 17, text: "Digo a mim mesmo(a) que 'não tenho escolha' ou que 'as circunstâncias não deixam' para não ter de encarar o peso da responsabilidade de mudar.", domain: "vertigem_liberdade", domainLabel: "Vertigem da Liberdade", reverse: false },
+            { id: 18, text: "Tenho medo de perder quem eu penso que sou caso abandone papéis, histórias ou dores antigas que sempre definiram minha identidade.", domain: "vertigem_liberdade", domainLabel: "Vertigem da Liberdade", reverse: false },
+            { id: 19, text: "Acabo me queixando com frequência do mesmo cenário ano após ano, mas raramente executo uma ruptura prática que altere a estrutura do problema.", domain: "vertigem_liberdade", domainLabel: "Vertigem da Liberdade", reverse: false },
+            { id: 20, text: "Sinto que construí uma espécie de abrigo dentro de um desconforto antigo — sei que não é bom para mim, mas parece o único território onde sei caminhar no escuro.", domain: "vertigem_liberdade", domainLabel: "Vertigem da Liberdade", reverse: false }
+        ],
+        cutoffs: [
+            {
+                max: 35,
+                label: "Flexibilidade Executiva e Abertura Sustentável à Transformação",
+                badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-300",
+                summary: "Boa tolerância ao erro de predição inicial e capacidade de encerrar ciclos esgotados sem aprisionamento severo pelo viés do status quo ou custos irrecuperáveis."
+            },
+            {
+                max: 52,
+                label: "Apego Moderado ao Conhecido / Tensão Entre Segurança e Mudança",
+                badgeClass: "bg-yellow-100 text-yellow-800 border-yellow-300",
+                summary: "Oscilação entre o desgaste da permanência e o receio metabólico da transição, com ativação pontual da falácia dos custos irrecuperáveis."
+            },
+            {
+                max: 68,
+                label: "Inércia Elevada por Status Quo e Homeostase Defensiva",
+                badgeClass: "bg-orange-100 text-orange-800 border-orange-300",
+                summary: "Padrão consistente de permanência em cenários desgastantes: a aversão à perda e o piloto automático estriatal superam a evidência de esgotamento."
+            },
+            {
+                max: 80,
+                label: "Aprisionamento Severo ao Sofrimento Familiar e Paralisia de Travessia",
+                badgeClass: "bg-red-100 text-red-800 border-red-300",
+                summary: "Ciclo intenso de inércia preditiva e vertigem da liberdade. Recomenda-se psicoterapia estruturada (ACT, Terapia do Esquema e Reabilitação Executiva)."
+            }
+        ],
+        references: [
+            "Barrett, L. F. (2017). <em>How Emotions Are Made</em>. Houghton Mifflin Harcourt.",
+            "Bowen, M. (1978). <em>Family Therapy in Clinical Practice</em>. Jason Aronson.",
+            "Friston, K. (2010). The free-energy principle: a unified brain theory? <em>Nature Reviews Neuroscience</em>, 11(2), 127-138.",
+            "Graybiel, A. M. (2008). Habits, rituals, and the evaluative brain. <em>Annual Review of Neuroscience</em>, 31, 359-387.",
+            "Hayes, S. C., Strosahl, K. D., & Wilson, K. G. (2012). <em>Acceptance and Commitment Therapy</em> (2nd ed.). Guilford Press.",
+            "Kahneman, D., & Tversky, A. (1979). Prospect theory: an analysis of decision under risk. <em>Econometrica</em>, 47(2), 263-291.",
+            "Kierkegaard, S. (2010). <em>O Conceito de Angústia</em>. Vozes.",
+            "Nietzsche, F. (2011). <em>Assim Falou Zaratustra</em>. Companhia das Letras.",
+            "Samuelson, W., & Zeckhauser, R. (1988). Status quo bias in decision making. <em>Journal of Risk and Uncertainty</em>, 1(1), 7-59.",
+            "Sartre, J.-P. (2015). <em>O Ser e o Nada</em> (24ª ed.). Vozes.",
+            "Yin, H. H., & Knowlton, B. J. (2006). The role of the basal ganglia in habit formation. <em>Nature Reviews Neuroscience</em>, 7(6), 464-476.",
+            "Young, J. E., Klosko, J. S., & Weishaar, M. E. (2008). <em>Terapia do Esquema</em>. Artmed."
+        ]
+    },
+    {
         id: "EMAA_MI",
         code: "T-72",
         shortTitle: "EMAA-MI (Ambivalência & Intimidade)",
