@@ -20,6 +20,7 @@ Adicione novos temas, referências ou reflexões que você queira abordar:
 ---
 
 ## ✅ Pautas Publicadas
+- [x] **A Neurobiologia da Defensividade do Ego e da Intolerância à Crítica: Por Que Ser Contrariado Dispara Alarme de Ameaça no Cérebro** (Publicado em 23/12/2026)
 - [x] **A Neurobiologia do Apego ao Conhecido e da Resistência à Mudança: Por Que o Cérebro Prefere um Sofrimento Familiar ao Risco de Recomeçar** (Publicado em 22/12/2026)
 - [x] **A Neurobiologia da Ambivalência Afetiva e do Medo da Intimidade: Por Que o Cérebro Oscila Entre o Anseio por Vínculo e o Impulso de Fuga** (Publicado em 21/12/2026)
 - [x] **A Neurobiologia do Falso Self e da Alienação do Desejo Próprio: Por Que Viver Para Corresponder a Papéis Apaga Quem Você É** (Publicado em 20/12/2026)

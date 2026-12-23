@@ -79,6 +79,7 @@ Este arquivo serve como fila de produção e controle para a criação automatiz
 | **Dia 70** | **Matriz de Soberania do Desejo e Desarme do Falso Self** | Reativação da Ínsula Anterior e vmPFC (Craig/Rangel), Gestos Espontâneos (Winnicott), Sistema SEEKING (Panksepp), Subjugação (Young) e Recusa da Má-Fé e Das Man (Sartre/Heidegger/Kierkegaard) | `jogos/jogo-soberania-desejo-falso-self.html` | ✅ **Publicado** |
 | **Dia 71** | **Matriz de Navegação Relacional e Desarme da Ambivalência Afetiva** | Regulação do Conflito Aproximação–Evitação (BIS/dACC; Gray & McNaughton), Apego Desorganizado (Main & Hesse; Schore), Desarme da Hipercrítica (Mikulincer & Shaver) e Encontro Eu-Tu (Schopenhauer/Buber/Beauvoir) | `jogos/jogo-navegacao-intimidade-desarme-ambivalencia.html` | ✅ **Publicado** |
 | **Dia 72** | **Matriz de Travessia Executiva e Desarme da Inércia do Conhecido** | Controle Dirigido a Metas (vmPFC/Graybiel), Economia Preditiva e Alostase (Friston/Barrett), Desarme dos Custos Irrecuperáveis (Kahneman/Tversky) e Vertigem da Liberdade (Kierkegaard/Nietzsche/Sartre) | `jogos/jogo-travessia-executiva-desarme-inercia.html` | ✅ **Publicado** |
+| **Dia 73** | **Matriz de Regulação Dialógica e Desarme da Defensividade do Ego** | Desacoplamento Entre Ideia e Identidade (Kaplan/Hayes), Controle do dlPFC Sob Crítica (Arnsten), Mentalização (Bateman & Fonagy), Desarme do Raciocínio Motivado (Westen/Schopenhauer) e Escuta Socrática (Platão/Epicteto/Nietzsche) | `jogos/jogo-defensividade-ego-regulacao-dialogica.html` | ✅ **Publicado** |
 
 ---
 

@@ -460,8 +460,8 @@
             shortDesc: 'Dos operadores clássicos e teoremas de Gödel à defesa contra falácias, vieses cognitivos e polarização tribal.',
             subtitle: 'Uma formação intelectual concisa para afiar a clareza argumentativa, reconhecer limites da linguagem e cultivar humildade científica.',
             coverImage: 'assets/imagens/hero-10.jpg',
-            estimatedTime: '46 min de leitura total',
-            clinicalRationale: 'Pensar bem é também um ato de higiene mental. Tanto nas distorções cognitivas da clínica quanto no debate público inflamado pelas redes digitais, sofremos quando tomamos inferências apressadas por certezas absolutas. Esta trilha constrói o alicerce da lógica proposicional, explora os limites filosóficos da linguagem formal, disseca os atalhos evolutivos do viés de confirmação e culmina na ética do pensamento complexo.',
+            estimatedTime: '55 min de leitura total',
+            clinicalRationale: 'Pensar bem é também um ato de higiene mental. Tanto nas distorções cognitivas da clínica quanto no debate público inflamado pelas redes digitais, sofremos quando tomamos inferências apressadas por certezas absolutas. Esta trilha constrói o alicerce da lógica proposicional, explora os limites filosóficos da linguagem formal, disseca os atalhos evolutivos do viés de confirmação e da defensividade do ego e culmina na ética do pensamento complexo.',
             steps: [
                 {
                     role: 'Estrutura Formal',
@@ -493,7 +493,15 @@
                     title: 'Polarização Política, Identidade Grupal e Neurociência do Comportamento',
                     url: 'artigos/polarizacao-politica-neurociencia-comportamento.html',
                     summary: 'Por que argumentos contrários à nossa tribo ativam o córtex insular como se fossem ameaças físicas e como restaurar o diálogo racional.',
-                    bridgeNote: 'Para superar reducionismos binários, fechamos a trilha com a proposta pedagógica da complexidade de Edgar Morin.'
+                    bridgeNote: 'Do conflito entre tribos políticas ao choque íntimo nas conversas cotidianas, o mesmo alarme neural dispara quando uma ideia nossa é questionada.'
+                },
+                {
+                    role: 'Escuta & Desacoplamento',
+                    readTime: '9 min',
+                    title: 'A Neurobiologia da Defensividade do Ego e da Intolerância à Crítica: Por Que Ser Contrariado Dispara Alarme de Ameaça no Cérebro',
+                    url: 'artigos/a-neurobiologia-da-defensividade-do-ego-e-intolerancia-a-critica.html',
+                    summary: 'Como a fusão entre ideia e identidade ativa a DMN, a amígdala e o dACC diante de críticas e como o desacoplamento metacognitivo restaura o diálogo lúcido.',
+                    bridgeNote: 'Aprender a suportar a refutação sem colapso defensivo prepara a mente para o pensamento complexo proposto por Edgar Morin.'
                 },
                 {
                     role: 'Síntese Epistêmica',
@@ -511,6 +519,20 @@
                     desc: 'Meça sua disposição para revisar crenças diante de novas evidências e evitar falácias.',
                     url: 'testes/teste-rigor-epistemico-avancado.html',
                     cta: 'Testar Rigor Epistêmico →'
+                },
+                {
+                    type: 'Escala Psicométrica',
+                    title: 'Escala de Defensividade do Ego e Reatividade à Crítica (EMDE-RC / T-74)',
+                    desc: 'Avalie alarme corticolímbico, raciocínio motivado, colapso da mentalização e fusão identitária diante de críticas.',
+                    url: 'testes/teste-defensividade-ego-intolerancia-critica.html',
+                    cta: 'Realizar Escala →'
+                },
+                {
+                    type: 'Treino Neurocognitivo',
+                    title: 'Matriz de Regulação Dialógica e Desarme da Defensividade (Dia 73)',
+                    desc: 'Pratique pausas de mentalização, escutas metacognitivas e desvio de contra-ataques erísticos rumo ao diálogo lúcido.',
+                    url: 'jogos/jogo-defensividade-ego-regulacao-dialogica.html',
+                    cta: 'Iniciar Prática →'
                 },
                 {
                     type: 'Arena Dedutiva',

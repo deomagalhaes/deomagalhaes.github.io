@@ -775,7 +775,8 @@
                 <div class="control-group">
                     <label class="control-label" for="articleSelect">Selecione o Artigo ou Fábula:</label>
                     <select id="articleSelect" onchange="loadPresetArticle(this.value)">
-                        <option value="apego-ao-conhecido-resistencia-mudanca" selected>A Neurobiologia do Apego ao Conhecido e da Resistência à Mudança</option>
+                        <option value="defensividade-ego-intolerancia-critica" selected>A Neurobiologia da Defensividade do Ego e da Intolerância à Crítica</option>
+                        <option value="apego-ao-conhecido-resistencia-mudanca">A Neurobiologia do Apego ao Conhecido e da Resistência à Mudança</option>
                         <option value="ambivalencia-afetiva-medo-intimidade">A Neurobiologia da Ambivalência Afetiva e do Medo da Intimidade</option>
                         <option value="falso-self-alienacao-desejo">A Neurobiologia do Falso Self e da Alienação do Desejo Próprio</option>
                         <option value="mentalidade-escassez-tunelamento-cognitivo">A Neurobiologia da Mentalidade de Escassez e do Tunelamento Cognitivo</option>
@@ -1130,6 +1131,63 @@
     <script>
         // Banco de Dados Pré-Configurado de Artigos Clínicos
         const PRESETS = {
+    "defensividade-ego-intolerancia-critica": {
+      "articleSlug": "2026-12-23-defensividade-ego-intolerancia-critica",
+      "articleTitle": "A Neurobiologia da Defensividade do Ego e da Intolerância à Crítica",
+      "slides": [
+        {
+          "type": "cover",
+          "badge": "NEUROCIÊNCIA & EGO",
+          "title": "Por que *ser contrariado ou criticado* dispara alarme de sobrevivência no cérebro?",
+          "body": "Basta alguém apontar uma falha em uma ideia, projeto ou atitude sua para o coração acelerar, a mandíbula travar e a mente correr para o contra-ataque — antes mesmo de ouvir tudo.\n\nNa neurociência, isso nasce do *alarme subcortical da defensividade do ego*.",
+          "footer": "Deslize para entender o cérebro sob crítica ➔"
+        },
+        {
+          "type": "concept",
+          "badge": "KAPLAN, EISENBERGER & ARNSTEN",
+          "title": "Quando uma ideia vira *fronteira de sobrevivência*",
+          "body": "Kaplan et al. (2016): Quando convicções ligadas à identidade são contestadas, o cérebro recruta a Rede de Modo Padrão (DMN), a amígdala e a ínsula como se o self estivesse sob ataque.\n\nEisenberger & Arnsten: O dACC dispara dor social e o estresse desliga temporariamente o *dlPFC*.",
+          "footer": "Como o cérebro fabrica desculpas para vencer o debate ➔"
+        },
+        {
+          "type": "contrast",
+          "badge": "WESTEN, BATEMAN & FONAGY",
+          "title": "Raciocínio motivado vs. *mentalização lúcida*",
+          "body": "Raciocínio Motivado (Westen): O estriado ventral recompensa justificativas que absolvem o ego, trocando a busca da verdade pela defesa do amor-próprio.\n\nColapso da Mentalização (Fonagy): Sob ameaça, 'este trecho ficou confuso' vira 'você acha que eu sou incapaz'.",
+          "footer": "O olhar de Sócrates, Schopenhauer e Epicteto ➔"
+        },
+        {
+          "type": "concept",
+          "badge": "TERAPIA DO ESQUEMA & ACT",
+          "title": "Defectividade e *fusão com o eu-conceito*",
+          "body": "Para esquemas de Defectividade (Young), o modo Protetor Agressivo ataca quem critica para não tocar na vergonha.\n\nNa ACT (Hayes), a fusão com o eu-como-conteúdo ('preciso ter razão') transforma qualquer erro em ameaça de dissolução.",
+          "footer": "O diagnóstico filosófico da Antiguidade à Modernidade ➔"
+        },
+        {
+          "type": "concept",
+          "badge": "SÓCRATES, SCHOPENHAUER & EPICTETO",
+          "title": "*Vaidade erística* vs. liberdade de ser refutado",
+          "body": "Schopenhauer mostrou como a vaidade transforma conversas em guerra erística para vencer sem ter razão.\n\nJá Sócrates (Platão) e Nietzsche ensinaram o inverso: ser refutado em um erro é ser curado de uma falsidade sem que o valor humano desabe.",
+          "footer": "4 passos clínicos para desarmar a defensividade ➔"
+        },
+        {
+          "type": "steps",
+          "badge": "CLÍNICA DA ESCUTA LÚCIDA",
+          "title": "4 passos para *desarmar a defensividade do ego*",
+          "body": "1. *Pausa de 5 Segundos:* Respire antes de retrucar para devolver comando ao dlPFC.\n\n2. *Separe Ato de Identidade:* Criticar uma ação ou argumento não decreta a falência do seu valor.\n\n3. *Pergunte Antes de Rebater:* Faça uma pergunta genuína de esclarecimento antes da réplica.",
+          "footer": "Da armadura reativa ao vínculo honesto ➔"
+        },
+        {
+          "type": "cta",
+          "badge": "TESTE PSICOMÉTRICO & ARTIGO",
+          "title": "Um ego que precisa ter razão o tempo inteiro não é forte — é frágil",
+          "body": "Só quem suporta ser contrariado sem entrar em guerra consegue habitar vínculos honestos.\n\n📖 Leia o artigo completo: A Neurobiologia da Defensividade do Ego\n\n🧠 Faça a Escala EMDE-RC (T-74) e jogue o Dia 73 no portal.",
+          "footer": "Salve este guia e compartilhe @deomagalhaesneuro"
+        }
+      ],
+      "caption": "Basta alguém apontar uma falha em uma ideia, projeto ou atitude sua para o coração acelerar, a mandíbula travar e a mente correr para o contra-ataque — antes mesmo de ouvir o argumento inteiro?\n\nNa neuropsicologia clínica, esse reflexo raramente é simples teimosia. Estudos de neuroimagem (Kaplan, Gimbel & Harris) mostraram que, quando convicções ligadas à nossa identidade são contestadas, o cérebro recruta a Rede de Modo Padrão (DMN), a amígdala e a ínsula — tratando a contradição como uma ameaça direta à integridade do self. Ao mesmo tempo, o dACC dispara dor social (Eisenberger & Lieberman) e o estresse agudo desliga temporariamente o dlPFC (Amy Arnsten), entregando o volante para respostas de luta ou fuga.\n\nPara aliviar o ardor da vergonha, entra em cena o raciocínio motivado (Westen et al.): o estriado ventral recompensa racionalizações que absolvem o ego, enquanto a capacidade de mentalizar colapsa (Bateman & Fonagy), fazendo uma crítica pontual soar como condenação global de defectividade (Young).\n\nNa filosofia, Schopenhauer alertou sobre como a vaidade transforma conversas em guerra erística, ao passo que Sócrates lembrou que ser refutado em um erro é ser curado de uma falsidade, e Nietzsche definiu a maturidade pela quantidade de verdade que suportamos ouvir sem desabar.\n\nO novo ensaio completo, a Escala Multidimensional de Defensividade do Ego, Reatividade à Crítica e Fusão Identitária (EMDE-RC / T-74) e o jogo Dia 73: Matriz de Regulação Dialógica e Desarme da Defensividade do Ego já estão no ar em deomagalhaes.com.br (link na bio).\n\nEm qual situação você percebe seu corpo entrando em modo de defesa antes mesmo de terminar de ouvir o outro?\n\n#neuropsicologia #neurociencias #defensividade #inteligenciaemocional #psicologiaclinica #saudemental #mentalizacao #raciociniomotivado #autoconhecimento #comunicacaonaoviolenta #terapiadoesquema #act #epicteto #schopenhauer #deomagalhaes"
+    },
+
     "apego-ao-conhecido-resistencia-mudanca": {
       "articleSlug": "2026-12-22-apego-ao-conhecido-resistencia-mudanca",
       "articleTitle": "A Neurobiologia do Apego ao Conhecido e da Resistência à Mudança",
@@ -5847,9 +5905,9 @@
         };
 
         // Estado do Studio
-        let currentPresetKey = "apego-ao-conhecido-resistencia-mudanca";
-        let currentSlides = JSON.parse(JSON.stringify(PRESETS["apego-ao-conhecido-resistencia-mudanca"].slides));
-        let currentCaption = PRESETS["apego-ao-conhecido-resistencia-mudanca"].caption;
+        let currentPresetKey = "defensividade-ego-intolerancia-critica";
+        let currentSlides = JSON.parse(JSON.stringify(PRESETS["defensividade-ego-intolerancia-critica"].slides));
+        let currentCaption = PRESETS["defensividade-ego-intolerancia-critica"].caption;
 
 
 

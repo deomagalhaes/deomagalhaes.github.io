@@ -20,6 +20,114 @@
 
 window.SESSAO_CATALOGO_EXTRA = [
     {
+        id: "EMDE_RC",
+        code: "T-74",
+        shortTitle: "EMDE-RC (Defensividade & Crítica)",
+        fullTitle: "Escala Multidimensional de Defensividade do Ego, Reatividade à Crítica e Fusão Identitária (EMDE-RC / T-74)",
+        cardDescription: "20 itens (4 dimensões). Alarme corticolímbico e dor social (Kaplan/Eisenberger/Arnsten), raciocínio motivado (Westen/Schopenhauer), colapso da mentalização (Bateman & Fonagy/Young) e fusão com o eu-conceito (Hayes/Sócrates/Epicteto/Nietzsche).",
+        category: "Regulação & Estresse",
+        icon: "shield-alert",
+        accentColor: "teal",
+        protocolPrefix: "DM-DER-",
+        instruction: "Leia cada afirmação abaixo e assinale o quanto ela reflete seu padrão diante de <strong>críticas, apontamentos ou discordâncias</strong>.",
+        options: [
+            { value: 1, label: "Discordo Totalmente", desc: "Não reflete" },
+            { value: 2, label: "Discordo Parcialmente", desc: "Pouco frequente" },
+            { value: 3, label: "Concordo Parcialmente", desc: "Frequente" },
+            { value: 4, label: "Concordo Totalmente", desc: "Reflete muito" }
+        ],
+        subscales: [
+            {
+                id: "alarme_dor_social",
+                label: "Alarme Corticolímbico e Dor Social da Discordância (Kaplan / Eisenberger / Arnsten)",
+                desc: "Ativação somática imediata, descarga de alarme na amígdala/dACC e desligamento temporário da escuta analítica (dlPFC) diante de contradições.",
+                color: "bg-teal-600"
+            },
+            {
+                id: "raciocinio_motivado",
+                label: "Raciocínio Motivado e Blindagem do Amor-Próprio (Westen / Schopenhauer)",
+                desc: "Busca imediata de justificativas que absolvam o ego, contra-ataque erístico e inversão de foco para vencer o debate em vez de apurar o fato.",
+                color: "bg-indigo-600"
+            },
+            {
+                id: "colapso_mentalizacao",
+                label: "Colapso da Mentalização e Esquema de Defectividade (Bateman & Fonagy / Young)",
+                desc: "Confusão entre crítica a um comportamento específico e condenação global da própria pessoa, com acionamento de vergonha ou retirada punitiva.",
+                color: "bg-amber-600"
+            },
+            {
+                id: "fusao_identitaria",
+                label: "Fusão com o Eu-Conceito e Aversão à Refutação (Hayes / Platão / Epicteto / Nietzsche)",
+                desc: "Identificação rígida com o papel de quem 'precisa estar certo' e recusa em tratar a refutação como libertação de um equívoco.",
+                color: "bg-rose-600"
+            }
+        ],
+        items: [
+            { id: 1, text: "Quando alguém aponta uma falha em algo que fiz ou defendi, meu corpo reage em segundos com tensão no peito, calor no rosto ou aperto na mandíbula antes mesmo de eu terminar de ouvir.", domain: "alarme_dor_social", domainLabel: "Alarme Corticolímbico", reverse: false },
+            { id: 2, text: "Diante de uma crítica inesperada, sinto minha mente acelerar ou embaralhar e perco temporariamente a clareza para avaliar se o argumento tem fundamento.", domain: "alarme_dor_social", domainLabel: "Alarme Corticolímbico", reverse: false },
+            { id: 3, text: "Mesmo quando uma observação é feita em tom educado, experimento um desconforto físico parecido com o de estar sendo atacado(a) ou rebaixado(a).", domain: "alarme_dor_social", domainLabel: "Alarme Corticolímbico", reverse: false },
+            { id: 4, text: "Sinto um impulso quase automático de interromper ou responder na hora para estancar a sensação incômoda de estar sendo contestado(a).", domain: "alarme_dor_social", domainLabel: "Alarme Corticolímbico", reverse: false },
+            { id: 5, text: "Após uma conversa em que fui contrariado(a), levo horas com o corpo em estado de alerta repassando respostas que gostaria de ter dado.", domain: "alarme_dor_social", domainLabel: "Alarme Corticolímbico", reverse: false },
+
+            { id: 6, text: "Quando alguém aponta um erro meu, minha primeira reação mental é procurar rapidamente uma justificativa externa ou um defeito semelhante na outra pessoa.", domain: "raciocinio_motivado", domainLabel: "Raciocínio Motivado", reverse: false },
+            { id: 7, text: "Em uma discussão tensa, percebo que passo a defender minha posição muito mais para não sair por baixo do que por convicção de que ela esteja certa.", domain: "raciocinio_motivado", domainLabel: "Raciocínio Motivado", reverse: false },
+            { id: 8, text: "Costumo desqualificar o tom, a intenção ou a autoridade de quem me critica para não ter de examinar o conteúdo do que foi dito.", domain: "raciocinio_motivado", domainLabel: "Raciocínio Motivado", reverse: false },
+            { id: 9, text: "Tenho grande dificuldade de dizer simplesmente 'eu me enganei nisso' sem acrescentar um longo 'mas' para salvar minha imagem.", domain: "raciocinio_motivado", domainLabel: "Raciocínio Motivado", reverse: false },
+            { id: 10, text: "Quando encontro um argumento que isenta minha responsabilidade em um conflito, sinto um alívio tão forte que paro de investigar minha própria parcela.", domain: "raciocinio_motivado", domainLabel: "Raciocínio Motivado", reverse: false },
+
+            { id: 11, text: "Quando alguém critica uma atitude pontual minha, traduzo internamente como se a pessoa estivesse dizendo que sou falho(a), incompetente ou inadequado(a) como ser humano.", domain: "colapso_mentalizacao", domainLabel: "Colapso da Mentalização", reverse: false },
+            { id: 12, text: "Sob feedback difícil, perco a capacidade de imaginar a perspectiva legítima do outro e passo a enxergá-lo apenas como alguém hostil que quer me diminuir.", domain: "colapso_mentalizacao", domainLabel: "Colapso da Mentalização", reverse: false },
+            { id: 13, text: "Quando um erro meu fica exposto, sinto uma vergonha tão intensa que oscilo entre atacar para me proteger ou me fechar em silêncio frio e distante.", domain: "colapso_mentalizacao", domainLabel: "Colapso da Mentalização", reverse: false },
+            { id: 14, text: "Pessoas próximas já me disseram que evitam trazer certos incômodos para mim porque têm medo da minha reação explosiva ou fechada.", domain: "colapso_mentalizacao", domainLabel: "Colapso da Mentalização", reverse: false },
+            { id: 15, text: "Se recebo nove elogios e um único apontamento de melhoria, é o apontamento negativo que ocupa quase toda a minha mente e define meu valor no dia.", domain: "colapso_mentalizacao", domainLabel: "Colapso da Mentalização", reverse: false },
+
+            { id: 16, text: "Sinto que minhas opiniões, acertos e certezas fazem parte de quem eu sou, de modo que abandoná-los parece uma perda de autoridade ou identidade.", domain: "fusao_identitaria", domainLabel: "Fusão Identitária", reverse: false },
+            { id: 17, text: "Prefiro cercar-me de pessoas que confirmem minhas leituras e escolhas do que conviver de perto com interlocutores que me confrontem com franqueza.", domain: "fusao_identitaria", domainLabel: "Fusão Identitária", reverse: false },
+            { id: 18, text: "Raras vezes faço perguntas genuínas de esclarecimento quando discordo de alguém; em geral, já começo a montar meu contra-argumento enquanto o outro fala.", domain: "fusao_identitaria", domainLabel: "Fusão Identitária", reverse: false },
+            { id: 19, text: "Tenho dificuldade de agradecer ou reconhecer sinceramente quando alguém me corrige de uma ideia equivocada que eu sustentava com força.", domain: "fusao_identitaria", domainLabel: "Fusão Identitária", reverse: false },
+            { id: 20, text: "Sinto que a opinião crítica de terceiros tem poder imediato para roubar minha paz interior por vários dias, mesmo quando sei racionalmente que não define meu valor.", domain: "fusao_identitaria", domainLabel: "Fusão Identitária", reverse: false }
+        ],
+        cutoffs: [
+            {
+                max: 35,
+                label: "Soberania Dialógica e Abertura Lúcida ao Feedback",
+                badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-300",
+                summary: "Capacidade preservada de separar ideias ou condutas pontuais do valor pessoal global, mantendo mentalização e controle do dlPFC sob discordância."
+            },
+            {
+                max: 52,
+                label: "Defensividade Moderada / Alerta Seletivo Diante da Crítica",
+                badgeClass: "bg-yellow-100 text-yellow-800 border-yellow-300",
+                summary: "Ativação pontual de dor social no dACC e busca de justificativas rápidas em temas sensíveis ou sob fadiga, passível de regulação com pausa breve."
+            },
+            {
+                max: 68,
+                label: "Reatividade Elevada à Crítica e Raciocínio Motivado Defensivo",
+                badgeClass: "bg-orange-100 text-orange-800 border-orange-300",
+                summary: "Padrão consistente de sequestro corticolímbico: apontamentos pontuais disparam sensação de ataque pessoal, colapso da mentalização e necessidade de vencer o debate."
+            },
+            {
+                max: 80,
+                label: "Blindagem Severa do Ego e Colapso Dialógico Sob Contradição",
+                badgeClass: "bg-red-100 text-red-800 border-red-300",
+                summary: "Ciclo intenso de fusão identitária e equivalência psíquica sob crítica. Recomenda-se psicoterapia estruturada (MBT/Mentalização, Terapia do Esquema e ACT)."
+            }
+        ],
+        references: [
+            "Arnsten, A. F. T. (2009). Stress signalling pathways that impair prefrontal cortex structure and function. <em>Nature Reviews Neuroscience</em>, 10(6), 410-422.",
+            "Bateman, A., & Fonagy, P. (2016). <em>Mentalization-Based Treatment for Personality Disorders: A Practical Guide</em>. Oxford University Press.",
+            "Eisenberger, N. I., Lieberman, M. D., & Williams, K. D. (2003). Does rejection hurt? An fMRI study of social exclusion. <em>Science</em>, 302(5643), 290-292.",
+            "Epicteto. (2012). <em>O Manual de Epicteto (Encheirídion)</em>. Editora UFS.",
+            "Hayes, S. C., Strosahl, K. D., & Wilson, K. G. (2012). <em>Acceptance and Commitment Therapy</em> (2nd ed.). Guilford Press.",
+            "Kaplan, J. T., Gimbel, S. I., & Harris, S. (2016). Neural correlates of maintaining one's political beliefs in the face of counterevidence. <em>Scientific Reports</em>, 6, 39589.",
+            "Nietzsche, F. (2008). <em>Ecce Homo: Como Alguém Se Torna O Que É</em>. Companhia das Letras.",
+            "Platão. (2006). <em>Górgias</em>. Edições 70.",
+            "Schopenhauer, A. (1997). <em>Como Vencer Um Debate Sem Precisar Ter Razão</em>. Topbooks.",
+            "Westen, D., et al. (2006). Neural bases of motivated reasoning. <em>Journal of Cognitive Neuroscience</em>, 18(11), 1947-1958.",
+            "Young, J. E., Klosko, J. S., & Weishaar, M. E. (2008). <em>Terapia do Esquema</em>. Artmed."
+        ]
+    },
+    {
         id: "EMAC_SQ",
         code: "T-73",
         shortTitle: "EMAC-SQ (Apego ao Conhecido)",
