@@ -2395,9 +2395,10 @@
                     .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
                 const lastPruningLogDate = pruningLogs.length > 0 ? pruningLogs[0].date : '';
                 const lastPruningLogType = pruningLogs.length > 0 ? String(pruningLogs[0].type || '').toLowerCase() : '';
-                const isLastPruneDrastic = lastPruningLogType.includes('drástica') || lastPruningLogType.includes('drastica') || lastPruningLogType.includes('rebaixamento') || lastPruningLogType.includes('estrutural');
                 const candPruneDates = [plant.lastPruning || '', lastPruningLogDate || ''].filter(d => d && d <= targetISO).sort();
                 const effectivePruneDate = candPruneDates.length > 0 ? candPruneDates.pop() : null;
+                const isLastPruneDrastic = Boolean(lastPruningLogDate && lastPruningLogDate === effectivePruneDate &&
+                    (lastPruningLogType.includes('drástica') || lastPruningLogType.includes('drastica') || lastPruningLogType.includes('rebaixamento') || lastPruningLogType.includes('estrutural')));
                 const rawPruneDiff = effectivePruneDate ? daysBetweenISO(effectivePruneDate, targetISO) : null;
                 const daysSinceLastPrune = rawPruneDiff !== null ? Math.max(0, rawPruneDiff) : 999;
 
@@ -2743,8 +2744,11 @@
                         sapBleedWarning = `Alerta Fitotécnico de Sangria: Espécie com pressão vascular elevada sob turgor de ${moon.phaseName}. Selar cortes imediatamente com pasta cicatrizante cúprica para impedir dessecação cambial retrógrada.`;
                     }
 
+                    const isTripleConfluence = moonDelta >= 20 && seasonDelta >= 20 && speciesDelta >= 15;
+
                     results.push({
                         score: finalScore,
+                        isTripleConfluence,
                         scoreBreakdown: {
                             moon: moonDelta,
                             season: seasonDelta,
@@ -4191,7 +4195,15 @@
                                 <select id="procedure-plant-filter" class="px-2.5 py-1.5 rounded-lg bg-[#090d16] border border-slate-700 text-xs text-cyan-300 font-mono focus:outline-none focus:border-cyan-500">
                                     <option value="ALL">Todo o Acervo</option>
                                 </select>
-                                <button type="button" id="btn-export-procedures-txt" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-200 text-xs font-mono transition" title="Exportar plano de procedimentos ideais (.txt)">Exportar .TXT</button>
+                                <select id="procedure-stage-filter" class="px-2 py-1.5 rounded-lg bg-[#090d16] border border-slate-700 text-xs text-amber-200 font-mono focus:outline-none focus:border-cyan-500" title="Filtrar por estágio de maturação">
+                                    <option value="ALL">Todos Estágios</option>
+                                    <option value="Bonsai">Bonsai</option>
+                                    <option value="Pré-bonsai">Pré-bonsai</option>
+                                    <option value="Muda">Muda</option>
+                                    <option value="Yamadori">Yamadori</option>
+                                </select>
+                                <button type="button" id="btn-export-procedures-txt" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-200 text-xs font-mono transition" title="Exportar plano de procedimentos ideais (.txt)">.TXT</button>
+                                <button type="button" id="btn-export-procedures-csv" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300 text-xs font-mono transition" title="Exportar plano de procedimentos ideais (.csv)">.CSV</button>
                                 <div class="text-xs text-slate-400 font-mono" id="procedure-match-count">0 recomendações</div>
                             </div>
                         </div>
@@ -4475,7 +4487,15 @@
         let monthPruneCount = 0;
         let monthFertCount = 0;
         let monthRepotCount = 0;
+        let inRecoveryCount = 0;
+        let wiringAlertCount = 0;
         plants.forEach((pl) => {
+            const pm = computePlantMetrics(pl);
+            if (pm.wiringDiff !== null && pm.wiringDiff <= 7) wiringAlertCount++;
+            if (pl.lastPruning) {
+                const pd = C.daysDiffFromToday(pl.lastPruning);
+                if (pd !== null && pd <= 0 && Math.abs(pd) < 30) inRecoveryCount++;
+            }
             (pl.logs || []).forEach((lg) => {
                 if (!lg || !lg.date || !lg.date.startsWith(yearMonthPrefix)) return;
                 const low = String(lg.type || '').toLowerCase();
@@ -4619,6 +4639,7 @@
                             ${repotWindowPlants.length > 0 ? ` • <strong class="text-emerald-300">${repotWindowPlants.length} em janela de transplante</strong>` : ''}
                             ${scheduledInMonth.length > 0 ? ` • <strong class="text-amber-300">${scheduledInMonth.length} agendada(s) em ${cal.name}/${selectedCalendarYear}</strong>` : ''}
                             • <span class="font-mono text-[11px] text-emerald-300" title="Manejos registrados no histórico neste mês/ano">Histórico ${cal.name}/${selectedCalendarYear}: ${monthPruneCount} podas • ${monthFertCount} adub. • ${monthRepotCount} transp.</span>
+                            ${(inRecoveryCount > 0 || wiringAlertCount > 0) ? ` • <span class="font-mono text-[11px] text-amber-300">Fisiologia ativa: ${inRecoveryCount} em repouso pós-poda (&lt;30d) • ${wiringAlertCount} alerta(s) arame</span>` : ''}
                         </span>
                         <div class="flex flex-wrap items-center gap-3">
                             ${repotWindowPlants.length > 0 ? `
@@ -5564,12 +5585,45 @@
             if (filterCategory === 'FITOSSANIDADE') return cat === 'FITOSSANIDADE' || cat === 'FITOSSANITARIO';
             return cat === filterCategory;
         };
+        const stageFilterSel = document.getElementById('procedure-stage-filter');
+        const activeStageFilter = stageFilterSel ? stageFilterSel.value : 'ALL';
+        if (stageFilterSel) {
+            stageFilterSel.onchange = () => renderProcedureModal(currentProcedureFilter);
+        }
+
         const activePlantFilter = plantFilterSel ? plantFilterSel.value : 'ALL';
         const filtered = allMatches.filter((m) =>
             m.score >= procedureMinScore &&
             matchesFilterCat(m.procedure.category) &&
-            (activePlantFilter === 'ALL' || m.plant.id === activePlantFilter)
+            (activePlantFilter === 'ALL' || m.plant.id === activePlantFilter) &&
+            (activeStageFilter === 'ALL' || m.plant.stage === activeStageFilter)
         );
+
+        const btnExportProcCsv = document.getElementById('btn-export-procedures-csv');
+        if (btnExportProcCsv) {
+            btnExportProcCsv.onclick = () => {
+                if (filtered.length === 0) {
+                    C.toast('Nenhum procedimento recomendado para exportar neste filtro.', 'warning');
+                    return;
+                }
+                const headers = ['Score (%)', 'Confluência Tripla', 'ID Planta', 'Espécie', 'Estágio', 'Bancada', 'Procedimento', 'Categoria', 'Lua', 'Estação', 'Justificativa'];
+                const rows = filtered.slice(0, 60).map((r) => [
+                    r.score,
+                    r.isTripleConfluence ? 'Sim' : 'Não',
+                    r.plant.id,
+                    r.plant.popularName,
+                    r.plant.stage,
+                    r.plant.bench,
+                    r.procedure.title,
+                    r.procedure.category,
+                    r.moon.phaseName,
+                    r.seasonInfo.season,
+                    r.whyNow
+                ]);
+                C.exportCSV(`plano-fitotecnico-${targetISO}.csv`, headers, rows);
+                C.toast(`Plano CSV (${Math.min(60, filtered.length)} recomendações) exportado!`, 'success');
+            };
+        }
 
         const btnExportProc = document.getElementById('btn-export-procedures-txt');
         if (btnExportProc) {
@@ -5658,6 +5712,7 @@
                             <span class="px-2 py-0.5 rounded text-xs font-mono border ${proc.categoryBadge}">
                                 ${C.esc(proc.title)}
                             </span>
+                            ${rec.isTripleConfluence ? '<span class="px-2 py-0.5 rounded text-[10px] font-bold font-mono bg-emerald-500/20 text-emerald-200 border border-emerald-400/40" title="Lua + Estação + Espécie perfeitamente alinhadas">✦ CONFLUÊNCIA TRIPLA</span>' : ''}
                             ${isTop ? '<span class="px-2 py-0.5 rounded text-[10px] font-bold font-mono bg-amber-500/20 text-amber-300 border border-amber-500/40">★ MELHOR JANELA CIRÚRGICA DE HOJE</span>' : ''}
                         </div>
 
@@ -5767,7 +5822,7 @@
 
         if (procCat === 'TRANSPLANTE' || procCat === 'RAIZES') {
             target.lastRepot = C.todayISO();
-        } else if (procCat === 'ESTRUTURA') {
+        } else if (procCat === 'ESTRUTURA' || procCat === 'MADEIRA_MORTA') {
             target.lastStyling = C.todayISO();
             const lowTitle = String(procTitle || '').toLowerCase();
             if (lowTitle.includes('desaram')) {
@@ -5926,7 +5981,7 @@
         const todayISO = C.todayISO();
         const q = String(searchQuery || '').trim().toLowerCase();
         return rows.filter((r) => {
-            if (periodDays && r.date && filterMode !== 'READY') {
+            if (periodDays && r.date && filterMode !== 'READY' && filterMode !== 'RECOVERY') {
                 const diff = daysBetweenISO(r.date, todayISO);
                 if (diff !== null && diff > periodDays) return false;
             }

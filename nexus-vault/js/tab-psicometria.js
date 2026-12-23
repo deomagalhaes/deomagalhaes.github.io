@@ -1501,9 +1501,15 @@
             box.innerHTML = `<span class="text-slate-400 font-normal">Informe nascimento e avaliação válidos</span>`;
             return;
         }
+        const yrs = age.years + age.months / 12;
+        const srsBand = yrs < 4.5 ? 'SRS-2 Pré-Escolar' : (yrs <= 18.9 ? 'SRS-2 Escolar' : 'SRS-2 Adulto');
+        const wasiOk = yrs >= 6 && yrs <= 89 ? 'WASI 6–89a' : 'Fora WASI';
         box.innerHTML = `
             <span class="truncate">${global.VaultCore.esc(age.formatted)}</span>
-            <span class="px-2 py-0.5 rounded bg-slate-900/90 border border-cyan-500/30 text-[10px] text-cyan-300 shrink-0">${age.totalMonths} meses</span>
+            <div class="flex items-center gap-1 shrink-0">
+                <span class="px-2 py-0.5 rounded bg-slate-900/90 border border-cyan-500/30 text-[10px] text-cyan-300">${age.totalMonths} meses</span>
+                <span class="hidden xl:inline-block px-2 py-0.5 rounded bg-emerald-950/60 border border-emerald-500/30 text-[10px] text-emerald-300" title="Faixas normativas sugeridas para esta idade">${srsBand} • ${wasiOk}</span>
+            </div>
         `;
     }
 
@@ -2638,14 +2644,16 @@ Criança de 9 anos, 4º ano fundamental, destro. Mãe e professora relatam muita
         const syncField = (id, prop) => {
             const el = document.getElementById(id);
             if (!el) return;
-            el.addEventListener('input', () => {
+            const handler = () => {
                 const prot = getActiveProtocol();
                 prot[prop] = el.value;
                 saveState();
                 if (prop === 'birthDate' || prop === 'evalDate') {
                     updateExactAgeBanner();
                 }
-            });
+            };
+            el.addEventListener('input', handler);
+            el.addEventListener('change', handler);
         };
         syncField('psy-birth-date', 'birthDate');
         syncField('psy-eval-date', 'evalDate');
@@ -4547,6 +4555,7 @@ Criança de 9 anos, 4º ano fundamental, destro. Mãe e professora relatam muita
                 bdefsEl.innerHTML = `<em>Z</em> = ${fmtSigned(zS, 2)} • <em>T</em> = ${fmtPlain(tF, 1)} • Pc ${formatPercentileClinical(zToPercentile(zS))} → <strong class="text-amber-300">${C.esc(sev.label)}</strong>`;
             }
         }
+        renderBatteryKPIsBar();
     }
 
     // =========================================================================
@@ -6444,6 +6453,11 @@ ${bodyRowsHtml}
                                 <i data-lucide="copy" class="w-3.5 h-3.5"></i>
                                 <span>Copiar Texto Clínico</span>
                             </button>
+                            <button type="button" id="btn-export-laudo-md"
+                                class="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-500/35 text-amber-200 font-semibold text-xs flex items-center gap-1.5">
+                                <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                                <span>Exportar Laudo (.MD)</span>
+                            </button>
                         </div>
                     </div>
 
@@ -6811,6 +6825,45 @@ ${bodyRowsHtml}
                     document.execCommand('copy');
                     C.toast('Síntese redacional copiada!', 'success');
                 }
+            });
+        }
+
+        const btnExportMd = document.getElementById('btn-export-laudo-md');
+        if (btnExportMd && draftArea) {
+            btnExportMd.addEventListener('click', () => {
+                const cols = getActiveTableColumns(rep.columns);
+                const mdHead = `| Domínio | Instrumento | Subteste / Índice | ${cols.map(c => c.label).join(' | ')} |`;
+                const mdSep = `| :--- | :--- | :--- | ${cols.map(() => ':---').join(' | ')} |`;
+                const mdRows = (rep.rows || []).map((r) => `| ${r.domain} | ${r.instrument} | ${r.measure} | ${cols.map(c => formatCellForAbnt(r, c.key)).join(' | ')} |`);
+                const fullMd = [
+                    `# Dossiê Técnico de Avaliação Neuropsicológica`,
+                    `- **Protocolo (LGPD):** ${prot.code}`,
+                    `- **Data do Exame:** ${C.formatDateBR(prot.evalDate)}${age ? ` (${age.formatted})` : ''}`,
+                    `- **Escolaridade / Lateralidade:** ${prot.schooling || '—'} • ${prot.handedness || '—'}`,
+                    '',
+                    `## ${rep.tableTitle || 'Resultados Psicométricos'}`,
+                    '',
+                    rep.rows && rep.rows.length > 0 ? [mdHead, mdSep, ...mdRows].join('\n') : '_Nenhuma linha na tabela ABNT._',
+                    '',
+                    rep.tableFootnote ? `*${rep.tableFootnote}*` : '',
+                    '',
+                    '## Síntese Redacional Técnica',
+                    '',
+                    draftArea.value || generateTechnicalNarrativeDraft(prot)
+                ].join('\n');
+                const blob = new Blob([fullMd], { type: 'text/markdown;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                const safeCode = prot.code.replace(/[^a-zA-Z0-9_-]/g, '_');
+                a.href = url;
+                a.download = `laudo-neuropsicologico-${safeCode}.md`;
+                document.body.appendChild(a);
+                a.click();
+                setTimeout(() => {
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                }, 250);
+                C.toast('Dossiê do Laudo exportado em Markdown (.md)!', 'success');
             });
         }
 

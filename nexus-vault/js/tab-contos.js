@@ -4,11 +4,11 @@
  * 100% Client-Side • Zero-Backend • LGPD Compliant • Leitor Âmbar Offline Low-Blue-Light
  *
  * Módulos Integrados:
- * 1. Banco Expandido de 360 Metáforas Terapêuticas Comportamentais & Regulação Autonômica
- * 2. 20 Cenários Poéticos de Biomas Brasileiros e Céu Noturno
- * 3. Motor Modular Instantâneo de Geração Offline em 4 Atos Fluidos (Adaptado por Faixa Etária) + Metáforas Pessoais Salvas
- * 4. Sintetizador Acústico Web Audio API Pré-Sono (Ruído Marrom, Chuva Mansa, Ondas, Grilos) com Sleep Timer
- * 5. Leitor Âmbar Imersivo com 6 Paletas Térmicas Melatonina, Dimmer Noturno, Wake Lock, Auto-Scroll Lento, Gestos Touch e Gestão de Favoritos Local
+ *   • Banco Expandido de 375 Metáforas Terapêuticas Comportamentais & Regulação Autonômica
+ *   • 20 Cenários Poéticos de Biomas Brasileiros e Céu Noturno
+ *   • Motor Modular Instantâneo de Geração Offline em 4 Atos Fluidos (Adaptado por Faixa Etária & Tom Narrativo) + Metáforas Pessoais Salvas
+ *   • Sintetizador Acústico Web Audio API Pré-Sono (Ruído Marrom, Chuva Mansa, Ondas, Grilos) com Sleep Timer
+ *   • Leitor Âmbar Imersivo com 6 Paletas Térmicas Melatonina, Dimmer Noturno Seguro, Wake Lock, Auto-Scroll Lento, Gestos Touch e Persistência Offline
  */
 (function (global) {
     'use strict';
@@ -2536,6 +2536,111 @@
             defaultQuestion: 'Que palavrinha carinhosa de amigo você gostaria de dizer para si mesmo antes de dormir hoje?',
             challengeAct: 'ficou se culpando por ter perdido a paciência mais cedo mesmo tendo tentado o seu melhor.',
             breathCue: 'colocou as duas mãos sobre o coração com ternura, perdoou o dia inteiro e dormiu profundamente amado.'
+        },
+        frio_barriga_apresentacao: {
+            label: '361. As Borboletas Ensaiadas da Barriga (Ansiedade Pré-Apresentação Escolar)',
+            defaultMetaphor: 'Sentir borboletas na barriga antes de mostrar algo importante na escola não significa fraqueza; é apenas o corpinho aquecendo as asas para voar com entusiasmo e cuidado.',
+            defaultQuestion: 'Que mensagem gentil a gente pode dizer para as borboletinhas da barriga descansarem hoje à noite?',
+            challengeAct: 'pensou na roda de apresentação da escola de amanhã e sentiu a barriguinha fazer cócegas inquietas na hora de deitar.',
+            breathCue: 'pousou a mão morna na barriga, contou quatro tempos calmos e convidou cada borboletinha a dormir em paz.'
+        },
+        medo_errar_leitura_alta: {
+            label: '362. O Passarinho Aprendendo a Cantar (Medo de Errar na Leitura em Voz Alta)',
+            defaultMetaphor: 'Nenhum sabiá nasce cantando a melodia inteira sem gaguejar uma notinha; cada sílaba lida devagar, mesmo tropeçando um pouco, deixa o caminho da voz mais firme e bonito.',
+            defaultQuestion: 'Qual história ou palavrinha nova você gostou de descobrir esta semana sem nenhuma pressa?',
+            challengeAct: 'ficou com receio de tropeçar numa palavra comprida quando fosse ler em voz alta diante dos colegas.',
+            breathCue: 'soltou o maxilar bem macio, suspirou devagar e lembrou que aprender é caminhar um passinho por vez.'
+        },
+        mudanca_casa_quarto: {
+            label: '363. O Caracol Que Leva o Calor Por Dentro (Mudança de Casa ou Quarto Novo)',
+            defaultMetaphor: 'As paredes e a janela podem até mudar de lugar, mas o cheiro do abraço, a voz de boa-noite e os sonhos bonitos viajam dentro do nosso coração para qualquer casa nova.',
+            defaultQuestion: 'Qual cantinho ou objeto especial do quarto faz você se sentir imediatamente em casa?',
+            challengeAct: 'olhou para os móveis em posição diferente e estranhou o silêncio do ambiente novo na hora de apagar a luz.',
+            breathCue: 'sentiu a maciez conhecida do próprio travesseiro, puxou o ar calmo e percebeu o mesmo colo seguro ali ao lado.'
+        },
+        frustracao_derrota_jogo: {
+            label: '364. O Tabuleiro Que Ensina Sem Morder (Frustração ao Perder no Jogo ou Esporte)',
+            defaultMetaphor: 'Perder uma partida nunca diminui o brilho de quem jogou: o jogo é só uma ponte divertida para brincar junto, e cada rodada difícil treina o coração para ficar ainda mais sábio.',
+            defaultQuestion: 'Qual foi o lance mais divertido da brincadeira de hoje, mesmo antes de saber quem ganhou?',
+            challengeAct: 'sentiu as bochechas esquentarem e vontade de empurrar as peças quando o placar virou contra o seu time.',
+            breathCue: 'abriu as mãozinhas bem devagar soltando a tensão dos dedos, respirou fundo e acolheu o descanso sem briga.'
+        },
+        transicao_domingo_segunda: {
+            label: '365. A Ponte Suave Para a Semana (Transição do Domingo Para a Segunda-Feira)',
+            defaultMetaphor: 'O domingo não termina de repente num precipício; ele estende uma ponte de algodão macio até a segunda-feira para o corpo descansar fundo antes de começar novas descobertas.',
+            defaultQuestion: 'Qual coisa gostosa espera por você durante a semana que está chegando devagar?',
+            challengeAct: 'sentiu um aperto chato ao lembrar que o fim de semana estava acabando e o despertador tocaria cedo.',
+            breathCue: 'agradeceu pelas risadas do fim de semana, esticou as perninhas na cama e entregou a noite ao repouso.'
+        },
+        sensibilidade_etiquetas_texturas: {
+            label: '366. A Nuvem Macia da Pele (Desconforto Sensorial com Etiquetas e Texturas)',
+            defaultMetaphor: 'Algumas peles têm anteninhas muito sensíveis que notam até um fiozinho fora do lugar; escolher tecidos macios e tirar etiquetas que pinicam é cuidar do próprio corpo com respeito.',
+            defaultQuestion: 'Qual tecido, pijama ou cobertor deixa a sua pele mais feliz e protegida na hora de dormir?',
+            challengeAct: 'ficou incomodado se revirando na cama por causa de uma costura áspera que parecia arranhar as costas.',
+            breathCue: 'sentiu o tecido lisinho e fresco abraçando os ombros, suspirou aliviado e deixou a pele descansar em paz.'
+        },
+        coragem_dormir_proprio_quarto: {
+            label: '367. O Guardião do Quarto Encantado (Segurança Para Dormir no Próprio Quarto)',
+            defaultMetaphor: 'Mesmo quando cada pessoa descansa em sua própria caminha, a casa inteira é um único abraço grande guardado por paredes amigas, e a porta entreaberta deixa passar todo o carinho.',
+            defaultQuestion: 'Qual pensamento dourado acompanha você como um bichinho guardião quando a luz do quarto fica baixinha?',
+            challengeAct: 'chamou duas vezes antes de fechar os olhos porque queria ter certeza de que havia alguém bem pertinho no corredor.',
+            breathCue: 'ouviu os passos calmos na casa segura, segurou a pontinha do cobertor e afundou no travesseiro sereno.'
+        },
+        ciume_atencao_pet_amigo: {
+            label: '368. A Árvore Com Galhos Para Todos (Ciúmes da Atenção com Pet ou Colega)',
+            defaultMetaphor: 'Quando a gente faz carinho no cachorrinho ou conversa com um amigo, o lugar especial que você tem no coração não diminui nem um grãozinho de areia; ele é exclusivo e tem o seu nome.',
+            defaultQuestion: 'Que jeitinho único só nós dois temos de rir ou conversar antes da hora do sono?',
+            challengeAct: 'fez biquinho silencioso ao ver o carinho e a risada divididos com o bichinho de estimação na sala.',
+            breathCue: 'recebeu um abraço demorado só seu, sentiu o peito aquecer e dormiu com a certeza do amor inteiro.'
+        },
+        alivio_pedir_desculpas_dignidade: {
+            label: '369. A Borracha Dourada da Coragem (Alívio ao Pedir Desculpas com Dignidade)',
+            defaultMetaphor: 'Pedir desculpas de verdade não deixa ninguém pequeno; pelo contrário, é o gesto dos gigantes gentis que consertam uma ponte quebrada para poderem atravessar juntos de novo.',
+            defaultQuestion: 'Como o coração fica quentinho e leve depois que a gente conversa e faz as pazes com sinceridade?',
+            challengeAct: 'ficou com o orgulho travado na garganta depois de responder ríspido sem querer durante a tarde.',
+            breathCue: 'soltou o nó da garganta num suspiro fundo, sentiu paz por querer fazer melhor amanhã e descansou tranquilo.'
+        },
+        pensamentos_carrossel_noite: {
+            label: '370. Estacionando o Carrossel da Mente (Pensamentos Acelerados Antes de Dormir)',
+            defaultMetaphor: 'À noite, as ideias gostam de rodar num carrossel colorido cheio de perguntas e planos; basta agradecer ao motorista do parque, desligar as luzinhas aos poucos e deixar cada cavalinho dormir.',
+            defaultQuestion: 'Qual pensamento curioso de hoje a gente pode guardar na caixinha da manhã para pensar só depois do sol nascer?',
+            challengeAct: 'sentia a cabeça cheia de perguntas sobre dinossauros, escola e brincadeiras bem quando era hora de fechar os olhos.',
+            breathCue: 'imaginou cada ideia pousando numa nuvem estacionada lá fora, bocejou bem comprido e desligou o carrossel.'
+        },
+        medo_barulho_fogos_sirenes: {
+            label: '371. O Escudo Macio dos Ouvidos (Sustinho com Barulhos Altos e Súbitos)',
+            defaultMetaphor: 'Sons fortes que vêm de longe fazem o sistema de alarme do corpo pular para proteger a gente; quando o adulto abraça e confirma que aqui dentro está seguro, o alarme volta a dormir tranquilo.',
+            defaultQuestion: 'Qual som baixinho da casa ou da respiração acalma seus ouvidos depois de qualquer barulho alto?',
+            challengeAct: 'encolheu as orelhas com o coração batendo depressa após ouvir um barulho súbito na rua.',
+            breathCue: 'ouviu a voz mansa ao pé do ouvido confirmando que tudo estava calmo, soltou os ombros e adormeceu protegido.'
+        },
+        paciencia_fila_viagem_longa: {
+            label: '372. O Trem das Pequenas Descobertas (Paciência na Fila ou Viagem Longa)',
+            defaultMetaphor: 'Quando o trajeto demora mais do que a vontade queria, olhar pela janela contando nuvens e cores transforma a espera num jardim de pequenas histórias que passam sem a gente notar.',
+            defaultQuestion: 'Qual brincadeira de imaginação silenciosa faz o tempo passar gostoso quando precisamos esperar?',
+            challengeAct: 'balançava as pernas inquieto perguntando de cinco em cinco minutos quanto faltava para chegar.',
+            breathCue: 'apoiou a cabeça no encosto macio, contou cinco respirações lentas e deixou o corpo viajar sossegado no sonho.'
+        },
+        medo_altura_brinquedo: {
+            label: '373. Os Pés Que Conversam Com o Chão (Medo de Altura no Escorregador ou Brinquedo)',
+            defaultMetaphor: 'Sentir respeito pela altura é a sabedoria natural do corpo pedindo cuidado; ninguém precisa pular do galho mais alto hoje, pois cada passinho firme perto do chão já constrói confiança.',
+            defaultQuestion: 'Em que altura ou brincadeira você se sente corajoso, seguro e dono dos próprios passos?',
+            challengeAct: 'olhou lá de cima da escadinha do escorregador e preferiu descer devagar enquanto outros colegas corriam rápido.',
+            breathCue: 'validou o próprio ritmo com respeito, sentiu os pés bem firmes no colchão seguro e descansou sem cobrança.'
+        },
+        alegria_compartilhada_amigo_vence: {
+            label: '374. A Fogueira Que Aquece Todo Mundo (Alegria Quando o Amigo Conquista Algo)',
+            defaultMetaphor: 'A alegria de um amigo é como uma fogueira quentinha no acampamento: quando alguém acende uma conquista bonita, a luz ilumina o rosto de quem comemora junto sem tirar nada de ninguém.',
+            defaultQuestion: 'Quem é uma pessoa querida que merece um sorriso seu amanhã quando conseguir algo legal?',
+            challengeAct: 'sentiu uma pontinha de comparação quando o colega ganhou um elogio especial primeiro na atividade.',
+            breathCue: 'sorriu reconhecendo as próprias qualidades únicas também, encheu o peito de generosidade e dormiu em paz.'
+        },
+        desapego_magoas_antes_sono: {
+            label: '375. O Barquinho de Folha Que Leva o Peso (Desapego de Mágoas Antes do Sono)',
+            defaultMetaphor: 'Antes de dormir, nenhuma criança precisa carregar pedrinhas de tristeza ou chateação dentro do pijama; a gente coloca cada aborrecimento num barquinho de folha e deixa o riacho manso levar para longe.',
+            defaultQuestion: 'Que chateação pequenina de hoje você quer soltar no barquinho de folha para dormir bem levinho?',
+            challengeAct: 'ainda lembrava de uma palavra atravessada que ouviu durante o recreio e sentia o peito um pouco amassado.',
+            breathCue: 'imaginou o barquinho sumindo na curva calma da água sob o luar, sentiu o peito levinho e adormeceu sereno.'
         }
     };
 
@@ -3140,13 +3245,21 @@
         const vIdx = storyVariationSeed % walkVariants.length;
         const sIdx = storyVariationSeed % somaticClosings.length;
 
-        const act1 = `${sc.opening} ${paceNote} ${walkVariants[vIdx]}`;
+        const toneKey = params.tone || 'acolhedor';
+        let toneBridge = '';
+        if (toneKey === 'ludico') {
+            toneBridge = 'Um brilho miudinho de encanto parecia piscar entre as folhas, como se a própria noite soprasse uma história só para fazer sorrir por dentro.';
+        } else if (toneKey === 'somatico') {
+            toneBridge = 'Todo o ambiente parecia convidar cada músculo do corpo a soltar o peso devagar, como uma rede macia balançando em câmera lenta.';
+        }
+
+        const act1 = `${sc.opening} ${paceNote}${toneBridge ? ' ' + toneBridge : ''} ${walkVariants[vIdx]}`;
         const act2 = `Mais cedo naquele dia, ${protagonist} ${th.challengeAct}`;
         const act3 = `${guideVariants[vIdx]} Juntos, praticaram a pausa mágica: ${protagonist} ${th.breathCue} Pouco a pouco, os ombros soltaram todo o peso e o coração encontrou um ritmo quentinho e seguro.`;
         const act4 = `${sc.closing} ${somaticClosings[sIdx]} ${bridgeClosing}`;
 
         const fullText = `${act1}\n\n${act2}\n\n${act3}\n\n${act4}`;
-        const deterministicId = `MOD-${params.themeKey || 'frustracao'}-${params.scenarioKey || 'cerrado'}-${ageNum}`;
+        const deterministicId = `MOD-${params.themeKey || 'frustracao'}-${params.scenarioKey || 'cerrado'}-${ageNum}-${toneKey}`;
 
         return {
             id: deterministicId,
@@ -3155,6 +3268,7 @@
             question: params.question,
             theme: th.label,
             scenario: sc.label,
+            tone: toneKey,
             source: 'Motor Modular Offline'
         };
     }
@@ -3164,6 +3278,7 @@
         const sc = STORY_SCENARIOS[params.scenarioKey] || STORY_SCENARIOS.cerrado;
         const who = params.childName ? `Protagonista/Referência: ${params.childName} (${params.childAge} anos)` : `Criança de ${params.childAge} anos`;
 
+        const toneLabels = { acolhedor: 'Acolhedor Clássico', ludico: 'Lúdico & Imaginativo', somatico: 'Relaxamento Somático Profundo' };
         return [
             'Atue como um escritor de literatura infantil terapêutica e neuropsicólogo do desenvolvimento infantil.',
             `Escreva um CONTO NOTURNO DE INDUÇÃO AO SONO E REGULAÇÃO EMOCIONAL para ${who}.`,
@@ -3171,6 +3286,7 @@
             'PARÂMETROS CLÍNICOS E NARRATIVOS:',
             `- Tema Emocional do Dia: ${th.label}`,
             `- Cenário / Arquétipo: ${sc.label}`,
+            `- Tom Narrativo Desejado: ${toneLabels[params.tone] || toneLabels.acolhedor}`,
             `- Metáfora Comportamental Central: ${params.metaphor}`,
             `- Pergunta Final de Conexão Afetiva (sussurrada antes de dormir): "${params.question}"`,
             '',
@@ -3269,6 +3385,7 @@
         const ageEl = document.getElementById('ct-child-age');
         const themeEl = document.getElementById('ct-theme');
         const scEl = document.getElementById('ct-scenario');
+        const toneEl = document.getElementById('ct-tone');
         const metaEl = document.getElementById('ct-metaphor');
         const qEl = document.getElementById('ct-question');
 
@@ -3277,6 +3394,7 @@
             childAge: ageEl ? (Number(ageEl.value) || 5) : 5,
             themeKey: themeEl ? themeEl.value : 'frustracao',
             scenarioKey: scEl ? scEl.value : 'cerrado',
+            tone: toneEl ? toneEl.value : 'acolhedor',
             metaphor: metaEl ? metaEl.value.trim() : (STORY_THEMES.frustracao.defaultMetaphor),
             question: qEl ? qEl.value.trim() : (STORY_THEMES.frustracao.defaultQuestion)
         };
@@ -3450,6 +3568,18 @@
         window.speechSynthesis.speak(utt);
     }
 
+    function startSpeechKeepAlive() {
+        if (speechKeepAliveTimer) clearInterval(speechKeepAliveTimer);
+        speechKeepAliveTimer = setInterval(() => {
+            if (window.speechSynthesis && window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
+                window.speechSynthesis.pause();
+                window.speechSynthesis.resume();
+            } else if (!isSpeaking) {
+                if (speechKeepAliveTimer) { clearInterval(speechKeepAliveTimer); speechKeepAliveTimer = null; }
+            }
+        }, 9000);
+    }
+
     function toggleSpeechNarration() {
         if (!('speechSynthesis' in window)) {
             if (global.VaultCore) global.VaultCore.toast('Síntese vocal não suportada neste navegador.', 'warning');
@@ -3497,16 +3627,7 @@
         isSpeaking = true;
         updateNarrateUI(true);
         speakNextChunk(speechSessionId);
-
-        if (speechKeepAliveTimer) clearInterval(speechKeepAliveTimer);
-        speechKeepAliveTimer = setInterval(() => {
-            if (window.speechSynthesis && window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
-                window.speechSynthesis.pause();
-                window.speechSynthesis.resume();
-            } else if (!isSpeaking) {
-                if (speechKeepAliveTimer) { clearInterval(speechKeepAliveTimer); speechKeepAliveTimer = null; }
-            }
-        }, 9000);
+        startSpeechKeepAlive();
     }
 
     function stopSpeechNarration() {
@@ -3716,6 +3837,7 @@
                         isSpeaking = true;
                         updateNarrateUI(true);
                         speakNextChunk(speechSessionId);
+                        startSpeechKeepAlive();
                     }
                 });
             });
@@ -3735,7 +3857,9 @@
         if (speedSel) speedSel.value = String(amberAutoScrollMs);
         const brightSel = document.getElementById('amber-brightness-slider');
         if (brightSel) brightSel.value = String(amberBrightnessPct);
-        overlay.style.filter = amberBrightnessPct < 100 ? `brightness(${amberBrightnessPct}%)` : '';
+        const innerContent = overlay.querySelector('.max-w-2xl');
+        overlay.style.filter = '';
+        if (innerContent) innerContent.style.filter = amberBrightnessPct < 100 ? `brightness(${amberBrightnessPct}%)` : '';
         applyAmberFocusBarUI();
         syncAmberOfflineStatusBadge();
         populateVoices();
@@ -3764,17 +3888,6 @@
             } else {
                 counterEl.classList.add('hidden');
             }
-        }
-
-        const btnScrollTop = document.getElementById('btn-amber-scroll-top');
-        if (btnScrollTop) {
-            btnScrollTop.addEventListener('click', () => {
-                const ov = document.getElementById('amber-night-reader');
-                if (ov) {
-                    stopAutoScroll();
-                    ov.scrollTo({ top: 0, behavior: 'smooth' });
-                }
-            });
         }
 
         const btnFinishNight = document.getElementById('btn-amber-finish-night');
@@ -4217,13 +4330,23 @@
                                 </select>
                             </div>
 
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-300 mb-1">Arquétipo &amp; Bioma Brasileiro *</label>
-                                <select id="ct-scenario" class="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[#090d16] border border-slate-700 text-xs text-slate-200">
-                                    ${Object.entries(STORY_SCENARIOS).map(([k, v]) => `
-                                        <option value="${k}">${v.label}</option>
-                                    `).join('')}
-                                </select>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-300 mb-1">Arquétipo &amp; Bioma Brasileiro *</label>
+                                    <select id="ct-scenario" class="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[#090d16] border border-slate-700 text-xs text-slate-200">
+                                        ${Object.entries(STORY_SCENARIOS).map(([k, v]) => `
+                                            <option value="${k}">${v.label}</option>
+                                        `).join('')}
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-300 mb-1">Tom Narrativo</label>
+                                    <select id="ct-tone" class="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[#090d16] border border-slate-700 text-xs text-cyan-200">
+                                        <option value="acolhedor">Acolhedor Clássico</option>
+                                        <option value="ludico">Lúdico &amp; Imaginativo</option>
+                                        <option value="somatico">Relaxamento Somático Profundo</option>
+                                    </select>
+                                </div>
                             </div>
 
                             <div>
@@ -4324,10 +4447,12 @@
         if (hadSavedDraft) {
             const themeEl = document.getElementById('ct-theme');
             const scEl = document.getElementById('ct-scenario');
+            const toneEl = document.getElementById('ct-tone');
             const metaEl = document.getElementById('ct-metaphor');
             const qEl = document.getElementById('ct-question');
             if (themeEl && lastStoryParams.themeKey && STORY_THEMES[lastStoryParams.themeKey]) themeEl.value = lastStoryParams.themeKey;
             if (scEl && lastStoryParams.scenarioKey && STORY_SCENARIOS[lastStoryParams.scenarioKey]) scEl.value = lastStoryParams.scenarioKey;
+            if (toneEl && lastStoryParams.tone) toneEl.value = lastStoryParams.tone;
             if (metaEl && lastStoryParams.metaphor) metaEl.value = lastStoryParams.metaphor;
             if (qEl && lastStoryParams.question) qEl.value = lastStoryParams.question;
             renderStoryOutput();
@@ -4447,6 +4572,10 @@
 
         if (scSelect) {
             scSelect.addEventListener('change', () => updateModularAndPrompt());
+        }
+        const toneSelect = document.getElementById('ct-tone');
+        if (toneSelect) {
+            toneSelect.addEventListener('change', () => updateModularAndPrompt());
         }
 
         const metaInput = document.getElementById('ct-metaphor');
@@ -4885,7 +5014,9 @@
             brightSlider.addEventListener('input', () => {
                 amberBrightnessPct = Math.max(45, Math.min(100, Number(brightSlider.value) || 100));
                 const ov = document.getElementById('amber-night-reader');
-                if (ov) ov.style.filter = amberBrightnessPct < 100 ? `brightness(${amberBrightnessPct}%)` : '';
+                const innerContent = ov ? ov.querySelector('.max-w-2xl') : null;
+                if (ov) ov.style.filter = '';
+                if (innerContent) innerContent.style.filter = amberBrightnessPct < 100 ? `brightness(${amberBrightnessPct}%)` : '';
                 saveAmberPrefs();
             });
         }

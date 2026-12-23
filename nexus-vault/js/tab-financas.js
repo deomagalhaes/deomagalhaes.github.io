@@ -55,6 +55,8 @@
 
         const grossRevenue = monthlySessions * ticket;
         const netRevenue = Math.max(0, grossRevenue - costs);
+        const netMarginPct = grossRevenue > 0 ? (netRevenue / grossRevenue) * 100 : 0;
+        const breakEvenSessionsPerMonth = ticket > 0 ? (costs / ticket) : 0;
 
         const netPerSession = monthlySessions > 0 ? (netRevenue / monthlySessions) : 0;
         const netEffectiveHourly = totalEffectiveHours > 0 ? (netRevenue / totalEffectiveHours) : 0;
@@ -156,6 +158,8 @@
             totalEffectiveHours,
             grossRevenue,
             netRevenue,
+            netMarginPct,
+            breakEvenSessionsPerMonth,
             costs,
             annualEssential,
             annualCosts,
@@ -545,7 +549,7 @@
         const tacticalYieldOnCostBoostPct = dropPatrimonyPct > 0 ? ((1 / discountDivisor) - 1) * 100 : 0;
         const tacticalEffectivePatrimonyAdded = tacticalCashAmount > 0 ? tacticalCashAmount : 0;
         const tacticalRecoveryValueTarget = tacticalCashAmount > 0 ? (tacticalCashAmount / discountDivisor) : 0;
-        const tacticalMonthlyIncomeAdded = tacticalCashAmount * stressedMonthlyRate;
+        const tacticalMonthlyIncomeAdded = discountDivisor > 0 ? tacticalCashAmount * (stressedMonthlyRate / discountDivisor) : 0;
         const tacticalRecoveryMonthlyIncome = tacticalRecoveryValueTarget * baseMonthlyRate;
         const tacticalSessionsBought = netPerSession > 0 ? (tacticalRecoveryMonthlyIncome / netPerSession) : 0;
 
@@ -630,9 +634,6 @@
             ? Math.max(0, monthsToRecoverBaseDynamic - monthsToRecoverWithBoost)
             : null;
 
-        // Cascata sob choque ponderada pelo escudo real da carteira (Mix RF/FII/Ações/Global)
-        const portfolioStressedCascade = buildCascadeWithPassive(stressedCascade, portfolioStressedMonthlyPassive);
-
         // Decomposição por Macroclasse no Choque + Imunidade de Cupom RF + Caixa Tático + Índice de Resiliência
         const divShockRatio = dividendShockPct / 100;
         const classDivShockRatios = {
@@ -664,6 +665,11 @@
             portfolioIncomeShieldedMonthly = stressedMonthlyPassive;
         }
         portfolioIncomeShieldedMonthly = Math.max(portfolioIncomeShieldedMonthly, portfolioStressedMonthlyPassive);
+        const portfolioShieldedClinicCoveragePct = stressedClinicCosts > 0 ? (portfolioIncomeShieldedMonthly / stressedClinicCosts) * 100 : 0;
+        const portfolioShieldedSessionsNeededStressed = netPerSession > 0 ? Math.max(0, (stressedClinicCosts - portfolioIncomeShieldedMonthly) / netPerSession) : 0;
+
+        // Cascata sob choque ponderada pelo escudo real da carteira + cupom IPCA+ blindado
+        const portfolioStressedCascade = buildCascadeWithPassive(stressedCascade, portfolioIncomeShieldedMonthly);
 
         // Simulação de Caixa Tático de Oportunidade aportado no fundo do choque
         let monthsToRecoverWithTactical = null;
@@ -689,7 +695,7 @@
         }
 
         const essentialPlusClinic = Math.max(1, (numOr(raw.expenseEssential, 2500)) + stressedClinicCosts);
-        const monthlyNetBurn = Math.max(0, essentialPlusClinic - portfolioStressedMonthlyPassive);
+        const monthlyNetBurn = Math.max(0, essentialPlusClinic - portfolioIncomeShieldedMonthly);
         const runwayMonths = portfolioStressedPatrimony > 0
             ? (monthlyNetBurn > 0 ? Math.min(600, Math.round(portfolioStressedPatrimony / monthlyNetBurn)) : 600)
             : 0;
@@ -762,6 +768,8 @@
             portfolioIncomeShieldedMonthly,
             portfolioIncomeRetainedPct,
             portfolioClinicCoveragePct,
+            portfolioShieldedClinicCoveragePct,
+            portfolioShieldedSessionsNeededStressed,
             diversificationShieldPct,
             crashBreakEvenPriceGainPct,
             tacticalImmediateYieldOnCostPct,
@@ -3254,6 +3262,83 @@
             formula: 'Meta_Clínica_50% ≡ 0,5 × Meta_Full_FIRE ∧ Meta_Full_FIRE ≡ Receita_Anual ÷ SWR',
             passed: Boolean(testFire110),
             detail: `Full FIRE: R$ ${Math.round(m110.targetFullFire).toLocaleString('pt-BR')} | Meia-Jornada: R$ ${Math.round(m110.targetClinicalFire).toLocaleString('pt-BR')}.`
+        });
+
+        // 111. Coerência Matemática do Caixa Tático em Yield-on-Cost Imediato (−30%)
+        const tac111 = computeStressTest({
+            stressScenario: 'crash30',
+            currentPatrimony: 200000,
+            realAnnualReturn: 7.5,
+            stressTacticalCash: 28000
+        });
+        const expectedTacMonthly111 = 28000 * ((tac111.tacticalImmediateYieldOnCostPct / 100) / 12);
+        const testTac111 = tac111.tacticalMonthlyIncomeAdded > 0 &&
+            Math.abs(tac111.tacticalMonthlyIncomeAdded - expectedTacMonthly111) < 1e-4;
+        tests.push({
+            name: 'Yield-on-Cost Imediato do Caixa Tático em Queda de −30%',
+            formula: 'Renda_Tática_Mensal ≡ Caixa_Tático × (YoC_Imediato ÷ 12)',
+            passed: Boolean(testTac111),
+            detail: `Aporte tático de R$ 28.000 gera +R$ ${tac111.tacticalMonthlyIncomeAdded.toFixed(2)}/mês imediatos (${tac111.tacticalImmediateYieldOnCostPct.toFixed(2)}% a.a. YoC).`
+        });
+
+        // 112. Integridade da Cascata Editável com Camadas Customizadas Dinâmicas
+        const casc112 = computeExpenseCascade({
+            expenseEssential: 2000,
+            expenseClinic: 2500,
+            expenseFamily: 3000,
+            expenseLifestyle: 1500,
+            customExpenses: [
+                { id: 'c1', name: 'Nível 5 • Educação', cost: 1000 },
+                { id: 'c2', name: 'Nível 6 • Sabático', cost: 2000 }
+            ],
+            currentPatrimony: 300000,
+            realAnnualReturn: 7.5
+        });
+        const sumShare112 = casc112.tiers.reduce((a, t) => a + (t.tierSharePct || 0), 0);
+        const testCasc112 = casc112.tiers.length === 6 && Math.abs(casc112.totalCost - 12000) < 1e-4 && Math.abs(sumShare112 - 100) < 1e-4;
+        tests.push({
+            name: 'Consolidação de Camadas Customizadas na Cascata Editável',
+            formula: 'Custo_Total(4 base + k custom) ≡ Σ Cost_i ∧ Σ Share_i ≡ 100%',
+            passed: Boolean(testCasc112),
+            detail: `6 degraus somados: R$ ${casc112.totalCost.toLocaleString('pt-BR')}/mês | Soma pesos: ${sumShare112.toFixed(2)}%.`
+        });
+
+        // 113. Estabilidade Numérica em Fronteira Zero (Aporte = 0, Retorno = 0)
+        const zeroModel113 = computeFinancialModel({ currentPatrimony: 50000, monthlyContribution: 0, realAnnualReturn: 0, weeklySessions: 0, monthlyCosts: 0 });
+        const zeroStress113 = computeStressTest({ stressScenario: 'crash30', currentPatrimony: 50000, monthlyContribution: 0, realAnnualReturn: 0 });
+        const testZero113 = Number.isFinite(zeroModel113.netRevenue) && Number.isFinite(zeroModel113.currentPassiveMonthly) &&
+            Number.isFinite(zeroStress113.stressedPatrimony) && zeroStress113.monthsToRecoverDynamic === null;
+        tests.push({
+            name: 'Blindagem Numérica em Cenário Degenerado (Aporte = 0, Juro = 0%)',
+            formula: 'Sem NaN/Infinity quando r = 0 ∧ aporte = 0',
+            passed: Boolean(testZero113),
+            detail: `Patrimônio choque: R$ ${zeroStress113.stressedPatrimony.toLocaleString('pt-BR')} | Recuperação corretamente indefinida (null).`
+        });
+
+        // 114. Monotonicidade Severidade Estresse (Cisne Negro −50% vs Crash −30%)
+        const stSwan114 = computeStressTest({ stressScenario: 'black_swan', currentPatrimony: 250000, monthlyContribution: 4000, realAnnualReturn: 7.5 });
+        const stCrash114 = computeStressTest({ stressScenario: 'crash30', currentPatrimony: 250000, monthlyContribution: 4000, realAnnualReturn: 7.5 });
+        const testMono114 = stSwan114.stressedPatrimony < stCrash114.stressedPatrimony && stSwan114.resilienceScore <= stCrash114.resilienceScore;
+        tests.push({
+            name: 'Monotonicidade de Severidade entre −50% Cisne Negro e −30% Crash',
+            formula: 'Patrimônio(−50%) < Patrimônio(−30%) ∧ Resiliência(−50%) ≤ Resiliência(−30%)',
+            passed: Boolean(testMono114),
+            detail: `Cisne Negro: R$ ${Math.round(stSwan114.stressedPatrimony).toLocaleString('pt-BR')} (Score ${stSwan114.resilienceScore}) vs Crash −30%: R$ ${Math.round(stCrash114.stressedPatrimony).toLocaleString('pt-BR')} (Score ${stCrash114.resilienceScore}).`
+        });
+
+        // 115. Conservação de Orçamento no Alocador por Ticker (Priorizar Yield + −30% Crise)
+        const alloc115 = computeAporteAllocation({
+            customAporteValue: 6000,
+            targetAllocFII: 35, targetAllocRF: 30, targetAllocAcoes: 20, targetAllocGlobal: 15,
+            currentAllocFII: 35000, currentAllocRF: 30000, currentAllocAcoes: 20000, currentAllocGlobal: 15000
+        });
+        const tk115 = computeAporteByTickers(alloc115.classes, null, 2, { allocationMode: 'yield_weighted', crisisDiscountPct: 30 });
+        const testCons115 = Math.abs((tk115.totalSpent + tk115.totalResidual) - 6000) < 1e-2 && tk115.estimatedMonthlyDividendAdded > 0;
+        tests.push({
+            name: 'Lei de Conservação Orçamentária do Alocador (Yield-Weighted + −30% Crise)',
+            formula: 'Gasto_Cotas + Troco_Residual ≡ Orçamento_Total (R$ 6.000)',
+            passed: Boolean(testCons115),
+            detail: `Alocado: R$ ${tk115.totalSpent.toFixed(2)} + Troco: R$ ${tk115.totalResidual.toFixed(2)} | +R$ ${tk115.estimatedMonthlyDividendAdded.toFixed(2)}/mês.`
         });
 
         const allPassed = tests.every(t => t.passed);

@@ -15,6 +15,7 @@
     let desfusaoHistory = [];
     let sighTimerHandle = null;
     let editingRecordId = null;
+    let desfusaoUnloadBound = false;
 
     async function copyPlainTextOfflineSafe(txt) {
         if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -545,10 +546,12 @@
                                 <option value="Leitura Mental">Leitura Mental</option>
                                 <option value="Catastrofização">Catastrofização</option>
                                 <option value="Tudo ou Nada">Tudo ou Nada</option>
-                                <option value="Personalização">Personalização</option>
                                 <option value="Raciocínio Emocional">Raciocínio Emocional</option>
-                                <option value="Filtro Negativo">Filtro Negativo</option>
                                 <option value='Imperativo ("Deveria")'>Imperativo ("Deveria")</option>
+                                <option value="Personalização">Personalização</option>
+                                <option value="Desqualificação do Positivo">Desqualificação do Positivo</option>
+                                <option value="Rotulação Global">Rotulação Global</option>
+                                <option value="Filtro Negativo">Filtro Negativo</option>
                             </select>
                             <input type="text" id="df-history-search" placeholder="Buscar no histórico..."
                                 class="min-h-[34px] px-3 py-1 rounded-lg bg-[#090d16] border border-slate-700 text-xs text-slate-200 focus:outline-none focus:border-cyan-400 w-full sm:w-52">
@@ -605,18 +608,28 @@
         if (readinessEl) {
             const checkIds = ['df-chk-routine', 'df-chk-shield', 'df-chk-warmth', 'df-chk-documentation'];
             const checksOk = checkIds.reduce((cnt, id) => cnt + (document.getElementById(id)?.checked ? 1 : 0), 0);
+            const hasFact = Boolean((document.getElementById('df-strict-fact')?.value || '').trim());
+            const hasEmo = Boolean((document.getElementById('df-emotional-reading')?.value || '').trim());
+            const hasDo = Boolean((document.getElementById('df-do-action')?.value || '').trim());
+            const hasDont = Boolean((document.getElementById('df-dont-action')?.value || '').trim());
+            const distCount = document.querySelectorAll('#df-distortions-chips input:checked').length;
+            const clarityPct = Math.round(((hasFact ? 30 : 0) + (hasEmo ? 25 : 0) + (hasDo ? 20 : 0) + (hasDont ? 15 : 0) + (distCount > 0 ? 10 : 0)));
+            const btnSighEl = document.getElementById('btn-df-sigh-timer');
+            const btn90sEl = document.getElementById('btn-df-90s-timer');
+            if (btnSighEl) btnSighEl.classList.toggle('ring-2', autoLv >= 7 && postLv >= 7);
+            if (btn90sEl) btn90sEl.classList.toggle('ring-2', autoLv >= 7 && postLv >= 7);
             if (postLv >= 7) {
                 readinessEl.className = 'rounded-lg px-3 py-2 text-[11px] font-mono border bg-rose-950/35 border-rose-500/40 text-rose-200';
-                readinessEl.textContent = `⚠ Ativação pós-pausa ainda elevada (${postLv}/10) • Moratória de 24h recomendada (${checksOk}/4 proteção familiar).`;
+                readinessEl.textContent = `⚠ Ativação pós-pausa elevada (${postLv}/10) • Moratória 24h recomendada (${checksOk}/4 proteção • Clareza ${clarityPct}%).`;
             } else if (checksOk < 4) {
                 readinessEl.className = 'rounded-lg px-3 py-2 text-[11px] font-mono border bg-amber-950/35 border-amber-500/40 text-amber-200';
-                readinessEl.textContent = `⚠ Filtro de Proteção Familiar parcial (${checksOk}/4 critérios) • Revise o impacto ambiental antes de agir.`;
+                readinessEl.textContent = `⚠ Proteção Familiar parcial (${checksOk}/4 critérios) • Clareza ${clarityPct}% • Revise impacto ambiental.`;
             } else if (netAdvantage <= 0) {
                 readinessEl.className = 'rounded-lg px-3 py-2 text-[11px] font-mono border bg-amber-950/30 border-amber-500/35 text-amber-200';
-                readinessEl.textContent = `⚖ Saldo estratégico neutro/negativo (${netAdvantage} pts) • Avalie se a ação é realmente necessária.`;
+                readinessEl.textContent = `⚖ Saldo estratégico neutro/negativo (${netAdvantage} pts) • Clareza ${clarityPct}% • Avalie necessidade da ação.`;
             } else {
                 readinessEl.className = 'rounded-lg px-3 py-2 text-[11px] font-mono border bg-emerald-950/30 border-emerald-500/35 text-emerald-300';
-                readinessEl.textContent = `✓ Prontidão Executiva: Regulação ${postLv}/10 • Blindagem 4/4 • Vantagem +${netAdvantage} pts.`;
+                readinessEl.textContent = `✓ Prontidão Executiva: Regulação ${postLv}/10 • Blindagem 4/4 • Vantagem +${netAdvantage} pts • Clareza ${clarityPct}%.`;
             }
         }
     }
@@ -834,8 +847,10 @@
             if (btnClrFilt) {
                 btnClrFilt.addEventListener('click', () => {
                     const sel = document.getElementById('df-history-filter');
+                    const distSel = document.getElementById('df-history-distortion-filter');
                     const inp = document.getElementById('df-history-search');
                     if (sel) sel.value = 'ALL';
+                    if (distSel) distSel.value = 'ALL';
                     if (inp) inp.value = '';
                     renderDesfusaoHistory('', 'ALL');
                 });
@@ -1574,7 +1589,10 @@
         draftInputs.forEach((id) => {
             const el = document.getElementById(id);
             if (el) {
-                el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', saveDesfusaoDraft);
+                el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => {
+                    saveDesfusaoDraft();
+                    updateDesfusaoLiveMetrics();
+                });
             }
         });
 
@@ -1587,7 +1605,10 @@
         });
 
         document.querySelectorAll('#df-distortions-chips input').forEach((el) => {
-            el.addEventListener('change', saveDesfusaoDraft);
+            el.addEventListener('change', () => {
+                saveDesfusaoDraft();
+                updateDesfusaoLiveMetrics();
+            });
         });
 
         ['df-chk-routine', 'df-chk-shield', 'df-chk-warmth', 'df-chk-documentation'].forEach((chkId) => {
@@ -1602,8 +1623,11 @@
 
         restoreDesfusaoDraft();
 
-        window.addEventListener('beforeunload', saveDesfusaoDraft);
-        window.addEventListener('pagehide', saveDesfusaoDraft);
+        if (!desfusaoUnloadBound) {
+            desfusaoUnloadBound = true;
+            window.addEventListener('beforeunload', saveDesfusaoDraft);
+            window.addEventListener('pagehide', saveDesfusaoDraft);
+        }
 
         const btnResetForm = document.getElementById('btn-df-reset-form');
         if (btnResetForm) {

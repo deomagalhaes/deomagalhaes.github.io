@@ -1016,7 +1016,8 @@
                 <div class="bg-[#0f172a] border border-[#1e293b] rounded-xl p-3.5">
                     <div class="text-xs text-slate-400">Receita Clínica Líquida</div>
                     <div class="text-xl font-mono font-bold text-emerald-300 mt-1">${C.formatBRL(m.netRevenue)}</div>
-                    <div class="text-[11px] font-mono text-slate-400 mt-1">Bruta: ${C.formatBRL(m.grossRevenue)} (${C.formatNum(m.monthlySessions, 1)} sessões)</div>
+                    <div class="text-[11px] font-mono text-slate-400 mt-1">Bruta: ${C.formatBRL(m.grossRevenue)} • Margem: <strong class="text-emerald-300">${C.formatNum(m.netMarginPct !== undefined ? m.netMarginPct : (m.grossRevenue > 0 ? (m.netRevenue / m.grossRevenue) * 100 : 0), 1)}%</strong></div>
+                    <div class="text-[10px] font-mono text-slate-500 mt-0.5">${C.formatNum(m.monthlySessions, 1)} sessões/mês • Ponto Equilíbrio: <strong class="text-amber-300">${C.formatNum(m.breakEvenSessionsPerMonth !== undefined ? m.breakEvenSessionsPerMonth : (m.avgTicket > 0 ? m.costs / m.avgTicket : 0), 1)} sess.</strong></div>
                 </div>
 
                 <div class="bg-[#0f172a] border border-[#1e293b] rounded-xl p-3.5">
@@ -1135,6 +1136,13 @@
                                 </button>
                                 <span id="ind-sim-savings-badge" class="text-[10px] font-mono text-emerald-400">Poupança: ${C.formatNum(m.savingsRate, 1)}%</span>
                             </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
+                            <span class="text-slate-500">Carga Semanal:</span>
+                            <button type="button" data-sim-workload="12|4" class="px-2 py-0.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-emerald-300 transition">12 sess. (Enxuta)</button>
+                            <button type="button" data-sim-workload="16|6" class="px-2 py-0.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-cyan-300 transition">16 sess. (Padrão)</button>
+                            <button type="button" data-sim-workload="24|8" class="px-2 py-0.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-amber-300 transition">24 sess. (Intensa)</button>
                         </div>
 
                         <div class="grid grid-cols-2 gap-2.5">
@@ -1594,6 +1602,10 @@
                                 <button type="button" id="btn-copy-alocador-order" class="px-2.5 py-1 rounded bg-cyan-950/70 hover:bg-cyan-900/80 border border-cyan-500/40 text-[11px] font-mono text-cyan-200 flex items-center gap-1.5 transition" title="Copiar ordem de compra formatada para colar no Home Broker">
                                     <span>📋</span>
                                     <span>Copiar Boleta</span>
+                                </button>
+                                <button type="button" id="btn-export-alocador-txt" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-mono text-amber-200 flex items-center gap-1 transition" title="Exportar minuta da boleta de compras em arquivo .txt">
+                                    <span>💾</span>
+                                    <span>.TXT</span>
                                 </button>
                                 <button type="button" id="btn-apply-alocador-to-balances" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold text-[11px] font-mono flex items-center gap-1 transition" title="Somar o aporte alocado aos saldos atuais de cada classe e atualizar o patrimônio total">
                                     <span>✓ Efetivar nos Saldos</span>
@@ -2905,11 +2917,11 @@
 
                         <div class="bg-[#090d16] border border-slate-800 rounded-lg p-3 space-y-1.5">
                             <div class="flex justify-between items-center text-xs font-mono">
-                                <span class="text-slate-400">Imunização Clínica (Unif. / Mix RF)</span>
-                                <span class="font-bold ${(st.portfolioClinicCoveragePct || st.stressedClinicCoveragePct) >= 100 ? 'text-emerald-400' : 'text-amber-400'}">${C.formatNum(st.stressedClinicCoveragePct, 1)}% / <span class="text-cyan-300">${C.formatNum(st.portfolioClinicCoveragePct !== undefined ? st.portfolioClinicCoveragePct : st.stressedClinicCoveragePct, 1)}%</span></span>
+                                <span class="text-slate-400">Imunização Clínica (Unif. / Mix RF Blindado)</span>
+                                <span class="font-bold ${(st.portfolioShieldedClinicCoveragePct || st.portfolioClinicCoveragePct || st.stressedClinicCoveragePct) >= 100 ? 'text-emerald-400' : 'text-amber-400'}">${C.formatNum(st.stressedClinicCoveragePct, 1)}% / <span class="text-cyan-300">${C.formatNum(st.portfolioShieldedClinicCoveragePct !== undefined ? st.portfolioShieldedClinicCoveragePct : (st.portfolioClinicCoveragePct !== undefined ? st.portfolioClinicCoveragePct : st.stressedClinicCoveragePct), 1)}%</span></span>
                             </div>
                             <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden relative">
-                                <div class="h-full ${(st.portfolioClinicCoveragePct || st.stressedClinicCoveragePct) >= 100 ? 'bg-emerald-500/40' : 'bg-cyan-500/40'} absolute inset-y-0 left-0" style="width: ${Math.min(100, st.portfolioClinicCoveragePct !== undefined ? st.portfolioClinicCoveragePct : st.stressedClinicCoveragePct)}%"></div>
+                                <div class="h-full ${(st.portfolioShieldedClinicCoveragePct || st.portfolioClinicCoveragePct || st.stressedClinicCoveragePct) >= 100 ? 'bg-emerald-500/40' : 'bg-cyan-500/40'} absolute inset-y-0 left-0" style="width: ${Math.min(100, st.portfolioShieldedClinicCoveragePct !== undefined ? st.portfolioShieldedClinicCoveragePct : (st.portfolioClinicCoveragePct !== undefined ? st.portfolioClinicCoveragePct : st.stressedClinicCoveragePct))}%"></div>
                                 <div class="h-full ${st.stressedClinicCoveragePct >= 100 ? 'bg-emerald-400' : (st.stressedClinicCoveragePct >= 50 ? 'bg-amber-400' : 'bg-rose-500')} relative" style="width: ${Math.min(100, st.stressedClinicCoveragePct)}%"></div>
                             </div>
                             <div class="flex justify-between text-[10px] font-mono text-slate-500">
@@ -4697,6 +4709,26 @@
             });
         }
 
+        document.querySelectorAll('[data-sim-workload]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const parts = String(btn.getAttribute('data-sim-workload') || '').split('|');
+                const sess = parseInt(parts[0], 10);
+                const indH = parseFloat(parts[1]);
+                if (Number.isFinite(sess)) inputs.weeklySessions = sess;
+                if (Number.isFinite(indH)) inputs.indirectWeeklyHours = indH;
+                const sInp = document.getElementById('ind-weekly-sessions');
+                const iInp = document.getElementById('ind-indirect-hours');
+                if (sInp) sInp.value = inputs.weeklySessions;
+                if (iInp) iInp.value = inputs.indirectWeeklyHours;
+                saveInputs();
+                lastModel = computeFinancialModel();
+                updateSimuladorLiveKPIs(lastModel);
+                renderSVGChart(lastModel);
+                renderAnnualTable(lastModel);
+                global.VaultCore.toast(`Carga clínica ajustada: ${inputs.weeklySessions} sessões/sem.`, 'info', 1500);
+            });
+        });
+
         const btnSyncAgenda = document.getElementById('btn-ind-sync-agenda');
         if (btnSyncAgenda) {
             btnSyncAgenda.addEventListener('click', () => {
@@ -5105,6 +5137,29 @@
                     } else {
                         C.toast('Área de transferência não disponível. Copie diretamente da tela.', 'warning');
                     }
+                }
+            });
+        }
+
+        // Exportar boleta de compras consolidada em .TXT
+        const btnExportOrderTxt = document.getElementById('btn-export-alocador-txt');
+        if (btnExportOrderTxt) {
+            btnExportOrderTxt.addEventListener('click', () => {
+                const res = computeAporteAllocation();
+                const tickerData = computeAporteByTickers(res.classes);
+                if (tickerData && tickerData.summaryOrderText) {
+                    const blob = new Blob([tickerData.summaryOrderText], { type: 'text/plain;charset=utf-8' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `boleta-aporte-${C.todayISO()}.txt`;
+                    document.body.appendChild(a);
+                    a.click();
+                    setTimeout(() => {
+                        document.body.removeChild(a);
+                        URL.revokeObjectURL(url);
+                    }, 250);
+                    C.toast('Boleta de compra exportada em .TXT!', 'success', 2000);
                 }
             });
         }
