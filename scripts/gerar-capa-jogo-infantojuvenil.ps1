@@ -1066,6 +1066,142 @@ switch -Wildcard ($Theme) {
         $basketBrush.Dispose()
         $bfBrush.Dispose()
     }
+    "*detetive-evidencias*" {
+        # Tribunal Cognitivo: Balanca de Evidencias (Ansiedade vs. Probabilidade Real) + Lupa de Detetive
+        $cx = 400.0
+        $cy = 185.0
+
+        # 1. Arco de Probabilidade no fundo (0% a 100%)
+        $arcBgPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(70, 148, 210, 189), 14)
+        $arcGoldPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(200, 238, 155, 0), 10)
+        $arcMintPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(210, 52, 211, 153), 10)
+        $g.DrawArc($arcBgPen, 200, 45, 400, 280, 190, 160)
+        $g.DrawArc($arcGoldPen, 200, 45, 400, 280, 190, 55)
+        $g.DrawArc($arcMintPen, 200, 45, 400, 280, 255, 95)
+
+        # 2. Pedestal e Haste Dourada da Balanca (x=400, y=80..275)
+        $goldBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 238, 155, 0))
+        $goldLightBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 253, 224, 71))
+        $goldPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 253, 230, 138), 3.5)
+        $pillarBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(240, 202, 103, 2))
+        $chainPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(200, 233, 216, 166), 2)
+
+        # Base da balanca
+        $g.FillRectangle($pillarBrush, 355, 268, 90, 14)
+        $g.FillRectangle($goldBrush, 372, 256, 56, 12)
+        $g.FillRectangle($goldBrush, 394, 88, 12, 170)
+        $g.FillEllipse($goldLightBrush, 388, 74, 24, 24)
+
+        # Travessao inclinado favorecendo as Evidencias Reais (Esquerda mais alta/leve = Medo; Direita mais baixa/firme = Fatos)
+        $beamPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 253, 224, 71), 6)
+        $lx = 265.0; $ly = 112.0
+        $rx = 535.0; $ry = 148.0
+        $g.DrawLine($beamPen, [float]$lx, [float]$ly, [float]$rx, [float]$ry)
+        $g.FillEllipse($goldLightBrush, [float]($lx - 6), [float]($ly - 6), 12.0, 12.0)
+        $g.FillEllipse($goldLightBrush, [float]($rx - 6), [float]($ry - 6), 12.0, 12.0)
+
+        # Prato Esquerdo (Alarme da Ansiedade - Nuvem/Raio Vermelho-Violeta mais leve)
+        $lPanY = 186.0
+        $g.DrawLine($chainPen, [float]$lx, [float]$ly, [float]($lx - 42), [float]$lPanY)
+        $g.DrawLine($chainPen, [float]$lx, [float]$ly, [float]($lx + 42), [float]$lPanY)
+        $panBrushLeft = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(220, 15, 23, 42))
+        $panPenLeft = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(230, 248, 113, 113), 2.5)
+        $g.FillPie($panBrushLeft, [float]($lx - 50), [float]($lPanY - 10), 100.0, 32.0, 0, 180)
+        $g.DrawArc($panPenLeft, [float]($lx - 50), [float]($lPanY - 10), 100.0, 32.0, 0, 180)
+
+        # Nuvem tempestuosa de "E se...?" sobre o prato esquerdo
+        $cloudGlow = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(75, 239, 68, 68))
+        $cloudBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(220, 127, 29, 29))
+        $cloudEdge = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(220, 252, 165, 165), 2)
+        $g.FillEllipse($cloudGlow, [float]($lx - 40), [float]($lPanY - 56), 80.0, 54.0)
+        $g.FillEllipse($cloudBrush, [float]($lx - 32), [float]($lPanY - 40), 36.0, 26.0)
+        $g.FillEllipse($cloudBrush, [float]($lx - 14), [float]($lPanY - 50), 40.0, 32.0)
+        $g.FillEllipse($cloudBrush, [float]($lx + 4), [float]($lPanY - 38), 32.0, 24.0)
+        $g.DrawEllipse($cloudEdge, [float]($lx - 14), [float]($lPanY - 50), 40.0, 32.0)
+
+        # Prato Direito (Evidencias Reais & Probabilidade - Mais pesado e luminoso)
+        $rPanY = 224.0
+        $g.DrawLine($chainPen, [float]$rx, [float]$ry, [float]($rx - 48), [float]$rPanY)
+        $g.DrawLine($chainPen, [float]$rx, [float]$ry, [float]($rx + 48), [float]$rPanY)
+        $panBrushRight = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(230, 6, 78, 59))
+        $panPenRight = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 52, 211, 153), 3)
+        $g.FillPie($panBrushRight, [float]($rx - 56), [float]($rPanY - 10), 112.0, 36.0, 0, 180)
+        $g.DrawArc($panPenRight, [float]($rx - 56), [float]($rPanY - 10), 112.0, 36.0, 0, 180)
+
+        # Blocos/Cristais de Fatos Reais empilhados no prato direito
+        $factGlow = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(90, 52, 211, 153))
+        $factBrush1 = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 16, 185, 129))
+        $factBrush2 = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 148, 210, 189))
+        $factBrush3 = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 251, 191, 36))
+        $factPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 236, 253, 245), 2)
+        $g.FillEllipse($factGlow, [float]($rx - 48), [float]($rPanY - 68), 96.0, 74.0)
+        $g.FillRectangle($factBrush1, [float]($rx - 36), [float]($rPanY - 26), 34.0, 24.0)
+        $g.DrawRectangle($factPen, [float]($rx - 36), [float]($rPanY - 26), 34.0, 24.0)
+        $g.FillRectangle($factBrush2, [float]($rx + 2), [float]($rPanY - 26), 34.0, 24.0)
+        $g.DrawRectangle($factPen, [float]($rx + 2), [float]($rPanY - 26), 34.0, 24.0)
+        $g.FillRectangle($factBrush3, [float]($rx - 18), [float]($rPanY - 52), 36.0, 24.0)
+        $g.DrawRectangle($factPen, [float]($rx - 18), [float]($rPanY - 52), 36.0, 24.0)
+
+        # 3. Lupa Investigativa Luminosa no Centro-Direito (foco em cima)
+        $lensX = 398.0; $lensY = 172.0; $lensR = 44.0
+        $lensGlass = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(85, 148, 210, 189))
+        $lensRim = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 255, 255, 255), 5)
+        $lensAccent = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 10, 147, 150), 2.5)
+        $handlePen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 238, 155, 0), 9)
+        $handlePen.StartCap = [System.Drawing.Drawing2D.LineCap]::Round
+        $handlePen.EndCap = [System.Drawing.Drawing2D.LineCap]::Round
+
+        $g.DrawLine($handlePen, [float]($lensX + 31), [float]($lensY + 31), [float]($lensX + 68), [float]($lensY + 68))
+        $g.FillEllipse($lensGlass, [float]($lensX - $lensR), [float]($lensY - $lensR), [float]($lensR * 2), [float]($lensR * 2))
+        $g.DrawEllipse($lensRim, [float]($lensX - $lensR), [float]($lensY - $lensR), [float]($lensR * 2), [float]($lensR * 2))
+        $g.DrawEllipse($lensAccent, [float]($lensX - $lensR + 5), [float]($lensY - $lensR + 5), [float](($lensR - 5) * 2), [float](($lensR - 5) * 2))
+
+        # Checkmark de evidencia validada dentro da lupa
+        $chkPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 110, 231, 183), 4.5)
+        $chkPen.StartCap = [System.Drawing.Drawing2D.LineCap]::Round
+        $chkPen.EndCap = [System.Drawing.Drawing2D.LineCap]::Round
+        $g.DrawLine($chkPen, [float]($lensX - 18), [float]($lensY + 2), [float]($lensX - 5), [float]($lensY + 15))
+        $g.DrawLine($chkPen, [float]($lensX - 5), [float]($lensY + 15), [float]($lensX + 20), [float]($lensY - 14))
+
+        # 4. Nodes de conexao investigativa nos cantos superiores
+        $nodePen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(110, 148, 210, 189), 1.8)
+        $nodePen.DashStyle = [System.Drawing.Drawing2D.DashStyle]::Dash
+        $g.DrawLine($nodePen, 125.0, 95.0, [float]$lx, [float]$ly)
+        $g.DrawLine($nodePen, 675.0, 105.0, [float]$rx, [float]$ry)
+        $nodeBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(210, 148, 210, 189))
+        $g.FillEllipse($nodeBrush, 117, 87, 16, 16)
+        $g.FillEllipse($nodeBrush, 667, 97, 16, 16)
+
+        # Limpeza
+        $arcBgPen.Dispose()
+        $arcGoldPen.Dispose()
+        $arcMintPen.Dispose()
+        $goldBrush.Dispose()
+        $goldLightBrush.Dispose()
+        $goldPen.Dispose()
+        $pillarBrush.Dispose()
+        $chainPen.Dispose()
+        $beamPen.Dispose()
+        $panBrushLeft.Dispose()
+        $panPenLeft.Dispose()
+        $cloudGlow.Dispose()
+        $cloudBrush.Dispose()
+        $cloudEdge.Dispose()
+        $panBrushRight.Dispose()
+        $panPenRight.Dispose()
+        $factGlow.Dispose()
+        $factBrush1.Dispose()
+        $factBrush2.Dispose()
+        $factBrush3.Dispose()
+        $factPen.Dispose()
+        $lensGlass.Dispose()
+        $lensRim.Dispose()
+        $lensAccent.Dispose()
+        $handlePen.Dispose()
+        $chkPen.Dispose()
+        $nodePen.Dispose()
+        $nodeBrush.Dispose()
+    }
     default {
         # Constelação Neurocognitiva Lúdica Padrão
         $orbBrush1 = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(230, 238, 155, 0))
