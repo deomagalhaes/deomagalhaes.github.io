@@ -775,7 +775,8 @@
                 <div class="control-group">
                     <label class="control-label" for="articleSelect">Selecione o Artigo ou Fábula:</label>
                     <select id="articleSelect" onchange="loadPresetArticle(this.value)">
-                        <option value="ilusao-transparencia-leitura-mental" selected>A Neurobiologia da Ilusão de Transparência e da Expectativa de Leitura Mental</option>
+                        <option value="adaptacao-hedonica-falacia-chegada" selected>A Neurobiologia da Adaptação Hedônica e da Falácia da Chegada</option>
+                        <option value="ilusao-transparencia-leitura-mental">A Neurobiologia da Ilusão de Transparência e da Expectativa de Leitura Mental</option>
                         <option value="defensividade-ego-intolerancia-critica">A Neurobiologia da Defensividade do Ego e da Intolerância à Crítica</option>
                         <option value="apego-ao-conhecido-resistencia-mudanca">A Neurobiologia do Apego ao Conhecido e da Resistência à Mudança</option>
                         <option value="ambivalencia-afetiva-medo-intimidade">A Neurobiologia da Ambivalência Afetiva e do Medo da Intimidade</option>
@@ -1132,6 +1133,62 @@
     <script>
         // Banco de Dados Pré-Configurado de Artigos Clínicos
         const PRESETS = {
+    "adaptacao-hedonica-falacia-chegada": {
+      "articleSlug": "2026-12-24-adaptacao-hedonica-falacia-chegada",
+      "articleTitle": "A Neurobiologia da Adaptação Hedônica e da Falácia da Chegada",
+      "slides": [
+        {
+          "type": "cover",
+          "badge": "NEUROCIÊNCIA & DOPAMINA",
+          "title": "Por que conquistar *o que você tanto queria* perde o brilho tão rápido?",
+          "body": "Você passa meses correndo atrás de uma meta com a certeza de que, quando chegar lá, finalmente estará em paz — mas semanas depois o alívio evapora e começa uma nova urgência.\n\nNa neurociência afetiva, isso nasce da *adaptação hedônica e da falácia da chegada*.",
+          "footer": "Deslize para entender o que acontece no cérebro ➔"
+        },
+        {
+          "type": "concept",
+          "badge": "BERRIDGE, SCHULTZ & NAcc",
+          "title": "O cérebro separa *querer* de *fruir*",
+          "body": "Berridge & Robinson: A dopamina no núcleo accumbens governa o *wanting* (desejo de perseguir), e não o *liking* (satisfação real ao usufruir).\n\nWolfram Schultz: A dopamina dispara diante da promessa e da novidade, mas silencia quando a conquista vira hábito no *OFC*.",
+          "footer": "Por que a euforia pós-meta cobra um preço basal ➔"
+        },
+        {
+          "type": "contrast",
+          "badge": "SOLOMON, CORBIT & LEMBKE",
+          "title": "Pico de conquista vs. *queda na linha de base*",
+          "body": "Solomon & Corbit / Anna Lembke: Pelo processo oponente, quanto mais dependemos de grandes picos para nos sentir vivos, mais a linha de base de bem-estar afunda depois.\n\nBrickman & Gilbert: Superestimamos quanto tempo uma vitória externa sustenta nossa alegria.",
+          "footer": "A armadilha clínica da chegada futura ➔"
+        },
+        {
+          "type": "concept",
+          "badge": "FALÁCIA DA CHEGADA & ACT",
+          "title": "A ilusão do *'quando eu chegar lá, descanso'*",
+          "body": "Falácia da Chegada (Ben-Shahar): Quando toda a paz é depositada na linha de chegada, atingir a meta derruba o andaime do esforço e revela o vazio pós-meta.\n\nHayes (ACT) & Frankl: Metas acabam ao serem cumpridas; *valores* sustentam o sentido em cada passo hoje.",
+          "footer": "O olhar de Schopenhauer, Epicuro e Aristóteles ➔"
+        },
+        {
+          "type": "concept",
+          "badge": "SCHOPENHAUER, EPICURO & ARISTÓTELES",
+          "title": "O *pêndulo do desejo* vs. eudaimonia",
+          "body": "Schopenhauer mostrou que o desejo cego oscila entre a dor da falta e o tédio rápido após a posse.\n\nEpicuro e Aristóteles lembram que a paz duradoura nasce da suficiência e da *eudaimonia* — florescimento no presente, não espasmos de triunfo.",
+          "footer": "4 passos clínicos para sair da esteira hedônica ➔"
+        },
+        {
+          "type": "steps",
+          "badge": "CLÍNICA DA PRESENÇA EUDAIMÔNICA",
+          "title": "4 passos para *desarmar a esteira hedônica*",
+          "body": "1. *Separe Combustível de Morada:* A euforia da meta é wanting antecipatório, não garantia de paz permanente.\n\n2. *Degustação Intencional (Savoring):* Saboreie a etapa concluída antes de saltar para o próximo alvo.\n\n3. *Aja Por Valores (ACT):* Escolha caminhos dignos de serem percorridos hoje, mesmo sem aplauso.",
+          "footer": "Da corrida infinita à inteireza cotidiana ➔"
+        },
+        {
+          "type": "cta",
+          "badge": "TESTE PSICOMÉTRICO & ARTIGO",
+          "title": "A alegria duradoura não espera no próximo degrau",
+          "body": "Conquistar metas é legítimo, mas transformar a linha de chegada na única morada possível condena a mente a fugir do agora.\n\n📖 Leia o artigo completo: A Neurobiologia da Adaptação Hedônica\n\n🧠 Faça a Escala EMAH-FC (T-76) e jogue o Dia 75 no portal.",
+          "footer": "Salve este guia e compartilhe @deomagalhaesneuro"
+        }
+      ],
+      "caption": "Você já lutou durante meses ou anos por uma conquista com a certeza de que, quando finalmente chegasse lá, a inquietação iria embora — mas poucas semanas depois o brilho desapareceu e deu lugar a uma nova pressa ou a um vazio estranho?\n\nNa neurociência afetiva, Kent Berridge e Terry Robinson mostraram que o circuito dopaminérgico (VTA e núcleo accumbens) governa o wanting — o impulso antecipatório da busca — e não o liking, que é a fruição real do momento presente. Somado ao Erro de Predição de Recompensa (Wolfram Schultz), o cérebro apaga rapidamente o impacto emocional do que já foi conquistado e recalibra o valor no Córtex Orbitofrontal.\n\nPela teoria do processo oponente (Solomon & Corbit; Anna Lembke) e pela falácia da chegada (Tal Ben-Shahar; Gilbert & Wilson), quanto mais apostamos toda a nossa paz na próxima linha de chegada, mais oscilamos no pêndulo entre carência e tédio descrito por Schopenhauer. A saída clínica une ACT (Steven Hayes), Logoterapia (Viktor Frankl), Epicuro e Aristóteles: migrar da obsessão exclusiva por metas futuras para valores vividos no agora e degustação consciente (savoring).\n\nO novo ensaio completo, a Escala Multidimensional de Adaptação Hedônica, Insaciabilidade Dopaminérgica e Falácia da Chegada (EMAH-FC / T-76) e o jogo Dia 75: Matriz de Calibração Hedônica e Degustação de Valores Presentes já estão no ar em deomagalhaes.com.br (link na bio).\n\nQual conquista sua você percebeu que perdeu o brilho rápido demais porque já estava olhando para a próxima?\n\n#neuropsicologia #neurociencias #adaptacaohedonica #dopamina #falaciadachegada #psicologiaclinica #saudemental #terapiadeaceitacaoecompromisso #logoterapia #schopenhauer #epicuro #aristoteles #bemestar #autoconhecimento #deomagalhaes"
+    },
     "ilusao-transparencia-leitura-mental": {
       "articleSlug": "2026-12-23-ilusao-transparencia-leitura-mental",
       "articleTitle": "A Neurobiologia da Ilusão de Transparência e da Expectativa de Leitura Mental",
@@ -5963,9 +6020,9 @@
         };
 
         // Estado do Studio
-        let currentPresetKey = "ilusao-transparencia-leitura-mental";
-        let currentSlides = JSON.parse(JSON.stringify(PRESETS["ilusao-transparencia-leitura-mental"].slides));
-        let currentCaption = PRESETS["ilusao-transparencia-leitura-mental"].caption;
+        let currentPresetKey = "adaptacao-hedonica-falacia-chegada";
+        let currentSlides = JSON.parse(JSON.stringify(PRESETS["adaptacao-hedonica-falacia-chegada"].slides));
+        let currentCaption = PRESETS["adaptacao-hedonica-falacia-chegada"].caption;
 
 
 

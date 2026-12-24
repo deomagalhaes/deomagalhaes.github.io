@@ -20,6 +20,119 @@
 
 window.SESSAO_CATALOGO_EXTRA = [
     {
+        id: "EMAH_FC",
+        code: "T-76",
+        shortTitle: "EMAH-FC (Adaptação Hedônica)",
+        fullTitle: "Escala Multidimensional de Adaptação Hedônica, Insaciabilidade Dopaminérgica e Falácia da Chegada (EMAH-FC / T-76)",
+        cardDescription: "20 itens (4 dimensões). Dissociação wanting–liking (Berridge/Schultz), falácia da chegada (Ben-Shahar/Gilbert), alostase oponente (Solomon & Corbit/Lembke) e presença eudaimônica (ACT/Frankl/Schopenhauer/Epicuro/Aristóteles).",
+        category: "Regulação & Estresse",
+        icon: "compass",
+        accentColor: "teal",
+        protocolPrefix: "DM-AHF-",
+        instruction: "Leia cada afirmação abaixo e assinale o quanto ela reflete seu padrão ao <strong>perseguir metas, conquistar objetivos e vivenciar a satisfação após atingi-los</strong>.",
+        options: [
+            { value: 1, label: "Discordo Totalmente", desc: "Não reflete" },
+            { value: 2, label: "Discordo Parcialmente", desc: "Pouco frequente" },
+            { value: 3, label: "Concordo Parcialmente", desc: "Frequente" },
+            { value: 4, label: "Concordo Totalmente", desc: "Reflete muito" }
+        ],
+        subscales: [
+            {
+                id: "wanting_vs_liking",
+                label: "Dissociação Wanting–Liking e Escalada Dopaminérgica (Berridge / Schultz / NAcc)",
+                desc: "Energia intensa na perseguição antecipatória da meta (VTA/NAcc) seguida de apagamento veloz da satisfação consumatória real.",
+                color: "bg-teal-600"
+            },
+            {
+                id: "falacia_chegada",
+                label: "Falácia da Chegada e Desvalorização Pós-Conquista (Ben-Shahar / Gilbert & Wilson / OFC)",
+                desc: "Crença de que uma linha de chegada futura trará paz definitiva, seguida de vazio pós-meta e rebaixamento do valor do já alcançado.",
+                color: "bg-indigo-600"
+            },
+            {
+                id: "alostase_oponente",
+                label: "Alostase Oponente e Erosão do Contentamento Basal (Solomon & Corbit / Lembke / Brickman)",
+                desc: "Tolerância crescente a conquistas e estímulos intensos, rebaixando a sensibilidade aos prazeres simples e cotidianos.",
+                color: "bg-amber-600"
+            },
+            {
+                id: "orientacao_valores",
+                label: "Aprisionamento Instrumental e Déficit de Presença Eudaimônica (ACT / Frankl / Schopenhauer / Epicuro)",
+                desc: "Subordinação do presente à utilidade futura, oscilação entre falta e tédio (Schopenhauer) e distanciamento de valores intrínsecos.",
+                color: "bg-rose-600"
+            }
+        ],
+        items: [
+            { id: 1, text: "Sinto muito mais adrenalina e entusiasmo enquanto corro atrás de um objetivo do que depois de realmente conquistá-lo.", domain: "wanting_vs_liking", domainLabel: "Dissociação Wanting–Liking", reverse: false },
+            { id: 2, text: "Mal concluo uma conquista difícil (um projeto, compra ou marco profissional), minha mente já começa a buscar o próximo alvo sem me deixar saborear o atual.", domain: "wanting_vs_liking", domainLabel: "Dissociação Wanting–Liking", reverse: false },
+            { id: 3, text: "Coisas que eu desejava ardentemente há alguns meses ou anos hoje me parecem comuns, sem graça ou quase invisíveis no meu dia a dia.", domain: "wanting_vs_liking", domainLabel: "Dissociação Wanting–Liking", reverse: false },
+            { id: 4, text: "Tenho dificuldade de sustentar prazer genuíno em rotinas estáveis; preciso de novidades frequentes ou metas mais altas para sentir que estou avançando.", domain: "wanting_vs_liking", domainLabel: "Dissociação Wanting–Liking", reverse: false },
+            { id: 5, text: "Quando paro para celebrar um resultado importante, sinto um desconforto sutil ou uma pressa interna de voltar logo para a próxima pendência.", domain: "wanting_vs_liking", domainLabel: "Dissociação Wanting–Liking", reverse: false },
+
+            { id: 6, text: "Costumo pensar com frequência: 'quando eu atingir tal patamar financeiro, título ou fase da vida, aí sim finalmente ficarei tranquilo(a) e feliz'.", domain: "falacia_chegada", domainLabel: "Falácia da Chegada", reverse: false },
+            { id: 7, text: "Já vivi a sensação decepcionante de atingir algo pelo qual lutei durante anos e pensar logo em seguida: 'era só isso?'", domain: "falacia_chegada", domainLabel: "Falácia da Chegada", reverse: false },
+            { id: 8, text: "Assim que cumpro uma exigência que antes parecia grandiosa, reclassifico mentalmente aquilo como 'nada demais' ou 'apenas o mínimo esperado'.", domain: "falacia_chegada", domainLabel: "Falácia da Chegada", reverse: false },
+            { id: 9, text: "Adio constantemente meu descanso, lazer ou bem-estar atual sob a promessa de que 'depois que essa fase passar' eu vou aproveitar a vida.", domain: "falacia_chegada", domainLabel: "Falácia da Chegada", reverse: false },
+            { id: 10, text: "Quando termino um grande ciclo sem ter outra meta engatilhada na sequência, sinto um vazio incômodo ou perda temporária de direção.", domain: "falacia_chegada", domainLabel: "Falácia da Chegada", reverse: false },
+
+            { id: 11, text: "Percebo que preciso de conquistas, elogios ou estímulos cada vez mais fortes para experimentar o mesmo nível de satisfação que sentia antes com coisas simples.", domain: "alostase_oponente", domainLabel: "Alostase Oponente", reverse: false },
+            { id: 12, text: "Depois de momentos de grande euforia, aplauso ou recompensa intensa, costumo experimentar nos dias seguintes uma queda de humor ou irritabilidade sem motivo aparente.", domain: "alostase_oponente", domainLabel: "Alostase Oponente", reverse: false },
+            { id: 13, text: "Atividades cotidianas tranquilas (como uma conversa sem pressa, uma refeição calma ou uma caminhada) frequentemente me parecem monótonas ou insuficientes.", domain: "alostase_oponente", domainLabel: "Alostase Oponente", reverse: false },
+            { id: 14, text: "Sempre que minha vida melhora em conforto ou condição material, em pouco tempo passo a enxergar apenas o que ainda falta no degrau seguinte.", domain: "alostase_oponente", domainLabel: "Alostase Oponente", reverse: false },
+            { id: 15, text: "Mesmo tendo hoje condições que eu desejava intensamente no passado, raramente me sinto genuinamente saciado(a) ou em paz com o que já construí.", domain: "alostase_oponente", domainLabel: "Alostase Oponente", reverse: false },
+
+            { id: 16, text: "Avalio quase todas as minhas atividades pela utilidade futura ou pelo retorno mensurável que trarão, tendo dificuldade de fazer algo apenas pelo valor de estar ali.", domain: "orientacao_valores", domainLabel: "Déficit Eudaimônico", reverse: false },
+            { id: 17, text: "Minha rotina parece oscilar entre dois extremos cansativos: a ansiedade de querer muito algo que falta e o tédio rápido logo depois que consigo.", domain: "orientacao_valores", domainLabel: "Déficit Eudaimônico", reverse: false },
+            { id: 18, text: "Escolho muitos dos meus projetos pelo prestígio, comparação ou aparência de sucesso, e não pelo significado profundo que têm para mim.", domain: "orientacao_valores", domainLabel: "Déficit Eudaimônico", reverse: false },
+            { id: 19, text: "Se um projeto em que estou investindo não trouxesse nenhum prêmio externo visível, eu sentiria que todo o tempo dedicado ao caminho foi desperdiçado.", domain: "orientacao_valores", domainLabel: "Déficit Eudaimônico", reverse: false },
+            { id: 20, text: "Tenho a sensação recorrente de estar apenas 'preparando o terreno' para começar a viver de verdade mais tarde, enquanto os meses passam depressa.", domain: "orientacao_valores", domainLabel: "Déficit Eudaimônico", reverse: false }
+        ],
+        cutoffs: [
+            {
+                max: 35,
+                label: "Equilíbrio Eudaimônico e Boa Degustação Presente",
+                badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-300",
+                summary: "Sintonia preservada entre querer e fruir: capacidade de perseguir objetivos relevantes saboreando etapas e prazeres cotidianos sem refém da chegada futura."
+            },
+            {
+                max: 52,
+                label: "Oscilação na Esteira Hedônica e Falácia da Chegada Moderada",
+                badgeClass: "bg-yellow-100 text-yellow-800 border-yellow-300",
+                summary: "Sob pressão ou transição, há tendência a normalizar conquistas rapidamente no OFC e adiar calma para o próximo marco externo."
+            },
+            {
+                max: 68,
+                label: "Insaciabilidade Dopaminérgica Elevada e Desvalorização Pós-Conquista",
+                badgeClass: "bg-orange-100 text-orange-800 border-orange-300",
+                summary: "Corrida hedônica ativa: o processo oponente rebaixa a linha de base de satisfação, exigindo metas maiores e reduzindo a fruição do presente."
+            },
+            {
+                max: 80,
+                label: "Aprisionamento Severo na Esteira Hedônica e Vazio Pós-Meta",
+                badgeClass: "bg-red-100 text-red-800 border-red-300",
+                summary: "Oscilação intensa no pêndulo entre carência e tédio pós-conquista. Recomenda-se psicoterapia estruturada (ACT, Logoterapia e Terapia do Esquema)."
+            }
+        ],
+        references: [
+            "Aristóteles. (2001). <em>Ética a Nicômaco</em> (4ª ed.). Editora UnB.",
+            "Beck, J. S. (2013). <em>Terapia Cognitivo-Comportamental: Teoria e Prática</em> (2ª ed.). Artmed.",
+            "Ben-Shahar, T. (2007). <em>Happier: Learn the Secrets to Daily Joy and Lasting Fulfillment</em>. McGraw-Hill.",
+            "Berridge, K. C., &amp; Robinson, T. E. (2003). Parsing reward. <em>Trends in Neurosciences</em>, 26(9), 507-513.",
+            "Berridge, K. C., &amp; Robinson, T. E. (2016). Liking, wanting, and the incentive-sensitization theory of addiction. <em>American Psychologist</em>, 71(8), 670-679.",
+            "Brickman, P., &amp; Campbell, D. T. (1971). Hedonic relativism and planning the good society. In M. H. Appley (Ed.), <em>Adaptation-Level Theory</em> (pp. 287-302). Academic Press.",
+            "Epicuro. (2002). <em>Carta sobre a Felicidade (a Meneceu)</em>. Editora UNESP.",
+            "Frankl, V. E. (2008). <em>Em Busca de Sentido</em> (25ª ed.). Vozes / Sinodal.",
+            "Gilbert, D. T., &amp; Wilson, T. D. (2007). Prospection: experiencing the future. <em>Science</em>, 317(5843), 1351-1354.",
+            "Hayes, S. C., Strosahl, K. D., &amp; Wilson, K. G. (2021). <em>Terapia de Aceitação e Compromisso</em> (2ª ed.). Artmed.",
+            "Lembke, A. (2022). <em>Nação Dopamina</em>. Vestígio.",
+            "Lyubomirsky, S. (2011). Hedonic adaptation to positive and negative experiences. In S. Folkman (Ed.), <em>The Oxford Handbook of Stress, Health, and Coping</em> (pp. 200-224). Oxford University Press.",
+            "Schopenhauer, A. (2005). <em>O Mundo Como Vontade e Como Representação</em>. Editora UNESP.",
+            "Schultz, W., Dayan, P., &amp; Montague, P. R. (1997). A neural substrate of prediction and reward. <em>Science</em>, 275(5306), 1593-1599.",
+            "Solomon, R. L., &amp; Corbit, J. D. (1974). An opponent-process theory of motivation. <em>Psychological Review</em>, 81(2), 119-145.",
+            "Young, J. E., Klosko, J. S., &amp; Weishaar, M. E. (2008). <em>Terapia do Esquema</em>. Artmed."
+        ]
+    },
+    {
         id: "EMIT_LM",
         code: "T-75",
         shortTitle: "EMIT-LM (Ilusão de Transparência)",

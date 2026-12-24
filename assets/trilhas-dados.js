@@ -573,7 +573,7 @@
             shortDesc: 'Um diálogo entre Bauman, Byung-Chul Han, psicologia existencial e Viktor Frankl para atravessar o vazio contemporâneo.',
             subtitle: 'Quando o mal-estar não é apenas um desequilíbrio individual, mas o sintoma de uma cultura hiperprodutiva carente de significado.',
             coverImage: 'assets/imagens/hero-14.jpg',
-            estimatedTime: '69 min de leitura total',
+            estimatedTime: '78 min de leitura total',
             clinicalRationale: 'Nem toda angústia deve ser medicalizada ou tratada como defeito cognitivo: muitas vezes ela é a resposta lúcida de uma consciência diante da aceleração vazia. Esta trilha articula o diagnóstico sociológico contemporâneo (a liquidez dos vínculos em Bauman, a autoexploração em Byung-Chul Han, a indústria da insatisfação e a sociedade paliativa) com a resposta clínica da Psicologia Existencial e da Logoterapia de Viktor Frankl.',
             steps: [
                 {
@@ -598,7 +598,15 @@
                     title: 'A Fábrica de Insatisfeitos: Consumo, Comparação e a Erosão do Contentamento',
                     url: 'artigos/fabrica-insatisfeitos.html',
                     summary: 'Por que a adaptação hedônica e a vitrine digital perpetuam a sensação crônica de estar sempre atrasado em relação à própria vida.',
-                    bridgeNote: 'Essa engrenagem também impõe uma regra silenciosa: esconder o cansaço sob um sorriso obrigatório — a sociedade paliativa.'
+                    bridgeNote: 'Para além do consumo externo, a própria neuroquímica da dopamina e do erro de predição explica por que metas conquistadas perdem o brilho tão depressa.'
+                },
+                {
+                    role: 'Esteira Hedônica',
+                    readTime: '9 min',
+                    title: 'A Neurobiologia da Adaptação Hedônica e da Falácia da Chegada: Por Que Conquistar o Que Você Tanto Queria Perde o Brilho Tão Rápido',
+                    url: 'artigos/a-neurobiologia-da-adaptacao-hedonica-e-falacia-da-chegada.html',
+                    summary: 'A dissociação wanting vs. liking (Berridge & Robinson), o erro de predição (Schultz), a alostase oponente (Lembke) e a transição de metas futuras para valores presentes.',
+                    bridgeNote: 'A essa corrida sem descanso soma-se uma regra silenciosa da cultura contemporânea: esconder o cansaço sob um sorriso obrigatório — a sociedade paliativa.'
                 },
                 {
                     role: 'Sociedade Paliativa',
@@ -668,6 +676,20 @@
                     title: 'Matriz de Rotulação Afetiva e Desarme da Positividade (Dia 68)',
                     desc: 'Exercite a nomeação emocional precisa no rVLPFC para modular a amígdala sem máscaras paliativas.',
                     url: 'jogos/jogo-rotulacao-afetiva-desarme-positividade.html',
+                    cta: 'Iniciar Prática →'
+                },
+                {
+                    type: 'Escala Psicométrica',
+                    title: 'Escala de Adaptação Hedônica e Falácia da Chegada (EMAH-FC / T-76)',
+                    desc: 'Avalie dissociação wanting–liking, alostase oponente, desvalorização pós-conquista e presença eudaimônica.',
+                    url: 'testes/teste-adaptacao-hedonica-falacia-chegada.html',
+                    cta: 'Realizar Escala →'
+                },
+                {
+                    type: 'Treino Neurocognitivo',
+                    title: 'Matriz de Calibração Hedônica e Valores Presentes (Dia 75)',
+                    desc: 'Desacople wanting de liking, evite picos efêmeros e ancore valores presentes sem cair na falácia da chegada.',
+                    url: 'jogos/jogo-calibracao-hedonica-valores-presentes.html',
                     cta: 'Iniciar Prática →'
                 }
             ]
