@@ -7,13 +7,13 @@ Este documento registra o backlog de projetos, histórico de implementações e 
 
 ---
 
-## 🎯 Projeto Prioritário Atual: Fase 29 — Laboratório de Reharmonização Caipira & Substituições Criativas (Smart Reharm)
+## 🎯 Projeto Prioritário Atual: Fase 30 — Treinador de Repertório por Memória, Repetição Espaçada & Diário de Estudo (Practice Tracker)
 
 - **Status:** ⏳ Próximo na esteira diária
 - **Objetivos Técnicos:**
-  1. Motor gerador de variações harmônicas em cima de qualquer progressão analisada na Fase 28 (ou importada do Caderno da Fase 27) nos estilos *Moda de Raiz*, *Seresta / Choro*, *Modal / Lídio-Mixolídio* e *Sofisticado (II–V secundários, SubV7 e Empréstimo Modal)*.
-  2. Comparador A/B lado a lado com Web Audio API pura, destaque visual das substituições de trítono/baixo cromático no braço SVG (Canhoto e Destro) e preservação da melodia/função tonal.
-  3. Exportação direta das versões reharmonizadas para o Caderno de Cifras (Fase 27), Estúdio de Baixarias (Fase 24) e Looper 4 Pistas (Fase 21).
+  1. Fila inteligente de estudo com algoritmo de repetição espaçada (SM-2 adaptado à prática instrumental) integrando músicas do Caderno de Cifras (Fase 27), Ponteios Clássicos (Fase 6), Introduções de Pagode (Fase 18) e estudos de Técnicas Expressivas (Fase 22).
+  2. Cronômetro de sessão por meta diária (aquecimento, leitura, repertório e improviso), registro de BPM máximo atingido por trecho com curva de evolução semanal em Canvas/SVG e checklist postural Canhoto/Destro.
+  3. Persistência 100% local (`dm_vault_viola`), badges de consistência e exportação/importação de diário de estudo em `.JSON` e resumo `.TXT`.
 ---
 
 ## 📋 Backlog de Inovações Futuras (Projetos Proativos)
@@ -72,12 +72,30 @@ O agente autônomo selecionará diariamente o próximo projeto prioritário dest
     - Repertório organizado em setlists de apresentação com busca, tags de tom/ritmo, importação/exportação JSON e `.TXT`, conversor de cifra colada para ChordPro, rolagem automática calibrada por BPM, atalhos de pedal/teclado, diagramas SVG instantâneos em Cebolão Mi/Ré e Violão (Canhoto/Destro) e modo alto contraste OLED de palco.
 26. **[x] Analisador de Acordes & Harmonia Funcional de Cifras / Progressões Livres (Fase 28 Concluída):**
     - Parser textual (progressões livres, ChordPro e cifras empilhadas com importação direta do Caderno de Cifras), detecção automática entre 24 tonalidades, identificação de dominantes secundárias (`V7/X`, `iiø/v`), empréstimo modal (`♭VI`, `♭VII`, `iv`, `II` lídio, `IV7` dórico), diminutos de passagem (`♯I°`, `♯II°`, `♯IV°`) e substituições tritonais (`subV7/X`), sugestões de escalas/duadas em 3ªs e 6ªs, mapa SVG de tensão/resolução e exportação para Looper 4 Pistas e Baixarias.
-27. **[ ] Laboratório de Reharmonização Caipira & Substituições Criativas (Smart Reharm) (Fase 29):**
-    - Geração algorítmica de reharmonizações (*Raiz*, *Seresta/Choro*, *Modal* e *Sofisticada/SubV7*), comparador A/B com áudio Web Audio e envio direto ao Caderno de Cifras, Baixarias e Looper 4 Pistas.
+27. **[x] Laboratório de Reharmonização Caipira & Substituições Criativas (Smart Reharm) (Fase 29 Concluída):**
+    - Geração algorítmica de reharmonizações (*Moda de Raiz*, *Seresta/Choro*, *Modal/Lídio–Mixolídio* e *Sofisticado/II–V/SubV7*), comparador A/B lado a lado com Web Audio API pura, curva dual de tensão A × B, destaque de trítono e baixo cromático no braço SVG (Canhoto/Destro) e exportação direta para Caderno de Cifras (Fase 27), Baixarias (Fase 24) e Looper 4 Pistas (Fase 21).
+28. **[ ] Treinador de Repertório por Memória, Repetição Espaçada & Diário de Estudo (Practice Tracker) (Fase 30):**
+    - Revisão espaçada (SM-2) de cifras, ponteios e exercícios técnicos, metas diárias com cronômetro, evolução de BPM por peça e histórico persistido no LocalStorage.
 
 ---
 
 ## 📝 Histórico de Implementações Diárias
+
+- **24/12/2026 — Sessão 29** (Fase 29 Concluída):
+  - **Laboratório de Reharmonização Caipira & Substituições Criativas — Smart Reharm (`/viola/index.html` + `nexus-vault/js/tab-viola.js`)**:
+    - **Motor Algorítmico de Reharmonização em 4 Escolas (`REHARM_STYLES_CATALOG`, `REHARM_TECHNIQUE_META`, `REHARM_PRESETS`, `rhBuildSlotCandidates`, `rhGenerateReharmonization`)**:
+      - Geração instantânea em cima de qualquer progressão analisada na Fase 28 (novo botão **`→ Reharmonizar`** em `harmonia-funcional`), importada do **Caderno de Cifras (Fase 27)** preservando letras/seções, ou selecionada entre 5 presets curados (*Moda Simples em Mi*, *Toada Clássica em Lá*, *Folia & Sertão em Ré*, *Guarânia Menor em Bm* e *Choro & Seresta em Sol*).
+      - 4 estilos harmônicos distintos: **Moda de Raiz** (inversões de bordão `/3`/`/5`, `V7/IV`, `♯IV°` e `sus4`), **Seresta & Choro** (diminutos cromáticos `♯I°`, `♯II°`, `♯IV°`, `♭III°`, `V7/vi`, `ii–V`), **Modal / Lídio–Mixolídio** (`I7`, `II` lídio de Folia, `♭VII`, `♭VI`, `iv` plagal menor, `IV7` dórico e `add9`) e **Sofisticado** (pares `ii–V`/`iiø–V7` secundários, **SubV7 tritonal** compartilhando exatamente o trítono `3ª–7ª`, cadência *backdoor* `iv7 → ♭VII7`, `7M` e `m7`).
+      - Controles de **Intensidade (`1–3`)**, preservação de **Melodia** (score `%` de compatibilidade de notas comuns e *guide tones* do trítono), **Manter Baixo**, **Travar Tônica Final**, botão **Variar** e troca individual de candidatos por compasso (`customSwaps`).
+    - **Comparador A × B Lado a Lado, Curva SVG & Áudio Web Audio (`renderReharmCompareSVG`, `ensureReharmAudioGraph`, `playReharmSlotAB`, `toggleReharmPlayback`, `playReharmTritoneAudio`)**:
+      - Grafo Web Audio dedicado com limiter (`−4 dB`) e barramento grave (`triangle` + filtro passa-baixas 420 Hz) para evidenciar condução cromática de baixo e resoluções de trítono.
+      - Reprodução comparativa **▶ A (Original)**, **▶ B (Reharmonizada)**, **⇄ A → B** (sequência completa), **⇄ Ouvir Slot A→B** por compasso e **♪ Trítono**, além de subdivisão automática em compassos duplos (`ii–V`, `IV→♯IV°`, `V7→subV7`).
+      - Gráfico **SVG Comparador de Tensão A × B** (curva original tracejada verde × curva reharmonizada sólida lilás), cards A/B lado a lado com mini-diagramas SVG e aba **Tabela & ChordPro** com justificativa harmônica e exportação de relatório (Copiar / `.TXT`).
+    - **Braço SVG Interativo Canhoto/Destro (`displayMode: 'REHARM_LAB'`)**:
+      - Três modos de visualização: **Braço A**, **Braço B** e **A↔B (Overlay)** destacando notas de trítono (`TRI` em fúcsia), baixo cromático (`½st` em rosa), notas preservadas (`COM` em esmeralda) e marcador fantasma do baixo original (`A·Bx`), com espelhamento nativo para **Canhoto** e **Destro** (e perspectivas Diagrama/Músico).
+    - **Exportação Direta & Integração (`/viola/index.html`)**:
+      - Registrada como recurso **#31** (`reharmonizacao`) na Estação 1 (*Harmonia & Acordes*, agora com 9 ferramentas; `31` recursos totais no estúdio), botão de acesso rápido na Visão Geral (`Reharmonização (Smart Reharm)`), atalho `[Espaço]` para Play/Parar A→B, persistência sanitizada (`loadViolaState`/`saveViolaState`), parada limpa em `stopAllAudio()` e exportação em 1 clique para **Caderno de Cifras (Fase 27)**, **Estúdio de Baixarias (Fase 24)** e **Looper 4 Pistas (Fase 21 — Pistas 2 e 3 com compassos divididos)**.
+      - **Validação E2E em Chrome Headless (sem erros JS):** confirmados `toolsCount = 31`, `bodyOverflowY = hidden`, zero `NaN`/`undefined`, correção do parâmetro `bassSemi = -1` em `at()` (eliminando inversões espúrias em diminutos), saídas harmônicas reais validadas nos 4 estilos, 5 presets, importação ChordPro do Caderno, alternância `A / B / A↔B`, troca `Canhoto → Destro`, ponte Fase 28 → Fase 29 e exportações para Caderno, Baixarias e Looper 4P. `nexus-vault/index.html` permaneceu intacto.
 
 - **23/12/2026 — Sessão 28** (Fase 28 Concluída):
   - **Analisador de Acordes & Harmonia Funcional de Cifras / Progressões Livres (`/viola/index.html` + `nexus-vault/js/tab-viola.js`)**:

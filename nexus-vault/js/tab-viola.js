@@ -5981,6 +5981,130 @@ const DEFAULT_HARMONY_ANALYZER_STATE = {
     playingIdx: -1
 };
 
+// =========================================================================
+// FASE 29: LABORATÓRIO DE REHARMONIZAÇÃO CAIPIRA (SMART REHARM)
+// =========================================================================
+const REHARM_STYLES_CATALOG = [
+    {
+        id: 'raiz',
+        name: 'Moda de Raiz',
+        short: 'Raiz',
+        badge: 'Aberta / Bordão',
+        colorCls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40',
+        desc: 'Privilegia tríades abertas do Cebolão, inversões de bordão (/3, /5), preparação V7/IV e o diminuto clássico ♯IV° antes do I/5–V7.'
+    },
+    {
+        id: 'seresta',
+        name: 'Seresta & Choro',
+        short: 'Seresta/Choro',
+        badge: 'Baixo Cromático',
+        colorCls: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/40',
+        desc: 'Conecta graus com diminutos de passagem (♯I°, ♯II°, ♯IV°, ♭III°), baixos caminhantes invertidos e dominantes secundárias.'
+    },
+    {
+        id: 'modal',
+        name: 'Modal / Lídio–Mixolídio',
+        short: 'Modal',
+        badge: 'Folia & Sertão',
+        colorCls: 'bg-purple-500/15 text-purple-300 border-purple-500/40',
+        desc: 'Aplica cores de Folia (II lídio), balanço mixolídio (♭VII, I7), nostalgia do iv menor, épica ♭VI–♭VII–I e empréstimo dórico (IV7).'
+    },
+    {
+        id: 'sofisticado',
+        name: 'Sofisticado (II–V & SubV7)',
+        short: 'Sofisticado',
+        badge: 'Tritono / Jazz',
+        colorCls: 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/40',
+        desc: 'Insere pares ii–V secundários (iiø–V7), substituições tritonais (subV7/X) com baixo meio tom acima, 7M/m7 e cadência backdoor.'
+    }
+];
+
+const REHARM_TECHNIQUE_META = {
+    original: { label: 'Original', short: 'Orig.', color: '#64748b', pillCls: 'bg-slate-800/90 text-slate-300 border-slate-700' },
+    inversion: { label: 'Inversão / Baixo', short: 'Inversão', color: '#06b6d4', pillCls: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/40' },
+    extension: { label: 'Extensão / Cor', short: 'Cor/7ª', color: '#38bdf8', pillCls: 'bg-sky-500/15 text-sky-300 border-sky-500/40' },
+    sec_dom: { label: 'Dominante Sec. (V7/X)', short: 'V7/X', color: '#f43f5e', pillCls: 'bg-rose-500/15 text-rose-300 border-rose-500/40' },
+    two_five: { label: 'Par ii–V Secundário', short: 'ii–V', color: '#fb923c', pillCls: 'bg-orange-500/15 text-orange-300 border-orange-500/40' },
+    dim_pass: { label: 'Diminuto de Passagem', short: 'Dim. °', color: '#fb7185', pillCls: 'bg-pink-500/15 text-pink-300 border-pink-500/40' },
+    subv7: { label: 'Substituição Tritonal', short: 'SubV7', color: '#d946ef', pillCls: 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/40' },
+    modal: { label: 'Empréstimo Modal', short: 'Modal', color: '#a855f7', pillCls: 'bg-purple-500/15 text-purple-300 border-purple-500/40' }
+};
+
+const REHARM_PRESETS = [
+    {
+        id: 'moda_simples_mi',
+        title: 'Moda Simples em Mi',
+        style: 'Raiz / Cururu',
+        bpm: 90,
+        keyHint: 'E',
+        desc: 'Base limpa I–vi–IV–V7–I excelente para sentir o salto criativo entre Raiz, Seresta, Modal e SubV7.',
+        text: '[VERSO]\n| E | C#m | A | B7 | E |'
+    },
+    {
+        id: 'toada_classica_la',
+        title: 'Toada Clássica em Lá',
+        style: 'Toada / Guarânia',
+        bpm: 82,
+        keyHint: 'A',
+        desc: 'Sequência de 8 compassos I–IV–V7–I–vi–ii–V7–I pronta para cadências II–V secundárias e empréstimo iv7.',
+        text: '[VERSO]\n| A | D | E7 | A |\n[REFRÃO]\n| F#m | Bm | E7 | A |'
+    },
+    {
+        id: 'folia_sertao_re',
+        title: 'Folia & Sertão em Ré',
+        style: 'Folia de Reis',
+        bpm: 84,
+        keyHint: 'D',
+        desc: 'Tríades abertas de folia que brilham com II lídio (E), ♭VII mixolídio (C) e subdominante menor (Gm).',
+        text: '[ABERTURA]\n| D | G | A7 | D |\n[RESPOSTA]\n| Bm | G | A7 | D |'
+    },
+    {
+        id: 'guarania_menor_bm',
+        title: 'Guarânia Menor em Bm',
+        style: 'Guarânia / Seresta',
+        bpm: 76,
+        keyHint: 'Bm',
+        desc: 'Menor dramática i–iv–VII–III–i–V7–i para explorar IV7 dórico, iiø–V7 e subV7 tritonal.',
+        text: '[VERSO]\n| Bm | Em | A7 | D |\n[FINAL]\n| Bm | F#7 | Bm |'
+    },
+    {
+        id: 'choro_seresta_sol',
+        title: 'Choro & Seresta em Sol',
+        style: 'Choro Caipira',
+        bpm: 88,
+        keyHint: 'G',
+        desc: 'Caminho clássico I–ii–V7–I–vi–ii–V7–I que convida diminutos ascendentes e baixos invertidos.',
+        text: '[PARTE A]\n| G | Am | D7 | G |\n[PARTE B]\n| Em | Am | D7 | G |'
+    }
+];
+
+const DEFAULT_REHARM_STATE = {
+    sourceText: REHARM_PRESETS[0].text,
+    sourceLabel: REHARM_PRESETS[0].title,
+    activePresetId: REHARM_PRESETS[0].id,
+    keyOverride: 'auto',
+    styleId: 'sofisticado',      // 'raiz' | 'seresta' | 'modal' | 'sofisticado'
+    intensity: 2,                // 1 (Sutil) | 2 (Criativo) | 3 (Ousado)
+    preserveMelody: true,
+    preserveBass: false,
+    keepFinalTonic: true,
+    variationSeed: 0,
+    bpm: 88,
+    beatsPerBar: 2,
+    isLooping: true,
+    playBassGuide: true,
+    subTab: 'compare',           // 'compare' | 'diff' | 'presets'
+    fretShowSide: 'split',       // 'A' | 'B' | 'split'
+    selectedSlotIdx: 0,
+    voicingIdxA: 0,
+    voicingIdxB: 0,
+    customSwaps: {},             // { [slotIdx]: candidateIdx }
+    // Voláteis
+    isPlaying: false,
+    playingSide: '',             // '' | 'A' | 'B'
+    playingIdx: -1
+};
+
 
 const DEFAULT_SOLFEGE_STATE = {
     subTab: 'interval', // 'interval' | 'dictation'
@@ -6371,7 +6495,8 @@ const CAIPIRA_DICTATION_PHRASES = [
         arpejoLab: JSON.parse(JSON.stringify(DEFAULT_ARPEJO_STATE)),
         rhythmLab: JSON.parse(JSON.stringify(DEFAULT_RHYTHM_LAB_STATE)),
         songbook: JSON.parse(JSON.stringify(DEFAULT_SONGBOOK_STATE)),
-        harmonyAnalyzer: JSON.parse(JSON.stringify(DEFAULT_HARMONY_ANALYZER_STATE))
+        harmonyAnalyzer: JSON.parse(JSON.stringify(DEFAULT_HARMONY_ANALYZER_STATE)),
+        reharmLab: JSON.parse(JSON.stringify(DEFAULT_REHARM_STATE))
     };
 
     // Estado do Web Audio API e Metrônomo Lookahead
@@ -6636,6 +6761,11 @@ const CAIPIRA_DICTATION_PHRASES = [
     let haLastAnalysis = null;
     let haImportedTitle = '';
     let haSeqStepStartMs = 0;
+
+    // Fase 29: Variáveis de execução do Laboratório de Reharmonização Caipira
+    let rhAudioGraph = null;
+    let rhSeqTimerIds = [];
+    let rhLastResult = null;
 
     function ensureAudioContext() {
         if (!audioCtx) {
@@ -38504,6 +38634,7 @@ function bindSolfegeEvents() {
                         </button>
                         <button type="button" id="btn-ha-export-looper" class="h-9 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-200 text-xs font-semibold transition">→ Looper 4P</button>
                         <button type="button" id="btn-ha-export-baixaria" class="h-9 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-200 text-xs font-semibold transition">→ Baixarias</button>
+                        <button type="button" id="btn-ha-export-reharm" class="h-9 px-3 rounded-lg bg-fuchsia-500/15 hover:bg-fuchsia-500/25 border border-fuchsia-500/40 text-fuchsia-200 text-xs font-semibold transition">→ Reharmonizar</button>
                     </div>
                 </div>
 
@@ -38640,6 +38771,9 @@ function bindSolfegeEvents() {
 
         const btnExpBx = document.getElementById('btn-ha-export-baixaria');
         if (btnExpBx) btnExpBx.addEventListener('click', exportHarmonyToBaixarias);
+
+        const btnExpRh = document.getElementById('btn-ha-export-reharm');
+        if (btnExpRh) btnExpRh.addEventListener('click', exportHarmonyToReharm);
 
         document.querySelectorAll('[data-ha-subtab]').forEach((btn) => {
             btn.addEventListener('click', () => {
@@ -38841,6 +38975,1481 @@ function bindSolfegeEvents() {
                 const a = document.createElement('a');
                 a.href = url;
                 a.download = `analise-harmonica-${(haLastAnalysis ? haLastAnalysis.activeKey.shortName : 'viola').replace('#', 's')}.txt`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            });
+        }
+    }
+
+    // =========================================================================
+    // MOTOR FASE 29: LABORATÓRIO DE REHARMONIZAÇÃO CAIPIRA (SMART REHARM)
+    // =========================================================================
+    function exportHarmonyToReharm() {
+        stopHarmonyAnalyzerAudio();
+        const stHa = state.harmonyAnalyzer || DEFAULT_HARMONY_ANALYZER_STATE;
+        const rh = state.reharmLab;
+        if (!rh) return;
+        const text = String(stHa.inputText || '').trim();
+        if (!text) {
+            if (window.showToast) window.showToast('Informe uma progressão antes de reharmonizar.', 'error');
+            return;
+        }
+        rh.sourceText = text;
+        rh.sourceLabel = haImportedTitle ? `${haImportedTitle} (Fase 28)` : 'Importada do Analisador (Fase 28)';
+        rh.activePresetId = null;
+        rh.keyOverride = stHa.keyOverride || 'auto';
+        rh.bpm = stHa.bpm || 88;
+        rh.customSwaps = {};
+        rh.selectedSlotIdx = 0;
+        rh.voicingIdxA = 0;
+        rh.voicingIdxB = 0;
+        rh.subTab = 'compare';
+        state.displayMode = 'REHARM_LAB';
+        state.activeCategoryId = 'harmonia';
+        state.activeToolId = 'reharmonizacao';
+        saveViolaState();
+        renderAll();
+        if (window.showToast) window.showToast('Progressão enviada ao Laboratório de Reharmonização!');
+    }
+
+    function rhMakeChord(rootPc, ext, useFlats, bassPcOverride) {
+        const pc = ((rootPc % 12) + 12) % 12;
+        const rootName = sbPcToName(pc, Boolean(useFlats));
+        let sym = rootName + (ext || '');
+        if (typeof bassPcOverride === 'number' && bassPcOverride >= 0) {
+            const bPc = ((bassPcOverride % 12) + 12) % 12;
+            if (bPc !== pc) sym += '/' + sbPcToName(bPc, Boolean(useFlats));
+        }
+        return haParseChordToken(sym);
+    }
+
+    function rhComputeMelodyCompat(origChord, newChords) {
+        if (!origChord || !newChords || !newChords.length) return 100;
+        const primary = newChords[0];
+        const allNewPcs = new Set();
+        newChords.forEach((c) => (c.pitchClasses || []).forEach((p) => allNewPcs.add(p)));
+        const primPcs = new Set(primary.pitchClasses || []);
+        const origPcs = origChord.pitchClasses || [];
+        if (!origPcs.length) return 100;
+        let score = 0;
+        let total = 0;
+        origPcs.forEach((pc, i) => {
+            const w = i === 0 ? 0.36 : (i === 1 ? 0.34 : 0.2);
+            total += w;
+            if (primPcs.has(pc)) {
+                score += w;
+            } else if (allNewPcs.has(pc)) {
+                score += w * 0.72;
+            } else {
+                // Verifica proximidade cromática / guide-tone (trítono compartilhado preserva condução)
+                let near = false;
+                primPcs.forEach((np) => {
+                    const d = (np - pc + 12) % 12;
+                    if (d === 1 || d === 11) near = true;
+                });
+                if (near) score += w * 0.32;
+            }
+        });
+        // Bônus se compartilha trítono de dominante (3ª e 7ª de V7 / subV7)
+        if (origChord.broad === 'dom7' && primary.broad === 'dom7') {
+            const origTri = new Set([(origChord.rootPc + 4) % 12, (origChord.rootPc + 10) % 12]);
+            const newTri = new Set([(primary.rootPc + 4) % 12, (primary.rootPc + 10) % 12]);
+            let shared = 0;
+            origTri.forEach((p) => { if (newTri.has(p)) shared++; });
+            if (shared === 2) return Math.max(76, Math.round((score / Math.max(0.1, total)) * 100));
+        }
+        return Math.max(25, Math.min(100, Math.round((score / Math.max(0.1, total)) * 100)));
+    }
+
+    function rhComputeTritoneSwap(origChord, newChord, useFlats) {
+        if (!origChord || !newChord) return null;
+        if (newChord.broad !== 'dom7') return null;
+        const diff = (newChord.rootPc - origChord.rootPc + 12) % 12;
+        if (diff === 6) {
+            return {
+                originalDom: origChord.symbol,
+                subDom: newChord.symbol,
+                tritonePair: haComputeTritoneNotes(newChord.rootPc, useFlats),
+                sharedPcs: [(newChord.rootPc + 4) % 12, (newChord.rootPc + 10) % 12]
+            };
+        }
+        return null;
+    }
+
+    function rhBuildSlotCandidates(item, nextItem, keyRootPc, keyMode, useFlats, styleId, isLast, keepFinalTonic) {
+        const orig = item.chord;
+        const origArr = [orig];
+        const semi = (orig.rootPc - keyRootPc + 12) % 12;
+        const nextSemi = nextItem ? (nextItem.chord.rootPc - keyRootPc + 12) % 12 : -1;
+        const at = (s, ext, bassSemi, forceSharp) => {
+            const rPc = (keyRootPc + s) % 12;
+            const bPc = (typeof bassSemi === 'number' && bassSemi >= 0) ? (keyRootPc + bassSemi) % 12 : -1;
+            return rhMakeChord(rPc, ext, forceSharp ? false : useFlats, bPc);
+        };
+        const out = [];
+        const seen = new Set([orig.symbol]);
+        const addCand = (chords, technique, reason, baseRank, extraMeta) => {
+            const valid = chords.filter(Boolean);
+            if (!valid.length) return;
+            const sig = valid.map((c) => c.symbol).join('|');
+            if (seen.has(sig)) return;
+            seen.add(sig);
+            const melPct = rhComputeMelodyCompat(orig, valid);
+            const tritone = extraMeta && extraMeta.tritone ? extraMeta.tritone : rhComputeTritoneSwap(orig, valid[valid.length - 1], useFlats);
+            out.push({
+                chords: valid,
+                signature: sig,
+                technique,
+                reason,
+                melodyMatchPct: melPct,
+                tritone,
+                baseRank: baseRank || 50
+            });
+        };
+
+        // Sempre permite manter o acorde original
+        out.push({
+            chords: origArr,
+            signature: orig.symbol,
+            technique: 'original',
+            reason: 'Acorde original mantido para preservar o caráter exato da base.',
+            melodyMatchPct: 100,
+            tritone: null,
+            baseRank: 10
+        });
+
+        // Trava de segurança do acorde final se keepFinalTonic ativo
+        if (isLast && keepFinalTonic && semi === 0) {
+            if (keyMode === 'major') {
+                if (styleId === 'sofisticado') addCand([at(0, '7M')], 'extension', 'Finalização sofisticada com 7ª Maior preservando o repouso na tônica.', 70);
+                else if (styleId === 'modal') addCand([at(0, 'add9')], 'extension', 'Encerramento aberto em add9 aproveitando a ressonância das cordas soltas.', 62);
+            } else {
+                if (styleId === 'sofisticado') addCand([at(0, 'm7')], 'extension', 'Encerramento menor com 7ª suave mantendo o centro tonal.', 65);
+            }
+            return out;
+        }
+
+        if (keyMode === 'major') {
+            // I grau (semi === 0)
+            if (semi === 0) {
+                if (nextSemi === 5) {
+                    addCand([at(0, ''), at(0, '7')], 'sec_dom', 'Clássica preparação V7/IV ("Abrir pro Quarto") muito usada por Tonico & Tinoco.', styleId === 'raiz' ? 92 : 76);
+                    addCand([at(0, '', 4)], 'inversion', 'Inversão I/3 criando baixo ascendente por meio-tom até o IV grau.', styleId === 'raiz' ? 86 : 80);
+                    addCand([at(7, 'm7'), at(0, '7')], 'two_five', 'Par ii–V7 secundário rumo ao IV grau (v7/IV → V7/IV → IV).', styleId === 'sofisticado' ? 90 : 58);
+                }
+                if (nextSemi === 2) {
+                    addCand([at(0, ''), at(1, '°', -1, true)], 'dim_pass', 'Diminuto ascendente ♯I° ligando o baixo cromaticamente I → ♯I° → ii.', styleId === 'seresta' ? 95 : 70);
+                    addCand([at(0, '7M'), at(1, '°', -1, true)], 'dim_pass', 'Tônica 7M seguida de diminuto cromático ♯I° preparando o ii grau.', styleId === 'sofisticado' ? 84 : 62);
+                }
+                if (nextSemi === 9) {
+                    addCand([at(0, '', 4)], 'inversion', 'Baixo na terça (I/3) abrindo movimento melódico até a relativa vi.', styleId === 'seresta' ? 86 : (styleId === 'raiz' ? 54 : 74));
+                    addCand([at(0, ''), at(4, '7')], 'sec_dom', 'Dominante secundária V7/vi trazendo impulso dramático rumo ao vi menor.', styleId === 'seresta' ? 90 : 72);
+                    addCand([at(0, '7M'), at(6, 'ø', -1, true)], 'two_five', 'Preparação com iiø/vi para conduzir com sofisticação até o vi grau.', styleId === 'sofisticado' ? 86 : 55);
+                }
+                if (nextSemi === 7) {
+                    addCand([at(0, '', 7)], 'inversion', 'I/5 cadencial preparando o apoio do bordão sobre a dominante V7.', styleId === 'raiz' ? 88 : 74);
+                }
+                addCand([at(0, '7')], 'modal', 'Cor Mixolídia I7 com ginga de Pagode de Viola e Baião.', styleId === 'modal' ? 88 : 48);
+                addCand([at(0, '7M')], 'extension', 'Adiciona 7ª Maior arejada sem alterar a função de tônica.', styleId === 'sofisticado' ? 82 : 52);
+                addCand([at(0, 'add9')], 'extension', 'Cor de 9ª adicionada que brilha nas cordas soltas do Cebolão.', styleId === 'raiz' ? 68 : (styleId === 'modal' ? 76 : 56));
+                addCand([at(0, '', 4)], 'inversion', '1ª inversão (I/3) aliviando a gravidade e criando voz no bordão.', styleId === 'seresta' ? 75 : 64);
+                addCand([at(9, 'm7')], 'extension', 'Substituição pela tônica relativa vi7 mantendo função de repouso.', styleId === 'sofisticado' ? 64 : 42);
+            }
+            // ii grau (semi === 2)
+            else if (semi === 2) {
+                if (nextSemi === 4 || nextSemi === 0) {
+                    addCand([at(2, 'm'), at(3, '°', -1, true)], 'dim_pass', 'Diminuto ♯II° conectando ii → ♯II° → iii (ou I/3) em baixo cromático.', styleId === 'seresta' ? 94 : 68);
+                }
+                if (nextSemi === 7) {
+                    addCand([at(2, 'm7'), at(1, '7')], 'subv7', 'Divide o compasso com ii7 e preparação cromática (subV7/V) caindo meio tom no V.', styleId === 'sofisticado' ? 92 : 58);
+                    addCand([at(2, 'm'), at(2, '7')], 'sec_dom', 'Transforma o ii menor em V7/V criando tensão pré-refrão rumo à dominante.', styleId === 'seresta' ? 88 : 74);
+                    addCand([at(2, '7')], 'sec_dom', 'Dominante da dominante (II7 / V7/V) puxando forte resolução no V7.', styleId === 'raiz' ? 78 : 70);
+                    addCand([at(2, 'ø')], 'modal', 'Empréstimo modal do paralelo menor (iiø) trazendo nostalgia seresteira.', styleId === 'modal' ? 90 : (styleId === 'sofisticado' ? 82 : 60));
+                    addCand([at(2, 'm7')], 'extension', 'Supertônica com 7ª menor para cadência ii7–V7 fluida.', styleId === 'sofisticado' ? 78 : 66);
+                } else {
+                    addCand([at(2, '')], 'modal', 'II Maior lídio — sonoridade celestial característica das Folias de Reis.', styleId === 'modal' ? 96 : 54);
+                    addCand([at(2, 'm7')], 'extension', 'Sétima menor suave ampliando o espaço harmônico do ii grau.', styleId === 'sofisticado' ? 80 : 62);
+                    addCand([at(2, 'ø')], 'modal', 'Empréstimo modal menor (iiø) adensando a melancolia da passagem.', styleId === 'modal' ? 78 : 56);
+                }
+                if (styleId === 'raiz') addCand([at(5, '')], 'extension', 'Simplificação diatônica substituindo ii por IV (mesma função subdominante).', 62);
+            }
+            // iii grau (semi === 4)
+            else if (semi === 4) {
+                if (nextSemi === 2) {
+                    addCand([at(4, 'm'), at(3, '°')], 'dim_pass', 'Escorregamento cromático descendente iii → ♭III° → ii típico de toadas tristes.', styleId === 'seresta' ? 94 : 68);
+                }
+                if (nextSemi === 9) {
+                    addCand([at(4, '7')], 'sec_dom', 'V7/vi preparando a relativa menor vi com tração máxima.', styleId === 'seresta' ? 90 : 80);
+                    addCand([at(11, 'ø'), at(4, '7')], 'two_five', 'Par iiø–V7 secundário preparando a resolução no vi menor.', styleId === 'sofisticado' ? 92 : 58);
+                }
+                addCand([at(0, '', 4)], 'inversion', 'Inversão I/3 preservando exatamente o mesmo baixo do iii grau.', styleId === 'raiz' ? 88 : 76);
+                addCand([at(4, 'm7')], 'extension', 'Tônica relativa iii7 com cor mais aberta para violão e viola.', styleId === 'sofisticado' ? 78 : 60);
+            }
+            // IV grau (semi === 5)
+            else if (semi === 5) {
+                if (nextSemi === 0 || nextSemi === 7) {
+                    addCand([at(5, ''), at(6, '°', -1, true)], 'dim_pass', 'Clássico "Rei do Sertão": IV → ♯IV° → I/5 (ou V7) com baixo cromático ascendente!', styleId === 'raiz' ? 94 : (styleId === 'seresta' ? 96 : 74));
+                    addCand([at(5, ''), at(5, 'm')], 'modal', 'Cadência plagal menor IV → iv → I — máxima carga de saudade caipira.', styleId === 'modal' ? 96 : (styleId === 'seresta' ? 82 : 76));
+                    addCand([at(5, 'm7'), at(10, '7')], 'modal', 'Cadência "Backdoor" (iv7 → ♭VII7 → I): sofisticação jazzística sobre a tônica.', styleId === 'sofisticado' ? 93 : 60);
+                }
+                if (nextSemi === 7) {
+                    addCand([at(5, ''), at(2, '7')], 'sec_dom', 'Abre caminho para o V7 via dominante secundária V7/V.', styleId === 'seresta' ? 80 : 68);
+                }
+                addCand([at(5, 'm')], 'modal', 'Empréstimo modal menor (iv) substituindo a subdominante luminosa por melancolia.', styleId === 'modal' ? 88 : 62);
+                addCand([at(5, '7M')], 'extension', 'Subdominante com 7ª Maior — brilho suave e contemporâneo.', styleId === 'sofisticado' ? 84 : 52);
+                addCand([at(10, '')], 'modal', 'Acorde mixolídio ♭VII substituindo o IV com balanço sertanejo aberto.', styleId === 'modal' ? 86 : 48);
+                addCand([at(2, 'm7')], 'extension', 'Relativa subdominante ii7 preparando movimento circular.', styleId === 'sofisticado' ? 74 : 56);
+                addCand([at(5, '', 9)], 'inversion', 'IV/3 (1ª inversão) deixando o baixo mais próximo da dominante.', styleId === 'seresta' ? 74 : 58);
+            }
+            // V grau (semi === 7)
+            else if (semi === 7) {
+                const subRootPc = (keyRootPc + 1) % 12; // ♭II7 substitui V7!
+                const subDom = rhMakeChord(subRootPc, '7', true);
+                const tritoneData = {
+                    originalDom: orig.symbol,
+                    subDom: subDom ? subDom.symbol : 'subV7',
+                    tritonePair: haComputeTritoneNotes(orig.rootPc, useFlats),
+                    sharedPcs: [(orig.rootPc + 4) % 12, (orig.rootPc + 10) % 12]
+                };
+                addCand([subDom], 'subv7', `Substituição tritonal (subV7/I): ${subDom ? subDom.symbol : ''} compartilha exatamente o trítono ${tritoneData.tritonePair} com ${orig.symbol} e desce ½ tom até a tônica!`, styleId === 'sofisticado' ? 96 : 56, { tritone: tritoneData });
+                addCand([at(7, '7'), subDom], 'subv7', `Divide a dominante: V7 → subV7/I (${orig.symbol} → ${subDom ? subDom.symbol : ''}) reforçando a descida cromática do baixo.`, styleId === 'sofisticado' ? 92 : 52, { tritone: tritoneData });
+                addCand([at(2, 'm7'), at(7, '7')], 'two_five', 'Enriquece a dominante criando cadência completa ii7 → V7 no compasso.', styleId === 'sofisticado' ? 88 : (styleId === 'seresta' ? 84 : 60));
+                addCand([at(10, '')], 'modal', 'Cadência modal mixolídia trocando V7 pelo acorde ♭VII sem sensível.', styleId === 'modal' ? 94 : 46);
+                addCand([at(8, ''), at(10, '')], 'modal', 'Cadência épica ♭VI → ♭VII → I — atmosfera grandiosa de abertura/refrão.', styleId === 'modal' ? 92 : 44);
+                addCand([at(7, 'sus4'), at(7, '7')], 'extension', 'Suspensão clássica V7sus4 resolvendo em V7 dentro do mesmo compasso.', styleId === 'raiz' ? 82 : 70);
+                addCand([at(7, '7', 11)], 'inversion', 'Dominante na 1ª inversão (V7/3) colocando a sensível diretamente no baixo.', styleId === 'seresta' ? 82 : (styleId === 'raiz' ? 72 : 58));
+                if (orig.broad !== 'dom7') addCand([at(7, '7')], 'extension', 'Adiciona 7ª menor formando o trítono característico da dominante.', styleId === 'raiz' ? 90 : 72);
+            }
+            // vi grau (semi === 9)
+            else if (semi === 9) {
+                if (nextSemi === 2) {
+                    addCand([at(9, '7')], 'sec_dom', 'Transforma vi menor em V7/ii criando puxada seresteira circular para o ii grau.', styleId === 'seresta' ? 94 : (styleId === 'sofisticado' ? 86 : 64));
+                    addCand([at(4, 'ø'), at(9, '7')], 'two_five', 'Par iiø–V7 secundário preparando o ii menor em estilo choro/jazz.', styleId === 'sofisticado' ? 94 : 56);
+                }
+                if (nextSemi === 5) {
+                    addCand([at(9, 'm7'), at(0, '7')], 'sec_dom', 'Prepara o IV grau via V7/IV mantendo a cor relativa do vi menor.', styleId === 'sofisticado' ? 88 : 74);
+                    addCand([at(0, '', 4)], 'inversion', 'I/3 suavizando a transição de baixo até o IV grau.', styleId === 'raiz' ? 86 : 68);
+                }
+                addCand([at(8, '')], 'modal', 'Empréstimo modal épico ♭VI substituindo o vi relativo menor.', styleId === 'modal' ? 92 : 48);
+                addCand([at(9, 'm7')], 'extension', 'Tônica relativa menor com 7ª para encorpar o acorde.', styleId === 'sofisticado' ? 82 : 66);
+                addCand([at(0, '', 4)], 'inversion', 'Inversão I/3 substituindo a função tônica do vi com baixo contínuo.', styleId === 'raiz' ? 78 : 66);
+                addCand([at(9, 'm'), at(8, '°')], 'dim_pass', 'Movimento cromático descendente saindo do vi rumo ao V ou IV.', styleId === 'seresta' ? 76 : 50);
+            }
+            // vii° ou acordes fora da diatônica
+            else {
+                if (orig.broad === 'dom7') {
+                    const subRootPc = (orig.rootPc + 6) % 12;
+                    const sub = rhMakeChord(subRootPc, '7', true);
+                    const tritoneData = {
+                        originalDom: orig.symbol,
+                        subDom: sub ? sub.symbol : 'subV7',
+                        tritonePair: haComputeTritoneNotes(orig.rootPc, useFlats),
+                        sharedPcs: [(orig.rootPc + 4) % 12, (orig.rootPc + 10) % 12]
+                    };
+                    addCand([sub], 'subv7', `SubV7 tritonal de ${orig.symbol}: compartilha o trítono ${tritoneData.tritonePair} com baixo meio tom acima do alvo.`, styleId === 'sofisticado' ? 94 : 60, { tritone: tritoneData });
+                }
+                addCand([at(0, '', 4)], 'inversion', 'Apoio alternativo na tônica em 1ª inversão (I/3).', styleId === 'raiz' ? 70 : 40);
+            }
+        } else {
+            // Tonalidades Menores
+            if (semi === 0) {
+                if (nextSemi === 5) {
+                    addCand([at(0, 'm'), at(0, '7')], 'sec_dom', 'Dominante secundária V7/iv em tom menor puxando fortemente o iv.', styleId === 'seresta' ? 92 : 76);
+                    addCand([at(0, 'm7'), at(0, '7')], 'two_five', 'Enriquecimento cromático preparando o iv menor com tensão de 7ª.', styleId === 'sofisticado' ? 88 : 66);
+                }
+                addCand([at(0, 'm7')], 'extension', 'Tônica menor com 7ª trazendo densidade e doçura de guarânia.', styleId === 'sofisticado' ? 86 : 68);
+                addCand([at(0, 'm', 3)], 'inversion', '1ª inversão (i/♭3) preparando linha de bordão caminhante.', styleId === 'seresta' ? 84 : (styleId === 'raiz' ? 78 : 62));
+                if (!isLast) addCand([at(0, '')], 'modal', 'Terça de Picardia transitória iluminando a tônica menor.', styleId === 'modal' ? 74 : 38);
+            } else if (semi === 5) {
+                // iv grau menor
+                if (nextSemi === 7) {
+                    addCand([at(5, 'm'), at(6, '°', -1, true)], 'dim_pass', 'Diminuto ascendente ♯iv° preparando a dominante V7 no tom menor.', styleId === 'seresta' ? 94 : 74);
+                }
+                addCand([at(5, '7')], 'modal', 'IV7 Dórico — traz a luminosidade da 6ª maior sobre o tom menor (clássico em guarânias!).', styleId === 'modal' ? 96 : 64);
+                addCand([at(5, 'm7')], 'extension', 'Subdominante menor com 7ª mantendo função melancólica.', styleId === 'sofisticado' ? 84 : 66);
+                addCand([at(2, 'ø')], 'extension', 'Substituição por iiø compartilhando 3 notas comuns com o iv menor.', styleId === 'sofisticado' ? 80 : 62);
+                addCand([at(5, 'm', 8)], 'inversion', 'Inversão iv/♭3 aproximando o baixo do V7 ou VI.', styleId === 'raiz' ? 78 : 72);
+            } else if (semi === 7) {
+                // V / V7 menor
+                const subRootPc = (keyRootPc + 1) % 12;
+                const subDom = rhMakeChord(subRootPc, '7', true);
+                const tritoneData = {
+                    originalDom: orig.symbol,
+                    subDom: subDom ? subDom.symbol : 'subV7',
+                    tritonePair: haComputeTritoneNotes(orig.rootPc, useFlats),
+                    sharedPcs: [(orig.rootPc + 4) % 12, (orig.rootPc + 10) % 12]
+                };
+                addCand([subDom], 'subv7', `SubV7 tritonal rumo a i: ${subDom ? subDom.symbol : ''} desliza meio tom abaixo para resolver na tônica menor.`, styleId === 'sofisticado' ? 95 : 58, { tritone: tritoneData });
+                addCand([at(2, 'ø'), at(7, '7')], 'two_five', 'Cadência menor completa iiø → V7 em um compasso.', styleId === 'sofisticado' ? 92 : (styleId === 'seresta' ? 84 : 58));
+                addCand([at(10, '')], 'modal', 'Subtônica VII natural substituindo a dominante harmônica sem sensível.', styleId === 'modal' ? 92 : 52);
+                addCand([at(7, '7', 11)], 'inversion', 'V7/3 colocando a sensível harmônica no baixo.', styleId === 'seresta' ? 82 : 66);
+                if (orig.broad !== 'dom7') addCand([at(7, '7')], 'extension', 'Eleva a dominante modal para V7 harmônica (com sensível).', styleId === 'raiz' ? 92 : 80);
+            } else if (semi === 10) {
+                // VII grau
+                if (nextSemi === 3) {
+                    addCand([at(5, 'm7'), at(10, '7')], 'two_five', 'Par ii–V preparando a relativa maior III (ex: Em7 → A7 → D).', styleId === 'sofisticado' ? 92 : 64);
+                }
+                addCand([at(10, '7')], 'extension', 'VII7 preparando a relativa maior III com força de dominante.', styleId === 'seresta' ? 84 : 74);
+                addCand([at(7, '7')], 'sec_dom', 'Troca modal direcionando diretamente ao centro menor (V7).', styleId === 'raiz' ? 76 : 62);
+            } else if (semi === 3) {
+                addCand([at(3, '7M')], 'extension', 'Relativa maior com 7ª Maior arejada.', styleId === 'sofisticado' ? 84 : 60);
+                addCand([at(3, '', 7)], 'inversion', 'III/5 para condução fluida no bordão.', styleId === 'seresta' ? 78 : 66);
+            } else if (semi === 8) {
+                addCand([at(8, '7M')], 'extension', 'Acorde VI7M dramático típico de guarânias sofisticadas.', styleId === 'sofisticado' ? 86 : 62);
+                addCand([at(1, '')], 'modal', 'Acorde napolitano ♭II preparando a dominante V7.', styleId === 'modal' ? 84 : 52);
+            } else if (orig.broad === 'dom7') {
+                const subRootPc = (orig.rootPc + 6) % 12;
+                const sub = rhMakeChord(subRootPc, '7', true);
+                const tritoneData = {
+                    originalDom: orig.symbol,
+                    subDom: sub ? sub.symbol : 'subV7',
+                    tritonePair: haComputeTritoneNotes(orig.rootPc, useFlats),
+                    sharedPcs: [(orig.rootPc + 4) % 12, (orig.rootPc + 10) % 12]
+                };
+                addCand([sub], 'subv7', `SubV7 tritonal substituindo ${orig.symbol} (trítono ${tritoneData.tritonePair}).`, styleId === 'sofisticado' ? 92 : 56, { tritone: tritoneData });
+            }
+        }
+
+        return out;
+    }
+
+    function rhGenerateReharmonization() {
+        const st = state.reharmLab || DEFAULT_REHARM_STATE;
+        const parsed = haParseProgressionInput(st.sourceText || REHARM_PRESETS[0].text);
+        const candidatesKeys = haDetectKeyCandidates(parsed.chords);
+        let activeKey = candidatesKeys[0];
+
+        if (st.keyOverride && st.keyOverride !== 'auto') {
+            const parts = st.keyOverride.split('_');
+            const rootPc = parseInt(parts[0], 10);
+            const mode = parts[1] === 'minor' ? 'minor' : 'major';
+            if (!isNaN(rootPc)) {
+                const uf = (mode === 'major' && [5, 10, 3, 8, 1].includes(rootPc)) || (mode === 'minor' && [2, 7, 0, 5, 10].includes(rootPc));
+                const shortName = sbPcToName(rootPc, uf) + (mode === 'minor' ? 'm' : '');
+                activeKey = { id: st.keyOverride, rootPc, mode, useFlats: uf, shortName, label: `${NOTE_NAMES_PT[rootPc]} ${mode === 'major' ? 'Maior' : 'Menor'} (${shortName})`, pct: 100 };
+            }
+        }
+
+        const origAnalysis = haAnalyzeChordSequence(parsed.chords, activeKey.rootPc, activeKey.mode, Boolean(activeKey.useFlats));
+        const intensity = Math.max(1, Math.min(3, parseInt(st.intensity, 10) || 2));
+        const customSwaps = (st.customSwaps && typeof st.customSwaps === 'object') ? st.customSwaps : {};
+        const seed = parseInt(st.variationSeed, 10) || 0;
+
+        // 1. Constrói candidatos e escolhe a melhor opção automática (ou swap manual) para cada slot
+        const rawSlots = origAnalysis.items.map((item, idx) => {
+            const nextItem = origAnalysis.items[idx + 1] || null;
+            const isLast = idx === origAnalysis.items.length - 1;
+            const cands = rhBuildSlotCandidates(item, nextItem, activeKey.rootPc, activeKey.mode, Boolean(activeKey.useFlats), st.styleId, isLast, Boolean(st.keepFinalTonic));
+
+            const ranked = cands.slice().map((cand) => {
+                let effScore = cand.baseRank;
+                // Controle de intensidade: Sutil prefere 1 acorde e <= 2 mudanças bruscas; Ousado valoriza 2 acordes e subV7/dim
+                if (intensity === 1) {
+                    if (cand.chords.length > 1) effScore -= 28;
+                    if (cand.technique === 'subv7') effScore -= 22;
+                    if (cand.technique === 'extension' || cand.technique === 'inversion') effScore += 18;
+                    if (cand.technique === 'original' && idx % 2 === 0) effScore += 42;
+                } else if (intensity === 3) {
+                    if (cand.chords.length > 1) effScore += 14;
+                    if (cand.technique === 'subv7' || cand.technique === 'two_five' || cand.technique === 'dim_pass' || cand.technique === 'modal') effScore += 14;
+                    if (cand.technique === 'original') effScore -= 30;
+                }
+                if (st.preserveMelody && cand.melodyMatchPct < 55) {
+                    effScore -= (st.styleId === 'modal' && cand.technique === 'modal') ? 8 : 35;
+                }
+                if (st.preserveBass && cand.chords[0] && cand.chords[0].bassPc !== item.chord.bassPc) effScore -= 34;
+                if (cand.signature === item.chord.symbol && intensity >= 2 && !(isLast && st.keepFinalTonic)) effScore -= 18;
+                return Object.assign({}, cand, { effScore });
+            });
+            ranked.sort((a, b) => b.effScore - a.effScore);
+
+            let autoIdx = 0;
+            const nonOrig = ranked.filter((c) => c.technique !== 'original');
+            if (seed > 0 && nonOrig.length > 1 && !(isLast && st.keepFinalTonic)) {
+                autoIdx = seed % Math.min(3, ranked.length);
+            }
+            const manualPick = customSwaps[String(idx)];
+            const chosenIdx = (typeof manualPick === 'number' && manualPick >= 0 && manualPick < ranked.length) ? manualPick : autoIdx;
+            const chosen = ranked[chosenIdx] || ranked[0];
+
+            return {
+                slotIdx: idx,
+                origItem: item,
+                original: item.chord,
+                candidates: ranked,
+                chosenIdx,
+                chosen,
+                reharmChords: chosen.chords,
+                technique: chosen.technique,
+                techMeta: REHARM_TECHNIQUE_META[chosen.technique] || REHARM_TECHNIQUE_META.original,
+                reason: chosen.reason,
+                melodyMatchPct: chosen.melodyMatchPct,
+                tritone: chosen.tritone
+            };
+        });
+
+        // 2. Reanalisa funcionalmente a sequência reharmonizada inteira (B) para obter romanos, tensões e cadências exatas
+        const flatB = [];
+        const slotFlatMap = [];
+        rawSlots.forEach((slot) => {
+            const start = flatB.length;
+            slot.reharmChords.forEach((c) => flatB.push(c));
+            slotFlatMap.push({ start, count: slot.reharmChords.length });
+        });
+        const reharmAnalysis = haAnalyzeChordSequence(flatB, activeKey.rootPc, activeKey.mode, Boolean(activeKey.useFlats));
+
+        // 3. Anota delta de baixo cromático e associa itens reanalisados aos slots
+        let chromaticStepsA = 0;
+        let chromaticStepsB = 0;
+        let changedSlots = 0;
+        let tritoneCountB = 0;
+        let modalCountB = 0;
+        let dimCountB = 0;
+
+        for (let i = 1; i < origAnalysis.items.length; i++) {
+            const dA = (origAnalysis.items[i].chord.bassPc - origAnalysis.items[i - 1].chord.bassPc + 12) % 12;
+            if (dA === 1 || dA === 11) chromaticStepsA++;
+        }
+        for (let i = 1; i < reharmAnalysis.items.length; i++) {
+            const dB = (reharmAnalysis.items[i].chord.bassPc - reharmAnalysis.items[i - 1].chord.bassPc + 12) % 12;
+            if (dB === 1 || dB === 11) chromaticStepsB++;
+        }
+
+        const slots = rawSlots.map((slot, sIdx) => {
+            const map = slotFlatMap[sIdx];
+            const reharmItems = reharmAnalysis.items.slice(map.start, map.start + map.count);
+            const avgSlotTensionB = reharmItems.length
+                ? Math.round(reharmItems.reduce((acc, it) => acc + it.tension, 0) / reharmItems.length)
+                : slot.origItem.tension;
+            const maxSlotTensionB = reharmItems.length
+                ? Math.max.apply(null, reharmItems.map((it) => it.tension))
+                : slot.origItem.tension;
+            const prevLastB = sIdx > 0 ? reharmAnalysis.items[slotFlatMap[sIdx - 1].start + slotFlatMap[sIdx - 1].count - 1].chord : null;
+            const curFirstB = reharmItems[0] ? reharmItems[0].chord : slot.original;
+            let bassDeltaText = '';
+            let isChromaticBass = false;
+            if (prevLastB && curFirstB) {
+                const diff = (curFirstB.bassPc - prevLastB.bassPc + 12) % 12;
+                if (diff === 1) { bassDeltaText = 'Baixo ↑ +½st'; isChromaticBass = true; }
+                else if (diff === 11) { bassDeltaText = 'Baixo ↓ −½st'; isChromaticBass = true; }
+                else if (diff === 2) bassDeltaText = 'Baixo ↑ +1t';
+                else if (diff === 10) bassDeltaText = 'Baixo ↓ −1t';
+            }
+            if (slot.technique !== 'original') changedSlots++;
+            if (slot.technique === 'subv7') tritoneCountB++;
+            if (slot.technique === 'modal') modalCountB++;
+            if (slot.technique === 'dim_pass') dimCountB++;
+            return Object.assign({}, slot, {
+                reharmItems,
+                avgTensionB: avgSlotTensionB,
+                maxTensionB: maxSlotTensionB,
+                bassDeltaText,
+                isChromaticBass,
+                reharmFlatStart: map.start
+            });
+        });
+
+        const melodyCompatAvg = slots.length
+            ? Math.round(slots.reduce((acc, s) => acc + s.melodyMatchPct, 0) / slots.length)
+            : 100;
+
+        rhLastResult = {
+            parsed,
+            activeKey,
+            candidatesKeys,
+            origAnalysis,
+            reharmAnalysis,
+            slots,
+            metrics: {
+                avgTensionA: origAnalysis.avgTension,
+                avgTensionB: reharmAnalysis.avgTension,
+                melodyCompatAvg,
+                chromaticStepsA,
+                chromaticStepsB,
+                changedSlots,
+                totalSlots: slots.length,
+                tritoneCountB,
+                modalCountB,
+                dimCountB
+            }
+        };
+
+        if (st.selectedSlotIdx >= slots.length) {
+            st.selectedSlotIdx = Math.max(0, slots.length - 1);
+        }
+        return rhLastResult;
+    }
+
+    function ensureReharmAudioGraph() {
+        const ctx = ensureAudioContext();
+        if (!ctx) return null;
+        if (rhAudioGraph && rhAudioGraph.ctx === ctx) return rhAudioGraph;
+        const limiter = ctx.createDynamicsCompressor();
+        limiter.threshold.setValueAtTime(-4, ctx.currentTime);
+        limiter.knee.setValueAtTime(6, ctx.currentTime);
+        limiter.ratio.setValueAtTime(12, ctx.currentTime);
+        limiter.connect(ctx.destination);
+        const bassBus = ctx.createGain();
+        bassBus.gain.setValueAtTime(0.46, ctx.currentTime);
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(420, ctx.currentTime);
+        bassBus.connect(lp);
+        lp.connect(limiter);
+        rhAudioGraph = { ctx, limiter, bassBus };
+        return rhAudioGraph;
+    }
+
+    function stopReharmAudio() {
+        if (rhSeqTimerIds.length > 0) {
+            rhSeqTimerIds.forEach((tid) => clearTimeout(tid));
+            rhSeqTimerIds = [];
+        }
+        if (state.reharmLab) {
+            state.reharmLab.isPlaying = false;
+            state.reharmLab.playingSide = '';
+            state.reharmLab.playingIdx = -1;
+        }
+    }
+
+    function playReharmChordAudio(chordObj, voicingIdx, withBassGuide, side) {
+        if (!chordObj) return;
+        const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+        const voicings = resolveStageChordVoicings(chordObj.symbol, inst);
+        const shape = voicings.length > 0 ? voicings[(voicingIdx || 0) % voicings.length] : [];
+        let step = 0;
+        const strumGap = side === 'B' ? 0.032 : 0.038;
+        for (let cIdx = inst.courses.length - 1; cIdx >= 0; cIdx--) {
+            const fret = shape[cIdx];
+            if (fret >= 0) {
+                playCourseAtFret(cIdx, fret, step * strumGap);
+                if (state.displayMode === 'REHARM_LAB') {
+                    flashFretCell(cIdx, fret, Math.round(step * strumGap * 1000));
+                }
+                step++;
+            }
+        }
+        if (withBassGuide) {
+            const g = ensureReharmAudioGraph();
+            if (g) {
+                const t = g.ctx.currentTime + 0.004;
+                const midi = 36 + chordObj.bassPc;
+                const freq = 440 * Math.pow(2, (midi - 69) / 12);
+                const osc = g.ctx.createOscillator();
+                const env = g.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq < 62 ? freq * 2 : freq, t);
+                env.gain.setValueAtTime(0.0001, t);
+                env.gain.linearRampToValueAtTime(0.32, t + 0.016);
+                env.gain.exponentialRampToValueAtTime(0.0001, t + 0.62);
+                osc.connect(env);
+                env.connect(g.bassBus);
+                osc.start(t);
+                osc.stop(t + 0.65);
+            }
+        }
+    }
+
+    function playReharmTritoneAudio(sharedPcs) {
+        if (!sharedPcs || sharedPcs.length < 2) return;
+        const g = ensureReharmAudioGraph();
+        if (!g) return;
+        sharedPcs.forEach((pc, idx) => {
+            const midi = 60 + pc;
+            pluckMidiNote(midi, idx * 0.025, 1.35, 0, 0.19);
+        });
+    }
+
+    function playReharmSlotAB(slotIdx) {
+        stopReharmAudio();
+        const res = rhLastResult || rhGenerateReharmonization();
+        const slot = res.slots[slotIdx];
+        if (!slot) return;
+        const st = state.reharmLab;
+        const beatMs = Math.max(360, Math.round((60000 / Math.max(45, Math.min(180, st.bpm || 88))) * (st.beatsPerBar || 2)));
+        st.selectedSlotIdx = slotIdx;
+        st.isPlaying = true;
+        st.playingSide = 'A';
+        st.playingIdx = slotIdx;
+        playReharmChordAudio(slot.original, st.voicingIdxA || 0, st.playBassGuide, 'A');
+        renderReharmLabSection();
+        if (state.displayMode === 'REHARM_LAB') renderFretboardSVG();
+
+        const t1 = setTimeout(() => {
+            if (!st.isPlaying) return;
+            st.playingSide = 'B';
+            const subMs = Math.floor(beatMs / Math.max(1, slot.reharmChords.length));
+            slot.reharmChords.forEach((ch, k) => {
+                const tk = setTimeout(() => {
+                    if (!st.isPlaying) return;
+                    playReharmChordAudio(ch, k === 0 ? (st.voicingIdxB || 0) : 0, st.playBassGuide, 'B');
+                }, k * subMs);
+                rhSeqTimerIds.push(tk);
+            });
+            renderReharmLabSection();
+            if (state.displayMode === 'REHARM_LAB') renderFretboardSVG();
+
+            const tEnd = setTimeout(() => {
+                stopReharmAudio();
+                renderReharmLabSection();
+                if (state.displayMode === 'REHARM_LAB') renderFretboardSVG();
+            }, beatMs + 140);
+            rhSeqTimerIds.push(tEnd);
+        }, beatMs + 240);
+        rhSeqTimerIds.push(t1);
+    }
+
+    function toggleReharmPlayback(modeSide) {
+        const st = state.reharmLab || DEFAULT_REHARM_STATE;
+        if (st.isPlaying && (st.playingSide === modeSide || modeSide === 'stop')) {
+            stopReharmAudio();
+            renderReharmLabSection();
+            if (state.displayMode === 'REHARM_LAB') renderFretboardSVG();
+            return;
+        }
+        stopReharmAudio();
+        const res = rhGenerateReharmonization();
+        if (!res.slots.length) return;
+        ensureReharmAudioGraph();
+        st.isPlaying = true;
+
+        const barMs = Math.max(520, Math.round((60000 / Math.max(45, Math.min(180, st.bpm || 88))) * (st.beatsPerBar || 2)));
+        const runSide = modeSide === 'ab_seq' ? 'A' : (modeSide === 'A' ? 'A' : 'B');
+        let curSlot = 0;
+        let curPhase = runSide;
+
+        const stepLoop = () => {
+            if (!st.isPlaying) return;
+            const activeRes = rhLastResult || rhGenerateReharmonization();
+            if (!activeRes.slots.length) { stopReharmAudio(); return; }
+            if (curSlot >= activeRes.slots.length) {
+                if (modeSide === 'ab_seq' && curPhase === 'A') {
+                    curPhase = 'B';
+                    curSlot = 0;
+                } else if (st.isLooping) {
+                    curPhase = modeSide === 'ab_seq' ? 'A' : runSide;
+                    curSlot = 0;
+                } else {
+                    stopReharmAudio();
+                    renderReharmLabSection();
+                    if (state.displayMode === 'REHARM_LAB') renderFretboardSVG();
+                    return;
+                }
+            }
+            const slot = activeRes.slots[curSlot];
+            st.selectedSlotIdx = curSlot;
+            st.playingIdx = curSlot;
+            st.playingSide = curPhase;
+
+            if (curPhase === 'A') {
+                playReharmChordAudio(slot.original, st.voicingIdxA || 0, st.playBassGuide, 'A');
+            } else {
+                const subMs = Math.floor(barMs / Math.max(1, slot.reharmChords.length));
+                slot.reharmChords.forEach((ch, k) => {
+                    const tk = setTimeout(() => {
+                        if (!st.isPlaying || st.playingSide !== 'B') return;
+                        playReharmChordAudio(ch, k === 0 ? (st.voicingIdxB || 0) : 0, st.playBassGuide, 'B');
+                    }, k * subMs);
+                    rhSeqTimerIds.push(tk);
+                });
+            }
+
+            renderReharmLabSection();
+            if (state.displayMode === 'REHARM_LAB') renderFretboardSVG();
+            curSlot++;
+            const nextTid = setTimeout(stepLoop, barMs);
+            rhSeqTimerIds.push(nextTid);
+        };
+        stepLoop();
+    }
+
+    function renderReharmCompareSVG(res, selectedIdx, playingIdx, playingSide) {
+        const slots = res.slots || [];
+        if (!slots.length) {
+            return '<div class="p-6 text-center text-xs text-slate-500 font-mono">Adicione acordes para visualizar o comparador de tensão A × B.</div>';
+        }
+        const w = Math.max(600, Math.min(1260, slots.length * 98 + 96));
+        const h = 196;
+        const padL = 46;
+        const padR = 32;
+        const padT = 30;
+        const padB = 50;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+        const getX = (i) => slots.length === 1 ? (padL + plotW / 2) : (padL + (i / (slots.length - 1)) * plotW);
+        const getY = (t) => padT + (1 - Math.max(0, Math.min(100, t)) / 100) * plotH;
+
+        let pathA = '';
+        let pathB = '';
+        slots.forEach((s, i) => {
+            const x = getX(i);
+            const yA = getY(s.origItem.tension);
+            const yB = getY(s.avgTensionB);
+            if (i === 0) {
+                pathA = `M ${x.toFixed(1)} ${yA.toFixed(1)}`;
+                pathB = `M ${x.toFixed(1)} ${yB.toFixed(1)}`;
+            } else {
+                const px = getX(i - 1);
+                const cx = (px + x) / 2;
+                pathA += ` C ${cx.toFixed(1)} ${getY(slots[i - 1].origItem.tension).toFixed(1)}, ${cx.toFixed(1)} ${yA.toFixed(1)}, ${x.toFixed(1)} ${yA.toFixed(1)}`;
+                pathB += ` C ${cx.toFixed(1)} ${getY(slots[i - 1].avgTensionB).toFixed(1)}, ${cx.toFixed(1)} ${yB.toFixed(1)}, ${x.toFixed(1)} ${yB.toFixed(1)}`;
+            }
+        });
+
+        const nodes = slots.map((s, i) => {
+            const x = getX(i);
+            const yA = getY(s.origItem.tension);
+            const yB = getY(s.avgTensionB);
+            const isSel = i === selectedIdx;
+            const isPlay = i === playingIdx;
+            const bLabel = s.reharmChords.map((c) => c.symbol).join('→');
+            const badgeShort = s.technique === 'original' ? '' : s.techMeta.short;
+            return `
+                <g data-rh-pick-slot="${i}" class="cursor-pointer">
+                    <line x1="${x.toFixed(1)}" y1="${padT}" x2="${x.toFixed(1)}" y2="${padT + plotH}" stroke="${isSel || isPlay ? s.techMeta.color : 'rgba(148,163,184,0.12)'}" stroke-width="${isSel || isPlay ? 1.6 : 1}"/>
+                    <circle cx="${x.toFixed(1)}" cy="${yA.toFixed(1)}" r="${isPlay && playingSide === 'A' ? 6.5 : 4}" fill="#10b981" stroke="#020617" stroke-width="1.3" opacity="0.88"/>
+                    ${isSel || isPlay ? `<circle cx="${x.toFixed(1)}" cy="${yB.toFixed(1)}" r="10.5" fill="none" stroke="${isPlay ? '#ffffff' : s.techMeta.color}" stroke-width="1.6"/>` : ''}
+                    <circle cx="${x.toFixed(1)}" cy="${yB.toFixed(1)}" r="${isSel || isPlay ? 6 : 4.8}" fill="${s.techMeta.color}" stroke="#020617" stroke-width="1.5"/>
+                    ${badgeShort ? `<text x="${x.toFixed(1)}" y="14" text-anchor="middle" fill="${s.techMeta.color}" font-family="JetBrains Mono, monospace" font-size="8.2" font-weight="700">${sbEscapeHtml(badgeShort)}</text>` : ''}
+                    <text x="${x.toFixed(1)}" y="${(padT + plotH + 15).toFixed(1)}" text-anchor="middle" fill="#64748b" font-family="JetBrains Mono, monospace" font-size="9">A: ${sbEscapeHtml(s.original.symbol)}</text>
+                    <text x="${x.toFixed(1)}" y="${(padT + plotH + 30).toFixed(1)}" text-anchor="middle" fill="${isSel ? '#f8fafc' : '#e2e8f0'}" font-family="Plus Jakarta Sans, sans-serif" font-size="10.2" font-weight="${isSel ? '800' : '600'}">${sbEscapeHtml(bLabel.length > 13 ? bLabel.slice(0, 12) + '…' : bLabel)}</text>
+                    <text x="${x.toFixed(1)}" y="${(padT + plotH + 43).toFixed(1)}" text-anchor="middle" fill="${s.melodyMatchPct >= 70 ? '#34d399' : '#fbbf24'}" font-family="JetBrains Mono, monospace" font-size="8">Mel ${s.melodyMatchPct}%</text>
+                </g>
+            `;
+        }).join('');
+
+        return `
+            <svg viewBox="0 0 ${w} ${h}" class="w-full h-auto min-w-[520px] block" role="img" aria-label="Comparador de curva de tensão original A versus reharmonizada B">
+                <rect x="${padL}" y="${padT}" width="${plotW}" height="${(plotH * 0.35).toFixed(1)}" fill="rgba(217,70,239,0.06)"/>
+                <rect x="${padL}" y="${(padT + plotH * 0.65).toFixed(1)}" width="${plotW}" height="${(plotH * 0.35).toFixed(1)}" fill="rgba(16,185,129,0.06)"/>
+                <line x1="${padL}" y1="${getY(70).toFixed(1)}" x2="${padL + plotW}" y2="${getY(70).toFixed(1)}" stroke="#334155" stroke-dasharray="3 4" stroke-width="1"/>
+                <line x1="${padL}" y1="${getY(30).toFixed(1)}" x2="${padL + plotW}" y2="${getY(30).toFixed(1)}" stroke="#334155" stroke-dasharray="3 4" stroke-width="1"/>
+                <text x="${padL - 7}" y="${padT + 9}" text-anchor="end" fill="#e879f9" font-family="JetBrains Mono, monospace" font-size="8.5">ALTA</text>
+                <text x="${padL - 7}" y="${padT + plotH - 3}" text-anchor="end" fill="#34d399" font-family="JetBrains Mono, monospace" font-size="8.5">CALMA</text>
+                <path d="${pathA}" fill="none" stroke="#10b981" stroke-width="1.8" stroke-dasharray="5 4" opacity="0.72"/>
+                <path d="${pathB}" fill="none" stroke="#f0abfc" stroke-width="2.4" opacity="0.92"/>
+                ${nodes}
+            </svg>
+        `;
+    }
+
+    function rhBuildChordProOutput(res, styleName) {
+        const parsed = res.parsed;
+        const slots = res.slots;
+        if (parsed.inputFormat === 'chordpro' || parsed.inputFormat === 'stacked') {
+            const outLines = [];
+            (parsed.annotatedRows || []).forEach((row) => {
+                if (row.type === 'empty') outLines.push('');
+                else if (row.type === 'section') outLines.push(`{section: ${row.text}}`);
+                else if (row.type === 'lyric') outLines.push(row.text);
+                else if (row.type === 'pair' || row.type === 'chords_only') {
+                    const line = row.segments.map((seg) => {
+                        if (seg.chordIdx >= 0 && slots[seg.chordIdx]) {
+                            const rep = slots[seg.chordIdx].reharmChords.map((c) => `[${c.symbol}]`).join(' ');
+                            return rep + (seg.lyric || '');
+                        }
+                        return (seg.chord ? `[${seg.chord}]` : '') + (seg.lyric || '');
+                    }).join('');
+                    outLines.push(line);
+                }
+            });
+            return outLines.join('\n');
+        }
+        // Progressão livre → agrupa de 4 em 4 compassos
+        const lines = [`{section: REHARMONIZAÇÃO — ${styleName}}`];
+        for (let i = 0; i < slots.length; i += 4) {
+            const chunk = slots.slice(i, i + 4).map((s) => s.reharmChords.map((c) => `[${c.symbol}]`).join(' ')).join('   |   ');
+            lines.push(chunk);
+        }
+        return lines.join('\n');
+    }
+
+    function rhBuildTextReport(res) {
+        const st = state.reharmLab || DEFAULT_REHARM_STATE;
+        const styleObj = REHARM_STYLES_CATALOG.find((x) => x.id === st.styleId) || REHARM_STYLES_CATALOG[0];
+        const lines = [
+            'REHARMONIZAÇÃO CAIPIRA — Viola Studio (Fase 29)',
+            `Origem: ${st.sourceLabel || 'Progressão Livre'} | Tom: ${res.activeKey.label}`,
+            `Estilo: ${styleObj.name} | Intensidade: ${st.intensity}/3 | Melodia preservada: ${res.metrics.melodyCompatAvg}%`,
+            `Baixo cromático: ${res.metrics.chromaticStepsA} (A) → ${res.metrics.chromaticStepsB} (B) | Tensão média: ${res.metrics.avgTensionA}% → ${res.metrics.avgTensionB}%`,
+            '----------------------------------------------------------------'
+        ];
+        res.slots.forEach((s, i) => {
+            const bStr = s.reharmChords.map((c) => c.symbol).join(' → ');
+            lines.push(`${String(i + 1).padStart(2, '0')}. [A] ${s.original.symbol.padEnd(7, ' ')} → [B] ${bStr.padEnd(15, ' ')} | ${s.techMeta.short.padEnd(9, ' ')} | Mel ${s.melodyMatchPct}% | ${s.reason}`);
+        });
+        return lines.join('\n');
+    }
+
+    function exportReharmToSongbook() {
+        stopReharmAudio();
+        const res = rhLastResult || rhGenerateReharmonization();
+        if (!res.slots.length) {
+            if (window.showToast) window.showToast('Adicione acordes antes de enviar ao Caderno.', 'error');
+            return;
+        }
+        const st = state.reharmLab || DEFAULT_REHARM_STATE;
+        const styleObj = REHARM_STYLES_CATALOG.find((x) => x.id === st.styleId) || REHARM_STYLES_CATALOG[0];
+        if (!state.songbook) state.songbook = JSON.parse(JSON.stringify(DEFAULT_SONGBOOK_STATE));
+        if (!Array.isArray(state.songbook.songs)) state.songbook.songs = JSON.parse(JSON.stringify(DEFAULT_SONGBOOK_SONGS));
+        const newId = 'reharm_' + Date.now();
+        const lyrics = rhBuildChordProOutput(res, styleObj.short);
+        const origLine = res.slots.map((s) => s.original.symbol).join(' | ');
+        const newSong = {
+            id: newId,
+            title: `${st.sourceLabel || 'Progressão'} [${styleObj.short}]`,
+            artist: `Smart Reharm • Viola Studio (${styleObj.name})`,
+            originalKey: res.activeKey.shortName,
+            bpm: st.bpm || 88,
+            timeSignature: '2/4',
+            rhythmTag: styleObj.id === 'modal' ? 'Folia' : (styleObj.id === 'seresta' ? 'Seresta' : (styleObj.id === 'raiz' ? 'Cururu' : 'Guarânia')),
+            tags: ['reharm', styleObj.id, res.activeKey.shortName.toLowerCase()],
+            capo: 0,
+            notes: `Original (A): | ${origLine} |\nReharmonizada em ${styleObj.name} (Melodia preservada: ${res.metrics.melodyCompatAvg}%, SubV7: ${res.metrics.tritoneCountB}, Diminutos: ${res.metrics.dimCountB}).`,
+            updatedAt: new Date().toISOString(),
+            lyrics
+        };
+        state.songbook.songs.unshift(newSong);
+        state.songbook.activeSongId = newId;
+        state.songbook.subTab = 'teleprompter';
+        state.displayMode = 'SONG_BOOK';
+        state.activeCategoryId = 'repertorio';
+        state.activeToolId = 'caderno-cifras';
+        saveViolaState();
+        renderAll();
+        if (window.showToast) window.showToast(`"${newSong.title}" salva no Caderno de Cifras!`);
+    }
+
+    function exportReharmToBaixarias() {
+        stopReharmAudio();
+        const res = rhLastResult || rhGenerateReharmonization();
+        if (!res.reharmAnalysis.items.length) {
+            if (window.showToast) window.showToast('Adicione acordes antes de enviar às Baixarias.', 'error');
+            return;
+        }
+        const bx = state.baixariaLab;
+        if (!bx) return;
+        const bars = res.reharmAnalysis.items.slice(0, 8).map((it) => ({
+            chord: it.chord.symbol,
+            chordCode: it.chord.chordCode,
+            roman: it.roman,
+            rootPc: it.chord.rootPc,
+            quality: (it.chord.quality === 'sus4' || it.chord.quality === 'sus2') ? 'maj' : it.chord.quality,
+            tones: it.chord.pitchClasses.slice(0, 4),
+            bassPc: it.chord.bassPc
+        }));
+        if (bars.length === 1) bars.push(Object.assign({}, bars[0]));
+        bx.customBars = bars;
+        bx.sourceMode = 'custom';
+        bx.activeBarIdx = 0;
+        bx.activeStepIdx = 0;
+        const matchKey = HARMONIC_KEYS.find((k) => k.root === res.activeKey.rootPc && k.mode === res.activeKey.mode);
+        if (matchKey) bx.harmonicKeyId = matchKey.id;
+        state.displayMode = 'BAIXARIA';
+        state.activeCategoryId = 'harmonia';
+        state.activeToolId = 'baixarias-contraponto';
+        saveViolaState();
+        renderAll();
+        if (window.showToast) window.showToast(`${bars.length} acordes reharmonizados enviados às Baixarias!`);
+    }
+
+    function exportReharmToLooper() {
+        stopReharmAudio();
+        const res = rhLastResult || rhGenerateReharmonization();
+        if (!res.slots.length) {
+            if (window.showToast) window.showToast('Adicione acordes antes de enviar ao Looper.', 'error');
+            return;
+        }
+        const looper = state.improvStudio;
+        if (!looper || !Array.isArray(looper.tracks) || looper.tracks.length < 3) return;
+        const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+        const backing = getActiveImprovTrack();
+        const tpb = backing.ticksPerBar || 8;
+        const desiredBars = res.slots.length <= 2 ? 2 : (res.slots.length <= 4 ? 4 : 8);
+        looper.loopBars = desiredBars;
+        const totalTicks = desiredBars * tpb;
+        const compTrack = looper.tracks[1];
+        const bassTrack = looper.tracks[2];
+        compTrack.events = [];
+        bassTrack.events = [];
+
+        const slotsUse = res.slots.slice(0, desiredBars);
+        for (let b = 0; b < desiredBars; b++) {
+            const slot = slotsUse[b % slotsUse.length];
+            const barStart = b * tpb;
+            const chordsInBar = slot.reharmChords.slice(0, 2);
+            const sliceTicks = Math.max(1, Math.floor(tpb / chordsInBar.length));
+            chordsInBar.forEach((ch, k) => {
+                const startTick = barStart + k * sliceTicks;
+                if (startTick >= totalTicks) return;
+                const dur = k === chordsInBar.length - 1 ? Math.max(1, (barStart + tpb) - startTick) : sliceTicks;
+                const voicings = resolveStageChordVoicings(ch.symbol, inst);
+                const shape = voicings.length > 0 ? voicings[0] : [];
+                const chordNotes = [];
+                shape.forEach((f, cIdx) => { if (f >= 0 && chordNotes.length < 4) chordNotes.push({ c: cIdx, f }); });
+                if (chordNotes.length > 0) {
+                    compTrack.events.push({
+                        id: `rh_c_${b}_${k}`,
+                        tick: startTick,
+                        durTicks: dur,
+                        notes: chordNotes,
+                        perc: null,
+                        passId: 1,
+                        velocity: k === 0 ? 0.82 : 0.72
+                    });
+                }
+                let bassNote = chordNotes.length ? chordNotes[chordNotes.length - 1] : { c: inst.courses.length - 1, f: 0 };
+                for (let cIdx = inst.courses.length - 1; cIdx >= Math.max(0, inst.courses.length - 2); cIdx--) {
+                    const fret = (ch.bassPc - inst.courses[cIdx].pitchClass + 12) % 12;
+                    if (fret <= 7) { bassNote = { c: cIdx, f: fret }; break; }
+                }
+                bassTrack.events.push({
+                    id: `rh_b_${b}_${k}`,
+                    tick: startTick,
+                    durTicks: dur,
+                    notes: [bassNote],
+                    perc: null,
+                    passId: 1,
+                    velocity: 0.92
+                });
+            });
+        }
+        compTrack.passCounter = 1;
+        compTrack.mode = compTrack.events.length ? 'playing' : 'idle';
+        bassTrack.passCounter = 1;
+        bassTrack.mode = bassTrack.events.length ? 'playing' : 'idle';
+        const styleObj = REHARM_STYLES_CATALOG.find((x) => x.id === state.reharmLab.styleId) || REHARM_STYLES_CATALOG[0];
+        improvRuntime.liveStatus = `Reharmonização (${styleObj.short} em ${res.activeKey.shortName}) carregada nas Pistas 2 e 3 (${desiredBars} compassos)!`;
+        state.displayMode = 'IMPROVISO';
+        state.activeCategoryId = 'ritmos';
+        state.activeToolId = 'improviso-looper';
+        saveViolaState();
+        renderAll();
+        if (window.showToast) window.showToast(improvRuntime.liveStatus);
+    }
+
+    function renderReharmLabSection() {
+        const container = document.getElementById('viola-reharm-lab-container');
+        if (!container) return;
+        const st = state.reharmLab || DEFAULT_REHARM_STATE;
+        const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+        const res = rhGenerateReharmonization();
+        const styleObj = REHARM_STYLES_CATALOG.find((x) => x.id === st.styleId) || REHARM_STYLES_CATALOG[0];
+        const selSlot = res.slots[st.selectedSlotIdx] || res.slots[0] || null;
+
+        const keyOptions = [`<option value="auto" ${st.keyOverride === 'auto' ? 'selected' : ''}>Auto (${sbEscapeHtml(res.activeKey.shortName)} • ${res.activeKey.pct}%)</option>`];
+        for (let pc = 0; pc < 12; pc++) {
+            const ufM = [5, 10, 3, 8, 1].includes(pc);
+            const idM = `${pc}_major`;
+            keyOptions.push(`<option value="${idM}" ${st.keyOverride === idM ? 'selected' : ''}>${NOTE_NAMES_PT[pc]} Maior (${sbPcToName(pc, ufM)})</option>`);
+        }
+        for (let pc = 0; pc < 12; pc++) {
+            const ufm = [2, 7, 0, 5, 10].includes(pc);
+            const idm = `${pc}_minor`;
+            keyOptions.push(`<option value="${idm}" ${st.keyOverride === idm ? 'selected' : ''}>${NOTE_NAMES_PT[pc]} Menor (${sbPcToName(pc, ufm)}m)</option>`);
+        }
+
+        const sbSongs = (state.songbook && Array.isArray(state.songbook.songs) && state.songbook.songs.length)
+            ? state.songbook.songs
+            : DEFAULT_SONGBOOK_SONGS;
+
+        const stylesBarHtml = REHARM_STYLES_CATALOG.map((s) => {
+            const active = s.id === st.styleId;
+            return `<button type="button" data-rh-style="${s.id}" class="text-left p-2.5 rounded-xl border transition ${active ? 'bg-slate-800/95 border-amber-400/80 shadow-lg shadow-amber-500/10' : 'bg-[#090d16] border-slate-800 hover:border-slate-600'}">
+                <div class="flex items-center justify-between gap-1.5">
+                    <span class="text-xs font-bold ${active ? 'text-amber-200' : 'text-slate-200'}">${sbEscapeHtml(s.name)}</span>
+                    <span class="px-1.5 py-0.5 rounded text-[9px] font-mono border ${s.colorCls}">${sbEscapeHtml(s.badge)}</span>
+                </div>
+                <p class="text-[10px] text-slate-400 leading-snug mt-1">${sbEscapeHtml(s.desc)}</p>
+            </button>`;
+        }).join('');
+
+        let tabBody = '';
+        if (st.subTab === 'compare') {
+            const cardsHtml = res.slots.map((slot, idx) => {
+                const isSel = idx === st.selectedSlotIdx;
+                const isPlay = idx === st.playingIdx;
+                const primaryB = slot.reharmChords[0];
+                const miniA = renderMiniChordDiagramSVG(slot.original.symbol, inst, isSel ? (st.voicingIdxA || 0) : 0, state.isLeftHanded, state.viewPerspective);
+                const miniB = renderMiniChordDiagramSVG(primaryB.symbol, inst, isSel ? (st.voicingIdxB || 0) : 0, state.isLeftHanded, state.viewPerspective);
+                const bDisplay = slot.reharmChords.map((c) => c.symbol).join(' → ');
+                const rDisplay = slot.reharmItems.map((it) => it.roman).join('→');
+                const ringCls = isPlay
+                    ? (st.playingSide === 'A' ? 'border-emerald-400 bg-slate-800/95 shadow-lg shadow-emerald-500/20' : 'border-white bg-slate-800/95 shadow-lg shadow-fuchsia-500/25')
+                    : (isSel ? 'border-amber-400/75 bg-slate-800/80 shadow-md' : 'border-slate-800/90 bg-[#090d16] hover:border-slate-600');
+                return `
+                    <div data-rh-pick-slot="${idx}" role="button" tabindex="0" class="cursor-pointer rounded-xl border p-2.5 flex flex-col gap-2 transition ${ringCls}">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-[10px] font-mono text-slate-500">Comp. ${idx + 1}</span>
+                            <span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold border ${slot.techMeta.pillCls}">${sbEscapeHtml(slot.techMeta.short)}</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5 items-stretch">
+                            <div class="rounded-lg bg-[#070b12] border border-emerald-500/25 p-1.5 flex flex-col items-center gap-0.5">
+                                <span class="text-[9px] font-mono text-emerald-400">A • ${sbEscapeHtml(slot.origItem.roman)}</span>
+                                <span class="text-xs font-extrabold text-slate-200">${sbEscapeHtml(slot.original.symbol)}</span>
+                                <div class="w-full max-w-[76px]">${miniA}</div>
+                            </div>
+                            <div class="rounded-lg bg-[#070b12] border p-1.5 flex flex-col items-center gap-0.5" style="border-color:${slot.techMeta.color}66">
+                                <span class="text-[9px] font-mono truncate max-w-full" style="color:${slot.techMeta.color}">B • ${sbEscapeHtml(rDisplay)}</span>
+                                <span class="text-xs font-extrabold text-white truncate max-w-full" title="${sbEscapeHtml(bDisplay)}">${sbEscapeHtml(bDisplay)}</span>
+                                <div class="w-full max-w-[76px]">${miniB}</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between gap-1 text-[9px] font-mono">
+                            <span class="${slot.melodyMatchPct >= 70 ? 'text-emerald-300' : 'text-amber-300'}">Melodia ${slot.melodyMatchPct}%</span>
+                            ${slot.isChromaticBass ? `<span class="text-pink-300">${sbEscapeHtml(slot.bassDeltaText)}</span>` : `<span class="text-slate-500">${slot.origItem.tension}%→${slot.avgTensionB}%</span>`}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            tabBody = `
+                <div class="space-y-3">
+                    <div class="rounded-xl bg-[#070b12] border border-slate-800/90 p-2.5 overflow-x-auto">
+                        <div class="flex flex-wrap items-center justify-between gap-2 px-1 pb-1 text-[10px] font-mono">
+                            <span class="uppercase tracking-wider text-slate-400">Comparador de Tensão A × B</span>
+                            <div class="flex items-center gap-3">
+                                <span class="text-emerald-400">--- A Original (${res.metrics.avgTensionA}%)</span>
+                                <span class="text-fuchsia-300">─── B ${sbEscapeHtml(styleObj.short)} (${res.metrics.avgTensionB}%)</span>
+                            </div>
+                        </div>
+                        ${renderReharmCompareSVG(res, st.selectedSlotIdx, st.playingIdx, st.playingSide)}
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 max-h-[340px] overflow-y-auto pr-1">
+                        ${cardsHtml}
+                    </div>
+                </div>
+            `;
+        } else if (st.subTab === 'diff') {
+            const rowsHtml = res.slots.map((slot, idx) => {
+                const isSel = idx === st.selectedSlotIdx;
+                const bStr = slot.reharmChords.map((c) => c.symbol).join(' → ');
+                const rB = slot.reharmItems.map((it) => it.roman).join(' → ');
+                return `
+                    <tr data-rh-pick-slot="${idx}" class="cursor-pointer border-b border-slate-800/70 transition ${isSel ? 'bg-slate-800/75' : 'hover:bg-slate-900/70'}">
+                        <td class="px-2.5 py-2 text-[11px] font-mono text-slate-500">#${idx + 1}</td>
+                        <td class="px-2.5 py-2 text-xs font-bold text-emerald-300">${sbEscapeHtml(slot.original.symbol)} <span class="text-[10px] font-mono text-slate-500">(${sbEscapeHtml(slot.origItem.roman)})</span></td>
+                        <td class="px-2.5 py-2 text-xs font-bold text-white">${sbEscapeHtml(bStr)} <span class="text-[10px] font-mono text-fuchsia-300">(${sbEscapeHtml(rB)})</span></td>
+                        <td class="px-2.5 py-2"><span class="px-1.5 py-0.5 rounded text-[9px] font-mono border ${slot.techMeta.pillCls}">${sbEscapeHtml(slot.techMeta.short)}</span></td>
+                        <td class="px-2.5 py-2 text-[11px] font-mono ${slot.melodyMatchPct >= 70 ? 'text-emerald-300' : 'text-amber-300'}">${slot.melodyMatchPct}%</td>
+                        <td class="px-2.5 py-2 text-[11px] text-slate-300">${sbEscapeHtml(slot.reason)}${slot.tritone ? ` <span class="text-fuchsia-300 font-mono text-[10px]">[Trítono ${sbEscapeHtml(slot.tritone.tritonePair)}]</span>` : ''}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            const chordProPreview = rhBuildChordProOutput(res, styleObj.short);
+            tabBody = `
+                <div class="space-y-3">
+                    <div class="rounded-xl bg-[#070b12] border border-slate-800/90 overflow-x-auto max-h-[290px] overflow-y-auto">
+                        <table class="w-full text-left border-collapse min-w-[660px]">
+                            <thead class="bg-[#0b111e] text-[10px] font-mono uppercase text-slate-400 sticky top-0">
+                                <tr>
+                                    <th class="px-2.5 py-2">Comp.</th>
+                                    <th class="px-2.5 py-2">A (Original)</th>
+                                    <th class="px-2.5 py-2">B (Reharmonizada)</th>
+                                    <th class="px-2.5 py-2">Técnica</th>
+                                    <th class="px-2.5 py-2">Melodia</th>
+                                    <th class="px-2.5 py-2">Justificativa Harmônica</th>
+                                </tr>
+                            </thead>
+                            <tbody>${rowsHtml}</tbody>
+                        </table>
+                    </div>
+                    <div class="rounded-xl bg-[#090d16] border border-slate-800 p-3 space-y-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-[10px] font-mono uppercase text-slate-400">Saída ChordPro (Versão B)</span>
+                            <div class="flex gap-1.5">
+                                <button type="button" id="btn-rh-copy-report" class="h-7 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-semibold text-slate-200">Copiar Relatório A/B</button>
+                                <button type="button" id="btn-rh-download-report" class="h-7 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-semibold text-slate-200">Baixar .TXT</button>
+                            </div>
+                        </div>
+                        <pre class="text-xs font-mono text-amber-200/95 bg-[#070b12] border border-slate-800/80 rounded-lg p-2.5 overflow-x-auto whitespace-pre-wrap">${sbEscapeHtml(chordProPreview)}</pre>
+                    </div>
+                </div>
+            `;
+        } else {
+            const presetsHtml = REHARM_PRESETS.map((p) => {
+                const active = st.activePresetId === p.id;
+                return `<button type="button" data-rh-preset="${p.id}" class="text-left p-3 rounded-xl border transition ${active ? 'bg-slate-800 border-amber-400/70' : 'bg-[#090d16] border-slate-800 hover:border-slate-600'}">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-slate-100">${sbEscapeHtml(p.title)}</span>
+                        <span class="px-1.5 py-0.5 rounded bg-slate-900 text-amber-300 border border-slate-700 text-[9px] font-mono">${sbEscapeHtml(p.keyHint)} • ${p.bpm} BPM</span>
+                    </div>
+                    <div class="text-[10px] font-mono text-slate-400 mt-1">${sbEscapeHtml(p.text.replace(/\n/g, ' '))}</div>
+                    <p class="text-[11px] text-slate-400 mt-1.5 leading-snug">${sbEscapeHtml(p.desc)}</p>
+                </button>`;
+            }).join('');
+
+            tabBody = `
+                <div class="space-y-3">
+                    <div class="rounded-xl bg-[#090d16] border border-slate-800 p-3 flex flex-col md:flex-row md:items-center gap-2.5">
+                        <div class="flex-1 min-w-0">
+                            <div class="text-xs font-bold text-slate-100">Importar do Caderno de Cifras (Fase 27) ou do Analisador (Fase 28)</div>
+                            <p class="text-[11px] text-slate-400">Reharmonize músicas inteiras preservando letras e seções originais.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                            <select id="rh-select-songbook" class="h-9 px-2.5 rounded-lg bg-[#070b12] border border-slate-700 text-xs text-slate-200 max-w-[210px]">
+                                ${sbSongs.map((s) => `<option value="${s.id}">${sbEscapeHtml(s.title)} (${sbEscapeHtml(s.originalKey)})</option>`).join('')}
+                            </select>
+                            <button type="button" id="btn-rh-import-songbook" class="h-9 px-3 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">Importar Cifra</button>
+                            <button type="button" id="btn-rh-import-ha" class="h-9 px-3 rounded-lg bg-fuchsia-500/15 hover:bg-fuchsia-500/25 border border-fuchsia-500/40 text-fuchsia-200 text-xs font-semibold">← Da Fase 28</button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5">${presetsHtml}</div>
+                </div>
+            `;
+        }
+
+        const inspectorHtml = selSlot ? `
+            <div class="rounded-xl bg-[#0b111e] border border-slate-800/90 p-3 space-y-2.5">
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+                    <div class="space-y-1 min-w-0">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-[10px] font-mono text-slate-400">Comp. ${selSlot.slotIdx + 1}:</span>
+                            <span class="text-sm font-bold text-emerald-300">${sbEscapeHtml(selSlot.original.symbol)}</span>
+                            <span class="text-slate-500 text-xs">→</span>
+                            <span class="text-base font-extrabold text-white">${sbEscapeHtml(selSlot.reharmChords.map((c) => c.symbol).join(' → '))}</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border ${selSlot.techMeta.pillCls}">${sbEscapeHtml(selSlot.techMeta.label)}</span>
+                            ${selSlot.tritone ? `<span class="px-1.5 py-0.5 rounded bg-fuchsia-500/20 text-fuchsia-200 border border-fuchsia-500/40 text-[10px] font-mono">Trítono: ${sbEscapeHtml(selSlot.tritone.tritonePair)}</span>` : ''}
+                        </div>
+                        <p class="text-xs text-slate-300 leading-relaxed">${sbEscapeHtml(selSlot.reason)}</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                        <button type="button" id="btn-rh-slot-ab" class="h-8 px-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-bold">⇄ Ouvir Slot A→B</button>
+                        ${selSlot.tritone ? `<button type="button" id="btn-rh-play-tritone" class="h-8 px-2.5 rounded-lg bg-fuchsia-500/20 hover:bg-fuchsia-500/30 border border-fuchsia-500/45 text-fuchsia-200 text-[11px] font-semibold">♪ Trítono</button>` : ''}
+                        <div class="inline-flex rounded-lg bg-[#070b12] border border-slate-800 p-0.5 text-[10px] font-mono">
+                            ${[
+                                { id: 'A', label: 'Braço A' },
+                                { id: 'B', label: 'Braço B' },
+                                { id: 'split', label: 'A↔B' }
+                            ].map((fv) => `<button type="button" data-rh-fret-side="${fv.id}" class="px-2 py-1 rounded ${st.fretShowSide === fv.id ? 'bg-amber-500 text-slate-950 font-bold' : 'text-slate-400 hover:text-slate-200'}">${fv.label}</button>`).join('')}
+                        </div>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-800/70">
+                    <span class="text-[10px] font-mono text-slate-500 mr-1">Opções p/ este compasso:</span>
+                    ${selSlot.candidates.slice(0, 8).map((cand, cIdx) => {
+                        const isPicked = cIdx === selSlot.chosenIdx;
+                        const label = cand.chords.map((c) => c.symbol).join('→');
+                        const tMeta = REHARM_TECHNIQUE_META[cand.technique] || REHARM_TECHNIQUE_META.original;
+                        return `<button type="button" data-rh-pick-cand="${cIdx}" class="px-2 py-1 rounded-lg border text-[10px] font-mono transition ${isPicked ? 'bg-slate-800 border-amber-400 text-white font-bold' : 'bg-[#070b12] border-slate-800 text-slate-400 hover:border-slate-600 hover:text-slate-200'}">
+                            ${sbEscapeHtml(label)} <span style="color:${tMeta.color}">(${sbEscapeHtml(tMeta.short)} ${cand.melodyMatchPct}%)</span>
+                        </button>`;
+                    }).join('')}
+                </div>
+            </div>
+        ` : '';
+
+        container.innerHTML = `
+            <div class="bg-[#0f172a] border border-slate-800/90 rounded-2xl p-4 space-y-3.5 shadow-xl">
+                <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3 pb-3 border-b border-slate-800/80">
+                    <div class="space-y-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2 py-0.5 text-[10px] font-mono rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/35">Fase 29 • Smart Reharm</span>
+                            <span class="px-2 py-0.5 text-[10px] font-mono rounded-full bg-slate-800 text-slate-300 border border-slate-700">${state.isLeftHanded ? 'Canhoto' : 'Destro'} • ${sbEscapeHtml(inst.shortName)}</span>
+                            <span class="px-2 py-0.5 text-[10px] font-mono rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">Tom: ${sbEscapeHtml(res.activeKey.label)}</span>
+                            <span class="px-2 py-0.5 text-[10px] font-mono rounded-full bg-cyan-500/15 text-cyan-200 border border-cyan-500/35">Melodia ${res.metrics.melodyCompatAvg}% • Baixo crom. ${res.metrics.chromaticStepsA}→${res.metrics.chromaticStepsB}</span>
+                        </div>
+                        <p class="text-xs text-slate-400">Gere variações harmônicas em 4 escolas caipiras e compare A × B com áudio Web Audio, trítonos e baixo cromático no braço SVG.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                        <button type="button" id="btn-rh-play-a" class="h-9 px-2.5 rounded-lg ${st.isPlaying && st.playingSide === 'A' ? 'bg-emerald-500 text-slate-950' : 'bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-200'} text-xs font-bold transition">${st.isPlaying && st.playingSide === 'A' ? '■ A' : '▶ A'}</button>
+                        <button type="button" id="btn-rh-play-b" class="h-9 px-2.5 rounded-lg ${st.isPlaying && st.playingSide === 'B' ? 'bg-fuchsia-500 text-white' : 'bg-fuchsia-500/15 hover:bg-fuchsia-500/25 border border-fuchsia-500/40 text-fuchsia-200'} text-xs font-bold transition">${st.isPlaying && st.playingSide === 'B' ? '■ B' : '▶ B'}</button>
+                        <button type="button" id="btn-rh-play-ab" class="h-9 px-3 rounded-lg ${st.isPlaying ? 'bg-rose-500 hover:bg-rose-400 text-white' : 'bg-amber-500 hover:bg-amber-400 text-slate-950'} text-xs font-bold transition">${st.isPlaying ? '■ Parar' : '⇄ A → B'}</button>
+                        <button type="button" id="btn-rh-export-sb" class="h-9 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-200 text-xs font-semibold">→ Caderno</button>
+                        <button type="button" id="btn-rh-export-bx" class="h-9 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-200 text-xs font-semibold">→ Baixarias</button>
+                        <button type="button" id="btn-rh-export-lp" class="h-9 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-200 text-xs font-semibold">→ Looper 4P</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2">${stylesBarHtml}</div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-stretch">
+                    <div class="lg:col-span-6 flex flex-col gap-1.5">
+                        <textarea id="rh-source-textarea" rows="2" spellcheck="false"
+                            placeholder="Ex: | E | C#m | A | B7 | E | ou cole cifra ChordPro / empilhada..."
+                            class="w-full p-2.5 rounded-xl bg-[#070b12] border border-slate-700/90 focus:border-amber-500/70 focus:outline-none text-xs font-mono text-slate-100 placeholder-slate-500 resize-y">${sbEscapeHtml(st.sourceText || '')}</textarea>
+                    </div>
+                    <div class="lg:col-span-6 rounded-xl bg-[#090d16] border border-slate-800/90 p-2.5 flex flex-col justify-between gap-2">
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                            <label class="space-y-0.5 text-[10px] font-mono text-slate-400">
+                                <span>Tom</span>
+                                <select id="rh-select-key" class="w-full h-8 px-1.5 rounded-lg bg-[#070b12] border border-slate-700 text-[11px] text-slate-100">${keyOptions.join('')}</select>
+                            </label>
+                            <label class="space-y-0.5 text-[10px] font-mono text-slate-400">
+                                <span>Intensidade</span>
+                                <select id="rh-select-intensity" class="w-full h-8 px-1.5 rounded-lg bg-[#070b12] border border-slate-700 text-[11px] text-slate-100">
+                                    <option value="1" ${st.intensity === 1 ? 'selected' : ''}>1 • Sutil</option>
+                                    <option value="2" ${st.intensity === 2 ? 'selected' : ''}>2 • Criativo</option>
+                                    <option value="3" ${st.intensity === 3 ? 'selected' : ''}>3 • Ousado</option>
+                                </select>
+                            </label>
+                            <label class="space-y-0.5 text-[10px] font-mono text-slate-400">
+                                <span>BPM</span>
+                                <input type="number" id="rh-input-bpm" min="45" max="180" value="${st.bpm || 88}" class="w-full h-8 px-2 rounded-lg bg-[#070b12] border border-slate-700 text-[11px] text-slate-100">
+                            </label>
+                            <label class="space-y-0.5 text-[10px] font-mono text-slate-400">
+                                <span>Tempos</span>
+                                <select id="rh-select-beats" class="w-full h-8 px-1.5 rounded-lg bg-[#070b12] border border-slate-700 text-[11px] text-slate-100">
+                                    ${[1, 2, 3, 4].map((b) => `<option value="${b}" ${(st.beatsPerBar || 2) === b ? 'selected' : ''}>${b}t</option>`).join('')}
+                                </select>
+                            </label>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex flex-wrap items-center gap-3 text-[10px] font-mono text-slate-300">
+                                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="rh-check-melody" ${st.preserveMelody ? 'checked' : ''} class="accent-emerald-500">Melodia</label>
+                                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="rh-check-bass" ${st.preserveBass ? 'checked' : ''} class="accent-cyan-500">Manter Baixo</label>
+                                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="rh-check-final" ${st.keepFinalTonic ? 'checked' : ''} class="accent-amber-500">Travar Tônica Final</label>
+                            </div>
+                            <div class="flex gap-1.5">
+                                <button type="button" id="btn-rh-vary" class="h-7 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-semibold text-amber-200">↻ Variar</button>
+                                <button type="button" id="btn-rh-apply" class="h-7 px-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[10px]">Gerar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="inline-flex rounded-xl bg-[#070b12] border border-slate-800 p-1 gap-1">
+                        ${[
+                            { id: 'compare', label: 'Comparador A × B' },
+                            { id: 'diff', label: 'Tabela & ChordPro' },
+                            { id: 'presets', label: 'Presets & Importar' }
+                        ].map((tab) => `<button type="button" data-rh-subtab="${tab.id}" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold transition ${st.subTab === tab.id ? 'bg-amber-500 text-slate-950 shadow' : 'text-slate-400 hover:text-slate-100'}">${tab.label}</button>`).join('')}
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-mono text-slate-400">
+                        <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800">Alterados: <strong class="text-white">${res.metrics.changedSlots}/${res.metrics.totalSlots}</strong></span>
+                        ${res.metrics.tritoneCountB > 0 ? `<span class="px-2 py-0.5 rounded bg-fuchsia-500/15 text-fuchsia-200 border border-fuchsia-500/35">SubV7: ${res.metrics.tritoneCountB}</span>` : ''}
+                        ${res.metrics.dimCountB > 0 ? `<span class="px-2 py-0.5 rounded bg-pink-500/15 text-pink-200 border border-pink-500/35">Dim: ${res.metrics.dimCountB}</span>` : ''}
+                        ${res.metrics.modalCountB > 0 ? `<span class="px-2 py-0.5 rounded bg-purple-500/15 text-purple-200 border border-purple-500/35">Modal: ${res.metrics.modalCountB}</span>` : ''}
+                    </div>
+                </div>
+
+                ${tabBody}
+
+                ${inspectorHtml}
+            </div>
+        `;
+
+        bindReharmLabEvents();
+    }
+
+    function bindReharmLabEvents() {
+        const st = state.reharmLab || DEFAULT_REHARM_STATE;
+        const refresh = () => {
+            saveViolaState();
+            renderReharmLabSection();
+            if (state.displayMode === 'REHARM_LAB') renderFretboardSVG();
+        };
+
+        document.querySelectorAll('[data-rh-style]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                stopReharmAudio();
+                st.styleId = btn.getAttribute('data-rh-style');
+                st.customSwaps = {};
+                st.variationSeed = 0;
+                refresh();
+            });
+        });
+
+        const srcEl = document.getElementById('rh-source-textarea');
+        const btnApply = document.getElementById('btn-rh-apply');
+        if (srcEl) {
+            srcEl.addEventListener('input', () => { st.sourceText = srcEl.value; });
+            srcEl.addEventListener('keydown', (e) => {
+                if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                    e.preventDefault();
+                    stopReharmAudio();
+                    st.sourceText = srcEl.value;
+                    st.sourceLabel = 'Progressão Livre';
+                    st.activePresetId = null;
+                    st.customSwaps = {};
+                    st.selectedSlotIdx = 0;
+                    refresh();
+                }
+            });
+        }
+        if (btnApply) {
+            btnApply.addEventListener('click', () => {
+                stopReharmAudio();
+                if (srcEl) st.sourceText = srcEl.value;
+                st.sourceLabel = st.activePresetId ? st.sourceLabel : 'Progressão Livre';
+                st.customSwaps = {};
+                st.variationSeed = 0;
+                st.selectedSlotIdx = 0;
+                refresh();
+            });
+        }
+
+        const btnVary = document.getElementById('btn-rh-vary');
+        if (btnVary) {
+            btnVary.addEventListener('click', () => {
+                stopReharmAudio();
+                st.customSwaps = {};
+                st.variationSeed = ((st.variationSeed || 0) + 1) % 6;
+                refresh();
+            });
+        }
+
+        const keySel = document.getElementById('rh-select-key');
+        if (keySel) keySel.addEventListener('change', (e) => { stopReharmAudio(); st.keyOverride = e.target.value; st.customSwaps = {}; refresh(); });
+        const intSel = document.getElementById('rh-select-intensity');
+        if (intSel) intSel.addEventListener('change', (e) => { stopReharmAudio(); st.intensity = parseInt(e.target.value, 10) || 2; st.customSwaps = {}; refresh(); });
+        const bpmIn = document.getElementById('rh-input-bpm');
+        if (bpmIn) bpmIn.addEventListener('change', (e) => { st.bpm = Math.max(45, Math.min(180, parseInt(e.target.value, 10) || 88)); saveViolaState(); });
+        const beatsSel = document.getElementById('rh-select-beats');
+        if (beatsSel) beatsSel.addEventListener('change', (e) => { st.beatsPerBar = Math.max(1, Math.min(4, parseInt(e.target.value, 10) || 2)); saveViolaState(); });
+
+        const chkMel = document.getElementById('rh-check-melody');
+        if (chkMel) chkMel.addEventListener('change', (e) => { st.preserveMelody = e.target.checked; st.customSwaps = {}; refresh(); });
+        const chkBass = document.getElementById('rh-check-bass');
+        if (chkBass) chkBass.addEventListener('change', (e) => { st.preserveBass = e.target.checked; st.customSwaps = {}; refresh(); });
+        const chkFin = document.getElementById('rh-check-final');
+        if (chkFin) chkFin.addEventListener('change', (e) => { st.keepFinalTonic = e.target.checked; st.customSwaps = {}; refresh(); });
+
+        document.querySelectorAll('[data-rh-subtab]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                st.subTab = btn.getAttribute('data-rh-subtab');
+                saveViolaState();
+                renderReharmLabSection();
+            });
+        });
+
+        document.querySelectorAll('[data-rh-fret-side]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                st.fretShowSide = btn.getAttribute('data-rh-fret-side');
+                refresh();
+            });
+        });
+
+        document.querySelectorAll('[data-rh-pick-slot]').forEach((el) => {
+            el.addEventListener('click', () => {
+                const idx = parseInt(el.getAttribute('data-rh-pick-slot'), 10);
+                if (isNaN(idx)) return;
+                const same = idx === st.selectedSlotIdx;
+                st.selectedSlotIdx = idx;
+                const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+                const slot = rhLastResult && rhLastResult.slots[idx];
+                if (slot && same) {
+                    const vsB = resolveStageChordVoicings(slot.reharmChords[0].symbol, inst);
+                    st.voicingIdxB = vsB.length > 1 ? ((st.voicingIdxB || 0) + 1) % vsB.length : 0;
+                } else {
+                    st.voicingIdxA = 0;
+                    st.voicingIdxB = 0;
+                }
+                if (slot) playReharmChordAudio(st.fretShowSide === 'A' ? slot.original : slot.reharmChords[0], st.fretShowSide === 'A' ? (st.voicingIdxA || 0) : (st.voicingIdxB || 0), false, st.fretShowSide === 'A' ? 'A' : 'B');
+                refresh();
+            });
+        });
+
+        document.querySelectorAll('[data-rh-pick-cand]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const cIdx = parseInt(btn.getAttribute('data-rh-pick-cand'), 10);
+                if (isNaN(cIdx)) return;
+                if (!st.customSwaps || typeof st.customSwaps !== 'object') st.customSwaps = {};
+                st.customSwaps[String(st.selectedSlotIdx)] = cIdx;
+                st.voicingIdxB = 0;
+                refresh();
+                const slot = rhLastResult && rhLastResult.slots[st.selectedSlotIdx];
+                if (slot && slot.reharmChords[0]) {
+                    playReharmChordAudio(slot.reharmChords[0], 0, st.playBassGuide, 'B');
+                }
+            });
+        });
+
+        const btnA = document.getElementById('btn-rh-play-a');
+        if (btnA) btnA.addEventListener('click', () => toggleReharmPlayback('A'));
+        const btnB = document.getElementById('btn-rh-play-b');
+        if (btnB) btnB.addEventListener('click', () => toggleReharmPlayback('B'));
+        const btnAB = document.getElementById('btn-rh-play-ab');
+        if (btnAB) btnAB.addEventListener('click', () => toggleReharmPlayback(st.isPlaying ? 'stop' : 'ab_seq'));
+        const btnSlotAB = document.getElementById('btn-rh-slot-ab');
+        if (btnSlotAB) btnSlotAB.addEventListener('click', () => playReharmSlotAB(st.selectedSlotIdx));
+        const btnTri = document.getElementById('btn-rh-play-tritone');
+        if (btnTri) btnTri.addEventListener('click', () => {
+            const slot = rhLastResult && rhLastResult.slots[st.selectedSlotIdx];
+            if (slot && slot.tritone && slot.tritone.sharedPcs) playReharmTritoneAudio(slot.tritone.sharedPcs);
+        });
+
+        const btnExpSb = document.getElementById('btn-rh-export-sb');
+        if (btnExpSb) btnExpSb.addEventListener('click', exportReharmToSongbook);
+        const btnExpBx = document.getElementById('btn-rh-export-bx');
+        if (btnExpBx) btnExpBx.addEventListener('click', exportReharmToBaixarias);
+        const btnExpLp = document.getElementById('btn-rh-export-lp');
+        if (btnExpLp) btnExpLp.addEventListener('click', exportReharmToLooper);
+
+        document.querySelectorAll('[data-rh-preset]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const pid = btn.getAttribute('data-rh-preset');
+                const p = REHARM_PRESETS.find((x) => x.id === pid);
+                if (!p) return;
+                stopReharmAudio();
+                st.activePresetId = p.id;
+                st.sourceText = p.text;
+                st.sourceLabel = p.title;
+                st.keyOverride = 'auto';
+                st.bpm = p.bpm || 88;
+                st.customSwaps = {};
+                st.variationSeed = 0;
+                st.selectedSlotIdx = 0;
+                st.subTab = 'compare';
+                refresh();
+            });
+        });
+
+        const btnImpSb = document.getElementById('btn-rh-import-songbook');
+        if (btnImpSb) {
+            btnImpSb.addEventListener('click', () => {
+                const sel = document.getElementById('rh-select-songbook');
+                const songs = (state.songbook && Array.isArray(state.songbook.songs) && state.songbook.songs.length)
+                    ? state.songbook.songs
+                    : DEFAULT_SONGBOOK_SONGS;
+                const song = (sel && songs.find((s) => s.id === sel.value)) || getSongbookActiveSong();
+                if (!song) return;
+                stopReharmAudio();
+                const semi = getSongbookTranspose(song.id);
+                const useFlats = sbShouldUseFlats(song.originalKey, semi);
+                const trText = String(song.lyrics || '').replace(/\[([^\]]+)\]/g, (m, ch) => `[${sbTransposeChordSymbol(ch.trim(), semi, useFlats) || ch}]`);
+                st.sourceText = trText;
+                st.sourceLabel = song.title;
+                st.activePresetId = null;
+                st.keyOverride = 'auto';
+                st.bpm = song.bpm || 88;
+                st.customSwaps = {};
+                st.selectedSlotIdx = 0;
+                st.subTab = 'compare';
+                refresh();
+                if (window.showToast) window.showToast(`Cifra "${song.title}" importada para reharmonização!`);
+            });
+        }
+
+        const btnImpHa = document.getElementById('btn-rh-import-ha');
+        if (btnImpHa) btnImpHa.addEventListener('click', exportHarmonyToReharm);
+
+        const btnCopy = document.getElementById('btn-rh-copy-report');
+        if (btnCopy) {
+            btnCopy.addEventListener('click', () => {
+                const rep = rhBuildTextReport(rhLastResult || rhGenerateReharmonization());
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(rep).then(() => {
+                        if (window.showToast) window.showToast('Relatório A/B copiado!');
+                    }).catch(() => {});
+                }
+            });
+        }
+
+        const btnDl = document.getElementById('btn-rh-download-report');
+        if (btnDl) {
+            btnDl.addEventListener('click', () => {
+                const res = rhLastResult || rhGenerateReharmonization();
+                const rep = rhBuildTextReport(res);
+                const blob = new Blob([rep], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `reharmonizacao-${st.styleId}-${res.activeKey.shortName.replace('#', 's')}.txt`;
                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
@@ -41985,6 +43594,71 @@ function bindSolfegeEvents() {
                         });
                     }
                 }
+            } else if (state.displayMode === 'REHARM_LAB') {
+                // FASE 29: Smart Reharm — projeção A / B / Overlay A↔B com destaque de trítono e baixo cromático (Canhoto/Destro)
+                const stRh = state.reharmLab || DEFAULT_REHARM_STATE;
+                const resRh = rhLastResult || rhGenerateReharmonization();
+                const slotRh = resRh && resRh.slots ? (resRh.slots[stRh.selectedSlotIdx] || resRh.slots[0]) : null;
+                if (slotRh) {
+                    const origCh = slotRh.original;
+                    const newCh = slotRh.reharmChords[0] || origCh;
+                    const side = stRh.fretShowSide || 'split';
+                    const targetCh = side === 'A' ? origCh : newCh;
+                    const targetVIdx = side === 'A' ? (stRh.voicingIdxA || 0) : (stRh.voicingIdxB || 0);
+                    const voicingsRh = resolveStageChordVoicings(targetCh.symbol, inst);
+                    const shapeRh = voicingsRh.length > 0 ? voicingsRh[targetVIdx % voicingsRh.length] : [];
+                    const origPcsSet = new Set(origCh.pitchClasses || []);
+                    const tritonePcsSet = new Set((slotRh.tritone && slotRh.tritone.sharedPcs) || []);
+
+                    // Se em modo A↔B e o baixo mudou, projeta nota fantasma do baixo original (A) para visualização imediata do salto/cromatismo
+                    if (side === 'split' && origCh.bassPc !== newCh.bassPc) {
+                        for (let cIdx = numCourses - 1; cIdx >= Math.max(0, numCourses - 2); cIdx--) {
+                            const fA = (origCh.bassPc - inst.courses[cIdx].pitchClass + 12) % 12;
+                            if (fA <= Math.min(7, maxFret) && shapeRh[cIdx] !== fA) {
+                                activeMarkers.push({
+                                    courseIdx: cIdx,
+                                    fret: fA,
+                                    label: NOTE_NAMES[origCh.bassPc],
+                                    sub: 'A·Bx',
+                                    color: '#334155',
+                                    opacity: '0.72'
+                                });
+                                break;
+                            }
+                        }
+                    }
+
+                    shapeRh.forEach((fret, cIdx) => {
+                        if (fret < 0) {
+                            mutedCourses.add(cIdx);
+                        } else if (fret <= maxFret) {
+                            const pc = (inst.courses[cIdx].pitchClass + fret) % 12;
+                            const role = getIntervalRole(pc, targetCh);
+                            const isTritone = side !== 'A' && tritonePcsSet.has(pc);
+                            const isChromaticBass = side !== 'A' && slotRh.isChromaticBass && pc === targetCh.bassPc && cIdx >= numCourses - 2;
+                            const isSharedMel = side === 'split' && origPcsSet.has(pc);
+                            let color = role === 'T' ? '#10b981' : (role.startsWith('3') ? '#06b6d4' : (role.startsWith('7') ? '#a855f7' : '#f59e0b'));
+                            let sub = role || (pc === targetCh.bassPc ? 'Bx' : '');
+                            if (isTritone) {
+                                color = '#d946ef';
+                                sub = 'TRI';
+                            } else if (isChromaticBass) {
+                                color = '#fb7185';
+                                sub = '½st';
+                            } else if (isSharedMel && !role) {
+                                color = '#10b981';
+                                sub = 'COM';
+                            }
+                            activeMarkers.push({
+                                courseIdx: cIdx,
+                                fret,
+                                label: NOTE_NAMES[pc],
+                                sub,
+                                color
+                            });
+                        }
+                    });
+                }
             }
 
         // Construção SVG
@@ -41992,7 +43666,7 @@ function bindSolfegeEvents() {
         let capoDeadZoneSvg = '';
         let capoClampSvg = '';
         const capoK = state.capoDuo.capoFret || 0;
-        if (capoK > 0 && capoK <= maxFret && state.displayMode !== 'IMPROVISO' && state.displayMode !== 'EXPRESSIVE' && state.displayMode !== 'RASQUEADO' && state.displayMode !== 'BAIXARIA' && state.displayMode !== 'ARPEJO' && state.displayMode !== 'RHYTHM' && state.displayMode !== 'SONG_BOOK' && state.displayMode !== 'HARMONY_ANALYZER') {
+        if (capoK > 0 && capoK <= maxFret && state.displayMode !== 'IMPROVISO' && state.displayMode !== 'EXPRESSIVE' && state.displayMode !== 'RASQUEADO' && state.displayMode !== 'BAIXARIA' && state.displayMode !== 'ARPEJO' && state.displayMode !== 'RHYTHM' && state.displayMode !== 'SONG_BOOK' && state.displayMode !== 'HARMONY_ANALYZER' && state.displayMode !== 'REHARM_LAB') {
             const fretX = getFretLineX(capoK);
             let deadX, deadW, clampX, knobX;
 
@@ -42563,7 +44237,7 @@ function bindSolfegeEvents() {
                     }
                     return;
                 }
-                if (state.displayMode === 'SONG_BOOK' || state.displayMode === 'HARMONY_ANALYZER') {
+                if (state.displayMode === 'SONG_BOOK' || state.displayMode === 'HARMONY_ANALYZER' || state.displayMode === 'REHARM_LAB') {
                     playCourseAtFret(cIdx, f, 0);
                     flashFretCell(cIdx, f, 0);
                     return;
@@ -43350,6 +45024,17 @@ function bindSolfegeEvents() {
             } else {
                 state.harmonyAnalyzer = JSON.parse(JSON.stringify(DEFAULT_HARMONY_ANALYZER_STATE));
             }
+
+            if (saved.reharmLab && typeof saved.reharmLab === 'object') {
+                state.reharmLab = Object.assign({}, DEFAULT_REHARM_STATE, saved.reharmLab, {
+                    isPlaying: false,
+                    playingSide: '',
+                    playingIdx: -1,
+                    customSwaps: (saved.reharmLab.customSwaps && typeof saved.reharmLab.customSwaps === 'object') ? saved.reharmLab.customSwaps : {}
+                });
+            } else {
+                state.reharmLab = JSON.parse(JSON.stringify(DEFAULT_REHARM_STATE));
+            }
         }
     }
 
@@ -43530,11 +45215,18 @@ function bindSolfegeEvents() {
                 playingIdx: -1
             });
         }
+        if (copy.reharmLab) {
+            copy.reharmLab = Object.assign({}, copy.reharmLab, {
+                isPlaying: false,
+                playingSide: '',
+                playingIdx: -1
+            });
+        }
         C.store.set(C.STORAGE_KEYS.VIOLA, copy);
     }
 
     // =========================================================================
-    // ARQUITETURA DE ESTAÇÕES & MODO FOCO SEM ROLAGEM (28 FERRAMENTAS / 5 ABAS)
+    // ARQUITETURA DE ESTAÇÕES & MODO FOCO SEM ROLAGEM (31 FERRAMENTAS / 5 ESTAÇÕES)
     // =========================================================================
     const VIOLA_STUDIO_CATEGORIES = [
         {
@@ -43585,7 +45277,7 @@ function bindSolfegeEvents() {
     ];
 
     const VIOLA_STUDIO_TOOLS = [
-        // 1. HARMONIA & ACORDES (8)
+        // 1. HARMONIA & ACORDES (9)
         {
             id: 'campo-harmonico',
             categoryId: 'harmonia',
@@ -43673,6 +45365,17 @@ function bindSolfegeEvents() {
             fretboardMode: 'HARMONY_ANALYZER',
             defaultShowFretboard: true,
             desc: 'Parser de cifras/progressões (V7/X, subV7, empréstimo modal, diminutos de passagem), escalas/duadas, curva de tensão e exportação p/ Looper e Baixarias.'
+        },
+        {
+            id: 'reharmonizacao',
+            categoryId: 'harmonia',
+            title: 'Laboratório de Reharmonização Caipira (Smart Reharm)',
+            shortTitle: 'Reharmonização',
+            badge: 'Fase 29',
+            icon: 'sparkles',
+            fretboardMode: 'REHARM_LAB',
+            defaultShowFretboard: true,
+            desc: 'Geração de variações nos estilos Raiz, Seresta/Choro, Modal e Sofisticado (II–V, SubV7), comparador A/B com áudio e exportação p/ Caderno, Baixarias e Looper.'
         },
 
         // 2. REPERTÓRIO & TABLATURAS (5)
@@ -43951,7 +45654,8 @@ function bindSolfegeEvents() {
         ARPEJO: 'arpejos-pima',
         RHYTHM: 'leitura-ritmica',
         SONG_BOOK: 'caderno-cifras',
-        HARMONY_ANALYZER: 'harmonia-funcional'
+        HARMONY_ANALYZER: 'harmonia-funcional',
+        REHARM_LAB: 'reharmonizacao'
     };
 
     let lastSyncedDisplayMode = null;
@@ -44057,6 +45761,12 @@ function bindSolfegeEvents() {
                 break;
             case 'caderno-cifras':
                 renderSongbookSection();
+                break;
+            case 'harmonia-funcional':
+                renderHarmonyAnalyzerSection();
+                break;
+            case 'reharmonizacao':
+                renderReharmLabSection();
                 break;
         }
     }
@@ -44456,6 +46166,7 @@ function bindSolfegeEvents() {
                                     <button type="button" id="btn-viola-mode-rhythm" class="px-2 py-0.5 text-[11px] font-mono rounded font-semibold transition text-slate-400 hover:text-slate-200">🎼 Partitura &amp; Ritmo</button>
                                     <button type="button" id="btn-viola-mode-songbook" class="px-2 py-0.5 text-[11px] font-mono rounded font-semibold transition text-slate-400 hover:text-slate-200">📖 Cifras &amp; Palco</button>
                                     <button type="button" id="btn-viola-mode-harmony" class="px-2 py-0.5 text-[11px] font-mono rounded font-semibold transition text-slate-400 hover:text-slate-200">🧬 Funcional</button>
+                                    <button type="button" id="btn-viola-mode-reharm" class="px-2 py-0.5 text-[11px] font-mono rounded font-semibold transition text-slate-400 hover:text-slate-200">✨ Reharm</button>
                                 </div>
                             </div>
                             ${isStandalonePage ? `
@@ -44846,6 +46557,11 @@ function bindSolfegeEvents() {
                     <div data-viola-tool-panel="harmonia-funcional">
                         <div id="viola-harmony-analyzer-container" class="space-y-4"></div>
                     </div>
+
+                    <!-- [31] Laboratório de Reharmonização Caipira (Smart Reharm) (Fase 29) -->
+                    <div data-viola-tool-panel="reharmonizacao">
+                        <div id="viola-reharm-lab-container" class="space-y-4"></div>
+                    </div>
                 </div>
 
                 <!-- 3. MODAL DE CATÁLOGO RÁPIDO DAS ${VIOLA_STUDIO_TOOLS.length} FERRAMENTAS (Ctrl+K) -->
@@ -44971,7 +46687,8 @@ function bindSolfegeEvents() {
             { id: 'btn-viola-mode-arpejo', mode: 'ARPEJO', activeClass: 'bg-amber-500 text-slate-950 shadow' },
             { id: 'btn-viola-mode-rhythm', mode: 'RHYTHM', activeClass: 'bg-rose-500 text-white shadow' },
             { id: 'btn-viola-mode-songbook', mode: 'SONG_BOOK', activeClass: 'bg-amber-500 text-slate-950 shadow' },
-            { id: 'btn-viola-mode-harmony', mode: 'HARMONY_ANALYZER', activeClass: 'bg-fuchsia-500 text-white shadow' }
+            { id: 'btn-viola-mode-harmony', mode: 'HARMONY_ANALYZER', activeClass: 'bg-fuchsia-500 text-white shadow' },
+            { id: 'btn-viola-mode-reharm', mode: 'REHARM_LAB', activeClass: 'bg-amber-500 text-slate-950 shadow' }
         ];
 
         modeButtons.forEach((b) => {
@@ -45025,6 +46742,7 @@ function bindSolfegeEvents() {
         stopRhythmMicCapture();
         stopSongbookAudioAndScroll();
         stopHarmonyAnalyzerAudio();
+        stopReharmAudio();
     }
 
     function bindEvents() {
@@ -45213,7 +46931,8 @@ function bindSolfegeEvents() {
             { id: 'btn-viola-mode-arpejo', mode: 'ARPEJO' },
             { id: 'btn-viola-mode-rhythm', mode: 'RHYTHM' },
             { id: 'btn-viola-mode-songbook', mode: 'SONG_BOOK' },
-            { id: 'btn-viola-mode-harmony', mode: 'HARMONY_ANALYZER' }
+            { id: 'btn-viola-mode-harmony', mode: 'HARMONY_ANALYZER' },
+            { id: 'btn-viola-mode-reharm', mode: 'REHARM_LAB' }
         ];
 
         modeList.forEach((item) => {
@@ -45630,6 +47349,12 @@ function bindSolfegeEvents() {
                 toggleHarmonySequencePlayback();
                 return;
             }
+            if (state.activeToolId === 'reharmonizacao' && k === ' ') {
+                e.preventDefault();
+                if (tag === 'button' && e.target && typeof e.target.blur === 'function') e.target.blur();
+                toggleReharmPlayback(state.reharmLab && state.reharmLab.isPlaying ? 'stop' : 'ab_seq');
+                return;
+            }
             if (state.activeToolId !== 'improviso-looper') return;
 
             if (k >= '1' && k <= '8') {
@@ -45736,6 +47461,7 @@ function bindSolfegeEvents() {
         renderRhythmLabSection();
         renderSongbookSection();
         renderHarmonyAnalyzerSection();
+        renderReharmLabSection();
         renderMetronomeControls();
     }
 
