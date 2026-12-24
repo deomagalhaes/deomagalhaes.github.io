@@ -20,6 +20,7 @@ Adicione novos temas, referências ou reflexões que você queira abordar:
 ---
 
 ## ✅ Pautas Publicadas
+- [x] **A Neurobiologia do Pensamento Dicotômico e da Rigidez Binária: Por Que o Cérebro Sob Estresse Enxerga Tudo Como 8 ou 80** (Publicado em 24/12/2026)
 - [x] **A Neurobiologia da Adaptação Hedônica e da Falácia da Chegada: Por Que Conquistar o Que Você Tanto Queria Perde o Brilho Tão Rápido** (Publicado em 24/12/2026)
 - [x] **A Neurobiologia da Ilusão de Transparência e da Expectativa de Leitura Mental: Por Que Esperamos Ser Compreendidos Sem Falar e Nos Ressentimos em Silêncio** (Publicado em 23/12/2026)
 - [x] **A Neurobiologia da Defensividade do Ego e da Intolerância à Crítica: Por Que Ser Contrariado Dispara Alarme de Ameaça no Cérebro** (Publicado em 23/12/2026)

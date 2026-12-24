@@ -20,6 +20,118 @@
 
 window.SESSAO_CATALOGO_EXTRA = [
     {
+        id: "EMPD_RB",
+        code: "T-77",
+        shortTitle: "EMPD-RB (Pensamento Dicotômico)",
+        fullTitle: "Escala Multidimensional de Pensamento Dicotômico e Rigidez Binária (EMPD-RB / T-77)",
+        cardDescription: "20 itens (4 dimensões). Colapso tudo-ou-nada no dlPFC (Arnsten/Miller & Cohen), invalidação global no dACC (Beck/Polivy & Herman), polarização afetiva (Linehan/DBT/Beauvoir) e déficit dialético (Aristóteles/Nietzsche/ACT).",
+        category: "Cognição & Executivas",
+        icon: "scale",
+        accentColor: "indigo",
+        protocolPrefix: "DM-PDR-",
+        instruction: "Leia cada afirmação abaixo e assinale o quanto ela reflete seu padrão ao <strong>avaliar resultados, lidar com falhas parciais e julgar situações sob pressão</strong>.",
+        options: [
+            { value: 1, label: "Discordo Totalmente", desc: "Não reflete" },
+            { value: 2, label: "Discordo Parcialmente", desc: "Pouco frequente" },
+            { value: 3, label: "Concordo Parcialmente", desc: "Frequente" },
+            { value: 4, label: "Concordo Totalmente", desc: "Reflete muito" }
+        ],
+        subscales: [
+            {
+                id: "colapso_tudo_nada",
+                label: "Colapso Categorial Tudo-ou-Nada Sob Estresse (Arnsten / Miller & Cohen / dlPFC)",
+                desc: "Perda da avaliação gradual sob pressão ou fadiga, reduzindo cenários complexos a categorias binárias absolutas.",
+                color: "bg-indigo-600"
+            },
+            {
+                id: "invalidacao_global",
+                label: "Invalidação Global por Falha Parcial (Beck / dACC / Polivy & Herman / Young)",
+                desc: "Contaminação de um trabalho inteiro ou da autoestima a partir de um erro localizado ('já que falhei, estraguei tudo').",
+                color: "bg-rose-600"
+            },
+            {
+                id: "polarizacao_afetiva",
+                label: "Polarização Afetiva e Fobia à Ambivalência (Linehan / DBT / Friston / Beauvoir)",
+                desc: "Desconforto com sentimentos mistos nos vínculos, alternando entre idealização total e decepção absoluta.",
+                color: "bg-amber-600"
+            },
+            {
+                id: "deficit_dialetico",
+                label: "Déficit de Síntese Dialética e Justo Meio (Aristóteles / Nietzsche / ACT)",
+                desc: "Dificuldade de integrar polos opostos ('ambos/e'), calibrar a medida prudente (mesótes) e diferenciar dados parciais da identidade.",
+                color: "bg-teal-600"
+            }
+        ],
+        items: [
+            { id: 1, text: "Quando estou cansado(a) ou sob pressão, minha mente tende a enxergar situações e pessoas em termos absolutos: ou está excelente, ou está péssimo.", domain: "colapso_tudo_nada", domainLabel: "Colapso Tudo-ou-Nada", reverse: false },
+            { id: 2, text: "Tenho dificuldade de atribuir notas intermediárias (como 65% ou 80%) a um resultado meu; se não ficou impecável, classifico logo como ruim.", domain: "colapso_tudo_nada", domainLabel: "Colapso Tudo-ou-Nada", reverse: false },
+            { id: 3, text: "Em discussões ou momentos de frustração, uso com frequência palavras absolutistas como 'sempre', 'nunca', 'todo mundo' ou 'ninguém'.", domain: "colapso_tudo_nada", domainLabel: "Colapso Tudo-ou-Nada", reverse: false },
+            { id: 4, text: "Costumo oscilar entre entregar-me com intensidade total a um projeto ou abandoná-lo por completo quando o ritmo ideal se perde.", domain: "colapso_tudo_nada", domainLabel: "Colapso Tudo-ou-Nada", reverse: false },
+            { id: 5, text: "Sinto que respostas parciais, processos em andamento ou soluções 'suficientemente boas' têm pouco valor se não resolverem o problema de uma vez.", domain: "colapso_tudo_nada", domainLabel: "Colapso Tudo-ou-Nada", reverse: false },
+
+            { id: 6, text: "Se cometo um deslize pontual em um hábito saudável (dieta, estudo, treino ou sono), penso 'já estraguei tudo mesmo' e chuto o balde no resto do dia.", domain: "invalidacao_global", domainLabel: "Invalidação Global", reverse: false },
+            { id: 7, text: "Quando recebo dez elogios e uma única crítica específica, minha atenção fica travada na crítica e todo o restante perde o valor.", domain: "invalidacao_global", domainLabel: "Invalidação Global", reverse: false },
+            { id: 8, text: "Um único erro em uma tarefa importante faz com que eu me enxergue globalmente como incompetente ou uma fraude, apagando acertos anteriores.", domain: "invalidacao_global", domainLabel: "Invalidação Global", reverse: false },
+            { id: 9, text: "Se o meu dia começa com um imprevisto ou atraso na primeira hora, sinto que o dia inteiro já foi desperdiçado.", domain: "invalidacao_global", domainLabel: "Invalidação Global", reverse: false },
+            { id: 10, text: "Tenho a sensação de que, se eu não for impecável em uma responsabilidade, serei julgado(a) como totalmente incapaz.", domain: "invalidacao_global", domainLabel: "Invalidação Global", reverse: false },
+
+            { id: 11, text: "Quando alguém próximo me decepciona em um ponto específico, passo rapidamente a enxergar essa pessoa como inteiramente fria, egoísta ou indigna de confiança.", domain: "polarizacao_afetiva", domainLabel: "Polarização Afetiva", reverse: false },
+            { id: 12, text: "Fico muito desconfortável quando preciso sustentar opiniões ou sentimentos mistos sobre uma situação — preciso decidir logo se ela é boa ou ruim.", domain: "polarizacao_afetiva", domainLabel: "Polarização Afetiva", reverse: false },
+            { id: 13, text: "Em um conflito relacional, tendo a acreditar que apenas um dos lados tem toda a razão enquanto o outro está completamente errado.", domain: "polarizacao_afetiva", domainLabel: "Polarização Afetiva", reverse: false },
+            { id: 14, text: "Se alguém discorda de um ponto importante para mim, sinto rapidamente que essa pessoa está 'contra mim' ou não me apoia de verdade.", domain: "polarizacao_afetiva", domainLabel: "Polarização Afetiva", reverse: false },
+            { id: 15, text: "Quando uma relação entra em fase morna ou enfrenta impasses comuns, questiono se o vínculo inteiro sempre foi uma farsa.", domain: "polarizacao_afetiva", domainLabel: "Polarização Afetiva", reverse: false },
+
+            { id: 16, text: "Acho difícil aceitar simultaneamente que posso estar me esforçando bastante e ainda precisar melhorar em algum aspecto.", domain: "deficit_dialetico", domainLabel: "Déficit Dialético", reverse: false },
+            { id: 17, text: "Para mim, estabelecer limites firmes parece significar ser frio(a) ou egoísta, enquanto ser acolhedor(a) parece exigir aceitar tudo sem reclamar.", domain: "deficit_dialetico", domainLabel: "Déficit Dialético", reverse: false },
+            { id: 18, text: "Quando uma meta ou regra precisa ser flexibilizada por causa da realidade, sinto que estou traindo meus princípios ou desistindo por completo.", domain: "deficit_dialetico", domainLabel: "Déficit Dialético", reverse: false },
+            { id: 19, text: "Tenho a tendência de ver as pessoas e as situações da vida em rótulos fechados ('confiável vs. falso', 'sucesso vs. fracasso') em vez de graus de desenvolvimento.", domain: "deficit_dialetico", domainLabel: "Déficit Dialético", reverse: false },
+            { id: 20, text: "Quando estou emocionalmente ativado(a), tomo decisões radicais e definitivas antes mesmo de esperar a tempestade passar e reavaliar as nuances.", domain: "deficit_dialetico", domainLabel: "Déficit Dialético", reverse: false }
+        ],
+        cutoffs: [
+            {
+                max: 35,
+                label: "Flexibilidade Dialética Preservada e Boa Leitura de Nuances",
+                badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-300",
+                summary: "Sustentação preservada do dlPFC para avaliações graduais, distinguindo desvios pontuais do valor global de projetos, vínculos e identidade."
+            },
+            {
+                max: 52,
+                label: "Oscilação Binária Situacional Sob Estresse ou Fadiga",
+                badgeClass: "bg-yellow-100 text-yellow-800 border-yellow-300",
+                summary: "Em sobrecarga, há tendência a comprimir espectros em '8 ou 80' e desvalorizar processos inteiros após falhas parciais."
+            },
+            {
+                max: 68,
+                label: "Rigidez Dicotômica Elevada e Invalidação Global Frequente",
+                badgeClass: "bg-orange-100 text-orange-800 border-orange-300",
+                summary: "Polarização cognitiva ativa: desvios pequenos contaminam o valor no dACC/OFC, dificultam a ambivalência afetiva e geram abandono prematuro."
+            },
+            {
+                max: 80,
+                label: "Polarização Binária Severa e Colapso dos Tons de Cinza",
+                badgeClass: "bg-red-100 text-red-800 border-red-300",
+                summary: "Funcionamento intensamente dicotômico entre perfeição e fracasso ou idealização e descarte. Recomenda-se psicoterapia estruturada (DBT, TCC, ACT e Terapia do Esquema)."
+            }
+        ],
+        references: [
+            "Aristóteles. (2001). <em>Ética a Nicômaco</em> (4ª ed.). Editora UnB.",
+            "Arnsten, A. F. T. (2009). Stress signalling pathways that impair prefrontal cortex structure and function. <em>Nature Reviews Neuroscience</em>, 10(6), 410-422.",
+            "Arnsten, A. F. T. (2015). Stress weakens prefrontal networks. <em>Nature Neuroscience</em>, 18(10), 1376-1385.",
+            "Barrett, L. F. (2017). The theory of constructed emotion. <em>Social Cognitive and Affective Neuroscience</em>, 12(1), 1-23.",
+            "Beauvoir, S. de. (2005). <em>Por uma Moral da Ambiguidade</em>. Nova Fronteira.",
+            "Beck, A. T. et al. (1997). <em>Terapia Cognitiva da Depressão</em>. Artmed.",
+            "Beck, J. S. (2013). <em>Terapia Cognitivo-Comportamental: Teoria e Prática</em> (2ª ed.). Artmed.",
+            "Botvinick, M. M., Cohen, J. D., &amp; Carter, C. S. (2004). Conflict monitoring and anterior cingulate cortex. <em>Trends in Cognitive Sciences</em>, 8(12), 539-546.",
+            "Friston, K. (2010). The free-energy principle: a unified brain theory? <em>Nature Reviews Neuroscience</em>, 11(2), 127-138.",
+            "Hayes, S. C., Strosahl, K. D., &amp; Wilson, K. G. (2021). <em>Terapia de Aceitação e Compromisso</em> (2ª ed.). Artmed.",
+            "Linehan, M. M. (2018). <em>Treinamento de Habilidades em DBT</em> (2ª ed.). Artmed.",
+            "Miller, E. K., &amp; Cohen, J. D. (2001). An integrative theory of prefrontal cortex function. <em>Annual Review of Neuroscience</em>, 24, 167-202.",
+            "Nietzsche, F. (2005). <em>Além do Bem e do Mal</em>. Companhia das Letras.",
+            "Polivy, J., &amp; Herman, C. P. (1985). Dieting and binging: a causal analysis. <em>American Psychologist</em>, 40(2), 193-201.",
+            "Young, J. E., Klosko, J. S., &amp; Weishaar, M. E. (2008). <em>Terapia do Esquema</em>. Artmed."
+        ]
+    },
+    {
         id: "EMAH_FC",
         code: "T-76",
         shortTitle: "EMAH-FC (Adaptação Hedônica)",

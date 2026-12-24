@@ -775,7 +775,8 @@
                 <div class="control-group">
                     <label class="control-label" for="articleSelect">Selecione o Artigo ou Fábula:</label>
                     <select id="articleSelect" onchange="loadPresetArticle(this.value)">
-                        <option value="adaptacao-hedonica-falacia-chegada" selected>A Neurobiologia da Adaptação Hedônica e da Falácia da Chegada</option>
+                        <option value="pensamento-dicotomico-rigidez-binaria" selected>A Neurobiologia do Pensamento Dicotômico e da Rigidez Binária</option>
+                        <option value="adaptacao-hedonica-falacia-chegada">A Neurobiologia da Adaptação Hedônica e da Falácia da Chegada</option>
                         <option value="ilusao-transparencia-leitura-mental">A Neurobiologia da Ilusão de Transparência e da Expectativa de Leitura Mental</option>
                         <option value="defensividade-ego-intolerancia-critica">A Neurobiologia da Defensividade do Ego e da Intolerância à Crítica</option>
                         <option value="apego-ao-conhecido-resistencia-mudanca">A Neurobiologia do Apego ao Conhecido e da Resistência à Mudança</option>
@@ -1133,6 +1134,62 @@
     <script>
         // Banco de Dados Pré-Configurado de Artigos Clínicos
         const PRESETS = {
+    "pensamento-dicotomico-rigidez-binaria": {
+      "articleSlug": "2026-12-24-pensamento-dicotomico-rigidez-binaria",
+      "articleTitle": "A Neurobiologia do Pensamento Dicotômico e da Rigidez Binária",
+      "slides": [
+        {
+          "type": "cover",
+          "badge": "NEUROCIÊNCIA & COGNIÇÃO",
+          "title": "Por que o cérebro sob estresse enxerga tudo como *8 ou 80*?",
+          "body": "Um único erro faz o projeto parecer inteiro arruinado. Uma falha pontual de alguém faz a confiança cair de 100% para zero.\n\nNa neurociência clínica, isso nasce do *pensamento dicotômico e da rigidez binária*.",
+          "footer": "Deslize para entender o que acontece no cérebro ➔"
+        },
+        {
+          "type": "concept",
+          "badge": "ARNSTEN, MILLER & dlPFC",
+          "title": "Sustentar *tons de cinza* exige energia pré-frontal",
+          "body": "Miller & Cohen / Amy Arnsten: Avaliar graus intermediários e contexto depende do *dlPFC* (córtex pré-frontal dorsolateral).\n\nSob estresse ou fadiga, catecolaminas desconectam o dlPFC e entregam o volante à *amígdala*, que só opera em modo binário: seguro vs. ameaça.",
+          "footer": "Como um pequeno tropeço apaga todo o resto ➔"
+        },
+        {
+          "type": "contrast",
+          "badge": "BECK, dACC & FRISTON",
+          "title": "Erro parcial vs. *invalidação global*",
+          "body": "Aaron Beck / Botvinick (dACC): O pensamento tudo-ou-nada transforma um desvio de 15% em invalidação de 100% no *OFC*.\n\nPolivy & Herman / Friston: Sem energia metabólica, o cérebro comprime espectros contínuos em caixas binárias e aciona o efeito 'estraguei tudo'.",
+          "footer": "A resposta clínica da DBT e da ACT ➔"
+        },
+        {
+          "type": "concept",
+          "badge": "LINEHAN (DBT), YOUNG & ACT",
+          "title": "Troque o *'ou isto / ou aquilo'* pelo *'ambos / e'*",
+          "body": "Marsha Linehan (DBT): A maturidade emocional nasce do pensamento dialético — sustentar verdades aparentemente opostas sem anular nenhuma delas.\n\nACT & Young: Um erro parcial é um dado estatístico, não uma sentença de defectividade sobre quem você é.",
+          "footer": "O olhar de Aristóteles, Nietzsche e Beauvoir ➔"
+        },
+        {
+          "type": "concept",
+          "badge": "ARISTÓTELES, NIETZSCHE & BEAUVOIR",
+          "title": "O *justo meio* vs. a ilusão dos extremos",
+          "body": "Aristóteles (Mesótes) mostrou que a lucidez habita a calibragem prudente entre o excesso e a falta.\n\nNietzsche e Simone de Beauvoir lembram que a vida real é feita de graus, transições e *ambiguidade* — fugir para o preto e branco é recusa da maturidade.",
+          "footer": "4 passos clínicos para recuperar os tons de cinza ➔"
+        },
+        {
+          "type": "steps",
+          "badge": "CLÍNICA DA FLEXIBILIDADE",
+          "title": "4 passos para *desarmar o 8 ou 80*",
+          "body": "1. *Use 'Ambos / E' (DBT):* Conecte o tropeço parcial ao que permanece sólido e verdadeiro.\n\n2. *Dê Nota de 0 a 100% (TCC):* Substitua 'foi um lixo' por 'atingiu 75% do objetivo'.\n\n3. *Regule Antes de Decidir:* Nunca dê vereditos definitivos no pico do estresse autonômico.",
+          "footer": "Da sentença absoluta à resolução exata da realidade ➔"
+        },
+        {
+          "type": "cta",
+          "badge": "TESTE PSICOMÉTRICO & ARTIGO",
+          "title": "Ver em tons de cinza não é fraqueza — é resolução",
+          "body": "Enxergar nuances exige mais inteligência cortical do que dividir o mundo em perfeição ou fracasso.\n\n📖 Leia o artigo completo: A Neurobiologia do Pensamento Dicotômico\n\n🧠 Faça a Escala EMPD-RB (T-77) e jogue o Dia 76 no portal.",
+          "footer": "Salve este guia e compartilhe @deomagalhaesneuro"
+        }
+      ],
+      "caption": "Você já percebeu como, em dias de cansaço ou pressão, sua mente parece perder os tons intermediários e passar a julgar tudo em extremos absolutos — ou está perfeito, ou está arruinado; ou confio 100%, ou não confio mais nada?\n\nNa neurociência cognitiva, Earl Miller, Jonathan Cohen e Amy Arnsten explicam que sustentar nuances e avaliações graduais depende diretamente do Córtex Pré-Frontal Dorsolateral (dlPFC) — região extremamente sensível ao excesso de catecolaminas liberadas sob estresse. Quando a carga emocional sobe ou a reserva metabólica cai (Karl Friston; Lisa Feldman Barrett), o cérebro economiza energia desligando a sintonia fina e entregando o comando a circuitos rápidos e binários na amígdala e no estriado.\n\nÉ assim que o pensamento dicotômico descrito por Aaron Beck se combina à hipersensibilidade de erro no dACC e ao efeito 'já que falhei, estraguei tudo' (Polivy & Herman). Na clínica e na filosofia, a saída integra a síntese dialética da DBT (Marsha Linehan), a desfusão da ACT (Steven Hayes), o justo meio (mesótes) de Aristóteles, a crítica às oposições rígidas em Nietzsche e a coragem da ambiguidade em Simone de Beauvoir.\n\nO novo ensaio completo, a Escala Multidimensional de Pensamento Dicotômico e Rigidez Binária (EMPD-RB / T-77) e o jogo Dia 76: Matriz de Pensamento Dialético e Calibração dos Tons de Cinza já estão no ar em deomagalhaes.com.br (link na bio).\n\nEm qual área da sua vida o '8 ou 80' costuma aparecer mais rápido quando você está sob pressão?\n\n#neuropsicologia #neurociencias #pensamentodicotomico #tudoounada #flexibilidadecognitiva #terapiacognitivocomportamental #dbt #saudemental #aristoteles #simonedebeauvoir #nietzsche #autoconhecimento #psicologiaclinica #regulacaoemocional #deomagalhaes"
+    },
     "adaptacao-hedonica-falacia-chegada": {
       "articleSlug": "2026-12-24-adaptacao-hedonica-falacia-chegada",
       "articleTitle": "A Neurobiologia da Adaptação Hedônica e da Falácia da Chegada",
@@ -6020,9 +6077,9 @@
         };
 
         // Estado do Studio
-        let currentPresetKey = "adaptacao-hedonica-falacia-chegada";
-        let currentSlides = JSON.parse(JSON.stringify(PRESETS["adaptacao-hedonica-falacia-chegada"].slides));
-        let currentCaption = PRESETS["adaptacao-hedonica-falacia-chegada"].caption;
+        let currentPresetKey = "pensamento-dicotomico-rigidez-binaria";
+        let currentSlides = JSON.parse(JSON.stringify(PRESETS["pensamento-dicotomico-rigidez-binaria"].slides));
+        let currentCaption = PRESETS["pensamento-dicotomico-rigidez-binaria"].caption;
 
 
 

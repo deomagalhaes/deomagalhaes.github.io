@@ -776,11 +776,11 @@
             areaBadge: 'Metacognição & Decisão',
             categorySlug: 'reabilitacao-cognitiva',
             title: 'Defesas Cognitivas, Paralisia Decisória & Desfusão Mental',
-            shortDesc: 'Da catastrofização e paralisia diante de escolhas à autoilusão, hiper-racionalização e liberdade metacognitiva.',
+            shortDesc: 'Da catastrofização, pensamento dicotômico e paralisia diante de escolhas à autoilusão, hiper-racionalização e liberdade metacognitiva.',
             subtitle: 'Entenda como a mente cria armadilhas sofisticadas para evitar erro e incerteza — e como observar seus pensamentos sem ficar aprisionado por eles.',
             coverImage: 'assets/imagens/hero-8.jpg',
-            estimatedTime: '58 min de leitura total',
-            clinicalRationale: 'Quanto maior a inteligência analítica, mais convincentes tendem a ser as armadilhas cognitivas que usamos para escapar da vulnerabilidade. Esta trilha mapeia sete mecanismos de aprisionamento mental: começa pela simulação catastrófica de ameaças, expõe o tunelamento executivo gerado pela mentalidade de escassez, avança para a paralisia decisória movida pelo arrependimento antecipado, revela como a dissonância cognitiva e a hiper-racionalização mascaram a dor corporal, analisa a autópsia social após conversas e culmina na desfusão cognitiva e na metacognição.',
+            estimatedTime: '67 min de leitura total',
+            clinicalRationale: 'Quanto maior a inteligência analítica, mais convincentes tendem a ser as armadilhas cognitivas que usamos para escapar da vulnerabilidade. Esta trilha mapeia oito mecanismos de aprisionamento mental: começa pela simulação catastrófica de ameaças, expõe a rigidez binária do pensamento tudo-ou-nada sob estresse, revela o tunelamento executivo gerado pela mentalidade de escassez, avança para a paralisia decisória movida pelo arrependimento antecipado, revela como a dissonância cognitiva e a hiper-racionalização mascaram a dor corporal, analisa a autópsia social após conversas e culmina na desfusão cognitiva e na metacognição.',
             steps: [
                 {
                     role: 'Simulação de Ameaça',
@@ -788,7 +788,15 @@
                     title: 'A Neurobiologia da Catastrofização e da Simulação Aversiva: Quando Hipóteses Viram Certezas',
                     url: 'artigos/a-neurobiologia-da-catastrofizacao-e-simulacao-aversiva.html',
                     summary: 'Por que o cérebro preditivo trata cenários imaginários extremos como fatos iminentes e como calibrar probabilidades reais.',
-                    bridgeNote: 'Quando essa percepção de ameaça assume a forma de medo crônico da falta de tempo, recursos ou afeto, o sistema nervoso entra em tunelamento por escassez.'
+                    bridgeNote: 'Quando o estresse reduz a largura de banda do dlPFC, essa mesma busca por simplicidade defensiva colapsa espectros contínuos em polos extremos de tudo ou nada.'
+                },
+                {
+                    role: 'Rigidez Binária',
+                    readTime: '9 min',
+                    title: 'A Neurobiologia do Pensamento Dicotômico e da Rigidez Binária: Por Que o Cérebro Enxerga Tudo Como 8 ou 80',
+                    url: 'artigos/a-neurobiologia-do-pensamento-dicotomico-e-rigidez-binaria.html',
+                    summary: 'Como o estresse desconecta o julgamento graduado do dlPFC (Arnsten), dispara invalidação global no dACC (Beck) e como a síntese dialética (Linehan; Aristóteles; Beauvoir) restaura os tons de cinza.',
+                    bridgeNote: 'Quando essa rigidez se combina ao medo crônico da falta de tempo, recursos ou afeto, o sistema nervoso entra em tunelamento por escassez.'
                 },
                 {
                     role: 'Imposto de Largura de Banda',
@@ -873,6 +881,20 @@
                     title: 'Matriz de Largura de Banda e Desarme do Tunelamento (Dia 69)',
                     desc: 'Consolide âncoras de suficiência e proteja a reserva do dlPFC contra armadilhas de urgência míope.',
                     url: 'jogos/jogo-largura-banda-desarme-tunelamento.html',
+                    cta: 'Iniciar Prática →'
+                }
+                {
+                    type: 'Escala Psicométrica',
+                    title: 'Escala de Pensamento Dicotômico e Rigidez Binária (EMPD-RB / T-77)',
+                    desc: 'Avalie colapso tudo-ou-nada no dlPFC, invalidação global no dACC, fobia à ambivalência e déficit de síntese dialética.',
+                    url: 'testes/teste-pensamento-dicotomico-rigidez-binaria.html',
+                    cta: 'Realizar Escala →'
+                },
+                {
+                    type: 'Treino Neurocognitivo',
+                    title: 'Matriz de Pensamento Dialético e Tons de Cinza (Dia 76)',
+                    desc: 'Exercite a integração dialética (ambos/e), evite extremos tudo-ou-nada e calibre o justo meio pré-frontal.',
+                    url: 'jogos/jogo-pensamento-dialetico-tons-de-cinza.html',
                     cta: 'Iniciar Prática →'
                 }
             ]
