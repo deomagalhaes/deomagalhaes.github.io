@@ -936,15 +936,15 @@
                         </div>
                         <div class="text-[11px] font-mono text-slate-400 mt-1 flex flex-wrap items-center gap-2">
                             <span>Patrimônio vs Meta Full FIRE (SWR ${C.formatNum(m.swr, 1)}%): <strong class="text-cyan-300">${C.formatNum(firePatPct, 1)}%</strong> (${C.formatBRL(m.initPatrimony)} / ${C.formatBRL(m.targetFullFire)})</span>
-                            <button type="button" data-ind-jump-subtab="cascata" class="px-1.5 py-0.5 rounded bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/25 transition" title="Abrir Cascata Editável (${cascadeSnap.tiers.length} níveis)">Cascata (${cascadeSnap.tiers.length}N): ${C.formatNum(cascadeSnap.globalCoverage, 1)}%</button>
-                            <button type="button" data-ind-jump-subtab="estresse" class="px-1.5 py-0.5 rounded bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/25 transition" title="Abrir Matriz de Estresse">Sob Estresse (${C.esc(stressSnap.scenarioKey)}): ${C.formatBRL(stressSnap.portfolioStressedMonthlyPassive !== undefined ? stressSnap.portfolioStressedMonthlyPassive : stressSnap.stressedMonthlyPassive)}/mês</button>
+                            <button type="button" data-ind-jump-subtab="cascata" class="px-1.5 py-0.5 rounded bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/25 transition" title="Abrir Cascata Editável (${cascadeSnap.tiers.length} níveis)">Cascata (${cascadeSnap.coveredTiersCount !== undefined ? `${cascadeSnap.coveredTiersCount}/${cascadeSnap.tiers.length}` : `${cascadeSnap.tiers.length}N`}): ${C.formatNum(cascadeSnap.globalCoverage, 1)}%</button>
+                            <button type="button" data-ind-jump-subtab="estresse" class="px-1.5 py-0.5 rounded bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/25 transition" title="Abrir Matriz de Estresse">Sob Estresse (${C.esc(stressSnap.scenarioKey)}): ${C.formatBRL(stressSnap.portfolioIncomeShieldedMonthly !== undefined ? stressSnap.portfolioIncomeShieldedMonthly : (stressSnap.portfolioStressedMonthlyPassive !== undefined ? stressSnap.portfolioStressedMonthlyPassive : stressSnap.stressedMonthlyPassive))}/mês</button>
                             ${stressSnap.resilienceScore !== undefined ? `<span class="px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/25">Resiliência: ${stressSnap.resilienceScore}/100</span>` : ''}
                         </div>
                     </div>
                 </div>
                 <div class="text-xs font-mono text-emerald-400 shrink-0 text-left sm:text-right space-y-0.5">
                     <div>Renda Passiva Real Hoje: <strong>${C.formatBRL(m.currentPassiveMonthly)}/mês</strong></div>
-                    ${m.swrMonthlySafe !== undefined ? `<div class="text-[11px] text-purple-300">SWR Seguro (${C.formatNum(m.swr, 1)}% a.a.): <strong>${C.formatBRL(m.swrMonthlySafe)}/mês</strong></div>` : ''}
+                    ${m.swrMonthlySafe !== undefined ? `<div class="text-[11px] text-purple-300">SWR Seguro (${C.formatNum(m.swr, 1)}% a.a.): <strong>${C.formatBRL(m.swrMonthlySafe)}/mês</strong> • <span class="text-cyan-300">${C.formatNum(m.monthlyRate * 100, 3)}% a.m.</span></div>` : ''}
                 </div>
             </div>
 
@@ -1624,7 +1624,7 @@
                                         </div>
                                         <div class="text-right">
                                             <span class="text-xs font-mono font-bold text-cyan-300">Orçamento: ${C.formatBRL(item.classAporte)}</span>
-                                            ${item.residual > 0 ? `<div class="text-[10px] font-mono text-slate-400">Sobra: ${C.formatBRL(item.residual)}</div>` : ''}
+                                            ${item.residual > 0 ? `<div class="text-[10px] font-mono text-slate-400">Sobra: ${C.formatBRL(item.residual)}${item.nextShareTicker && item.nextShareGap > 0 ? ` <span class="text-amber-300">(+${C.formatBRL(item.nextShareGap)} → +1 ${C.esc(item.nextShareTicker)})</span>` : ''}</div>` : ''}
                                         </div>
                                     </div>
                                     <div class="space-y-2">
@@ -2119,7 +2119,7 @@
                             <div class="text-xl font-mono font-extrabold text-emerald-300 mt-0.5">${C.formatBRL(cascade.passive)}/mês</div>
                             <div class="text-[10px] font-mono text-slate-500 mt-0.5">Custo Total: ${C.formatBRL(cascade.totalCost)}/mês</div>
                             <div class="mt-2.5 pt-2 border-t border-slate-800">
-                                <div class="text-[10px] font-mono text-cyan-400">Cobertura Global:</div>
+                                <div class="text-[10px] font-mono text-cyan-400">Cobertura Global (${cascade.coveredTiersCount !== undefined ? `${cascade.coveredTiersCount}/${cascade.tiers.length} degraus` : `${cascade.tiers.length} níveis`}):</div>
                                 <div class="text-2xl font-mono font-extrabold ${cascade.globalCoverage >= 100 ? 'text-emerald-400' : 'text-cyan-300'}">
                                     ${C.formatNum(cascade.globalCoverage, 1)}%
                                 </div>
@@ -2239,18 +2239,22 @@
                                     `}
                                 </div>
 
-                                <div class="flex items-center gap-2 shrink-0">
-                                    <span class="text-xs font-mono text-slate-400">Custo Mensal:</span>
+                                <div class="flex items-center gap-1.5 flex-wrap justify-end shrink-0">
+                                    <span class="text-xs font-mono text-slate-400">Custo:</span>
+                                    <button type="button" data-cascade-step="${t.isCustomItem ? `custom:${t.customIndex}` : t.inputKey}" data-cascade-delta="-200" title="Reduzir R$ 200"
+                                        class="min-h-[38px] px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-mono transition">−200</button>
                                     <div class="relative">
                                         <span class="absolute left-3 top-2.5 text-xs font-mono text-slate-500">R$</span>
                                         ${t.isCustomItem ? `
                                             <input type="number" data-custom-exp-cost="${t.customIndex}" step="50" min="0" value="${t.cost}"
-                                                class="w-36 min-h-[38px] pl-9 pr-3 py-1 rounded-lg bg-[#090d16] border border-slate-700 focus:border-cyan-400 font-mono text-base font-bold text-cyan-300 text-right transition">
+                                                class="w-32 sm:w-36 min-h-[38px] pl-9 pr-3 py-1 rounded-lg bg-[#090d16] border border-slate-700 focus:border-cyan-400 font-mono text-base font-bold text-cyan-300 text-right transition">
                                         ` : `
                                             <input type="number" data-cascade-input="${t.inputKey}" step="50" min="0" value="${t.cost}"
-                                                class="w-36 min-h-[38px] pl-9 pr-3 py-1 rounded-lg bg-[#090d16] border border-slate-700 focus:border-cyan-400 font-mono text-base font-bold text-cyan-300 text-right transition">
+                                                class="w-32 sm:w-36 min-h-[38px] pl-9 pr-3 py-1 rounded-lg bg-[#090d16] border border-slate-700 focus:border-cyan-400 font-mono text-base font-bold text-cyan-300 text-right transition">
                                         `}
                                     </div>
+                                    <button type="button" data-cascade-step="${t.isCustomItem ? `custom:${t.customIndex}` : t.inputKey}" data-cascade-delta="200" title="Aumentar R$ 200"
+                                        class="min-h-[38px] px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-mono transition">+200</button>
                                     ${t.isCustomItem ? `
                                         <button type="button" data-custom-exp-up="${t.customIndex}" title="Mover nível para cima (maior prioridade)"
                                             class="min-h-[38px] px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-mono transition">↑</button>
@@ -2291,7 +2295,7 @@
                                 <div class="bg-[#090d16] border border-slate-800/80 rounded-lg p-2.5">
                                     <div class="text-[10px] text-slate-500">Patrimônio (Acum. / SWR ${C.formatNum(inputs.safeWithdrawalRate || 4, 1)}%)</div>
                                     <div class="text-sm font-bold text-slate-200 mt-0.5">${C.formatBRL(t.capitalNeeded)}</div>
-                                    <div class="text-[10px] text-purple-300 mt-0.5">SWR: ${C.formatBRL((inputs.safeWithdrawalRate || 4) > 0 ? ((t.cost * 12) / ((inputs.safeWithdrawalRate || 4) / 100)) : 0)}</div>
+                                    <div class="text-[10px] text-purple-300 mt-0.5">SWR: ${C.formatBRL(t.swrCapitalNeeded !== undefined ? t.swrCapitalNeeded : ((inputs.safeWithdrawalRate || 4) > 0 ? ((t.cost * 12) / ((inputs.safeWithdrawalRate || 4) / 100)) : 0))}</div>
                                 </div>
                                 <div class="bg-[#090d16] border border-slate-800/80 rounded-lg p-2.5">
                                     <div class="text-[10px] text-slate-500">Sessões Clínicas/Mês para Pagar</div>
@@ -2342,6 +2346,25 @@
 
     function bindCascataInputs() {
         const C = global.VaultCore;
+
+        // Botões rápidos de incremento/decremento (+/- R$ 200) por degrau
+        document.querySelectorAll('[data-cascade-step]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const target = btn.getAttribute('data-cascade-step') || '';
+                const delta = Number(btn.getAttribute('data-cascade-delta')) || 0;
+                if (target.startsWith('custom:')) {
+                    const idx = parseInt(target.slice(7), 10);
+                    if (Array.isArray(inputs.customExpenses) && inputs.customExpenses[idx]) {
+                        inputs.customExpenses[idx].cost = Math.max(0, (Number(inputs.customExpenses[idx].cost) || 0) + delta);
+                    }
+                } else if (target) {
+                    inputs[target] = Math.max(0, (Number(inputs[target]) || 0) + delta);
+                }
+                saveInputs();
+                lastModel = computeFinancialModel();
+                renderSubTabCascata(document.getElementById('ind-subtab-container'));
+            });
+        });
 
         // Inputs de Custo de cada nível: salva no input e recalcula métricas no change sem roubar foco durante a digitação
         document.querySelectorAll('[data-cascade-input]').forEach((inp) => {
@@ -3083,6 +3106,12 @@
                                 <div class="flex justify-between">
                                     <span class="text-slate-400">Cupom IPCA+ Protegido:</span>
                                     <strong class="text-cyan-300">${C.formatBRL(st.portfolioIncomeShieldedMonthly)}/mês</strong>
+                                </div>
+                            ` : ''}
+                            ${st.stressedSWRMonthlySafe !== undefined ? `
+                                <div class="flex justify-between">
+                                    <span class="text-slate-400">SWR Seguro Sob Choque:</span>
+                                    <strong class="text-purple-300">${C.formatBRL(st.stressedSWRMonthlySafe)}/mês</strong>
                                 </div>
                             ` : ''}
                             <div class="flex justify-between">

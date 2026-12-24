@@ -65,7 +65,7 @@
         if (!C || !C.store) return;
         const draftKey = (C.STORAGE_KEYS && C.STORAGE_KEYS.DESFUSAO_DRAFT) || 'dm_vault_desfusao_draft';
         const draft = {};
-        const draftInputs = ['df-trigger-category', 'df-core-value', 'df-strict-fact', 'df-emotional-reading', 'df-impulsive-text', 'df-strategic-text', 'df-do-action', 'df-dont-action'];
+        const draftInputs = ['df-trigger-category', 'df-core-value', 'df-strict-fact', 'df-emotional-reading', 'df-impulsive-text', 'df-strategic-text', 'df-do-action', 'df-dont-action', 'df-history-filter', 'df-history-distortion-filter'];
         draftInputs.forEach((k) => {
             const inp = document.getElementById(k);
             if (inp) draft[k] = inp.value;
@@ -284,7 +284,7 @@
                                         <span>Raciocínio Emocional</span>
                                     </label>
                                     <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#090d16] border border-slate-800 text-[11px] text-slate-300 hover:border-slate-600 cursor-pointer">
-                                        <input type="checkbox" value="Imperativo ('Deveria')" class="w-3.5 h-3.5 rounded text-amber-500 bg-slate-900 border-slate-700">
+                                        <input type="checkbox" value='Imperativo ("Deveria")' class="w-3.5 h-3.5 rounded text-amber-500 bg-slate-900 border-slate-700">
                                         <span>Imperativo ("Deveria")</span>
                                     </label>
                                     <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#090d16] border border-slate-800 text-[11px] text-slate-300 hover:border-slate-600 cursor-pointer">
@@ -769,40 +769,77 @@
                     });
                 });
                 const topEntries = Object.entries(distCounts).sort((a, b) => b[1] - a[1]).slice(0, 4);
-                if (topEntries.length === 0) {
+                const domainStats = {};
+                desfusaoHistory.forEach((it) => {
+                    const dom = it.triggerCategory || 'Relacional';
+                    if (!domainStats[dom]) domainStats[dom] = { count: 0, sumDelta: 0, regCount: 0, effOk: 0, reviewed: 0 };
+                    domainStats[dom].count += 1;
+                    if (it.postAutonomicLevel !== undefined && it.postAutonomicLevel !== null && Number.isFinite(Number(it.postAutonomicLevel))) {
+                        domainStats[dom].sumDelta += (Number(it.postAutonomicLevel) - (Number(it.autonomicLevel) || 5));
+                        domainStats[dom].regCount += 1;
+                    }
+                    if (it.outcomeStatus === 'EFICAZ' || it.outcomeStatus === 'AJUSTE') {
+                        domainStats[dom].reviewed += 1;
+                        if (it.outcomeStatus === 'EFICAZ') domainStats[dom].effOk += 1;
+                    }
+                });
+                const domainEntries = Object.entries(domainStats).sort((a, b) => b[1].count - a[1].count).slice(0, 4);
+                if (topEntries.length === 0 && domainEntries.length === 0) {
                     distAnalyticsEl.classList.add('hidden');
                     distAnalyticsEl.innerHTML = '';
                 } else {
-                    const maxFreq = topEntries[0][1];
+                    const maxFreq = topEntries.length > 0 ? topEntries[0][1] : 1;
                     distAnalyticsEl.classList.remove('hidden');
                     distAnalyticsEl.innerHTML = `
-                        <div class="flex items-center justify-between text-slate-400">
-                            <span class="uppercase tracking-wider text-[10px]">Mapa Longitudinal de Distorções Recorrentes</span>
-                            <span class="text-[10px] text-cyan-300">Clique p/ filtrar</span>
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-                            ${topEntries.map(([name, cnt]) => {
-                                const wPct = Math.max(12, Math.round((cnt / maxFreq) * 100));
-                                return `
-                                    <button type="button" data-df-pick-dist="${C.esc(name)}" class="text-left p-2 rounded bg-[#0f172a] hover:border-rose-500/40 border border-slate-800 space-y-1 transition">
-                                        <div class="flex justify-between text-[10px]">
-                                            <span class="text-rose-200 truncate">${C.esc(name)}</span>
-                                            <strong class="text-slate-300">${cnt}×</strong>
-                                        </div>
-                                        <div class="w-full h-1 rounded-full bg-slate-800 overflow-hidden">
-                                            <div class="h-full bg-rose-400" style="width: ${wPct}%"></div>
-                                        </div>
-                                    </button>
-                                `;
-                            }).join('')}
-                        </div>
+                        ${topEntries.length > 0 ? `
+                            <div class="flex items-center justify-between text-slate-400">
+                                <span class="uppercase tracking-wider text-[10px]">Mapa Longitudinal de Distorções Recorrentes</span>
+                                <span class="text-[10px] text-cyan-300">Clique p/ filtrar</span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                                ${topEntries.map(([name, cnt]) => {
+                                    const wPct = Math.max(12, Math.round((cnt / maxFreq) * 100));
+                                    return `
+                                        <button type="button" data-df-pick-dist="${C.esc(name)}" class="text-left p-2 rounded bg-[#0f172a] hover:border-rose-500/40 border border-slate-800 space-y-1 transition">
+                                            <div class="flex justify-between text-[10px]">
+                                                <span class="text-rose-200 truncate">${C.esc(name)}</span>
+                                                <strong class="text-slate-300">${cnt}×</strong>
+                                            </div>
+                                            <div class="w-full h-1 rounded-full bg-slate-800 overflow-hidden">
+                                                <div class="h-full bg-rose-400" style="width: ${wPct}%"></div>
+                                            </div>
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
+                        ` : ''}
+                        ${domainEntries.length > 0 ? `
+                            <div class="flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-slate-800/80">
+                                <span class="text-[10px] text-slate-400 uppercase tracking-wider mr-1">Regulação por Domínio:</span>
+                                ${domainEntries.map(([dom, st]) => {
+                                    const avgD = st.regCount > 0 ? (st.sumDelta / st.regCount).toFixed(1) : null;
+                                    const effP = st.reviewed > 0 ? `${Math.round((st.effOk / st.reviewed) * 100)}% eficaz` : '';
+                                    return `<button type="button" data-df-pick-dom="${C.esc(dom)}" class="px-2 py-0.5 rounded bg-[#0f172a] hover:border-cyan-500/40 border border-slate-800 text-[10px] text-cyan-200 transition">${C.esc(dom)} (${st.count}×${avgD !== null ? ` • Δ ${Number(avgD) > 0 ? '+' : ''}${avgD}` : ''}${effP ? ` • ${effP}` : ''})</button>`;
+                                }).join('')}
+                            </div>
+                        ` : ''}
                     `;
                     distAnalyticsEl.querySelectorAll('[data-df-pick-dist]').forEach((btn) => {
                         btn.addEventListener('click', () => {
                             const dName = btn.getAttribute('data-df-pick-dist');
                             const dSel = document.getElementById('df-history-distortion-filter');
                             if (dSel) dSel.value = dName;
+                            saveDesfusaoDraft();
                             renderDesfusaoHistory(document.getElementById('df-history-search')?.value || '');
+                        });
+                    });
+                    distAnalyticsEl.querySelectorAll('[data-df-pick-dom]').forEach((btn) => {
+                        btn.addEventListener('click', () => {
+                            const domName = btn.getAttribute('data-df-pick-dom');
+                            const fSel = document.getElementById('df-history-filter');
+                            if (fSel) fSel.value = domName;
+                            saveDesfusaoDraft();
+                            renderDesfusaoHistory(document.getElementById('df-history-search')?.value || '', domName);
                         });
                     });
                 }
@@ -1108,12 +1145,14 @@
         const filterSel = document.getElementById('df-history-filter');
         if (filterSel) {
             filterSel.addEventListener('change', () => {
+                saveDesfusaoDraft();
                 renderDesfusaoHistory(searchInp ? searchInp.value : '', filterSel.value);
             });
         }
         const distFilterSel = document.getElementById('df-history-distortion-filter');
         if (distFilterSel) {
             distFilterSel.addEventListener('change', () => {
+                saveDesfusaoDraft();
                 renderDesfusaoHistory(searchInp ? searchInp.value : '');
             });
         }
@@ -1557,7 +1596,7 @@
         function restoreDesfusaoDraft() {
             const savedDraft = C.store.get(DRAFT_KEY, null);
             if (!savedDraft || typeof savedDraft !== 'object') return;
-            const draftInputs = ['df-trigger-category', 'df-core-value', 'df-strict-fact', 'df-emotional-reading', 'df-impulsive-text', 'df-strategic-text', 'df-do-action', 'df-dont-action'];
+            const draftInputs = ['df-trigger-category', 'df-core-value', 'df-strict-fact', 'df-emotional-reading', 'df-impulsive-text', 'df-strategic-text', 'df-do-action', 'df-dont-action', 'df-history-filter', 'df-history-distortion-filter'];
             draftInputs.forEach((k) => {
                 if (savedDraft[k] !== undefined && savedDraft[k] !== '') {
                     const el = document.getElementById(k);

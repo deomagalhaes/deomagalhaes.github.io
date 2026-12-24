@@ -287,7 +287,7 @@
         let accumulated = 0;
         const calcMonthsToPassive = (targetMonthlyPassive) => {
             if (targetMonthlyPassive <= 0 || passive >= targetMonthlyPassive) return 0;
-            if (model.monthlyRate <= 0 && model.monthlyContribution <= 0) return null;
+            if (model.monthlyRate <= 0) return null;
             let simP = model.initPatrimony;
             for (let m = 1; m <= 600; m++) {
                 simP = simP * (1 + model.monthlyRate) + model.monthlyContribution;
@@ -342,10 +342,16 @@
         });
         const globalCoverage = totalCost > 0 ? (passive / totalCost) * 100 : 0;
         const totalCapitalNeeded = monthlyRate > 0 ? (totalCost / monthlyRate) : 0;
+        const coveredTiersCount = processed.filter(t => t.isFullyCovered).length;
+        const nextUncoveredTier = processed.find(t => !t.isFullyCovered) || null;
 
         return {
             tiers: processed,
             totalCost,
+            totalAnnualCost: totalCost * 12,
+            totalSwrCapitalNeeded: swrPct > 0 ? ((totalCost * 12) / (swrPct / 100)) : 0,
+            coveredTiersCount,
+            nextUncoveredTier,
             passive,
             globalCoverage,
             totalCapitalNeeded
@@ -525,15 +531,50 @@
             }
         }
 
+        // Decomposição por Macroclasse no Choque + Imunidade de Cupom RF
+        const divShockRatio = dividendShockPct / 100;
+        const classDivShockRatios = {
+            FII: divShockRatio,
+            RF: 0,
+            Acoes: Math.min(0.50, divShockRatio * 1.1),
+            Global: divShockRatio * 0.5
+        };
+        let portfolioIncomeShieldedMonthly = 0;
+        const classBreakdown = [
+            { key: 'FII', name: 'FIIs', baseVal: allocFII, dropPct: classDrops.FII * 100, divShockRatio: classDivShockRatios.FII },
+            { key: 'RF', name: 'Renda Fixa IPCA+', baseVal: allocRF, dropPct: classDrops.RF * 100, divShockRatio: classDivShockRatios.RF },
+            { key: 'Acoes', name: 'Ações Brasil', baseVal: allocAcoes, dropPct: classDrops.Acoes * 100, divShockRatio: classDivShockRatios.Acoes },
+            { key: 'Global', name: 'Global / Dólar', baseVal: allocGlobal, dropPct: classDrops.Global * 100, divShockRatio: classDivShockRatios.Global }
+        ].map((c) => {
+            const stressedVal = Math.max(0, c.baseVal * (1 - c.dropPct / 100));
+            const weightPct = totalAllocBase > 0 ? (c.baseVal / totalAllocBase) * 100 : 25;
+            const classIncomeBase = (basePatrimony * (weightPct / 100)) * baseMonthlyRate;
+            const classIncomeStressed = classIncomeBase * (1 - c.dropPct / 100) * (1 - c.divShockRatio);
+            portfolioIncomeShieldedMonthly += classIncomeStressed;
+            return Object.assign({}, c, {
+                stressedVal,
+                lossVal: c.baseVal - stressedVal,
+                weightPct,
+                classIncomeStressed
+            });
+        });
+        if (totalAllocBase <= 0) {
+            portfolioIncomeShieldedMonthly = stressedMonthlyPassive;
+        }
+        portfolioIncomeShieldedMonthly = Math.max(portfolioIncomeShieldedMonthly, portfolioStressedMonthlyPassive);
+        const mixMonthlyRate = portfolioStressedPatrimony > 0
+            ? Math.max(stressedMonthlyRate, portfolioIncomeShieldedMonthly / portfolioStressedPatrimony)
+            : stressedMonthlyRate;
+
         // Simulação do tempo de recuperação considerando a blindagem real da carteira (Mix RF/FII/Ações/Global)
         const portfolioLostCapital = basePatrimony - portfolioStressedPatrimony;
         let simPatMix = portfolioStressedPatrimony;
         let portfolioMonthsToRecoverDynamic = 0;
-        if (portfolioLostCapital > 0 && effectiveAporte <= 0 && stressedMonthlyRate <= 0) {
+        if (portfolioLostCapital > 0 && effectiveAporte <= 0 && mixMonthlyRate <= 0) {
             portfolioMonthsToRecoverDynamic = null;
         } else {
             while (simPatMix < basePatrimony && portfolioMonthsToRecoverDynamic < maxScan) {
-                simPatMix = simPatMix * (1 + stressedMonthlyRate) + effectiveAporte;
+                simPatMix = simPatMix * (1 + mixMonthlyRate) + effectiveAporte;
                 portfolioMonthsToRecoverDynamic++;
             }
             if (simPatMix < basePatrimony && portfolioMonthsToRecoverDynamic >= maxScan) {
@@ -566,7 +607,7 @@
             pNorm = pNorm * (1 + baseMonthlyRate) + currentAporte;
             pCrash = pCrash * (1 + stressedMonthlyRate) + currentAporte;
             pBoost = pBoost * (1 + stressedMonthlyRate) + boostedAporte;
-            pMix = pMix * (1 + stressedMonthlyRate) + effectiveAporte;
+            pMix = pMix * (1 + mixMonthlyRate) + effectiveAporte;
             pTac = pTac * (1 + stressedMonthlyRate) + effectiveAporte;
         }
 
@@ -587,9 +628,20 @@
             ? (stressedFullFireMonth - baseModel.crossFullNetMonth)
             : null;
 
-        // Avaliação de impacto na Cascata de Despesas sob estresse sincronizada com stressedMonthlyPassive
-        const buildCascadeWithPassive = (baseCas, passiveVal) => {
+        // Avaliação de impacto na Cascata de Despesas sob estresse sincronizada com passivo e taxa sob choque
+        const buildCascadeWithPassive = (baseCas, passiveVal, startPat, effRate) => {
             if (!baseCas || !Array.isArray(baseCas.tiers)) return baseCas;
+            const rateUsed = effRate > 0 ? effRate : 0;
+            const calcStressedEta = (targetPass) => {
+                if (targetPass <= 0 || passiveVal >= targetPass) return 0;
+                if (rateUsed <= 0) return null;
+                let sp = startPat;
+                for (let m = 1; m <= 600; m++) {
+                    sp = sp * (1 + rateUsed) + effectiveAporte;
+                    if (sp * rateUsed >= targetPass) return m;
+                }
+                return null;
+            };
             let acc = 0;
             const tiers = baseCas.tiers.map((t) => {
                 const startAcc = acc;
@@ -604,19 +656,22 @@
                     cov = ((passiveVal - startAcc) / t.cost) * 100;
                 }
                 const remainingMonthlyPassiveToCover = Math.max(0, endAcc - passiveVal);
-                const remainingCapitalToCover = stressedMonthlyRate > 0 ? (remainingMonthlyPassiveToCover / stressedMonthlyRate) : 0;
+                const remainingCapitalToCover = rateUsed > 0 ? (remainingMonthlyPassiveToCover / rateUsed) : 0;
                 const survivalBufferDays = (t.cost > 0 && passiveVal > 0) ? Math.round((passiveVal / t.cost) * 30) : (t.cost <= 0 ? 30 : 0);
+                const monthsToCoverTier = calcStressedEta(endAcc);
                 return Object.assign({}, t, {
                     coveragePct: Math.min(100, Math.max(0, cov)),
                     isFullyCovered: cov >= 100,
                     remainingMonthlyPassiveToCover,
                     remainingCapitalToCover,
-                    survivalBufferDays
+                    survivalBufferDays,
+                    monthsToCoverTier
                 });
             });
             return Object.assign({}, baseCas, {
                 passive: passiveVal,
                 tiers,
+                coveredTiersCount: tiers.filter(t => t.isFullyCovered).length,
                 globalCoverage: baseCas.totalCost > 0 ? (passiveVal / baseCas.totalCost) * 100 : 0
             });
         };
@@ -626,7 +681,7 @@
             currentPatrimony: stressedPatrimony,
             realAnnualReturn: stressedAnnualRatePct
         }));
-        const stressedCascade = buildCascadeWithPassive(rawStressedCascade, stressedMonthlyPassive);
+        const stressedCascade = buildCascadeWithPassive(rawStressedCascade, stressedMonthlyPassive, stressedPatrimony, stressedMonthlyRate);
 
         const fullyCoveredTiersStressed = stressedCascade.tiers.filter(t => t.isFullyCovered).length;
         const totalTiersCount = stressedCascade.tiers.length;
@@ -634,42 +689,12 @@
             ? Math.max(0, monthsToRecoverBaseDynamic - monthsToRecoverWithBoost)
             : null;
 
-        // Decomposição por Macroclasse no Choque + Imunidade de Cupom RF + Caixa Tático + Índice de Resiliência
-        const divShockRatio = dividendShockPct / 100;
-        const classDivShockRatios = {
-            FII: divShockRatio,
-            RF: 0,
-            Acoes: Math.min(0.50, divShockRatio * 1.1),
-            Global: divShockRatio * 0.5
-        };
-        let portfolioIncomeShieldedMonthly = 0;
-        const classBreakdown = [
-            { key: 'FII', name: 'FIIs', baseVal: allocFII, dropPct: classDrops.FII * 100, divShockRatio: classDivShockRatios.FII },
-            { key: 'RF', name: 'Renda Fixa IPCA+', baseVal: allocRF, dropPct: classDrops.RF * 100, divShockRatio: classDivShockRatios.RF },
-            { key: 'Acoes', name: 'Ações Brasil', baseVal: allocAcoes, dropPct: classDrops.Acoes * 100, divShockRatio: classDivShockRatios.Acoes },
-            { key: 'Global', name: 'Global / Dólar', baseVal: allocGlobal, dropPct: classDrops.Global * 100, divShockRatio: classDivShockRatios.Global }
-        ].map((c) => {
-            const stressedVal = Math.max(0, c.baseVal * (1 - c.dropPct / 100));
-            const weightPct = totalAllocBase > 0 ? (c.baseVal / totalAllocBase) * 100 : 25;
-            const classIncomeBase = (basePatrimony * (weightPct / 100)) * baseMonthlyRate;
-            const classIncomeStressed = classIncomeBase * (1 - c.dropPct / 100) * (1 - c.divShockRatio);
-            portfolioIncomeShieldedMonthly += classIncomeStressed;
-            return Object.assign({}, c, {
-                stressedVal,
-                lossVal: c.baseVal - stressedVal,
-                weightPct,
-                classIncomeStressed
-            });
-        });
-        if (totalAllocBase <= 0) {
-            portfolioIncomeShieldedMonthly = stressedMonthlyPassive;
-        }
-        portfolioIncomeShieldedMonthly = Math.max(portfolioIncomeShieldedMonthly, portfolioStressedMonthlyPassive);
         const portfolioShieldedClinicCoveragePct = stressedClinicCosts > 0 ? (portfolioIncomeShieldedMonthly / stressedClinicCosts) * 100 : 0;
         const portfolioShieldedSessionsNeededStressed = netPerSession > 0 ? Math.max(0, (stressedClinicCosts - portfolioIncomeShieldedMonthly) / netPerSession) : 0;
+        const stressedSWRMonthlySafe = portfolioStressedPatrimony * (baseModel.swr / 100) / 12;
 
         // Cascata sob choque ponderada pelo escudo real da carteira + cupom IPCA+ blindado
-        const portfolioStressedCascade = buildCascadeWithPassive(stressedCascade, portfolioIncomeShieldedMonthly);
+        const portfolioStressedCascade = buildCascadeWithPassive(stressedCascade, portfolioIncomeShieldedMonthly, portfolioStressedPatrimony, mixMonthlyRate);
 
         // Simulação de Caixa Tático de Oportunidade aportado no fundo do choque
         let monthsToRecoverWithTactical = null;
@@ -770,6 +795,8 @@
             portfolioClinicCoveragePct,
             portfolioShieldedClinicCoveragePct,
             portfolioShieldedSessionsNeededStressed,
+            stressedSWRMonthlySafe,
+            mixMonthlyRate,
             diversificationShieldPct,
             crashBreakEvenPriceGainPct,
             tacticalImmediateYieldOnCostPct,
@@ -1054,6 +1081,16 @@
             totalSpentAll += classSpent;
             estimatedAnnualDividendAdded += classAnnualDiv;
 
+            let nextShareTicker = null;
+            let nextShareGap = null;
+            if (!allPaused && tickerAlloc.length > 0 && residual > 0) {
+                const priced = tickerAlloc.filter(it => it.price > 0).sort((a, b) => a.price - b.price);
+                if (priced.length > 0 && priced[0].price > residual) {
+                    nextShareTicker = priced[0].ticker;
+                    nextShareGap = Math.max(0, priced[0].price - residual);
+                }
+            }
+
             result.push({
                 classKey: cls.key,
                 className: cls.name,
@@ -1061,6 +1098,8 @@
                 classSpent,
                 residual,
                 allPaused,
+                nextShareTicker,
+                nextShareGap,
                 utilizationPct: classAporte > 0 ? Math.min(100, (classSpent / classAporte) * 100) : 100,
                 estimatedMonthlyDiv: classAnnualDiv / 12,
                 tickers: tickerAlloc
@@ -3339,6 +3378,95 @@
             formula: 'Gasto_Cotas + Troco_Residual ≡ Orçamento_Total (R$ 6.000)',
             passed: Boolean(testCons115),
             detail: `Alocado: R$ ${tk115.totalSpent.toFixed(2)} + Troco: R$ ${tk115.totalResidual.toFixed(2)} | +R$ ${tk115.estimatedMonthlyDividendAdded.toFixed(2)}/mês.`
+        });
+
+        // 116. Recálculo Dinâmico de ETA na Cascata Sob Estresse (−30%)
+        const baseCasc116 = computeExpenseCascade({
+            currentPatrimony: 180000,
+            monthlyContribution: 3500,
+            realAnnualReturn: 7.5,
+            expenseEssential: 2000,
+            expenseClinic: 2000,
+            expenseFamily: 3000,
+            expenseLifestyle: 1500
+        });
+        const stCasc116 = computeStressTest({
+            stressScenario: 'crash30',
+            currentPatrimony: 180000,
+            monthlyContribution: 3500,
+            realAnnualReturn: 7.5,
+            expenseEssential: 2000,
+            expenseClinic: 2000,
+            expenseFamily: 3000,
+            expenseLifestyle: 1500
+        });
+        const lastBaseEta116 = baseCasc116.tiers[baseCasc116.tiers.length - 1].monthsToCoverTier;
+        const lastStressEta116 = stCasc116.stressedCascade.tiers[stCasc116.stressedCascade.tiers.length - 1].monthsToCoverTier;
+        const testEta116 = lastBaseEta116 !== null && lastStressEta116 !== null && lastStressEta116 >= lastBaseEta116;
+        tests.push({
+            name: 'Monotonicidade do ETA da Cascata sob Choque Sistêmico (−30%)',
+            formula: 'ETA_Estresse(último degrau) ≥ ETA_Base(último degrau)',
+            passed: Boolean(testEta116),
+            detail: `Base: ${lastBaseEta116}m vs Sob Choque −30%: ${lastStressEta116}m (ETA atualizado dinamicamente na cascata estressada).`
+        });
+
+        // 117. Integridade Anualizada e Contagem de Degraus Cobertos na Cascata
+        const testCasc117 = Math.abs(baseCasc116.totalAnnualCost - (baseCasc116.totalCost * 12)) < 1e-4 &&
+            baseCasc116.coveredTiersCount === baseCasc116.tiers.filter(t => t.isFullyCovered).length;
+        tests.push({
+            name: 'Consistência Anualizada e Contagem de Degraus Cobertos na Cascata',
+            formula: 'Custo_Anual ≡ Custo_Mensal × 12 ∧ coveredTiersCount ≡ |{t : cov ≥ 100%}|',
+            passed: Boolean(testCasc117),
+            detail: `Custo Anual: R$ ${baseCasc116.totalAnnualCost.toLocaleString('pt-BR')} | Degraus blindados: ${baseCasc116.coveredTiersCount}/${baseCasc116.tiers.length}.`
+        });
+
+        // 118. Aceleração de Recuperação via Escudo Real Mix RF IPCA+ vs Choque Uniforme
+        const stMix118 = computeStressTest({
+            stressScenario: 'crash30',
+            currentPatrimony: 250000,
+            monthlyContribution: 3500,
+            realAnnualReturn: 7.5,
+            currentAllocFII: 50000,
+            currentAllocRF: 120000,
+            currentAllocAcoes: 50000,
+            currentAllocGlobal: 30000
+        });
+        const testMix118 = stMix118.portfolioMonthsToRecoverDynamic !== null &&
+            stMix118.monthsToRecoverDynamic !== null &&
+            stMix118.portfolioMonthsToRecoverDynamic <= stMix118.monthsToRecoverDynamic &&
+            stMix118.stressedSWRMonthlySafe > 0;
+        tests.push({
+            name: 'Dominância de Recuperação do Escudo Mix RF IPCA+ & SWR Sob Choque',
+            formula: 'Rec_MixRF ≤ Rec_Uniforme ∧ SWR_Choque > 0',
+            passed: Boolean(testMix118),
+            detail: `Mix RF recupera em ${stMix118.portfolioMonthsToRecoverDynamic}m vs ${stMix118.monthsToRecoverDynamic}m uniforme (SWR sob choque: R$ ${stMix118.stressedSWRMonthlySafe.toFixed(2)}/mês).`
+        });
+
+        // 119. Diagnóstico nextShareGap no Alocador Inteligente por Ativo
+        const gapAlloc119 = computeAporteByTickers(
+            [{ key: 'FII', name: 'FIIs', recommendedAporte: 250 }],
+            { FII: [{ ticker: 'HGLG11', name: 'Log', price: 160, yield: 9, type: 'Tijolo' }, { ticker: 'KNCR11', name: 'Papel', price: 110, yield: 11, type: 'Papel' }] },
+            2,
+            { allocationMode: 'equal' }
+        );
+        const fiiGap119 = gapAlloc119.byClass[0];
+        const testGap119 = fiiGap119 && fiiGap119.residual === 30 && fiiGap119.nextShareTicker === 'KNCR11' && fiiGap119.nextShareGap === 80;
+        tests.push({
+            name: 'Diagnóstico Exato de Saldo Faltante para Próxima Cota Inteira (nextShareGap)',
+            formula: 'Gap = min(Preço_i) − Residual > 0 quando Residual < min(Preço_i)',
+            passed: Boolean(testGap119),
+            detail: `Orçamento R$ 250: sobrou R$ ${fiiGap119 ? fiiGap119.residual : 0}, faltam exatamente R$ ${fiiGap119 ? fiiGap119.nextShareGap : 0} para +1 cota de ${fiiGap119 ? fiiGap119.nextShareTicker : ''}.`
+        });
+
+        // 120. Invariante de Diluição de Hora Clínica Efetiva vs Sessão Direta
+        const m120 = computeFinancialModel({ weeklySessions: 16, weeksPerMonth: 4.2, indirectWeeklyHours: 6, avgTicket: 250, monthlyCosts: 2600 });
+        const testHour120 = m120.netEffectiveHourly > 0 && m120.netEffectiveHourly < m120.netPerSession &&
+            Math.abs(m120.netEffectiveHourly - (m120.netRevenue / m120.totalEffectiveHours)) < 1e-6;
+        tests.push({
+            name: 'Invariante de Valor/Hora Efetiva Total vs Valor Líquido por Sessão',
+            formula: 'Hora_Efetiva ≡ Receita_Líquida ÷ (Sessões + Horas_Laudos) < Líquido_Sessão',
+            passed: Boolean(testHour120),
+            detail: `Sessão: R$ ${m120.netPerSession.toFixed(2)} | Hora efetiva total (${m120.totalEffectiveHours.toFixed(1)}h): R$ ${m120.netEffectiveHourly.toFixed(2)}/h.`
         });
 
         const allPassed = tests.every(t => t.passed);

@@ -801,6 +801,10 @@
             }
         } catch (err) {
             console.error('[Psicometria] Erro ao persistir no LocalStorage:', err);
+            const badge = document.getElementById('psy-save-status-badge');
+            if (badge) {
+                badge.textContent = '⚠ Limite LocalStorage atingido';
+            }
             if (C && C.toast) {
                 C.toast('Atenção: espaço local quase cheio ao salvar protocolo. Exporte um backup .JSON.', 'warning', 4000);
             }
@@ -1504,11 +1508,13 @@
         const yrs = age.years + age.months / 12;
         const srsBand = yrs < 4.5 ? 'SRS-2 Pré-Escolar' : (yrs <= 18.9 ? 'SRS-2 Escolar' : 'SRS-2 Adulto');
         const wasiOk = yrs >= 6 && yrs <= 89 ? 'WASI 6–89a' : 'Fora WASI';
+        const bpaBand = yrs < 6 ? 'BPA-2 <6a' : (yrs < 12 ? 'BPA-2 6–11a' : (yrs < 18 ? 'BPA-2 12–17a' : 'BPA-2 Adulto'));
+        const ravltBand = yrs < 7 ? 'RAVLT <7a' : (yrs < 16 ? 'RAVLT 7–15a' : 'RAVLT Adulto');
         box.innerHTML = `
             <span class="truncate">${global.VaultCore.esc(age.formatted)}</span>
             <div class="flex items-center gap-1 shrink-0">
                 <span class="px-2 py-0.5 rounded bg-slate-900/90 border border-cyan-500/30 text-[10px] text-cyan-300">${age.totalMonths} meses</span>
-                <span class="hidden xl:inline-block px-2 py-0.5 rounded bg-emerald-950/60 border border-emerald-500/30 text-[10px] text-emerald-300" title="Faixas normativas sugeridas para esta idade">${srsBand} • ${wasiOk}</span>
+                <span class="hidden xl:inline-block px-2 py-0.5 rounded bg-emerald-950/60 border border-emerald-500/30 text-[10px] text-emerald-300" title="Faixas normativas sugeridas: ${srsBand} • ${wasiOk} • ${bpaBand} • ${ravltBand}">${srsBand} • ${wasiOk} • ${bpaBand}</span>
             </div>
         `;
     }
@@ -1667,6 +1673,24 @@
             });
         }
 
+        const repRows = Array.isArray(prot.report.rows) ? prot.report.rows : [];
+        const deficitRows = repRows.filter(r => (r.isSymptom ? (r.t !== null && Number(r.t) >= 66) : (r.z !== null && Number(r.z) <= -1.5))).length;
+        const strengthRows = repRows.filter(r => !r.isSymptom && r.z !== null && Number(r.z) >= 1.0).length;
+        if (deficitRows > 0) {
+            chips.push({
+                subtab: 'laudo',
+                label: `⚠ ${deficitRows} medida(s) em déficit/alerta clínico`,
+                badge: 'bg-rose-500/15 text-rose-300 border-rose-500/40'
+            });
+        }
+        if (strengthRows > 0) {
+            chips.push({
+                subtab: 'laudo',
+                label: `✦ ${strengthRows} ponto(s) forte(s) ≥ +1,00 DP`,
+                badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'
+            });
+        }
+
         if (chips.length === 0) {
             bar.innerHTML = '';
             bar.className = 'hidden';
@@ -1677,7 +1701,7 @@
         bar.innerHTML = `
             <div class="flex items-center gap-1.5 text-slate-400">
                 <i data-lucide="gauge" class="w-4 h-4 text-cyan-400"></i>
-                <span class="font-bold text-slate-200 uppercase tracking-wider text-[11px]">Resumo Psicométrico (${(prot.report.rows || []).length} med. ABNT):</span>
+                <span class="font-bold text-slate-200 uppercase tracking-wider text-[11px]">Resumo Psicométrico (${repRows.length} med. ABNT):</span>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
                 ${chips.map(c => `
@@ -1687,6 +1711,9 @@
                 `).join('')}
                 <button type="button" id="btn-psy-quick-sync-abnt" class="px-2.5 py-1 rounded-md text-[11px] font-bold border bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border-cyan-500/35 transition" title="Sincronizar todos os instrumentos preenchidos para a Tabela ABNT">
                     ↻ Sync ABNT
+                </button>
+                <button type="button" data-kpi-subtab="laudo" class="px-2.5 py-1 rounded-md text-[11px] font-bold border bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border-amber-500/35 transition" title="Abrir Tabela ABNT e Redação de Laudo">
+                    → Laudo ABNT
                 </button>
             </div>
         `;

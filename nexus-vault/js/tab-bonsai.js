@@ -2411,7 +2411,11 @@
                         // Proteção pós-poda drástica (<60d): consolidar brotação antes de nova intervenção radical
                         score -= 40;
                         historyDelta -= 40;
-                    } else if (daysSinceLastPrune > 60 && (plant.stage === 'Bonsai' || plant.stage === 'Pré-bonsai')) {
+                    } else if (isLastPruneDrastic && daysSinceLastPrune < 60 && proc.id === 'ARAMACAO_ESTRUTURAL') {
+                        // Proteção cambial pós-poda drástica (<60d): evitar torção estrutural antes de consolidar calo cicatricial
+                        score -= 25;
+                        historyDelta -= 25;
+                    } else if (daysSinceLastPrune > 60 && (plant.stage === 'Bonsai' || plant.stage === 'Pré-bonsai' || (plant.stage === 'Yamadori' && (daysSinceLastRepot === null || daysSinceLastRepot > 180)))) {
                         // Árvore vigorosa sem manejo recente se beneficia de refinamento apical e contenção
                         score += 18;
                         historyDelta += 18;
@@ -2781,6 +2785,7 @@
             if (categoryFilter === 'ALL') return true;
             if (categoryFilter === 'PODA_RAMIFICACAO') return cat === 'PODA_RAMIFICACAO' || cat === 'PINCAGEM';
             if (categoryFilter === 'ESTRUTURA') return cat === 'ESTRUTURA' || cat === 'MADEIRA_MORTA';
+            if (categoryFilter === 'FITOSSANIDADE') return cat === 'FITOSSANIDADE' || cat === 'FITOSSANITARIO';
             return cat === categoryFilter;
         };
         const found = [];
@@ -4564,7 +4569,7 @@
                                 `;
                             }).join('')}
                             ${Array.isArray(lunarWindows.days) && lunarWindows.days.length > 0 ? `
-                                <div class="pt-1.5">
+                                <div class="pt-1.5 space-y-1.5">
                                     <div class="grid grid-cols-8 sm:grid-cols-[repeat(16,minmax(0,1fr))] gap-1">
                                         ${lunarWindows.days.map((dInfo) => {
                                             const dISO = `${selectedCalendarYear}-${monthNumStr}-${String(dInfo.day).padStart(2, '0')}`;
@@ -4576,6 +4581,10 @@
                                                 : 'bg-cyan-950/50 text-cyan-300 border-cyan-500/30'));
                                             return `<button type="button" data-open-lunar-iso="${dISO}" title="${C.formatDateBR(dISO)} • ${C.esc(dInfo.phaseName)} (${dInfo.illumination}%)${hasSched ? ' • Há manejo agendado' : ''}" class="py-0.5 rounded border text-center font-mono text-[9px] leading-tight transition hover:brightness-125 ${dotClr} ${isToday ? 'ring-1 ring-amber-400 font-bold' : ''} ${hasSched ? 'underline decoration-amber-400' : ''}">${dInfo.day}</button>`;
                                         }).join('')}
+                                    </div>
+                                    <div class="flex flex-wrap items-center justify-between gap-1 text-[9px] text-slate-500">
+                                        <span>Ciclo lunar de ${cal.name}: 🌑 ${(lunarWindows.NOVA || []).length}d • 🌓 ${(lunarWindows.CRESCENTE || []).length}d • 🌕 ${(lunarWindows.CHEIA || []).length}d • 🌗 ${(lunarWindows.MINGUANTE || []).length}d</span>
+                                        <span class="text-amber-300/80">Sublinhado = manejo agendado</span>
                                     </div>
                                 </div>
                             ` : ''}
@@ -5913,18 +5922,23 @@
                     .filter(lg => isPruningType(lg.type))
                     .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
                 const effDate = [p.lastPruning || '', (pLogs[0] && pLogs[0].date) || ''].filter(Boolean).sort().pop() || '';
+                const latestType = (pLogs[0] && pLogs[0].type) || '';
+                const latestLow = String(latestType).toLowerCase();
+                const isDrastic = Boolean(pLogs[0] && pLogs[0].date === effDate &&
+                    (latestLow.includes('drástica') || latestLow.includes('drastica') || latestLow.includes('rebaixamento') || latestLow.includes('estrutural')));
+                const shieldDays = isDrastic ? 60 : 30;
                 const rawDiff = effDate ? C.daysDiffFromToday(effDate) : null;
                 const daysAgo = (rawDiff !== null && rawDiff <= 0) ? Math.abs(rawDiff) : null;
-                if (daysAgo !== null && daysAgo < 30) {
-                    const readyDateISO = C.addDaysISO(effDate, 30);
+                if (daysAgo !== null && daysAgo < shieldDays) {
+                    const readyDateISO = C.addDaysISO(effDate, shieldDays);
                     const readyMoon = getMoonPhase(new Date(readyDateISO + 'T12:00:00'));
                     rows.push({
                         date: effDate,
                         plantId: p.id,
                         popularName: p.popularName,
                         bench: p.bench,
-                        type: (pLogs[0] && pLogs[0].type) || 'Poda recente',
-                        detail: `Em recuperação fisiológica (${daysAgo}d de 30d — liberada em ${C.formatDateBR(readyDateISO)} • ${readyMoon.phaseName}).`,
+                        type: latestType || 'Poda recente',
+                        detail: `Em recuperação fisiológica (${daysAgo}d de ${shieldDays}d${isDrastic ? ' • Pós-Drástica' : ''} — liberada em ${C.formatDateBR(readyDateISO)} • ${readyMoon.phaseName}).`,
                         daysAgo
                     });
                 }
@@ -6023,7 +6037,7 @@
                     <div class="text-[10px] text-slate-500 mt-0.5">Pinç: ${pincCount} • Estrut: ${drastCount} • Desf: ${desfCount}</div>
                 </div>
                 <div class="bg-[#090d16] border border-slate-800 rounded-lg px-3 py-1.5">
-                    <span class="text-slate-400">Em Recuperação (&lt;30d):</span> <strong class="text-amber-300">${inRecovery.length} planta(s)</strong>
+                    <span class="text-slate-400">Em Recuperação (&lt;30/60d):</span> <strong class="text-amber-300">${inRecovery.length} planta(s)</strong>
                     <div class="text-[10px] text-slate-500 mt-0.5">Preservando reservas de amido</div>
                 </div>
                 <div class="bg-[#090d16] border border-slate-800 rounded-lg px-3 py-1.5">
