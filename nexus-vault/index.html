@@ -509,6 +509,7 @@
                     <div class="flex items-center gap-2 min-w-0">
                         <span class="text-xs font-mono uppercase tracking-widest text-amber-500/80 truncate">Modo Leitura Noturna Âmbar</span>
                         <span id="amber-offline-badge" class="hidden sm:inline-block px-1.5 py-0.5 rounded text-[10px] font-mono bg-amber-950/60 border border-amber-800/40 text-emerald-300">Offline Ready</span>
+                        <span id="amber-resume-hint" class="hidden px-1.5 py-0.5 rounded text-[10px] font-mono bg-amber-500/20 border border-amber-500/40 text-amber-200">Retomado</span>
                     </div>
                     <div class="flex items-center gap-1.5 flex-wrap justify-end">
                         <button type="button" id="btn-amber-prev-story" title="Conto anterior da biblioteca (←)" class="min-h-[38px] px-2 py-1 rounded-lg bg-amber-950/60 hover:bg-amber-900/60 border border-amber-800/40 text-amber-300 font-mono text-xs hidden">‹</button>
@@ -521,6 +522,10 @@
                         <button type="button" id="btn-amber-export-txt" title="Baixar conto em arquivo de texto limpo (.txt)" class="min-h-[38px] px-2.5 py-1 rounded-lg bg-amber-950/60 hover:bg-amber-900/60 border border-amber-800/40 text-amber-300 font-mono text-xs flex items-center gap-1">
                             <span>💾</span>
                             <span class="hidden sm:inline">.TXT</span>
+                        </button>
+                        <button type="button" id="btn-amber-export-html" title="Baixar este conto em página âmbar offline (.html)" class="min-h-[38px] px-2.5 py-1 rounded-lg bg-amber-950/60 hover:bg-amber-900/60 border border-amber-800/40 text-amber-200 font-mono text-xs flex items-center gap-1">
+                            <span>🌙</span>
+                            <span class="hidden sm:inline">.HTML</span>
                         </button>
                         <button type="button" id="btn-amber-star" title="Salvar conto na biblioteca local" class="min-h-[38px] px-2.5 py-1 rounded-lg bg-amber-950/60 hover:bg-amber-900/60 border border-amber-800/40 text-amber-300 font-mono text-xs flex items-center gap-1">
                             <span id="amber-star-icon">★</span>

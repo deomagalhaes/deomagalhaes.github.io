@@ -459,21 +459,28 @@
             { ticker: 'XPML11', name: 'XP Malls (Shoppings AAA)', price: 104.50, yield: 9.2, type: 'Tijolo' },
             { ticker: 'HGLG11', name: 'CSHG Logística (Galpões)', price: 162.00, yield: 8.8, type: 'Tijolo' },
             { ticker: 'KNIP11', name: 'Kinea Índices de Preços (CRI IPCA+)', price: 94.20, yield: 11.4, type: 'Papel' },
+            { ticker: 'BTLG11', name: 'BTG Pactual Logística', price: 98.40, yield: 9.5, type: 'Tijolo' },
             { ticker: 'MXRF11', name: 'Maxi Renda (Híbrido Base 10)', price: 10.15, yield: 12.0, type: 'Híbrido' }
         ],
         RF: [
             { ticker: 'Tesouro IPCA+ 2035', name: 'Título Público Soberano', price: 3250.00, yield: 6.5, type: 'Soberano' },
             { ticker: 'B5P211', name: 'ETF IMA-B 5 (Títulos IPCA < 5 anos)', price: 82.50, yield: 6.2, type: 'ETF RF' },
-            { ticker: 'Tesouro Selic 2029', name: 'Reserva & Liquidez Diária', price: 154.00, yield: 10.75, type: 'Pós-fixado' }
+            { ticker: 'Tesouro Selic 2029', name: 'Reserva & Liquidez Diária', price: 154.00, yield: 10.75, type: 'Pós-fixado' },
+            { ticker: 'IMAB11', name: 'ETF IMA-B Total (IPCA+ Longo)', price: 97.80, yield: 6.5, type: 'ETF RF' },
+            { ticker: 'Tesouro IPCA+ 2045', name: 'Título Longo Principal', price: 1180.00, yield: 6.5, type: 'Soberano' }
         ],
         Acoes: [
             { ticker: 'BBAS3', name: 'Banco do Brasil (P/L 4.5 / ROE 21%)', price: 28.50, yield: 9.8, type: 'Valor' },
             { ticker: 'ITUB4', name: 'Itaú Unibanco (Líder em Eficiência)', price: 35.00, yield: 8.5, type: 'Qualidade' },
-            { ticker: 'EGIE3', name: 'Engie Brasil (Concessões Elétricas)', price: 41.20, yield: 7.9, type: 'Defensivo' }
+            { ticker: 'EGIE3', name: 'Engie Brasil (Concessões Elétricas)', price: 41.20, yield: 7.9, type: 'Defensivo' },
+            { ticker: 'BBSE3', name: 'BB Seguridade ON (Seguros)', price: 34.50, yield: 9.8, type: 'Dividendos' },
+            { ticker: 'TAEE11', name: 'Taesa Unit (Transmissão Energia)', price: 34.90, yield: 9.4, type: 'Transmissão' }
         ],
         Global: [
             { ticker: 'IVVB11', name: 'iShares S&P 500 (Dólar + 500 EUA)', price: 345.00, yield: 1.6, type: 'ETF Global' },
             { ticker: 'WRLD11', name: 'Vanguard Total World (Global Amplo)', price: 118.00, yield: 2.1, type: 'ETF Global' },
+            { ticker: 'SPXI11', name: 'Itaú S&P 500 Dólar', price: 292.00, yield: 1.4, type: 'ETF Global' },
+            { ticker: 'GOLD11', name: 'Trend Ouro Dólar (Hedge)', price: 15.80, yield: 0.0, type: 'Hedge Metais' },
             { ticker: 'HASH11', name: 'Cesta Cripto Regulada B3', price: 48.00, yield: 0.0, type: 'Hedge Assimétrico' }
         ]
     };
@@ -936,6 +943,7 @@
                         </div>
                         <div class="text-[11px] font-mono text-slate-400 mt-1 flex flex-wrap items-center gap-2">
                             <span>Patrimônio vs Meta Full FIRE (SWR ${C.formatNum(m.swr, 1)}%): <strong class="text-cyan-300">${C.formatNum(firePatPct, 1)}%</strong> (${C.formatBRL(m.initPatrimony)} / ${C.formatBRL(m.targetFullFire)})</span>
+                            ${m.crossTotalCascadeMonth !== undefined ? `<span class="px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-200 border border-purple-500/25" title="Previsão para 100% da Cascata de Vida">100% Cascata: ${formatMonthYearFromOffset(m.crossTotalCascadeMonth)}</span>` : ''}
                             <button type="button" data-ind-jump-subtab="cascata" class="px-1.5 py-0.5 rounded bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/25 transition" title="Abrir Cascata Editável (${cascadeSnap.tiers.length} níveis)">Cascata (${cascadeSnap.coveredTiersCount !== undefined ? `${cascadeSnap.coveredTiersCount}/${cascadeSnap.tiers.length}` : `${cascadeSnap.tiers.length}N`}): ${C.formatNum(cascadeSnap.globalCoverage, 1)}%</button>
                             <button type="button" data-ind-jump-subtab="estresse" class="px-1.5 py-0.5 rounded bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/25 transition" title="Abrir Matriz de Estresse">Sob Estresse (${C.esc(stressSnap.scenarioKey)}): ${C.formatBRL(stressSnap.portfolioIncomeShieldedMonthly !== undefined ? stressSnap.portfolioIncomeShieldedMonthly : (stressSnap.portfolioStressedMonthlyPassive !== undefined ? stressSnap.portfolioStressedMonthlyPassive : stressSnap.stressedMonthlyPassive))}/mês</button>
                             ${stressSnap.resilienceScore !== undefined ? `<span class="px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/25">Resiliência: ${stressSnap.resilienceScore}/100</span>` : ''}
@@ -1567,6 +1575,7 @@
                                         <option value="equal" ${(inputs.allocationMode || 'equal') === 'equal' ? 'selected' : ''}>Peso Igual</option>
                                         <option value="yield_weighted" ${inputs.allocationMode === 'yield_weighted' ? 'selected' : ''}>Priorizar Yield</option>
                                         <option value="min_residual" ${inputs.allocationMode === 'min_residual' ? 'selected' : ''}>Mínimo Troco</option>
+                                        <option value="balanced_hybrid" ${inputs.allocationMode === 'balanced_hybrid' ? 'selected' : ''}>Híbrido (Yield + Cotas)</option>
                                     </select>
                                 </label>
                                 <label class="inline-flex items-center gap-1.5 text-[11px] font-mono text-slate-300 bg-slate-900 border border-slate-800 rounded px-2 py-1">
@@ -1592,6 +1601,11 @@
                                 ${tickerData.estimatedMonthlyDividendAdded > 0 ? `
                                     <div class="px-2.5 py-1 rounded bg-emerald-950/60 border border-emerald-500/35 text-[11px] font-mono text-emerald-300" title="+${C.formatBRL(tickerData.estimatedAnnualDividendAdded || tickerData.estimatedMonthlyDividendAdded * 12)}/ano">
                                         Provento est.: <strong>+${C.formatBRL(tickerData.estimatedMonthlyDividendAdded)}/mês</strong>${tickerData.weightedYieldPct ? ` (${C.formatNum(tickerData.weightedYieldPct, 1)}% a.a.)` : ''}${tickerData.estimatedSessionsBought ? ` • +${C.formatNum(tickerData.estimatedSessionsBought, 2)} sess./mês` : ''}
+                                    </div>
+                                ` : ''}
+                                ${tickerData.portfolioUtilizationPct !== undefined ? `
+                                    <div class="px-2.5 py-1 rounded bg-cyan-950/60 border border-cyan-500/35 text-[11px] font-mono text-cyan-200" title="Percentual do orçamento efetivamente convertido em cotas inteiras">
+                                        Execução: <strong>${C.formatNum(tickerData.portfolioUtilizationPct, 1)}%</strong>
                                     </div>
                                 ` : ''}
                                 ${tickerData.totalResidual > 0 ? `
@@ -1647,7 +1661,7 @@
                                                             <button type="button" data-override-ticker="${C.esc(t.ticker)}" data-override-price="${t.basePrice || t.price}" data-override-yield="${t.baseYield !== undefined ? t.baseYield : t.yield}" title="Ajustar cotação / yield de referência de ${C.esc(t.ticker)}" class="px-1.5 py-0.2 rounded text-[10px] font-mono bg-slate-900 hover:bg-cyan-950/60 border border-slate-700 text-slate-400 hover:text-cyan-300 transition">✎</button>
                                                             <button type="button" data-toggle-pause-ticker="${C.esc(t.ticker)}" title="Pausar este ativo nesta compra sem removê-lo do catálogo" class="px-1.5 py-0.2 rounded text-[10px] font-mono bg-slate-900 hover:bg-amber-950/60 border border-slate-700 text-slate-400 hover:text-amber-300 transition">⏸</button>
                                                         </div>
-                                                        <div class="text-[11px] text-slate-400 truncate mt-0.5">${C.esc(t.name)} • Ref.: ${C.formatBRL(t.price)}${t.basePrice && t.basePrice !== t.price ? ` <span class="text-rose-300 line-through text-[10px]">${C.formatBRL(t.basePrice)}</span>` : ''}</div>
+                                                        <div class="text-[11px] text-slate-400 truncate mt-0.5">${C.esc(t.name)} • Ref.: ${C.formatBRL(t.price)}${t.basePrice && t.basePrice !== t.price ? ` <span class="text-rose-300 line-through text-[10px]">${C.formatBRL(t.basePrice)}</span>` : ''}${t.dividendPaybackMonths ? ` • Payback: ${C.formatNum(t.dividendPaybackMonths / 12, 1)}a` : ''}</div>
                                                     </div>
                                                     <div class="text-right shrink-0">
                                                         <div class="font-mono font-bold ${t.shares > 0 ? 'text-emerald-300' : 'text-slate-500'}">
@@ -2114,9 +2128,12 @@
                         </div>
 
                         <!-- Card de Cobertura Global -->
-                        <div class="bg-[#090d16] border border-slate-800 rounded-xl p-4 text-center shrink-0 min-w-[215px]">
-                            <div class="text-[11px] font-mono text-slate-400">Renda Passiva Atual</div>
-                            <div class="text-xl font-mono font-extrabold text-emerald-300 mt-0.5">${C.formatBRL(cascade.passive)}/mês</div>
+                        <div class="bg-[#090d16] border border-slate-800 rounded-xl p-4 text-center shrink-0 min-w-[235px]">
+                            <div class="text-[11px] font-mono ${useStressOverlay ? 'text-rose-300 font-bold' : 'text-slate-400'}">
+                                ${useStressOverlay ? 'Renda Passiva Sob Choque (Mix RF)' : 'Renda Passiva Atual'}
+                            </div>
+                            <div class="text-xl font-mono font-extrabold ${useStressOverlay ? 'text-amber-300' : 'text-emerald-300'} mt-0.5">${C.formatBRL(cascade.passive)}/mês</div>
+                            ${useStressOverlay ? `<div class="text-[10px] font-mono text-rose-300/90 mt-0.5">Base: ${C.formatBRL(baseCascade.passive)}/mês (Δ −${C.formatBRL(Math.max(0, baseCascade.passive - cascade.passive))})</div>` : ''}
                             <div class="text-[10px] font-mono text-slate-500 mt-0.5">Custo Total: ${C.formatBRL(cascade.totalCost)}/mês</div>
                             <div class="mt-2.5 pt-2 border-t border-slate-800">
                                 <div class="text-[10px] font-mono text-cyan-400">Cobertura Global (${cascade.coveredTiersCount !== undefined ? `${cascade.coveredTiersCount}/${cascade.tiers.length} degraus` : `${cascade.tiers.length} níveis`}):</div>
@@ -2293,8 +2310,9 @@
                             <!-- Métricas Clínicas de Equivalência deste Degrau -->
                             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-3 border-t border-slate-800/80 text-xs font-mono text-slate-400">
                                 <div class="bg-[#090d16] border border-slate-800/80 rounded-lg p-2.5">
-                                    <div class="text-[10px] text-slate-500">Patrimônio (Acum. / SWR ${C.formatNum(inputs.safeWithdrawalRate || 4, 1)}%)</div>
+                                    <div class="text-[10px] text-slate-500">Patrimônio (Degrau / Acum. / SWR ${C.formatNum(inputs.safeWithdrawalRate || 4, 1)}%)</div>
                                     <div class="text-sm font-bold text-slate-200 mt-0.5">${C.formatBRL(t.capitalNeeded)}</div>
+                                    <div class="text-[10px] text-cyan-300/90 mt-0.5">Acum. N1–N${t.level}: ${C.formatBRL(t.accumulatedCapitalNeeded !== undefined ? t.accumulatedCapitalNeeded : t.capitalNeeded)}</div>
                                     <div class="text-[10px] text-purple-300 mt-0.5">SWR: ${C.formatBRL(t.swrCapitalNeeded !== undefined ? t.swrCapitalNeeded : ((inputs.safeWithdrawalRate || 4) > 0 ? ((t.cost * 12) / ((inputs.safeWithdrawalRate || 4) / 100)) : 0))}</div>
                                 </div>
                                 <div class="bg-[#090d16] border border-slate-800/80 rounded-lg p-2.5">
@@ -2331,8 +2349,8 @@
                                 ${cascade.globalCoverage >= 100
                                     ? `Parabéns! Sua renda passiva já cobre <strong>100% de todos os ${cascade.tiers.length} níveis de despesas da sua vida</strong>. Você alcançou a autonomia plena e trabalha no consultório exclusivamente por vocação e escolha existencial.`
                                     : cascade.tiers[0].isFullyCovered
-                                        ? `Você já tem a <strong>tranquilidade existencial do Nível 1 garantida</strong>: sua sobrevivência básica não depende de nenhum atendimento este mês. Seu foco atual de aportes deve ser consolidar a cobertura do <strong>${C.esc(nextTier ? nextTier.name : 'próximo nível')}</strong>${nextTier && nextTier.remainingCapitalToCover > 0 ? ` (~<strong>${C.formatBRL(nextTier.remainingCapitalToCover)}</strong> em patrimônio adicional necessário)` : ''}.`
-                                        : `Seu objetivo prioritário número 1 é blindar o <strong>Nível 1 (${C.esc(cascade.tiers[0].name)})</strong>. Faltam aproximadamente <strong>${C.formatBRL(Math.max(0, cascade.tiers[0].cost - cascade.passive))} de renda passiva mensal</strong> para zerar o risco de sobrevivência básica.`
+                                        ? `Você já tem a <strong>tranquilidade existencial do Nível 1 garantida</strong>: sua sobrevivência básica não depende de nenhum atendimento este mês. Seu foco atual de aportes deve ser consolidar a cobertura do <strong>${C.esc(nextTier ? nextTier.name : 'próximo nível')}</strong>${nextTier && nextTier.remainingCapitalToCover > 0 ? ` (~<strong>${C.formatBRL(nextTier.remainingCapitalToCover)}</strong> em patrimônio adicional necessário${cascade.extraAporteToCoverNextTierIn12m > 0 ? ` • ou +<strong>${C.formatBRL(cascade.extraAporteToCoverNextTierIn12m)}/mês</strong> extra para fechar em 12 meses` : ''})` : ''}.`
+                                        : `Seu objetivo prioritário número 1 é blindar o <strong>Nível 1 (${C.esc(cascade.tiers[0].name)})</strong>. Faltam aproximadamente <strong>${C.formatBRL(Math.max(0, cascade.tiers[0].cost - cascade.passive))} de renda passiva mensal</strong> para zerar o risco de sobrevivência básica${cascade.extraAporteToCoverNextTierIn12m > 0 ? ` (ou +<strong>${C.formatBRL(cascade.extraAporteToCoverNextTierIn12m)}/mês</strong> para blindar em 12 meses)` : ''}.`
                                 }
                             </p>
                         </div>
@@ -2956,7 +2974,14 @@
 
                     <!-- Sliders Manuais se o Cenário for Custom -->
                     ${st.scenarioKey === 'custom' ? `
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-rose-900/30">
+                        <div class="pt-3 border-t border-rose-900/30 space-y-3">
+                            <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
+                                <span class="text-slate-400">Calibração Rápida:</span>
+                                <button type="button" data-stress-custom-quick="15|5|3" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-200">−15% Leve</button>
+                                <button type="button" data-stress-custom-quick="30|15|4" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-rose-200">−30% Crash</button>
+                                <button type="button" data-stress-custom-quick="45|25|8" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-rose-300">−45% Severo</button>
+                            </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                             <div class="bg-[#090d16] border border-slate-800 rounded-lg p-3">
                                 <div class="flex justify-between text-xs font-mono text-slate-300 mb-1">
                                     <span>Queda no Patrimônio:</span>
@@ -2978,6 +3003,7 @@
                                 </div>
                                 <input type="range" id="stress-custom-inf-slider" min="0" max="15" value="${inputs.stressCustomInf !== undefined ? inputs.stressCustomInf : 4}" class="w-full accent-amber-500 cursor-pointer">
                             </div>
+                        </div>
                         </div>
                     ` : ''}
 
@@ -3013,9 +3039,14 @@
 
                     <div class="pt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
                         <span class="text-slate-400">Quer testar quantas cotas extras o seu aporte compra com este desconto?</span>
-                        <button type="button" id="btn-stress-to-alocador" class="px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-200 font-bold transition">
-                            Simular Compra (−${Math.round(st.dropPatrimonyPct)}%) no Alocador →
-                        </button>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" id="btn-stress-to-cascata" class="px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/35 text-cyan-200 font-bold transition">
+                                Ver Impacto na Cascata →
+                            </button>
+                            <button type="button" id="btn-stress-to-alocador" class="px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-200 font-bold transition">
+                                Simular Compra (−${Math.round(st.dropPatrimonyPct)}%) no Alocador →
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -3072,6 +3103,7 @@
                         <div class="text-[11px] font-mono text-slate-300">
                             Apenas aportes mecânicos: ${st.monthsToRecover !== null ? `~${st.monthsToRecover}m` : '—'}
                             ${st.crossoverDelayMonths !== null ? ` • Full FIRE: <strong class="text-amber-300">${st.crossoverDelayMonths >= 0 ? `+${st.crossoverDelayMonths}m` : `${st.crossoverDelayMonths}m`}</strong>` : ''}
+                            ${st.portfolioCrossoverDelayMonths !== null && st.portfolioCrossoverDelayMonths !== undefined ? ` <span class="text-cyan-300">(Mix RF: ${st.portfolioCrossoverDelayMonths >= 0 ? `+${st.portfolioCrossoverDelayMonths}m` : `${st.portfolioCrossoverDelayMonths}m`})</span>` : ''}
                         </div>
                         <div class="text-[10px] font-mono text-slate-500 pt-1 border-t border-slate-800 flex items-center justify-between">
                             <span>Aporte: ${C.formatBRL(st.effectiveAporte)}/mês</span>
@@ -3402,6 +3434,28 @@
                 C.toast(`Alocador aberto com desconto de crise de −${disc}%!`, 'info', 2200);
             });
         }
+
+        const btnStressToCascata = document.getElementById('btn-stress-to-cascata');
+        if (btnStressToCascata) {
+            btnStressToCascata.addEventListener('click', () => {
+                inputs.cascadeStressOverlay = true;
+                inputs.activeSubTab = 'cascata';
+                saveInputs();
+                renderSubTabContent();
+                C.toast('Cascata aberta com simulação de choque Mix RF ativada!', 'info', 2200);
+            });
+        }
+
+        document.querySelectorAll('[data-stress-custom-quick]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const parts = String(btn.getAttribute('data-stress-custom-quick') || '').split('|');
+                inputs.stressCustomDrop = Number(parts[0]) || 30;
+                inputs.stressCustomDivShock = Number(parts[1]) || 15;
+                inputs.stressCustomInf = Number(parts[2]) || 4;
+                saveInputs();
+                renderSubTabEstresse(document.getElementById('ind-subtab-container'));
+            });
+        });
 
         const stressWrap = document.getElementById('ind-stress-chart-wrap');
         const stressTip = document.getElementById('ind-stress-chart-tooltip');

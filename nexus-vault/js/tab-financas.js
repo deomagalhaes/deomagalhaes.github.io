@@ -82,21 +82,30 @@
         const annualNet = netRevenue * 12;
         const annualFat = netRevenue * 12 * fatMult;
         const annualEssential = Math.max(0, numOr(base.expenseEssential, 2500)) * 12;
+        const monthlyEssential = annualEssential / 12;
+        const monthlyCascadeTotal = monthlyEssential
+            + Math.max(0, numOr(base.expenseClinic, costs))
+            + Math.max(0, numOr(base.expenseFamily, 3500))
+            + Math.max(0, numOr(base.expenseLifestyle, 2000))
+            + Math.max(0, numOr(base.expenseCustom, 0))
+            + (Array.isArray(base.customExpenses) ? base.customExpenses.reduce((acc, ce) => acc + Math.max(0, Number(ce && ce.cost) || 0), 0) : 0);
 
         const targetLeanFire = swr > 0 ? (annualEssential / (swr / 100)) : 0;
         const targetClinicalFire = swr > 0 ? ((annualNet * 0.5) / (swr / 100)) : 0;
         const targetFullFire = swr > 0 ? (annualNet / (swr / 100)) : 0;
         const targetFatFire = swr > 0 ? (annualFat / (swr / 100)) : 0;
 
-        // Simulação mês a mês para detecção dos 4 Crossovers
+        // Simulação mês a mês para detecção dos Crossovers FIRE e Cascata
         const maxScanMonths = 600; // 50 anos de escaneamento
         let pat = initPatrimony;
         let totalContributed = initPatrimony;
 
+        let crossEssentialMonth = (monthlyEssential > 0 && currentPassiveMonthly >= monthlyEssential) ? 0 : null;
         let crossCostMonth = (costs > 0 && currentPassiveMonthly >= costs) ? 0 : null;
         let crossHalfNetMonth = (netRevenue > 0 && currentPassiveMonthly >= netRevenue * 0.5) ? 0 : null;
         let crossFullNetMonth = (netRevenue > 0 && currentPassiveMonthly >= netRevenue) ? 0 : null;
         let crossFatMonth = (netRevenue > 0 && currentPassiveMonthly >= netRevenue * fatMult) ? 0 : null;
+        let crossTotalCascadeMonth = (monthlyCascadeTotal > 0 && currentPassiveMonthly >= monthlyCascadeTotal) ? 0 : null;
 
         const yearlySeries = [{
             year: 0,
@@ -117,6 +126,9 @@
             totalContributed += aporte;
             const passiveNow = pat * monthlyRate;
 
+            if (crossEssentialMonth === null && monthlyEssential > 0 && passiveNow >= monthlyEssential) {
+                crossEssentialMonth = m;
+            }
             if (crossCostMonth === null && costs > 0 && passiveNow >= costs) {
                 crossCostMonth = m;
             }
@@ -128,6 +140,9 @@
             }
             if (crossFatMonth === null && netRevenue > 0 && passiveNow >= netRevenue * fatMult) {
                 crossFatMonth = m;
+            }
+            if (crossTotalCascadeMonth === null && monthlyCascadeTotal > 0 && passiveNow >= monthlyCascadeTotal) {
+                crossTotalCascadeMonth = m;
             }
 
             if (m % 12 === 0 && m / 12 <= horizonYears) {
@@ -184,10 +199,14 @@
             targetFatFire,
             swr,
             horizonYears,
+            monthlyEssential,
+            monthlyCascadeTotal,
+            crossEssentialMonth,
             crossCostMonth,
             crossHalfNetMonth,
             crossFullNetMonth,
             crossFatMonth,
+            crossTotalCascadeMonth,
             yearlySeries
         };
     }
@@ -311,6 +330,7 @@
             }
 
             const capitalNeeded = monthlyRate > 0 ? (t.cost / monthlyRate) : 0;
+            const accumulatedCapitalNeeded = monthlyRate > 0 ? (endAcc / monthlyRate) : 0;
             const sessionsNeeded = netPerSession > 0 ? (t.cost / netPerSession) : 0;
             const hoursNeeded = netPerHour > 0 ? (t.cost / netPerHour) : 0;
             const survivalBufferDays = (t.cost > 0 && passive > 0) ? Math.round((passive / t.cost) * 30) : (t.cost <= 0 ? 30 : 0);
@@ -319,11 +339,14 @@
             const remainingCapitalToCover = monthlyRate > 0 ? (remainingMonthlyPassiveToCover / monthlyRate) : 0;
             const annualCost = t.cost * 12;
             const swrCapitalNeeded = swrPct > 0 ? (annualCost / (swrPct / 100)) : 0;
+            const accumulatedSwrCapitalNeeded = swrPct > 0 ? ((endAcc * 12) / (swrPct / 100)) : 0;
 
             return Object.assign({}, t, {
                 accumulatedCost: endAcc,
                 annualCost,
                 swrCapitalNeeded,
+                accumulatedCapitalNeeded,
+                accumulatedSwrCapitalNeeded,
                 coveragePct: Math.min(100, Math.max(0, coverage)),
                 isFullyCovered: coverage >= 100,
                 capitalNeeded,
@@ -344,6 +367,9 @@
         const totalCapitalNeeded = monthlyRate > 0 ? (totalCost / monthlyRate) : 0;
         const coveredTiersCount = processed.filter(t => t.isFullyCovered).length;
         const nextUncoveredTier = processed.find(t => !t.isFullyCovered) || null;
+        const extraAporteToCoverNextTierIn12m = nextUncoveredTier && nextUncoveredTier.remainingCapitalToCover > 0
+            ? Math.max(0, (nextUncoveredTier.remainingCapitalToCover / 12) - model.monthlyContribution)
+            : 0;
 
         return {
             tiers: processed,
@@ -352,6 +378,7 @@
             totalSwrCapitalNeeded: swrPct > 0 ? ((totalCost * 12) / (swrPct / 100)) : 0,
             coveredTiersCount,
             nextUncoveredTier,
+            extraAporteToCoverNextTierIn12m,
             passive,
             globalCoverage,
             totalCapitalNeeded
@@ -628,6 +655,21 @@
             ? (stressedFullFireMonth - baseModel.crossFullNetMonth)
             : null;
 
+        let portfolioStressedFullFireMonth = (baseFullTarget > 0 && portfolioIncomeShieldedMonthly >= baseFullTarget) ? 0 : null;
+        if (portfolioStressedFullFireMonth === null && baseFullTarget > 0 && (mixMonthlyRate > 0 && (portfolioStressedPatrimony > 0 || effectiveAporte > 0))) {
+            let pFireMix = portfolioStressedPatrimony;
+            for (let m = 1; m <= 600; m++) {
+                pFireMix = pFireMix * (1 + mixMonthlyRate) + effectiveAporte;
+                if (pFireMix * mixMonthlyRate >= baseFullTarget) {
+                    portfolioStressedFullFireMonth = m;
+                    break;
+                }
+            }
+        }
+        const portfolioCrossoverDelayMonths = (baseModel.crossFullNetMonth !== null && portfolioStressedFullFireMonth !== null)
+            ? (portfolioStressedFullFireMonth - baseModel.crossFullNetMonth)
+            : null;
+
         // Avaliação de impacto na Cascata de Despesas sob estresse sincronizada com passivo e taxa sob choque
         const buildCascadeWithPassive = (baseCas, passiveVal, startPat, effRate) => {
             if (!baseCas || !Array.isArray(baseCas.tiers)) return baseCas;
@@ -695,6 +737,10 @@
 
         // Cascata sob choque ponderada pelo escudo real da carteira + cupom IPCA+ blindado
         const portfolioStressedCascade = buildCascadeWithPassive(stressedCascade, portfolioIncomeShieldedMonthly, portfolioStressedPatrimony, mixMonthlyRate);
+        const baseCascadeForDiff = computeExpenseCascade(raw);
+        const baseCoveredTiersCount = baseCascadeForDiff.coveredTiersCount || 0;
+        const tiersLostUniform = Math.max(0, baseCoveredTiersCount - fullyCoveredTiersStressed);
+        const tiersLostMixRF = Math.max(0, baseCoveredTiersCount - (portfolioStressedCascade.coveredTiersCount || 0));
 
         // Simulação de Caixa Tático de Oportunidade aportado no fundo do choque
         let monthsToRecoverWithTactical = null;
@@ -826,6 +872,10 @@
             monthsSavedByBoost,
             stressedFullFireMonth,
             crossoverDelayMonths,
+            portfolioStressedFullFireMonth,
+            portfolioCrossoverDelayMonths,
+            tiersLostUniform,
+            tiersLostMixRF,
             effectiveAporte,
             boost,
             recoverySeries,
@@ -917,19 +967,31 @@
     const DEFAULT_TICKERS = {
         FII: [
             { ticker: 'HGLG11', name: 'CSHG Logística (FII Tijolo)', price: 165.50, yield: 8.6, type: 'Tijolo / Logística' },
-            { ticker: 'KNCR11', name: 'Kinea Rendimentos Imobiliários', price: 104.20, yield: 12.1, type: 'Papel / Pós CDI' }
+            { ticker: 'KNCR11', name: 'Kinea Rendimentos Imobiliários', price: 104.20, yield: 12.1, type: 'Papel / Pós CDI' },
+            { ticker: 'XPML11', name: 'XP Malls (Shoppings AAA)', price: 104.50, yield: 9.2, type: 'Tijolo / Shoppings' },
+            { ticker: 'BTLG11', name: 'BTG Pactual Logística', price: 98.40, yield: 9.5, type: 'Tijolo / Logística' },
+            { ticker: 'MXRF11', name: 'Maxi Renda (Híbrido Base 10)', price: 10.15, yield: 12.0, type: 'Híbrido / Base 10' }
         ],
         RF: [
             { ticker: 'IPCA+2035', name: 'Tesouro IPCA+ 2035 (Juros Semestrais)', price: 3200.00, yield: 6.4, type: 'Tesouro Direto' },
-            { ticker: 'IPCA+2045', name: 'Tesouro IPCA+ 2045 (Principal)', price: 1180.00, yield: 6.5, type: 'Tesouro Direto' }
+            { ticker: 'IPCA+2045', name: 'Tesouro IPCA+ 2045 (Principal)', price: 1180.00, yield: 6.5, type: 'Tesouro Direto' },
+            { ticker: 'B5P211', name: 'ETF IMA-B 5 (Títulos IPCA < 5 anos)', price: 82.50, yield: 6.2, type: 'ETF RF' },
+            { ticker: 'IMAB11', name: 'ETF IMA-B Total (IPCA+ Longo)', price: 97.80, yield: 6.5, type: 'ETF RF' },
+            { ticker: 'SELIC2029', name: 'Tesouro Selic 2029 (Liquidez)', price: 154.00, yield: 10.75, type: 'Pós-fixado' }
         ],
         Acoes: [
             { ticker: 'BBSE3', name: 'BB Seguridade ON', price: 34.50, yield: 9.8, type: 'Dividendos / Seguros' },
-            { ticker: 'ITUB4', name: 'Itaú Unibanco PN', price: 35.80, yield: 7.9, type: 'Financeiro' }
+            { ticker: 'ITUB4', name: 'Itaú Unibanco PN', price: 35.80, yield: 7.9, type: 'Financeiro' },
+            { ticker: 'BBAS3', name: 'Banco do Brasil ON', price: 28.50, yield: 9.8, type: 'Valor / Bancos' },
+            { ticker: 'EGIE3', name: 'Engie Brasil (Elétricas)', price: 41.20, yield: 7.9, type: 'Defensivo / Energia' },
+            { ticker: 'TAEE11', name: 'Taesa Unit (Transmissão)', price: 34.90, yield: 9.4, type: 'Transmissão' }
         ],
         Global: [
             { ticker: 'IVVB11', name: 'iShares S&P 500 Fundo de Índice', price: 310.00, yield: 1.4, type: 'S&P 500 / Dólar' },
-            { ticker: 'WRLD11', name: 'Investo MSCI World', price: 112.50, yield: 1.8, type: 'Global Neutro' }
+            { ticker: 'WRLD11', name: 'Investo MSCI World', price: 112.50, yield: 1.8, type: 'Global Neutro' },
+            { ticker: 'SPXI11', name: 'Itaú S&P 500 Dólar', price: 292.00, yield: 1.4, type: 'S&P 500 / Dólar' },
+            { ticker: 'GOLD11', name: 'Trend Ouro Dólar (Hedge)', price: 15.80, yield: 0.0, type: 'Hedge Metais' },
+            { ticker: 'NASD11', name: 'Trend Nasdaq 100', price: 16.40, yield: 0.6, type: 'Tech EUA' }
         ]
     };
 
@@ -1018,6 +1080,16 @@
                 if (sumIW > 0) {
                     budgets = invWeights.map(w => (w / sumIW) * classAporte);
                 }
+            } else if (allocationMode === 'balanced_hybrid' && enrichedTickers.length > 1) {
+                const hyWeights = enrichedTickers.map(item => {
+                    const yFactor = Math.max(1, item.effYield + 2);
+                    const pFactor = item.effPrice > 0 ? 1 / Math.pow(item.effPrice, 0.25) : 1;
+                    return yFactor * pFactor;
+                });
+                const sumHW = hyWeights.reduce((a, b) => a + b, 0);
+                if (sumHW > 0) {
+                    budgets = hyWeights.map(w => (w / sumHW) * classAporte);
+                }
             }
 
             const tickerAlloc = enrichedTickers.map((item, idx) => {
@@ -1039,7 +1111,8 @@
                     shares,
                     totalSpent,
                     budget,
-                    estimatedMonthlyDiv: annualDiv / 12
+                    estimatedMonthlyDiv: annualDiv / 12,
+                    dividendPaybackMonths: item.effYield > 0 ? (1200 / item.effYield) : null
                 };
             });
 
@@ -1145,10 +1218,15 @@
         summaryOrderText += `--------------------------------------------------------\n`;
         summaryOrderText += `Troco Residual Consolidado (Reserva de Oportunidade / CDI): R$ ${totalResidualAll.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}\n`;
 
+        const portfolioUtilizationPct = (totalSpentAll + totalResidualAll) > 0
+            ? Math.min(100, (totalSpentAll / (totalSpentAll + totalResidualAll)) * 100)
+            : 100;
+
         return {
             byClass: result,
             totalSpent: totalSpentAll,
             totalResidual: totalResidualAll,
+            portfolioUtilizationPct,
             estimatedAnnualDividendAdded,
             estimatedMonthlyDividendAdded,
             estimatedSessionsBought,
@@ -3467,6 +3545,129 @@
             formula: 'Hora_Efetiva ≡ Receita_Líquida ÷ (Sessões + Horas_Laudos) < Líquido_Sessão',
             passed: Boolean(testHour120),
             detail: `Sessão: R$ ${m120.netPerSession.toFixed(2)} | Hora efetiva total (${m120.totalEffectiveHours.toFixed(1)}h): R$ ${m120.netEffectiveHourly.toFixed(2)}/h.`
+        });
+
+        // 121. Monotonicidade dos Crossovers de Cascata (Essencial <= Cascata Total)
+        const m121 = computeFinancialModel({
+            weeklySessions: 16, weeksPerMonth: 4.2, avgTicket: 250, monthlyCosts: 2600,
+            monthlyContribution: 4200, currentPatrimony: 120000, realAnnualReturn: 7.5,
+            expenseEssential: 2500, expenseClinic: 2600, expenseFamily: 3500, expenseLifestyle: 2000
+        });
+        const testCross121 = m121.crossEssentialMonth !== null && m121.crossTotalCascadeMonth !== null &&
+            m121.crossEssentialMonth <= m121.crossTotalCascadeMonth &&
+            Math.abs(m121.monthlyCascadeTotal - 10600) < 1e-4;
+        tests.push({
+            name: 'Monotonicidade Temporal da Cascata (Essencial ≤ Cascata Total)',
+            formula: 'ETA_Essencial ≤ ETA_Cascata_Total ∧ Cascata_Total ≡ Σ Degraus',
+            passed: Boolean(testCross121),
+            detail: `Essencial (R$ 2.500): ${m121.crossEssentialMonth}m ≤ Cascata Total (R$ ${m121.monthlyCascadeTotal.toLocaleString('pt-BR')}): ${m121.crossTotalCascadeMonth}m.`
+        });
+
+        // 122. Identidade de Capital Acumulado na Cascata de Despesas
+        const casc122 = computeExpenseCascade({
+            expenseEssential: 2500, expenseClinic: 2600, expenseFamily: 3500, expenseLifestyle: 2000,
+            currentPatrimony: 150000, realAnnualReturn: 7.5, safeWithdrawalRate: 4.0
+        });
+        const lastT122 = casc122.tiers[casc122.tiers.length - 1];
+        const testAcc122 = lastT122 && Math.abs(lastT122.accumulatedCapitalNeeded - casc122.totalCapitalNeeded) < 1e-2 &&
+            casc122.tiers.every((t, i) => i === 0 || t.accumulatedCapitalNeeded >= casc122.tiers[i - 1].accumulatedCapitalNeeded);
+        tests.push({
+            name: 'Identidade de Capital Acumulado por Degrau até o Topo da Cascata',
+            formula: 'Cap_Acum_n ≡ Total_Cap_Cascata ∧ Cap_Acum_k ≥ Cap_Acum_{k−1}',
+            passed: Boolean(testAcc122),
+            detail: `Capital acumulado do último degrau: R$ ${Math.round(lastT122.accumulatedCapitalNeeded).toLocaleString('pt-BR')} (idêntico ao total da cascata).`
+        });
+
+        // 123. Identidade SWR Acumulado vs SWR Total da Cascata
+        const testSwr123 = lastT122 && Math.abs(lastT122.accumulatedSwrCapitalNeeded - casc122.totalSwrCapitalNeeded) < 1e-2;
+        tests.push({
+            name: 'Consistência do Capital SWR Acumulado no Topo da Cascata (4%)',
+            formula: 'SWR_Acum_n ≡ (Custo_Total × 12) ÷ SWR',
+            passed: Boolean(testSwr123),
+            detail: `SWR acumulado final: R$ ${Math.round(lastT122.accumulatedSwrCapitalNeeded).toLocaleString('pt-BR')} | SWR Global: R$ ${Math.round(casc122.totalSwrCapitalNeeded).toLocaleString('pt-BR')}.`
+        });
+
+        // 124. Preservação do ETA Full FIRE via Escudo Mix RF sob Choque (−30%)
+        const stFire124 = computeStressTest({
+            stressScenario: 'crash30',
+            currentPatrimony: 300000, monthlyContribution: 4200, realAnnualReturn: 7.5,
+            weeklySessions: 16, weeksPerMonth: 4.2, avgTicket: 250, monthlyCosts: 2600,
+            currentAllocFII: 60000, currentAllocRF: 150000, currentAllocAcoes: 50000, currentAllocGlobal: 40000
+        });
+        const testFire124 = stFire124.portfolioStressedFullFireMonth !== null && stFire124.stressedFullFireMonth !== null &&
+            stFire124.portfolioStressedFullFireMonth <= stFire124.stressedFullFireMonth;
+        tests.push({
+            name: 'Preservação do Prazo Full FIRE pelo Escudo Mix RF IPCA+ sob −30%',
+            formula: 'ETA_FullFIRE(Mix_RF) ≤ ETA_FullFIRE(Choque_Uniforme)',
+            passed: Boolean(testFire124),
+            detail: `Full FIRE sob choque: ${stFire124.portfolioStressedFullFireMonth}m (Mix RF) vs ${stFire124.stressedFullFireMonth}m (Uniforme).`
+        });
+
+        // 125. Preservação Superior de Degraus na Cascata via Mix RF (tiersLostMixRF <= tiersLostUniform)
+        const testTiers125 = Number.isFinite(stFire124.tiersLostMixRF) && Number.isFinite(stFire124.tiersLostUniform) &&
+            stFire124.tiersLostMixRF <= stFire124.tiersLostUniform;
+        tests.push({
+            name: 'Menor Perda de Degraus na Cascata sob Choque com Diversificação Mix RF',
+            formula: 'Degraus_Perdidos(Mix_RF) ≤ Degraus_Perdidos(Uniforme)',
+            passed: Boolean(testTiers125),
+            detail: `Degraus perdidos: ${stFire124.tiersLostMixRF} (Mix RF) vs ${stFire124.tiersLostUniform} (Choque Uniforme).`
+        });
+
+        // 126. Conservação Orçamentária do Modo Híbrido (balanced_hybrid) no Alocador
+        const cls126 = [
+            { key: 'FII', name: 'FIIs', recommendedAporte: 2000 },
+            { key: 'RF', name: 'RF', recommendedAporte: 1500 },
+            { key: 'Acoes', name: 'Ações', recommendedAporte: 1200 },
+            { key: 'Global', name: 'Global', recommendedAporte: 800 }
+        ];
+        const hyb126 = computeAporteByTickers(cls126, DEFAULT_TICKERS, 3, { allocationMode: 'balanced_hybrid' });
+        const testHyb126 = Math.abs((hyb126.totalSpent + hyb126.totalResidual) - 5500) < 1e-2 && hyb126.weightedYieldPct > 0;
+        tests.push({
+            name: 'Conservação Orçamentária da Estratégia Híbrida (Yield + Cotas) no Alocador',
+            formula: 'Gasto(balanced_hybrid) + Troco ≡ R$ 5.500,00',
+            passed: Boolean(testHyb126),
+            detail: `Gasto: R$ ${hyb126.totalSpent.toFixed(2)} + Troco: R$ ${hyb126.totalResidual.toFixed(2)} | Yield médio: ${hyb126.weightedYieldPct.toFixed(2)}% a.a.`
+        });
+
+        // 127. Cobertura Completa de 5 Ativos por Classe no Catálogo Padrão
+        const full5_127 = computeAporteByTickers(cls126, DEFAULT_TICKERS, 5, { allocationMode: 'equal' });
+        const test5_127 = full5_127.byClass.length === 4 && full5_127.byClass.every(c => c.tickers.length === 5);
+        tests.push({
+            name: 'Diversificação Granular de 5 Ativos por Macroclasse no Alocador (Ativos/Classe = 5)',
+            formula: '∀classe ∈ {FII, RF, Ações, Global}: |Tickers_classe| = 5',
+            passed: Boolean(test5_127),
+            detail: `Todas as 4 macroclasses retornaram exatamente 5 ativos distintos para alocação em cotas inteiras.`
+        });
+
+        // 128. Identidade de Eficiência Global de Caixa (portfolioUtilizationPct)
+        const expUtil128 = ((hyb126.totalSpent / (hyb126.totalSpent + hyb126.totalResidual)) * 100);
+        const testUtil128 = Math.abs(hyb126.portfolioUtilizationPct - expUtil128) < 1e-4 &&
+            hyb126.portfolioUtilizationPct >= 0 && hyb126.portfolioUtilizationPct <= 100;
+        tests.push({
+            name: 'Identidade de Eficiência Global de Caixa do Alocador (portfolioUtilizationPct)',
+            formula: 'Eficiência ≡ 100 × Gasto_Total ÷ (Gasto_Total + Troco_Total) ∈ [0, 100]',
+            passed: Boolean(testUtil128),
+            detail: `Eficiência medida: ${hyb126.portfolioUtilizationPct.toFixed(2)}% do orçamento convertido em cotas reais.`
+        });
+
+        // 129. Cálculo de Aporte Extra para Antecipação do Próximo Degrau em 12 Meses
+        const testExtra129 = Number.isFinite(casc122.extraAporteToCoverNextTierIn12m) && casc122.extraAporteToCoverNextTierIn12m >= 0;
+        tests.push({
+            name: 'Diagnóstico de Aporte Extra para Fechamento do Próximo Degrau em 12 Meses',
+            formula: 'Extra_12m ≡ max(0, Cap_Faltante ÷ 12 − Aporte_Atual) ≥ 0',
+            passed: Boolean(testExtra129),
+            detail: `Aporte extra estimado p/ blindar próximo degrau em 12m: R$ ${casc122.extraAporteToCoverNextTierIn12m.toFixed(2)}/mês.`
+        });
+
+        // 130. Payback em Meses de Proventos por Ativo (1200 / Yield% a.a.)
+        const fiiTk130 = full5_127.byClass[0].tickers.find(t => t.yield > 0);
+        const testPayback130 = Boolean(fiiTk130 && fiiTk130.dividendPaybackMonths !== null &&
+            Math.abs(fiiTk130.dividendPaybackMonths - (1200 / fiiTk130.yield)) < 1e-4);
+        tests.push({
+            name: 'Equivalência de Payback Teórico em Proventos por Ativo (1200 ÷ DY%)',
+            formula: 'Payback_Meses(ativo) ≡ 12 ÷ (DY_a.a. ÷ 100) ≡ 1200 ÷ DY%',
+            passed: Boolean(testPayback130),
+            detail: fiiTk130 ? `${fiiTk130.ticker} (${fiiTk130.yield}% a.a.): payback teórico de ${fiiTk130.dividendPaybackMonths.toFixed(1)} meses em proventos.` : 'Ativo não encontrado.'
         });
 
         const allPassed = tests.every(t => t.passed);

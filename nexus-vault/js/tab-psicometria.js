@@ -781,13 +781,16 @@
                 columns: Object.assign({}, base.report.columns, (p.report && p.report.columns) || {}),
                 rows: Array.isArray(p.report && p.report.rows) ? p.report.rows : []
             }),
-            rciHistory: Array.isArray(p.rciHistory) ? p.rciHistory : []
+            rciHistory: Array.isArray(p.rciHistory) ? p.rciHistory : [],
+            updatedAt: p.updatedAt || null
         };
     }
 
     function saveState() {
         const C = global.VaultCore;
         appState.universalState = Object.assign({}, universalState);
+        const curProt = appState.protocols.find((p) => p.id === appState.activeProtocolId);
+        if (curProt) curProt.updatedAt = new Date().toISOString();
         try {
             if (C && C.store) {
                 C.store.set(C.STORAGE_KEYS.PSICOMETRIA, appState);
@@ -797,7 +800,12 @@
             }
             const badge = document.getElementById('psy-save-status-badge');
             if (badge) {
-                badge.textContent = `✓ Salvo às ${new Date().toLocaleTimeString('pt-BR')}`;
+                let kbStr = '';
+                try {
+                    const raw = localStorage.getItem(C.STORAGE_KEYS.PSICOMETRIA) || '';
+                    kbStr = ` • ${(new Blob([raw]).size / 1024).toFixed(1)} KB`;
+                } catch (_) {}
+                badge.textContent = `✓ Salvo ${new Date().toLocaleTimeString('pt-BR')}${kbStr}`;
             }
         } catch (err) {
             console.error('[Psicometria] Erro ao persistir no LocalStorage:', err);
@@ -1464,6 +1472,7 @@
             const hasSrs2 = Boolean(prot.srs2 && (prot.srs2.totalT || (prot.srs2.ps && prot.srs2.ps.t)));
             const hasBpaRavlt = Boolean((prot.bpa2 && prot.bpa2.ac && prot.bpa2.ac.hits) || (prot.ravlt && prot.ravlt.a1));
             const filledMap = { wasi: hasWasi, fdt: hasFdt, srs2: hasSrs2, bpa_ravlt: hasBpaRavlt };
+            const filledCount = [hasWasi, hasFdt, hasSrs2, hasBpaRavlt, rowCount > 0].filter(Boolean).length;
 
             bar.innerHTML = SUBTABS.map((tab) => {
                 const isActive = appState.activeSubTab === tab.id;
@@ -1484,7 +1493,7 @@
                         ${badge}
                     </button>
                 `;
-            }).join('');
+            }).join('') + `<span class="ml-auto px-2 py-1 rounded-md bg-[#090d16] border border-slate-800 text-[10px] font-mono text-slate-400" title="Instrumentos ativos neste protocolo">${filledCount}/5 módulos${prot.updatedAt ? ` • Atual. ${new Date(prot.updatedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}` : ''}</span>`;
 
             bar.querySelectorAll('[data-psy-subtab]').forEach((btn) => {
                 btn.addEventListener('click', () => {
@@ -6340,13 +6349,28 @@ ${bodyRowsHtml}
                         const sympElevatedCnt = rep.rows.filter(r => r.isSymptom && ((Number.isFinite(r.t) && r.t >= 60) || (Number.isFinite(r.z) && r.z <= -1.0))).length;
                         const zMean = skills.length > 0 ? (skills.reduce((a, r) => a + r.z, 0) / skills.length) : null;
                         const zSpread = skills.length >= 2 ? (Math.max(...skills.map(r => r.z)) - Math.min(...skills.map(r => r.z))) : null;
+                        const domMap = {};
+                        skills.forEach((r) => {
+                            const d = r.domain || 'Outros';
+                            if (!domMap[d]) domMap[d] = { sum: 0, cnt: 0 };
+                            domMap[d].sum += r.z;
+                            domMap[d].cnt += 1;
+                        });
+                        const domChips = Object.entries(domMap).map(([dName, info]) => {
+                            const dz = info.sum / info.cnt;
+                            const dCls = dz <= -1.5 ? 'text-rose-300 border-rose-500/35 bg-rose-950/30' : (dz < -0.67 ? 'text-amber-300 border-amber-500/35 bg-amber-950/30' : (dz >= 0.67 ? 'text-emerald-300 border-emerald-500/35 bg-emerald-950/30' : 'text-slate-300 border-slate-700 bg-slate-900'));
+                            return `<span class="px-2 py-0.5 rounded border text-[10px] font-mono ${dCls}" title="${C.esc(dName)}: ${info.cnt} medida(s)">${C.esc(dName.split(' ')[0])}: Z ${fmtSigned(dz, 2)} (${info.cnt})</span>`;
+                        }).join('');
                         return `
-                        <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono">
-                            <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-slate-300">Total: <strong class="text-cyan-300">${rep.rows.length}</strong> medida(s)</span>
-                            <span class="px-2.5 py-1 rounded-lg bg-emerald-950/40 border border-emerald-500/30 text-emerald-300">Preservadas / Médias+ (Z ≥ −0,67): <strong>${preservedCnt}</strong></span>
-                            <span class="px-2.5 py-1 rounded-lg bg-amber-950/40 border border-amber-500/30 text-amber-300">Fragilidades Cognitivas (Z &lt; −1,0): <strong>${deficitCnt}</strong></span>
-                            ${zMean !== null ? `<span class="px-2.5 py-1 rounded-lg bg-cyan-950/40 border border-cyan-500/30 text-cyan-200">Z Médio: <strong>${fmtSigned(zMean, 2)}</strong>${zSpread !== null ? ` • Dispersão ΔZ: <strong>${fmtPlain(zSpread, 2)}</strong>` : ''}</span>` : ''}
-                            ${sympElevatedCnt > 0 ? `<span class="px-2.5 py-1 rounded-lg bg-rose-950/40 border border-rose-500/30 text-rose-300">Escalas Sintomáticas Elevadas: <strong>${sympElevatedCnt}</strong></span>` : ''}
+                        <div class="space-y-1.5">
+                            <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono">
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-slate-300">Total: <strong class="text-cyan-300">${rep.rows.length}</strong> medida(s)</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-emerald-950/40 border border-emerald-500/30 text-emerald-300">Preservadas / Médias+ (Z ≥ −0,67): <strong>${preservedCnt}</strong></span>
+                                <span class="px-2.5 py-1 rounded-lg bg-amber-950/40 border border-amber-500/30 text-amber-300">Fragilidades Cognitivas (Z &lt; −1,0): <strong>${deficitCnt}</strong></span>
+                                ${zMean !== null ? `<span class="px-2.5 py-1 rounded-lg bg-cyan-950/40 border border-cyan-500/30 text-cyan-200">Z Médio: <strong>${fmtSigned(zMean, 2)}</strong>${zSpread !== null ? ` • Dispersão ΔZ: <strong>${fmtPlain(zSpread, 2)}</strong>` : ''}</span>` : ''}
+                                ${sympElevatedCnt > 0 ? `<span class="px-2.5 py-1 rounded-lg bg-rose-950/40 border border-rose-500/30 text-rose-300">Escalas Sintomáticas Elevadas: <strong>${sympElevatedCnt}</strong></span>` : ''}
+                            </div>
+                            ${domChips ? `<div class="flex flex-wrap items-center gap-1.5"><span class="text-[10px] font-mono text-slate-500 uppercase">Média por Domínio:</span>${domChips}</div>` : ''}
                         </div>`;
                     })() + `
                         <div class="bg-[#090d16] border border-slate-800 rounded-xl p-3 space-y-1.5 max-h-60 overflow-y-auto">
@@ -6391,7 +6415,8 @@ ${bodyRowsHtml}
                                         <input type="text" id="abnt-edit-cls" class="w-full px-2 py-1 rounded bg-[#090d16] border border-slate-700 text-amber-200">
                                     </div>
                                 </div>
-                                <div class="flex justify-end">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <button type="button" id="btn-abnt-edit-recalc" class="px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/35 text-cyan-200 font-mono text-[11px] transition" title="Recalcular Percentil, EP, T, QI e Classificação a partir do Escore Z">↻ Recalcular Métricas pelo Z</button>
                                     <button type="button" id="btn-abnt-edit-save" class="px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition">✓ Salvar Alterações na Tabela</button>
                                 </div>
                             </div>
@@ -6586,9 +6611,28 @@ ${bodyRowsHtml}
 
         const inlineEdBox = document.getElementById('abnt-inline-row-editor');
         const btnEdCancel = document.getElementById('btn-abnt-edit-cancel');
+        const btnEdRecalc = document.getElementById('btn-abnt-edit-recalc');
         const btnEdSave = document.getElementById('btn-abnt-edit-save');
         if (btnEdCancel && inlineEdBox) {
             btnEdCancel.addEventListener('click', () => inlineEdBox.classList.add('hidden'));
+        }
+        if (btnEdRecalc) {
+            btnEdRecalc.addEventListener('click', () => {
+                const idx = Number(document.getElementById('abnt-edit-idx')?.value);
+                const row = rep.rows[idx];
+                const zVal = parseNumInput(document.getElementById('abnt-edit-z')?.value);
+                if (zVal === null || !Number.isFinite(zVal)) {
+                    C.toast('Informe um Escore Z numérico válido para recalcular.', 'warning');
+                    return;
+                }
+                const isSymp = Boolean(row && row.isSymptom);
+                const m = buildMetricsFromZ(zVal, { rxx: 0.88, polarity: isSymp ? 'SYMPTOM' : 'SKILL', isSymptom: isSymp });
+                const pctInp = document.getElementById('abnt-edit-pct');
+                const clsInp = document.getElementById('abnt-edit-cls');
+                if (pctInp) pctInp.value = m.pctFormatted;
+                if (clsInp) clsInp.value = m.classification.label;
+                C.toast(`Recalculado: Z = ${fmtSigned(m.z, 2)} → Pc ${m.pctFormatted} (${m.classification.label})`, 'info', 2000);
+            });
         }
         if (btnEdSave && inlineEdBox) {
             btnEdSave.addEventListener('click', () => {
@@ -6608,10 +6652,21 @@ ${bodyRowsHtml}
                 if (newDom) row.domain = newDom;
                 row.raw = newRaw || '—';
                 if (newZParsed !== null && Number.isFinite(newZParsed)) {
+                    const prevZ = row.z;
                     row.z = newZParsed;
+                    if (prevZ === null || Math.abs(newZParsed - Number(prevZ)) > 1e-6) {
+                        const isSymp = Boolean(row.isSymptom);
+                        const m = buildMetricsFromZ(newZParsed, { rxx: 0.88, polarity: isSymp ? 'SYMPTOM' : 'SKILL', isSymptom: isSymp });
+                        row.ep = isSymp ? null : m.ep;
+                        row.t = m.t;
+                        row.qi = isSymp ? null : Math.round(m.qi);
+                        row.ci95 = isSymp ? `${m.ciT.label95} (T)` : `${m.ciQI.label95}`;
+                        row.derived = isSymp ? m.t : Math.round(m.qi);
+                    }
                 }
                 row.pct = newPct || '—';
                 row.classification = newCls || '—';
+                row.classLabel = row.classification;
                 inlineEdBox.classList.add('hidden');
                 saveState();
                 renderSubTabLaudo(viewport);

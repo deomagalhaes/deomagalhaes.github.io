@@ -2321,6 +2321,7 @@
                 let stageDelta = 0;
                 let speciesDelta = 0;
                 let historyDelta = 0;
+                let potDelta = 0;
 
                 // 1. Alinhamento Lunar
                 if (proc.idealMoons.includes(moon.phaseGroup)) {
@@ -2371,10 +2372,16 @@
                         // Proteção radicular: adubação sólida de solo nos primeiros 45 dias pós-transplante pode queimar radicelas novas
                         score -= 35;
                         historyDelta -= 35;
-                    } else if (fertDiffAtTarget !== null && fertDiffAtTarget < 0 && seasonInfo.season !== 'Inverno') {
-                        score += 22;
-                        historyDelta += 22;
+                    } else if (fertDiffAtTarget !== null && fertDiffAtTarget <= 0 && seasonInfo.season !== 'Inverno') {
+                        const overdueBoost = fertDiffAtTarget < 0 ? 22 : 16;
+                        score += overdueBoost;
+                        historyDelta += overdueBoost;
                     }
+                }
+                if (proc.category === 'PODA_DRASTICA' && fertDiffAtTarget !== null && fertDiffAtTarget < -15 && seasonInfo.season !== 'Inverno') {
+                    // Planta com déficit nutricional severo (>15d atrasada): recompor vigor antes de poda drástica
+                    score -= 20;
+                    historyDelta -= 20;
                 }
                 if (proc.category === 'TRANSPLANTE' || proc.category === 'RAIZES') {
                     if (isRepotOverdueAtTarget) { score += 15; historyDelta += 15; }
@@ -2728,6 +2735,25 @@
                     }
                 }
 
+                // 6. Ajuste Microclimático por Tipo de Vaso & Substrato
+                const potLow = String(plant.pot || '').toLowerCase();
+                const isTrainingPot = potLow.includes('treino') || potLow.includes('escorredor') || potLow.includes('plást') || potLow.includes('plast');
+                const isSlabOrShallow = potLow.includes('laje') || potLow.includes('rocha');
+                if (isTrainingPot && (seasonInfo.season === 'Primavera' || seasonInfo.season === 'Verão')) {
+                    if (proc.category === 'PODA_RAMIFICACAO' || proc.category === 'PINCAGEM' || proc.category === 'NUTRICAO') {
+                        score += 10;
+                        potDelta += 10;
+                    }
+                } else if (isSlabOrShallow && seasonInfo.season === 'Verão') {
+                    if (proc.category === 'TRANSPLANTE' || proc.category === 'RAIZES') {
+                        score -= 22;
+                        potDelta -= 22;
+                    } else if (proc.id === 'ADUBACAO_FOLIAR') {
+                        score += 10;
+                        potDelta += 10;
+                    }
+                }
+
                 const finalScore = Math.max(15, Math.min(98, score));
 
                 if (finalScore >= 70) {
@@ -2758,7 +2784,8 @@
                             season: seasonDelta,
                             stage: stageDelta,
                             species: speciesDelta,
-                            history: historyDelta
+                            history: historyDelta,
+                            pot: potDelta
                         },
                         procedure: proc,
                         plant,
@@ -4240,7 +4267,7 @@
                         <div class="flex flex-wrap items-center gap-1.5" id="prune-history-filter-bar">
                             <button type="button" data-ph-filter="PRUNING" class="ph-filter-btn px-3 py-1 rounded-lg text-xs font-mono font-bold bg-emerald-600 text-slate-950">Podas / Pinçagens</button>
                             <button type="button" data-ph-filter="STRUCTURAL" class="ph-filter-btn px-3 py-1 rounded-lg text-xs font-mono bg-slate-800 text-slate-300 border border-slate-700">Aramação / Jin</button>
-                            <button type="button" data-ph-filter="RECOVERY" class="ph-filter-btn px-3 py-1 rounded-lg text-xs font-mono bg-slate-800 text-slate-300 border border-slate-700">Em Recuperação (&lt;30d)</button>
+                            <button type="button" data-ph-filter="RECOVERY" class="ph-filter-btn px-3 py-1 rounded-lg text-xs font-mono bg-slate-800 text-slate-300 border border-slate-700">Em Recuperação (&lt;30/60d)</button>
                             <button type="button" data-ph-filter="READY" class="ph-filter-btn px-3 py-1 rounded-lg text-xs font-mono bg-slate-800 text-slate-300 border border-slate-700">Prontas p/ Refino (&ge;60d)</button>
                             <button type="button" data-ph-filter="ALL" class="ph-filter-btn px-3 py-1 rounded-lg text-xs font-mono bg-slate-800 text-slate-300 border border-slate-700">Todos Manejos</button>
                         </div>
@@ -4648,7 +4675,7 @@
                             ${repotWindowPlants.length > 0 ? ` • <strong class="text-emerald-300">${repotWindowPlants.length} em janela de transplante</strong>` : ''}
                             ${scheduledInMonth.length > 0 ? ` • <strong class="text-amber-300">${scheduledInMonth.length} agendada(s) em ${cal.name}/${selectedCalendarYear}</strong>` : ''}
                             • <span class="font-mono text-[11px] text-emerald-300" title="Manejos registrados no histórico neste mês/ano">Histórico ${cal.name}/${selectedCalendarYear}: ${monthPruneCount} podas • ${monthFertCount} adub. • ${monthRepotCount} transp.</span>
-                            ${(inRecoveryCount > 0 || wiringAlertCount > 0) ? ` • <span class="font-mono text-[11px] text-amber-300">Fisiologia ativa: ${inRecoveryCount} em repouso pós-poda (&lt;30d) • ${wiringAlertCount} alerta(s) arame</span>` : ''}
+                            ${(inRecoveryCount > 0 || wiringAlertCount > 0) ? ` • <span class="font-mono text-[11px] text-amber-300">Fisiologia ativa: ${inRecoveryCount > 0 ? `<button type="button" id="btn-seasonal-open-recovery" class="underline hover:text-amber-200">${inRecoveryCount} em repouso pós-poda</button>` : '0 em repouso'} • ${wiringAlertCount} alerta(s) arame</span>` : ''}
                         </span>
                         <div class="flex flex-wrap items-center gap-3">
                             ${repotWindowPlants.length > 0 ? `
@@ -4703,6 +4730,14 @@
 
         const btnYearPrev = document.getElementById('btn-cal-year-prev');
         const btnYearNext = document.getElementById('btn-cal-year-next');
+        const btnOpenRec = document.getElementById('btn-seasonal-open-recovery');
+        if (btnOpenRec) {
+            btnOpenRec.addEventListener('click', () => {
+                openPruneHistoryModal();
+                renderPruneHistoryModal('RECOVERY');
+            });
+        }
+
         const btnJumpToday = document.getElementById('btn-cal-jump-today');
         const btnExportMonth = document.getElementById('btn-export-seasonal-month');
         if (btnYearPrev) btnYearPrev.addEventListener('click', () => { selectedCalendarYear -= 1; renderSeasonalPanel(); });
@@ -4726,6 +4761,17 @@
                     ...(focusPlantsInCollection.length > 0
                         ? focusPlantsInCollection.map(fp => `- [${fp.id}] ${fp.popularName} (${fp.stage}) • Bancada: ${fp.bench}`)
                         : ['- Nenhum exemplar cadastrado das espécies em foco neste mês.']),
+                    '',
+                    `JANELA IDEAL DE TRANSPLANTE EM ${cal.name.toUpperCase()} (${repotWindowPlants.length}):`,
+                    ...(repotWindowPlants.length > 0
+                        ? repotWindowPlants.map(rp => `- [${rp.id}] ${rp.popularName} (Últ. transplante: ${rp.lastRepot ? C.formatDateBR(rp.lastRepot) : 'S/R'})`)
+                        : ['- Nenhum exemplar em janela específica de transplante neste mês.']),
+                    '',
+                    (() => {
+                        const recList = collectGlobalPruningTimeline('RECOVERY', '');
+                        if (recList.length === 0) return 'REPOUSO FISIOLÓGICO PÓS-PODA: Nenhuma planta bloqueada hoje.';
+                        return ['REPOUSO FISIOLÓGICO PÓS-PODA (30d/60d):', ...recList.map(rr => `- [${rr.plantId}] ${rr.popularName}: ${rr.detail}`)].join('\n');
+                    })(),
                     '',
                     `TELEMETRIA DO MÊS: ${monthPruneCount} podas • ${monthFertCount} adubações • ${monthRepotCount} transplantes registrados.`
                 ].join('\n');
@@ -5758,6 +5804,7 @@
                                         <span class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-cyan-300">Espécie: ${rec.scoreBreakdown.species >= 0 ? '+' : ''}${rec.scoreBreakdown.species}</span>
                                         <span class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-300">Estágio: ${rec.scoreBreakdown.stage >= 0 ? '+' : ''}${rec.scoreBreakdown.stage}</span>
                                         ${rec.scoreBreakdown.history !== 0 ? `<span class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-purple-300">Histórico: ${rec.scoreBreakdown.history >= 0 ? '+' : ''}${rec.scoreBreakdown.history}</span>` : ''}
+                                        ${rec.scoreBreakdown.pot ? `<span class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-amber-200">Vaso: ${rec.scoreBreakdown.pot >= 0 ? '+' : ''}${rec.scoreBreakdown.pot}</span>` : ''}
                                     </div>
                                 ` : ''}
                                 ${rec.sapBleedWarning ? `
@@ -5939,7 +5986,9 @@
                         bench: p.bench,
                         type: latestType || 'Poda recente',
                         detail: `Em recuperação fisiológica (${daysAgo}d de ${shieldDays}d${isDrastic ? ' • Pós-Drástica' : ''} — liberada em ${C.formatDateBR(readyDateISO)} • ${readyMoon.phaseName}).`,
-                        daysAgo
+                        daysAgo,
+                        shieldDays,
+                        isDrastic
                     });
                 }
             });
@@ -6096,8 +6145,9 @@
         }
 
         body.innerHTML = rows.map((r) => {
+            const targetShield = Number(r.shieldDays) || 30;
             const recPct = (filterMode === 'RECOVERY' && typeof r.daysAgo === 'number')
-                ? Math.min(100, Math.round((r.daysAgo / 30) * 100))
+                ? Math.min(100, Math.round((r.daysAgo / targetShield) * 100))
                 : null;
             const logMoon = (r.date && /^\d{4}-\d{2}-\d{2}$/.test(r.date)) ? getMoonPhase(new Date(r.date + 'T12:00:00')) : null;
             return `
@@ -6108,12 +6158,16 @@
                         <span class="px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/25 font-bold">${C.esc(r.plantId)}</span>
                         <strong class="text-slate-100 font-sans">${C.esc(r.popularName)}</strong>
                         <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${C.esc(r.type)}</span>
+                        ${r.isDrastic ? `<span class="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30 text-[10px]">60d Pós-Drástica</span>` : ''}
                         ${logMoon ? `<span class="px-1.5 py-0.5 rounded text-[10px] border ${logMoon.badgeCls}" title="Fase lunar na data do manejo">${C.esc(logMoon.phaseName)}</span>` : ''}
                     </div>
                     <p class="text-slate-400">${C.esc(r.detail)}</p>
                     ${recPct !== null ? `
-                        <div class="w-full max-w-xs h-1.5 rounded-full bg-slate-800 overflow-hidden mt-1">
-                            <div class="h-full bg-gradient-to-r from-amber-500 to-emerald-400" style="width: ${recPct}%"></div>
+                        <div class="flex items-center gap-2 mt-1">
+                            <div class="w-full max-w-xs h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                                <div class="h-full ${r.isDrastic ? 'bg-gradient-to-r from-rose-500 to-amber-400' : 'bg-gradient-to-r from-amber-500 to-emerald-400'}" style="width: ${recPct}%"></div>
+                            </div>
+                            <span class="text-[10px] font-mono text-slate-400">${recPct}% (${r.daysAgo}/${targetShield}d)</span>
                         </div>
                     ` : ''}
                 </div>

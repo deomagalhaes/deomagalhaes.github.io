@@ -65,11 +65,12 @@
         if (!C || !C.store) return;
         const draftKey = (C.STORAGE_KEYS && C.STORAGE_KEYS.DESFUSAO_DRAFT) || 'dm_vault_desfusao_draft';
         const draft = {};
-        const draftInputs = ['df-trigger-category', 'df-core-value', 'df-strict-fact', 'df-emotional-reading', 'df-impulsive-text', 'df-strategic-text', 'df-do-action', 'df-dont-action', 'df-history-filter', 'df-history-distortion-filter'];
+        const draftInputs = ['df-trigger-category', 'df-core-value', 'df-strict-fact', 'df-emotional-reading', 'df-impulsive-text', 'df-strategic-text', 'df-do-action', 'df-dont-action', 'df-history-filter', 'df-history-distortion-filter', 'df-history-search'];
         draftInputs.forEach((k) => {
             const inp = document.getElementById(k);
             if (inp) draft[k] = inp.value;
         });
+        draft.editingRecordId = editingRecordId || null;
         const sliders = ['df-autonomic-slider', 'df-autonomic-post-slider', 'df-loss-slider', 'df-esc-slider', 'df-effort-slider', 'df-gain-slider'];
         sliders.forEach((k) => {
             const s = document.getElementById(k);
@@ -87,7 +88,14 @@
         try {
             C.store.set(draftKey, draft);
             const badge = document.getElementById('df-draft-status-badge');
-            if (badge) badge.textContent = `✓ Rascunho salvo às ${new Date().toLocaleTimeString('pt-BR')}`;
+            if (badge) {
+                let kbStr = '';
+                try {
+                    const hRaw = localStorage.getItem(C.STORAGE_KEYS.DESFUSAO) || '';
+                    kbStr = ` • ${(new Blob([hRaw]).size / 1024).toFixed(1)} KB`;
+                } catch (_) {}
+                badge.textContent = `✓ Rascunho salvo ${new Date().toLocaleTimeString('pt-BR')}${kbStr}`;
+            }
         } catch (_) {
             const badge = document.getElementById('df-draft-status-badge');
             if (badge) badge.textContent = '⚠ Limite LocalStorage atingido';
@@ -569,7 +577,7 @@
 
         bindDesfusaoEvents();
         updateDesfusaoLiveMetrics();
-        renderDesfusaoHistory();
+        renderDesfusaoHistory(document.getElementById('df-history-search')?.value || '');
     }
 
     function updateDesfusaoLiveMetrics() {
@@ -769,6 +777,11 @@
                     });
                 });
                 const topEntries = Object.entries(distCounts).sort((a, b) => b[1] - a[1]).slice(0, 4);
+                const recent5 = desfusaoHistory.slice(0, 5);
+                const olderSlice = desfusaoHistory.slice(5);
+                const avgAutoRecent5 = recent5.length > 0 ? (recent5.reduce((a, i) => a + (Number(i.autonomicLevel) || 5), 0) / recent5.length) : null;
+                const avgAutoOlder = olderSlice.length > 0 ? (olderSlice.reduce((a, i) => a + (Number(i.autonomicLevel) || 5), 0) / olderSlice.length) : null;
+                const trendAutoDelta = (avgAutoRecent5 !== null && avgAutoOlder !== null) ? (avgAutoRecent5 - avgAutoOlder) : null;
                 const domainStats = {};
                 desfusaoHistory.forEach((it) => {
                     const dom = it.triggerCategory || 'Relacional';
@@ -814,13 +827,16 @@
                             </div>
                         ` : ''}
                         ${domainEntries.length > 0 ? `
-                            <div class="flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-slate-800/80">
-                                <span class="text-[10px] text-slate-400 uppercase tracking-wider mr-1">Regulação por Domínio:</span>
-                                ${domainEntries.map(([dom, st]) => {
-                                    const avgD = st.regCount > 0 ? (st.sumDelta / st.regCount).toFixed(1) : null;
-                                    const effP = st.reviewed > 0 ? `${Math.round((st.effOk / st.reviewed) * 100)}% eficaz` : '';
-                                    return `<button type="button" data-df-pick-dom="${C.esc(dom)}" class="px-2 py-0.5 rounded bg-[#0f172a] hover:border-cyan-500/40 border border-slate-800 text-[10px] text-cyan-200 transition">${C.esc(dom)} (${st.count}×${avgD !== null ? ` • Δ ${Number(avgD) > 0 ? '+' : ''}${avgD}` : ''}${effP ? ` • ${effP}` : ''})</button>`;
-                                }).join('')}
+                            <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1.5 border-t border-slate-800/80">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="text-[10px] text-slate-400 uppercase tracking-wider mr-1">Regulação por Domínio:</span>
+                                    ${domainEntries.map(([dom, st]) => {
+                                        const avgD = st.regCount > 0 ? (st.sumDelta / st.regCount).toFixed(1) : null;
+                                        const effP = st.reviewed > 0 ? `${Math.round((st.effOk / st.reviewed) * 100)}% eficaz` : '';
+                                        return `<button type="button" data-df-pick-dom="${C.esc(dom)}" class="px-2 py-0.5 rounded bg-[#0f172a] hover:border-cyan-500/40 border border-slate-800 text-[10px] text-cyan-200 transition">${C.esc(dom)} (${st.count}×${avgD !== null ? ` • Δ ${Number(avgD) > 0 ? '+' : ''}${avgD}` : ''}${effP ? ` • ${effP}` : ''})</button>`;
+                                    }).join('')}
+                                </div>
+                                ${trendAutoDelta !== null ? `<span class="text-[10px] font-mono ${trendAutoDelta <= 0 ? 'text-emerald-300' : 'text-amber-300'}" title="Ativação média dos últimos 5 registros vs anteriores">Tendência (5 últimos): ${trendAutoDelta <= 0 ? '' : '+'}${trendAutoDelta.toFixed(1)} pts</span>` : ''}
                             </div>
                         ` : ''}
                     `;
@@ -1139,6 +1155,7 @@
         const searchInp = document.getElementById('df-history-search');
         if (searchInp) {
             searchInp.addEventListener('input', (e) => {
+                saveDesfusaoDraft();
                 renderDesfusaoHistory(e.target.value);
             });
         }
@@ -1586,6 +1603,12 @@
                 setVal('df-effort-slider', 4);
                 setVal('df-gain-slider', 9);
                 document.querySelectorAll('#df-distortions-chips input').forEach(c => c.checked = false);
+                ['df-chk-routine', 'df-chk-shield', 'df-chk-warmth', 'df-chk-documentation'].forEach((chkId) => {
+                    const el = document.getElementById(chkId);
+                    if (el) el.checked = true;
+                });
+                editingRecordId = null;
+                syncEditModeUI();
                 updateDesfusaoLiveMetrics();
                 const badge = document.getElementById('df-draft-status-badge');
                 if (badge) badge.textContent = 'Rascunho limpo';
@@ -1596,13 +1619,17 @@
         function restoreDesfusaoDraft() {
             const savedDraft = C.store.get(DRAFT_KEY, null);
             if (!savedDraft || typeof savedDraft !== 'object') return;
-            const draftInputs = ['df-trigger-category', 'df-core-value', 'df-strict-fact', 'df-emotional-reading', 'df-impulsive-text', 'df-strategic-text', 'df-do-action', 'df-dont-action', 'df-history-filter', 'df-history-distortion-filter'];
+            const draftInputs = ['df-trigger-category', 'df-core-value', 'df-strict-fact', 'df-emotional-reading', 'df-impulsive-text', 'df-strategic-text', 'df-do-action', 'df-dont-action', 'df-history-filter', 'df-history-distortion-filter', 'df-history-search'];
             draftInputs.forEach((k) => {
                 if (savedDraft[k] !== undefined && savedDraft[k] !== '') {
                     const el = document.getElementById(k);
                     if (el) el.value = savedDraft[k];
                 }
             });
+            if (savedDraft.editingRecordId && desfusaoHistory.some(x => x.id === savedDraft.editingRecordId)) {
+                editingRecordId = savedDraft.editingRecordId;
+                syncEditModeUI();
+            }
             const sliders = ['df-autonomic-slider', 'df-autonomic-post-slider', 'df-loss-slider', 'df-esc-slider', 'df-effort-slider', 'df-gain-slider'];
             sliders.forEach((k) => {
                 if (savedDraft[k] !== undefined) {
@@ -1666,6 +1693,16 @@
             desfusaoUnloadBound = true;
             window.addEventListener('beforeunload', saveDesfusaoDraft);
             window.addEventListener('pagehide', saveDesfusaoDraft);
+            document.addEventListener('keydown', (ev) => {
+                if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 's') {
+                    const panel = document.getElementById('tab-panel-desfusao');
+                    if (panel && !panel.classList.contains('hidden')) {
+                        ev.preventDefault();
+                        saveDesfusaoDraft();
+                        C.toast('Rascunho de desfusão salvo no LocalStorage.', 'success', 1500);
+                    }
+                }
+            });
         }
 
         const btnResetForm = document.getElementById('btn-df-reset-form');
