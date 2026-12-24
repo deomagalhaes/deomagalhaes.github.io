@@ -24,6 +24,7 @@ Acesse a aplicação visual interativa diretamente no navegador:
 
 | Data | Artigo / Tema Base | Arquivo | Status |
 |---|---|---|---|
+| **23/12/2026** | **A Neurobiologia da Ilusão de Transparência e da Expectativa de Leitura Mental** | [social/2026-12-23-ilusao-transparencia-leitura-mental.md](2026-12-23-ilusao-transparencia-leitura-mental.md) | ✅ Pronto para postar |
 | **23/12/2026** | **A Neurobiologia da Defensividade do Ego e da Intolerância à Crítica** | [social/2026-12-23-defensividade-ego-intolerancia-critica.md](2026-12-23-defensividade-ego-intolerancia-critica.md) | ✅ Pronto para postar |
 | **22/12/2026** | **A Neurobiologia do Apego ao Conhecido e da Resistência à Mudança** | [social/2026-12-22-apego-ao-conhecido-resistencia-mudanca.md](2026-12-22-apego-ao-conhecido-resistencia-mudanca.md) | ✅ Pronto para postar |
 | **21/12/2026** | **A Neurobiologia da Ambivalência Afetiva e do Medo da Intimidade** | [social/2026-12-21-ambivalencia-afetiva-medo-intimidade.md](2026-12-21-ambivalencia-afetiva-medo-intimidade.md) | ✅ Pronto para postar |

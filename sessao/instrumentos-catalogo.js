@@ -20,6 +20,115 @@
 
 window.SESSAO_CATALOGO_EXTRA = [
     {
+        id: "EMIT_LM",
+        code: "T-75",
+        shortTitle: "EMIT-LM (Ilusão de Transparência)",
+        fullTitle: "Escala Multidimensional de Ilusão de Transparência, Expectativa de Leitura Mental e Pedido Implícito (EMIT-LM / T-75)",
+        cardDescription: "20 itens (4 dimensões). Ilusão de transparência e ancoragem egocêntrica (Gilovich/Epley/Keysar), expectativa de adivinhação (Gottman/Coan/Young), ressentimento tácito (Eisenberger/Beck) e inibição do pedido claro (Rosenberg/Wittgenstein/Gadamer/Buber).",
+        category: "Apego & Vínculos",
+        icon: "message-circle-question",
+        accentColor: "teal",
+        protocolPrefix: "DM-ITL-",
+        instruction: "Leia cada afirmação abaixo e assinale o quanto ela reflete seu padrão ao esperar que <strong>parceiros, familiares ou colegas percebam o que você sente ou precisa</strong>.",
+        options: [
+            { value: 1, label: "Discordo Totalmente", desc: "Não reflete" },
+            { value: 2, label: "Discordo Parcialmente", desc: "Pouco frequente" },
+            { value: 3, label: "Concordo Parcialmente", desc: "Frequente" },
+            { value: 4, label: "Concordo Totalmente", desc: "Reflete muito" }
+        ],
+        subscales: [
+            {
+                id: "ilusao_transparencia",
+                label: "Ilusão de Transparência e Ancoragem Egocêntrica (Gilovich / Epley / Keysar)",
+                desc: "Projeção da intensidade visceral interna (ínsula) para fora, presumindo que desconfortos e expectativas não ditos estão evidentes aos outros.",
+                color: "bg-teal-600"
+            },
+            {
+                id: "teste_amor_adivinhacao",
+                label: "Expectativa de Adivinhação e Prova Silenciosa de Vínculo (Gottman / Coan / Young)",
+                desc: "Crença romântica ou esquemática de que o afeto verdadeiro dispensa pedidos diretos e de que precisar explicar diminui o valor do cuidado.",
+                color: "bg-indigo-600"
+            },
+            {
+                id: "ressentimento_tacito",
+                label: "Ressentimento Tácito e Dor Social da Invisibilidade (Eisenberger / Beck / dACC)",
+                desc: "Interpretação da cegueira informacional do outro como rejeição deliberada, com acúmulo de mágoa silenciosa e cobrança tardia.",
+                color: "bg-amber-600"
+            },
+            {
+                id: "inibicao_pedido_claro",
+                label: "Inibição do Pedido Explícito e Medo da Exposição Verbal (Rosenberg / Wittgenstein / Gadamer / Buber)",
+                desc: "Evitação de formular necessidades em linguagem pública e objetiva por pavor de ouvir um 'não' direto ou parecer carente e vulnerável.",
+                color: "bg-rose-600"
+            }
+        ],
+        items: [
+            { id: 1, text: "Quando estou magoado(a), irritado(a) ou exausto(a), presumo que isso esteja estampado no meu rosto ou no meu tom de voz a ponto de quem convive comigo perceber na hora.", domain: "ilusao_transparencia", domainLabel: "Ilusão de Transparência", reverse: false },
+            { id: 2, text: "Costumo me surpreender quando alguém próximo diz que 'não fazia ideia' do quanto uma situação estava me incomodando, porque para mim parecia absolutamente óbvio.", domain: "ilusao_transparencia", domainLabel: "Ilusão de Transparência", reverse: false },
+            { id: 3, text: "Ao falar por indiretas, silêncios curtos ou mensagens vagas, acredito que o interlocutor entendeu perfeitamente o recado nas entrelinhas.", domain: "ilusao_transparencia", domainLabel: "Ilusão de Transparência", reverse: false },
+            { id: 4, text: "Quando alguém age sem considerar uma prioridade importante minha que eu nunca cheguei a combinar em voz alta, penso primeiro que a pessoa 'deveria ter percebido'.", domain: "ilusao_transparencia", domainLabel: "Ilusão de Transparência", reverse: false },
+            { id: 5, text: "Tenho dificuldade de me colocar no lugar informacional do outro e lembrar que, sem pistas verbais explícitas, minha mente é praticamente opaca para quem está de fora.", domain: "ilusao_transparencia", domainLabel: "Ilusão de Transparência", reverse: false },
+
+            { id: 6, text: "Penso com frequência que 'se eu precisar pedir ajuda, carinho ou atenção, já perdeu a graça ou deixou de ser espontâneo'.", domain: "teste_amor_adivinhacao", domainLabel: "Expectativa de Adivinhação", reverse: false },
+            { id: 7, text: "Em vez de dizer o que espero em uma data, conflito ou dia difícil, fico em silêncio observando se o outro 'passa no teste' e se antecipa por conta própria.", domain: "teste_amor_adivinhacao", domainLabel: "Expectativa de Adivinhação", reverse: false },
+            { id: 8, text: "Para mim, se uma pessoa realmente se importa com o vínculo, ela naturalmente nota pequenas mudanças no meu humor sem que eu precise traduzir.", domain: "teste_amor_adivinhacao", domainLabel: "Expectativa de Adivinhação", reverse: false },
+            { id: 9, text: "Quando respondo 'está tudo bem' com o rosto fechado, espero secretamente que a pessoa insista e investigue o que está acontecendo.", domain: "teste_amor_adivinhacao", domainLabel: "Expectativa de Adivinhação", reverse: false },
+            { id: 10, text: "Mesmo quando alguém atende a um pedido meu depois que eu falei, sinto certa decepção por achar que só aconteceu porque eu tive de 'ensinar o óbvio'.", domain: "teste_amor_adivinhacao", domainLabel: "Expectativa de Adivinhação", reverse: false },
+
+            { id: 11, text: "Quando o outro não percebe sozinho que preciso de apoio, concluo rapidamente que não sou prioridade ou que meus sentimentos não importam para ele(a).", domain: "ressentimento_tacito", domainLabel: "Ressentimento Tácito", reverse: false },
+            { id: 12, text: "Costumo acumular frustrações não ditas ao longo de dias ou semanas até explodir de repente ou me distanciar com frieza, deixando o outro sem entender a origem.", domain: "ressentimento_tacito", domainLabel: "Ressentimento Tácito", reverse: false },
+            { id: 13, text: "Sinto uma dor emocional aguda de invisibilidade quando me esforço para atender às necessidades implícitas dos outros, mas ninguém lê as minhas sem que eu fale.", domain: "ressentimento_tacito", domainLabel: "Ressentimento Tácito", reverse: false },
+            { id: 14, text: "Quando estou ressentido(a) por algo não explicitado, passo a tratar a outra pessoa de modo seco ou irônico para que ela 'sinta' que fez algo errado.", domain: "ressentimento_tacito", domainLabel: "Ressentimento Tácito", reverse: false },
+            { id: 15, text: "Mesmo em conflitos de trabalho ou amizade, frequentemente espero que a outra parte 'reconheça por consciência' um erro que nunca foi conversado claramente entre nós.", domain: "ressentimento_tacito", domainLabel: "Ressentimento Tácito", reverse: false },
+
+            { id: 16, text: "Sinto um aperto no estômago ou vergonha só de pensar em dizer com todas as letras: 'eu preciso da sua ajuda nisso' ou 'me senti ferido(a) com aquela fala'.", domain: "inibicao_pedido_claro", domainLabel: "Inibição do Pedido Claro", reverse: false },
+            { id: 17, text: "Prefiro suportar um incômodo sozinho(a) e me ressentir depois do que correr o risco de fazer um pedido direto e ouvir um 'não'.", domain: "inibicao_pedido_claro", domainLabel: "Inibição do Pedido Claro", reverse: false },
+            { id: 18, text: "Quando finalmente tento expressar o que me incomoda, costumo começar pela acusação ('você nunca...') em vez de nomear o fato e o meu pedido concreto.", domain: "inibicao_pedido_claro", domainLabel: "Inibição do Pedido Claro", reverse: false },
+            { id: 19, text: "Tenho a sensação de que explicitar minhas necessidades e limites me torna 'carente', 'exigente' ou 'incômodo(a)' aos olhos dos outros.", domain: "inibicao_pedido_claro", domainLabel: "Inibição do Pedido Claro", reverse: false },
+            { id: 20, text: "Muitas brigas ou afastamentos na minha vida acontecem porque demorei tempo demais acreditando que a outra pessoa acabaria entendendo meus sinais sem eu precisar falar.", domain: "inibicao_pedido_claro", domainLabel: "Inibição do Pedido Claro", reverse: false }
+        ],
+        cutoffs: [
+            {
+                max: 35,
+                label: "Clareza Dialógica e Baixa Ilusão de Transparência",
+                badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-300",
+                summary: "Ajuste preservado da rTPJ/vmPFC: boa compreensão da opacidade entre mentes e disposição para traduzir necessidades e limites em pedidos verbais claros."
+            },
+            {
+                max: 52,
+                label: "Oscilação Tácita / Expectativa Moderada de Leitura Mental",
+                badgeClass: "bg-yellow-100 text-yellow-800 border-yellow-300",
+                summary: "Sob fadiga ou em vínculos íntimos, a ancoragem egocêntrica ganha força e gera expectativa de compreensão por pistas sutis antes da verbalização."
+            },
+            {
+                max: 68,
+                label: "Ressentimento Tácito Elevado e Ilusão de Transparência Ativa",
+                badgeClass: "bg-orange-100 text-orange-800 border-orange-300",
+                summary: "Padrão frequente de testes silenciosos de vínculo e leitura da cegueira informacional do outro como rejeição no dACC, acumulando mágoa não verbalizada."
+            },
+            {
+                max: 80,
+                label: "Clausura Tácita Severa e Ciclo Crônico de Adivinhação Frustrada",
+                badgeClass: "bg-red-100 text-red-800 border-red-300",
+                summary: "Inibição acentuada do pedido direto com cobrança silenciosa crônica. Recomenda-se psicoterapia estruturada (Terapia do Esquema, TCC e Comunicação Não-Violenta)."
+            }
+        ],
+        references: [
+            "Beck, J. S. (2013). <em>Terapia Cognitivo-Comportamental: Teoria e Prática</em> (2ª ed.). Artmed.",
+            "Buber, M. (2001). <em>Eu e Tu</em> (10ª ed.). Centauro.",
+            "Coan, J. A. (2011). The social regulation of emotion. In J. Decety &amp; J. T. Cacioppo (Eds.), <em>The Oxford Handbook of Social Neuroscience</em> (pp. 614-623). Oxford University Press.",
+            "Eisenberger, N. I., Lieberman, M. D., &amp; Williams, K. D. (2003). Does rejection hurt? An fMRI study of social exclusion. <em>Science</em>, 302(5643), 290-292.",
+            "Epley, N., et al. (2004). Perspective taking as egocentric anchoring and adjustment. <em>Journal of Personality and Social Psychology</em>, 87(3), 327-339.",
+            "Gadamer, H.-G. (1999). <em>Verdade e Método</em>. Vozes.",
+            "Gilovich, T., Savitsky, K., &amp; Medvec, V. H. (1998). The illusion of transparency. <em>Journal of Personality and Social Psychology</em>, 75(2), 332-346.",
+            "Gottman, J. M., &amp; Silver, N. (2015). <em>Sete Princípios para o Casamento Dar Certo</em>. Objetiva.",
+            "Keysar, B., et al. (2000). Taking perspective in conversation. <em>Psychological Science</em>, 11(1), 32-38.",
+            "Rosenberg, M. B. (2006). <em>Comunicação Não-Violenta</em>. Ágora.",
+            "Wittgenstein, L. (1999). <em>Investigações Filosóficas</em>. Nova Cultural.",
+            "Young, J. E., Klosko, J. S., &amp; Weishaar, M. E. (2008). <em>Terapia do Esquema</em>. Artmed."
+        ]
+    },
+    {
         id: "EMDE_RC",
         code: "T-74",
         shortTitle: "EMDE-RC (Defensividade & Crítica)",

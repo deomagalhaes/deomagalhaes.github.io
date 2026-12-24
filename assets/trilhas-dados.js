@@ -106,7 +106,7 @@
             shortDesc: 'Da base segura de Bowlby e da biologia da ocitocina aos padrões adultos de insegurança, conflito e elaboração do luto.',
             subtitle: 'Compreenda como os primeiros mapas relacionais moldam a regulação afetiva a dois, a busca por validação e a reconstrução após rupturas.',
             coverImage: 'assets/imagens/hero-7.jpg',
-            estimatedTime: '66 min de leitura total',
+            estimatedTime: '75 min de leitura total',
             clinicalRationale: 'Relações adultas raramente entram em crise por falta de afeto racional; elas colidem quando sistemas arcaicos de ameaça e apego assumem o volante. Esta sequência parte da fundação evolutiva da Base Segura, mergulha na neuroquímica que diferencia paixão efêmera de vínculo duradouro, examina como estilos inseguros buscam dopamina na aprovação alheia, investiga o ciúme hipervigilante, a rejeição ao afeto e dinâmicas de culpa, e culmina na neurociência da reconstrução diante da perda.',
             steps: [
                 {
@@ -163,6 +163,14 @@
                     title: 'Narcisismo Vulnerável, Vitimização e Culpa nas Relações Íntimas',
                     url: 'artigos/narcisismo-vulneravel-vitimizacao-culpa-relacoes.html',
                     summary: 'Diferencie fragilidade genuína de estratégias inconscientes de controle emocional e aprenda a sustentar limites com lucidez clínica.',
+                    bridgeNote: 'Mesmo fora de jogos manipulativos, muitas crises conjugais nascem quando esperamos que o outro adivinhe nossas dores sem que tenhamos coragem de nomeá-las.'
+                },
+                {
+                    role: 'Comunicação Tácita',
+                    readTime: '9 min',
+                    title: 'A Neurobiologia da Ilusão de Transparência e da Expectativa de Leitura Mental',
+                    url: 'artigos/a-neurobiologia-da-ilusao-de-transparencia-e-leitura-mental.html',
+                    summary: 'Por que superestimamos o quanto nossa dor é visível por fora (rTPJ), transformamos silêncios em testes de amor e como passar do ressentimento mudo ao pedido claro.',
                     bridgeNote: 'Por fim, quando um vínculo significativo precisa ser encerrado ou é perdido, o cérebro atravessa a neurobiologia do luto.'
                 },
                 {
@@ -181,6 +189,20 @@
                     desc: 'Mapeie suas dimensões de segurança, ansiedade relacional e evitação de intimidade.',
                     url: 'testes/teste-apego.html',
                     cta: 'Descobrir Perfil de Apego →'
+                },
+                {
+                    type: 'Escala Psicométrica',
+                    title: 'Escala de Ilusão de Transparência e Leitura Mental (EMIT-LM / T-75)',
+                    desc: 'Avalie ancoragem egocêntrica, testes silenciosos de vínculo, ressentimento tácito e inibição do pedido claro.',
+                    url: 'testes/teste-ilusao-transparencia-leitura-mental.html',
+                    cta: 'Realizar Escala →'
+                },
+                {
+                    type: 'Treino Neurocognitivo',
+                    title: 'Matriz de Clareza Dialógica e Desarme da Ilusão de Transparência (Dia 74)',
+                    desc: 'Pratique o teste da opacidade, formule pedidos explícitos e desarme a expectativa de leitura mental.',
+                    url: 'jogos/jogo-clareza-dialogica-ilusao-transparencia.html',
+                    cta: 'Iniciar Prática →'
                 },
                 {
                     type: 'Simulador Relacional',
