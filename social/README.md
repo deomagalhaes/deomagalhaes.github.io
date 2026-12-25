@@ -24,6 +24,7 @@ Acesse a aplicação visual interativa diretamente no navegador:
 
 | Data | Artigo / Tema Base | Arquivo | Status |
 |---|---|---|---|
+| **25/12/2026** | **A Neurobiologia do Viés de Negatividade e da Assimilação Assimétrica da Ameaça** | [social/2026-12-25-vies-de-negatividade-assimetria-ameaca.md](2026-12-25-vies-de-negatividade-assimetria-ameaca.md) | ✅ Pronto para postar |
 | **24/12/2026** | **A Neurobiologia do Pensamento Dicotômico e da Rigidez Binária** | [social/2026-12-24-pensamento-dicotomico-rigidez-binaria.md](2026-12-24-pensamento-dicotomico-rigidez-binaria.md) | ✅ Pronto para postar |
 | **24/12/2026** | **A Neurobiologia da Adaptação Hedônica e da Falácia da Chegada** | [social/2026-12-24-adaptacao-hedonica-falacia-chegada.md](2026-12-24-adaptacao-hedonica-falacia-chegada.md) | ✅ Pronto para postar |
 | **23/12/2026** | **A Neurobiologia da Ilusão de Transparência e da Expectativa de Leitura Mental** | [social/2026-12-23-ilusao-transparencia-leitura-mental.md](2026-12-23-ilusao-transparencia-leitura-mental.md) | ✅ Pronto para postar |

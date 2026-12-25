@@ -20,6 +20,117 @@
 
 window.SESSAO_CATALOGO_EXTRA = [
     {
+        id: "EMVN_AA",
+        code: "T-78",
+        shortTitle: "EMVN-AA (Viés de Negatividade)",
+        fullTitle: "Escala Multidimensional de Viés de Negatividade, Filtro Mental e Assimilação Assimétrica da Ameaça (EMVN-AA / T-78)",
+        cardDescription: "20 itens (4 dimensões). Dominância negativa (Cacioppo/Baumeister/Rozin & Royzman), efeito Velcro/Teflon (Hanson/LeDoux), aversão à perda e razão 5:1 (Kahneman/Gottman) e absorção nutritiva (Beck/Espinosa/Marco Aurélio).",
+        category: "Cognição & Executivas",
+        icon: "eye",
+        accentColor: "amber",
+        protocolPrefix: "DM-VNA-",
+        instruction: "Leia cada afirmação abaixo e assinale o quanto ela reflete seu padrão ao <strong>receber críticas, lembrar eventos e equilibrar ameaças e experiências positivas</strong>.",
+        options: [
+            { value: 1, label: "Discordo Totalmente", desc: "Não reflete" },
+            { value: 2, label: "Discordo Parcialmente", desc: "Pouco frequente" },
+            { value: 3, label: "Concordo Parcialmente", desc: "Frequente" },
+            { value: 4, label: "Concordo Totalmente", desc: "Reflete muito" }
+        ],
+        subscales: [
+            {
+                id: "dominancia_negativa",
+                label: "Dominância Negativa e Captura de Ameaça (Cacioppo / Baumeister / Rozin & Royzman)",
+                desc: "Amplitude cortical elevada diante de críticas e riscos, fazendo o evento negativo contaminar o conjunto do dia.",
+                color: "bg-indigo-600"
+            },
+            {
+                id: "velcro_teflon",
+                label: "Filtro Mental e Memória Velcro vs. Teflon (Beck / Hanson / LeDoux)",
+                desc: "Consolidação imediata de erros na amígdala enquanto reconhecimentos e sucessos escorregam sem retenção sináptica.",
+                color: "bg-rose-600"
+            },
+            {
+                id: "aversao_perda_relacional",
+                label: "Aversão à Perda e Desproporção Relacional 5:1 (Kahneman & Tversky / Gottman / Young)",
+                desc: "Peso dobrado para perdas, leitura ameaçadora de silêncios neutros e dificuldade de compensar atritos nos vínculos.",
+                color: "bg-amber-600"
+            },
+            {
+                id: "deficit_absorcao",
+                label: "Déficit de Absorção Nutritiva e Discriminação Proporcional (Bryant & Veroff / Marco Aurélio / Espinosa)",
+                desc: "Dificuldade em saborear experiências seguras, separar dado útil de ataque pessoal e manter proporção lúcida.",
+                color: "bg-teal-600"
+            }
+        ],
+        items: [
+            { id: 1, text: "Quando recebo vários retornos positivos e apenas uma crítica pontual, minha mente fica presa na crítica e quase esquece os elogios.", domain: "dominancia_negativa", domainLabel: "Dominância Negativa", reverse: false },
+            { id: 2, text: "Um único contratempo desagradável no meio do dia costuma contaminar o clima emocional de todas as horas seguintes.", domain: "dominancia_negativa", domainLabel: "Dominância Negativa", reverse: false },
+            { id: 3, text: "Meu radar atencional detecta muito mais depressa o que está faltando ou errado em um ambiente do que o que está funcionando bem.", domain: "dominancia_negativa", domainLabel: "Dominância Negativa", reverse: false },
+            { id: 4, text: "Ao pensar no meu passado recente, as lembranças de constrangimentos, rejeições ou erros vêm com nitidez muito maior que as vitórias.", domain: "dominancia_negativa", domainLabel: "Dominância Negativa", reverse: false },
+            { id: 5, text: "Mesmo em situações majoritariamente seguras, basta um pequeno sinal de risco ou incerteza para o meu corpo entrar em alerta alto.", domain: "dominancia_negativa", domainLabel: "Dominância Negativa", reverse: false },
+
+            { id: 6, text: "Quando algo positivo acontece comigo, passo rápido para a próxima obrigação sem parar alguns segundos para realmente sentir e assimilar a conquista.", domain: "velcro_teflon", domainLabel: "Velcro / Teflon", reverse: false },
+            { id: 7, text: "Costumo desqualificar meus acertos com pensamentos como 'foi sorte', 'não foi mais que minha obrigação' ou 'qualquer pessoa faria'.", domain: "velcro_teflon", domainLabel: "Velcro / Teflon", reverse: false },
+            { id: 8, text: "Frases ásperas ou olhares de desaprovação parecem 'colar' na minha memória por semanas, enquanto elogios somem no mesmo dia.", domain: "velcro_teflon", domainLabel: "Velcro / Teflon", reverse: false },
+            { id: 9, text: "Ao avaliar o próprio desempenho ao final da semana, lembro com facilidade das tarefas pendentes ou imperfeitas e esqueço o que concluí.", domain: "velcro_teflon", domainLabel: "Velcro / Teflon", reverse: false },
+            { id: 10, text: "Sinto dificuldade física ou estranheza ao tentar permanecer 15 ou 20 segundos apenas saboreando um momento bom sem procurar o próximo problema.", domain: "velcro_teflon", domainLabel: "Velcro / Teflon", reverse: false },
+
+            { id: 11, text: "A dor de perder uma oportunidade, quantia ou aprovação me afeta muito mais intensamente do que a alegria de conquistar algo equivalente.", domain: "aversao_perda_relacional", domainLabel: "Aversão à Perda", reverse: false },
+            { id: 12, text: "Em relações próximas, um desentendimento isolado faz parecer que o vínculo inteiro está ameaçado, mesmo após dias tranquilos.", domain: "aversao_perda_relacional", domainLabel: "Aversão à Perda", reverse: false },
+            { id: 13, text: "Evito iniciativas importantes quando há chance de pequena rejeição ou crítica, mesmo sabendo que os benefícios potenciais são muito maiores.", domain: "aversao_perda_relacional", domainLabel: "Aversão à Perda", reverse: false },
+            { id: 14, text: "Quando alguém próximo tem uma expressão neutra ou silenciosa, minha mente tende a interpretar isso primeiro como irritação ou desagrado comigo.", domain: "aversao_perda_relacional", domainLabel: "Aversão à Perda", reverse: false },
+            { id: 15, text: "Mesmo quando coisas boas estão acontecendo, fico esperando 'a conta chegar' ou o momento em que algo vai dar errado.", domain: "aversao_perda_relacional", domainLabel: "Aversão à Perda", reverse: false },
+
+            { id: 16, text: "Tenho dificuldade de extrair apenas a informação prática de uma crítica sem me sentir diminuído(a) ou atacado(a) como pessoa.", domain: "deficit_absorcao", domainLabel: "Déficit de Absorção", reverse: false },
+            { id: 17, text: "Raramente paro para registrar conscientemente as coisas silenciosas que funcionaram bem no meu corpo, no meu dia ou nas minhas relações.", domain: "deficit_absorcao", domainLabel: "Déficit de Absorção", reverse: false },
+            { id: 18, text: "Quando um problema me incomoda, reajo internamente como se fosse uma emergência grave, mesmo sabendo racionalmente que é um desconforto contornável.", domain: "deficit_absorcao", domainLabel: "Déficit de Absorção", reverse: false },
+            { id: 19, text: "Repassar notícias ruins, falhas alheias ou cenários frustrantes consome muito mais do meu tempo mental do que atividades que nutrem minha vitalidade.", domain: "deficit_absorcao", domainLabel: "Déficit de Absorção", reverse: false },
+            { id: 20, text: "Sinto que, se eu baixar a guarda para reconhecer o que já vai bem, ficarei ingênuo(a) ou despreparado(a) para os problemas que podem surgir.", domain: "deficit_absorcao", domainLabel: "Déficit de Absorção", reverse: false }
+        ],
+        cutoffs: [
+            {
+                max: 35,
+                label: "Calibração Atencional Equilibrada e Boa Retenção Nutritiva",
+                badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-300",
+                summary: "Discriminação preservada entre desconfortos pontuais e ameaças reais, mantendo boa absorção de reconhecimentos e segurança cotidiana."
+            },
+            {
+                max: 52,
+                label: "Viés de Negatividade Moderado e Assimetria Situacional",
+                badgeClass: "bg-yellow-100 text-yellow-800 border-yellow-300",
+                summary: "Sob pressão, críticas e atrasos ganham peso desproporcional na memória enquanto conquistas passam rápido sem consolidação."
+            },
+            {
+                max: 68,
+                label: "Viés de Negatividade Elevado e Filtro Mental Ativo",
+                badgeClass: "bg-orange-100 text-orange-800 border-orange-300",
+                summary: "Dominância negativa ativa: efeito Velcro/Teflon na memória implícita, desqualificação do positivo (Beck/Young) e aversão à perda elevada."
+            },
+            {
+                max: 80,
+                label: "Hiper-Assimilação da Ameaça e Dominância Negativa Severa",
+                badgeClass: "bg-red-100 text-red-800 border-red-300",
+                summary: "Alerta contínuo que amplifica riscos, reencena críticas e drena a potência de agir. Recomenda-se psicoterapia estruturada (TCC, ACT, Savouring clínico e Terapia do Esquema)."
+            }
+        ],
+        references: [
+            "Baumeister, R. F. et al. (2001). Bad is stronger than good. <em>Review of General Psychology</em>, 5(4), 323-370.",
+            "Beck, J. S. (2013). <em>Terapia Cognitivo-Comportamental: Teoria e Prática</em> (2ª ed.). Artmed.",
+            "Bryant, F. B., &amp; Veroff, J. (2007). <em>Savoring: A New Model of Positive Experience</em>. Lawrence Erlbaum.",
+            "Espinosa, B. de. (2009). <em>Ética</em>. Autêntica.",
+            "Gottman, J. M. (1994). <em>What Predicts Divorce?</em> Lawrence Erlbaum.",
+            "Hanson, R. (2013). <em>Hardwiring Happiness</em>. Harmony Books.",
+            "Hayes, S. C., Strosahl, K. D., &amp; Wilson, K. G. (2021). <em>Terapia de Aceitação e Compromisso</em> (2ª ed.). Artmed.",
+            "Ito, T. A. et al. (1998). Negative information weighs more heavily on the brain. <em>Journal of Personality and Social Psychology</em>, 75(4), 887-900.",
+            "Kahneman, D., &amp; Tversky, A. (1979). Prospect theory. <em>Econometrica</em>, 47(2), 263-291.",
+            "LeDoux, J. E. (1996). <em>The Emotional Brain</em>. Simon &amp; Schuster.",
+            "Marco Aurélio. (2019). <em>Meditações</em>. Edipro.",
+            "Rozin, P., &amp; Royzman, E. B. (2001). Negativity bias, negativity dominance, and contagion. <em>Personality and Social Psychology Review</em>, 5(4), 296-320.",
+            "Schopenhauer, A. (2005). <em>O Mundo como Vontade e Representação</em>. Editora Unesp.",
+            "Young, J. E., Klosko, J. S., &amp; Weishaar, M. E. (2008). <em>Terapia do Esquema</em>. Artmed."
+        ]
+    },
+    {
         id: "EMPD_RB",
         code: "T-77",
         shortTitle: "EMPD-RB (Pensamento Dicotômico)",

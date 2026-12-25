@@ -1,0 +1,1983 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <!-- Google Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-9X4VW4FNZZ"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-9X4VW4FNZZ');
+    </script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quebra-Cabeça das Regras que Mudam (Flexibilidade Kids) – Deo Magalhães</title>
+    <meta name="description" content="Jogo terapêutico infantil (6 a 11 anos) de flexibilidade cognitiva, classificação por cor, forma e função e manejo de mudanças de regra. Por Deo Magalhães.">
+
+    <link rel="icon" href="../assets/favicon2.png" type="image/png">
+    <link rel="stylesheet" href="../assets/style.css">
+
+    <style>
+        :root {
+            --primary: #005f73;
+            --primary-hover: #0a9396;
+            --accent: #ee9b00;
+            --mint: #94d2bd;
+            --leaf: #10b981;
+            --surface: #ffffff;
+            --bg-soft: #f8fafc;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+        }
+
+        .game-shell {
+            background: var(--surface);
+            border-radius: 20px;
+            padding: 28px;
+            margin: 24px 0 36px 0;
+            box-shadow: 0 12px 35px rgba(0, 95, 115, 0.10);
+            border: 2px solid #e2e8f0;
+        }
+
+        @media (max-width: 640px) {
+            .game-shell {
+                padding: 18px 14px;
+            }
+        }
+
+        .top-badges-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 12px;
+        }
+
+        .pill-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            background: #e6f6f4;
+            color: #005f73;
+            border: 1px solid #94d2bd;
+        }
+
+        .pill-badge.amber {
+            background: #fef3c7;
+            color: #92400e;
+            border-color: #fde68a;
+        }
+
+        .pill-badge.green {
+            background: #dcfce7;
+            color: #166534;
+            border-color: #86efac;
+        }
+
+        .game-lead {
+            text-align: center;
+            color: #475569;
+            max-width: 780px;
+            margin: 0 auto 22px auto;
+            font-size: 0.98rem;
+            line-height: 1.55;
+        }
+
+        /* Painel de Identificação */
+        .duo-setup-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: flex-end;
+            justify-content: center;
+            background: #f0fdfa;
+            border: 1px solid #99f6e4;
+            border-radius: 16px;
+            padding: 14px 18px;
+            margin-bottom: 20px;
+        }
+
+        .duo-field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 200px;
+            flex: 1 1 200px;
+            max-width: 280px;
+        }
+
+        .duo-field label {
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: #005f73;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .duo-field input {
+            padding: 9px 12px;
+            border-radius: 10px;
+            border: 2px solid #cbd5e1;
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: #0f172a;
+            background: #ffffff;
+            min-height: 44px;
+        }
+
+        .duo-field input:focus {
+            outline: none;
+            border-color: #0a9396;
+        }
+
+        /* HUD Superior */
+        .hud-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            background: #001219;
+            color: #ffffff;
+            padding: 14px 20px;
+            border-radius: 16px;
+            margin-bottom: 22px;
+            border-left: 5px solid #ee9b00;
+        }
+
+        .hud-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .hud-stat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .hud-label {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #94d2bd;
+            font-weight: 700;
+        }
+
+        .hud-value {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .hud-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .hud-btn {
+            background: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+            border: 1px solid rgba(148, 210, 189, 0.45);
+            border-radius: 10px;
+            padding: 9px 14px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            min-height: 44px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .hud-btn:hover {
+            background: rgba(255, 255, 255, 0.22);
+        }
+
+        .hud-btn.muted {
+            background: rgba(238, 155, 0, 0.20);
+            border-color: #ee9b00;
+            color: #fde68a;
+        }
+
+        /* Abas de Modo */
+        .mode-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 22px;
+        }
+
+        .mode-tab-btn {
+            padding: 11px 18px;
+            border-radius: 12px;
+            border: 2px solid #cbd5e1;
+            background: #f8fafc;
+            color: #334155;
+            font-weight: 700;
+            font-size: 0.92rem;
+            cursor: pointer;
+            min-height: 46px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .mode-tab-btn.active {
+            background: #005f73;
+            color: #ffffff;
+            border-color: #005f73;
+            box-shadow: 0 4px 12px rgba(0, 95, 115, 0.22);
+        }
+
+        .mode-panel {
+            display: none;
+        }
+
+        .mode-panel.active {
+            display: block;
+        }
+
+        /* Seletor de Níveis */
+        .level-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 18px;
+        }
+
+        .level-btn {
+            padding: 8px 14px;
+            border-radius: 10px;
+            border: 2px solid #cbd5e1;
+            background: #ffffff;
+            color: #334155;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            min-height: 44px;
+            transition: all 0.2s ease;
+        }
+
+        .level-btn.active {
+            background: #fef3c7;
+            border-color: #ee9b00;
+            color: #92400e;
+        }
+
+        /* Banner da Regra Atual */
+        .rule-banner {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 16px 20px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            border: 2px solid #0a9396;
+            background: linear-gradient(135deg, #ecfeff 0%, #f0fdfa 100%);
+            transition: all 0.35s ease;
+        }
+
+        .rule-banner.rule-switched {
+            border-color: #ee9b00;
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+            animation: gentlePulse 0.9s ease;
+        }
+
+        .rule-banner.secret-mode {
+            border-color: #7c3aed;
+            background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%);
+        }
+
+        @keyframes gentlePulse {
+            0% { transform: scale(0.98); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+
+        .rule-who {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .rule-icon-box {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            background: #ffffff;
+            border: 2px solid #94d2bd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+        }
+
+        .rule-title {
+            margin: 0;
+            font-size: 1.12rem;
+            font-weight: 800;
+            color: #001219;
+        }
+
+        .rule-subtitle {
+            margin: 2px 0 0 0;
+            font-size: 0.88rem;
+            color: #475569;
+        }
+
+        .rule-progress-pill {
+            background: #005f73;
+            color: #ffffff;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        /* Palco da Peça Atual */
+        .puzzle-stage {
+            background: linear-gradient(180deg, #f8fafc 0%, #eef7f6 100%);
+            border: 2px dashed #94d2bd;
+            border-radius: 20px;
+            padding: 24px 18px;
+            text-align: center;
+            margin-bottom: 22px;
+        }
+
+        .stage-helper-text {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: #005f73;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            margin: 0 0 14px 0;
+        }
+
+        .piece-card {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: #ffffff;
+            border: 3px solid #cbd5e1;
+            border-radius: 22px;
+            padding: 18px 28px;
+            min-width: 210px;
+            box-shadow: 0 10px 25px rgba(0, 18, 25, 0.08);
+            transition: transform 0.25s ease;
+        }
+
+        .piece-card.pop-in {
+            animation: cardPop 0.35s ease;
+        }
+
+        @keyframes cardPop {
+            0% { transform: scale(0.88); opacity: 0.6; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .piece-svg-wrap {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .piece-item-emoji {
+            position: absolute;
+            font-size: 2.35rem;
+            line-height: 1;
+            filter: drop-shadow(0 2px 3px rgba(0,0,0,0.22));
+            pointer-events: none;
+        }
+
+        .piece-traits-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            justify-content: center;
+        }
+
+        .trait-chip {
+            font-size: 0.76rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 12px;
+            background: #f1f5f9;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+        }
+
+        /* Caixas de Classificação */
+        .bins-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        @media (max-width: 640px) {
+            .bins-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .sort-bin-btn {
+            background: #ffffff;
+            border: 3px solid #cbd5e1;
+            border-radius: 18px;
+            padding: 18px 14px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 126px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+        }
+
+        .sort-bin-btn:hover {
+            transform: translateY(-3px);
+            border-color: #0a9396;
+            box-shadow: 0 8px 20px rgba(0, 95, 115, 0.12);
+        }
+
+        .sort-bin-btn:active {
+            transform: scale(0.98);
+        }
+
+        .sort-bin-btn.bin-flash-ok {
+            background: #dcfce7;
+            border-color: #10b981;
+        }
+
+        .sort-bin-btn.bin-flash-wait {
+            background: #fef3c7;
+            border-color: #f59e0b;
+        }
+
+        .bin-visual {
+            width: 54px;
+            height: 54px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+        }
+
+        .bin-title {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .bin-hint {
+            font-size: 0.80rem;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        /* Feedback Acolhedor */
+        .feedback-banner {
+            display: none;
+            padding: 14px 18px;
+            border-radius: 14px;
+            font-size: 0.96rem;
+            font-weight: 600;
+            line-height: 1.5;
+            margin-top: 12px;
+        }
+
+        .feedback-banner.show {
+            display: block;
+        }
+
+        .feedback-banner.success {
+            background: #dcfce7;
+            border: 2px solid #86efac;
+            color: #14532d;
+        }
+
+        .feedback-banner.calibrate {
+            background: #fffbeb;
+            border: 2px solid #fde68a;
+            color: #78350f;
+        }
+
+        .feedback-banner.rule-notice {
+            background: #e0f2fe;
+            border: 2px solid #7dd3fc;
+            color: #0c4a6e;
+        }
+
+        /* Modo 2: Dilemas da Vida Real */
+        .dilemma-card {
+            background: #f8fafc;
+            border: 2px solid #cbd5e1;
+            border-radius: 18px;
+            padding: 22px;
+        }
+
+        .dilemma-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .dilemma-badge {
+            background: #e6f6f4;
+            color: #005f73;
+            padding: 5px 12px;
+            border-radius: 16px;
+            font-size: 0.82rem;
+            font-weight: 800;
+        }
+
+        .dilemma-title {
+            font-size: 1.22rem;
+            font-weight: 800;
+            color: #001219;
+            margin: 0 0 10px 0;
+        }
+
+        .dilemma-story {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-left: 4px solid #ee9b00;
+            border-radius: 12px;
+            padding: 14px 16px;
+            color: #334155;
+            font-size: 0.98rem;
+            line-height: 1.55;
+            margin-bottom: 16px;
+        }
+
+        .dilemma-options {
+            display: grid;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .dilemma-opt-btn {
+            text-align: left;
+            padding: 14px 16px;
+            border-radius: 12px;
+            border: 2px solid #cbd5e1;
+            background: #ffffff;
+            color: #1e293b;
+            font-size: 0.94rem;
+            font-weight: 600;
+            line-height: 1.45;
+            cursor: pointer;
+            min-height: 48px;
+            transition: all 0.2s ease;
+        }
+
+        .dilemma-opt-btn:hover {
+            border-color: #0a9396;
+            background: #f0fdfa;
+        }
+
+        .dilemma-opt-btn.chosen-flex {
+            background: #dcfce7;
+            border-color: #10b981;
+            color: #14532d;
+        }
+
+        .dilemma-opt-btn.chosen-rigid {
+            background: #fef3c7;
+            border-color: #f59e0b;
+            color: #78350f;
+        }
+
+        .family-talk-box {
+            display: none;
+            margin-top: 14px;
+            background: #fffbeb;
+            border: 2px dashed #ee9b00;
+            border-radius: 12px;
+            padding: 14px 16px;
+            color: #78350f;
+        }
+
+        .family-talk-box.show {
+            display: block;
+        }
+
+        /* Modo 3: Pausa de Regulação */
+        .breath-box {
+            text-align: center;
+            padding: 24px 16px;
+            background: linear-gradient(180deg, #f0fdfa 0%, #ffffff 100%);
+            border-radius: 18px;
+            border: 2px solid #99f6e4;
+        }
+
+        .breath-orb {
+            width: 150px;
+            height: 150px;
+            margin: 22px auto;
+            border-radius: 50%;
+            background: radial-gradient(circle, #fde68a 0%, #0a9396 72%, #005f73 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.4rem;
+            box-shadow: 0 0 30px rgba(10, 147, 150, 0.25);
+            transition: transform 4s ease-in-out, box-shadow 2s ease-in-out;
+        }
+
+        .breath-orb.inhale {
+            transform: scale(1.28);
+            box-shadow: 0 0 45px rgba(238, 155, 0, 0.45);
+        }
+
+        .breath-orb.hold {
+            transform: scale(1.28);
+            box-shadow: 0 0 50px rgba(16, 185, 129, 0.50);
+        }
+
+        .breath-orb.exhale {
+            transform: scale(0.92);
+            box-shadow: 0 0 22px rgba(10, 147, 150, 0.20);
+        }
+
+        .primary-action-btn {
+            background: #005f73;
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 22px;
+            font-size: 0.96rem;
+            font-weight: 800;
+            cursor: pointer;
+            min-height: 46px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .primary-action-btn:hover {
+            background: #0a9396;
+        }
+
+        /* Barra de Impressão e Compartilhamento */
+        .footer-actions-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 2px dashed #e2e8f0;
+        }
+
+        .secondary-btn {
+            padding: 11px 18px;
+            border-radius: 12px;
+            border: 2px solid #cbd5e1;
+            background: #ffffff;
+            color: #1e293b;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            min-height: 46px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .secondary-btn:hover {
+            border-color: #005f73;
+            background: #f0fdfa;
+        }
+
+        .secondary-btn.whatsapp {
+            background: #16a34a;
+            border-color: #16a34a;
+            color: #ffffff;
+        }
+
+        .secondary-btn.whatsapp:hover {
+            background: #15803d;
+        }
+
+        /* Guias Clínicos e Familiares */
+        .mediation-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 20px;
+            margin-top: 32px;
+        }
+
+        .mediation-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-top: 4px solid #0a9396;
+            border-radius: 14px;
+            padding: 22px;
+        }
+
+        .mediation-card.parents {
+            border-top-color: #ee9b00;
+            background: #fffbeb;
+        }
+
+        .mediation-card h3 {
+            margin-top: 0;
+            color: #001219;
+            font-size: 1.15rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .mediation-card ul {
+            padding-left: 18px;
+            margin: 10px 0 0 0;
+            color: #334155;
+            line-height: 1.6;
+        }
+
+        .mediation-card li {
+            margin-bottom: 8px;
+        }
+
+        /* Certificado / Combinado Imprimível A4 */
+        .printable-certificate {
+            display: none;
+        }
+
+        @media print {
+            .top-bar, #main-header, footer.main-footer, .no-print, .game-shell, .mediation-grid {
+                display: none !important;
+            }
+            body {
+                background: #ffffff !important;
+            }
+            .printable-certificate {
+                display: block !important;
+                border: 6px double #005f73;
+                border-radius: 18px;
+                padding: 32px;
+                margin: 12px;
+                color: #0f172a;
+                background: #ffffff;
+            }
+            .cert-header {
+                text-align: center;
+                border-bottom: 2px solid #94d2bd;
+                padding-bottom: 16px;
+                margin-bottom: 20px;
+            }
+            .cert-stats-grid {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 14px;
+                margin: 20px 0;
+                text-align: center;
+            }
+            .cert-stat-box {
+                border: 2px solid #cbd5e1;
+                border-radius: 12px;
+                padding: 12px;
+            }
+            .cert-pact-box {
+                background: #f8fafc;
+                border: 2px dashed #ee9b00;
+                border-radius: 12px;
+                padding: 18px;
+                margin-top: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Bar Padrão -->
+    <div class="top-bar no-print">
+        <div class="container top-bar-content">
+            <div class="top-bar-left">
+                <a href="https://wa.me/5535933003807" target="_blank" title="WhatsApp"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg></a>
+                <a href="mailto:contato@deomagalhaes.com.br" title="E-mail"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg></a>
+            </div>
+            <div class="top-bar-right">
+                <a href="https://instagram.com/deomagalhaesneuro" target="_blank" title="Instagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg></a>
+                <a href="https://maps.app.goo.gl/RzFpdi8WWzzNNHM96" target="_blank" title="Localização"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header Canônico -->
+    <header id="main-header" class="no-print">
+        <div class="header-content container">
+            <a href="../index.html" class="logo-container">
+                <img src="../assets/logo-deo.png" alt="Logotipo Deo Magalhães">
+                <div class="logo-text">
+                    <span class="name">Deo Magalhães</span>
+                    <span class="subtitle">Neurociência e Comportamento</span>
+                </div>
+            </a>
+            <button class="mobile-menu-btn" aria-label="Abrir menu">☰</button>
+            <nav id="main-nav">
+                <a href="../index.html">Home</a>
+                <a href="../sobre.html">Sobre</a>
+                <a href="../servicos.html">Serviços</a>
+                <a href="../agendamento.html">Agendamento</a>
+                <a href="../artigos.html">Artigos</a>
+                <a href="../testes.html">Testes</a>
+                <a href="../jogos.html" class="active">Jogos</a>
+                <a href="../recursos.html">Recursos</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="container article-container">
+            <header class="article-header no-print">
+                <div class="top-badges-row">
+                    <span class="pill-badge">🧸 Infantil (6–11 anos)</span>
+                    <span class="pill-badge amber">🧩 Flexibilidade Cognitiva &amp; Lógica</span>
+                    <span class="pill-badge green">🏡 Sessão &amp; Família</span>
+                </div>
+                <h1>Quebra-Cabeça das Regras que Mudam (Flexibilidade Kids)</h1>
+                <p class="article-author-date">Por Deo Magalhães - Neuropsicólogo e Neurocientista (CRP 04/42784)</p>
+            </header>
+
+            <div class="game-shell no-print">
+                <p class="game-lead">
+                    Bem-vindo à oficina da Coruja Pipoca! Cada peça mágica tem <strong>uma Cor</strong>, <strong>uma Forma</strong> e <strong>uma Função</strong>.
+                    De tempos em tempos, a Coruja gira o botão e muda a regra de organização — treine seu cérebro elástico para mudar de estratégia com calma!
+                </p>
+
+                <!-- Identificação da Dupla -->
+                <div class="duo-setup-bar">
+                    <div class="duo-field">
+                        <label for="childNameInput">🧸 Nome da Criança</label>
+                        <input type="text" id="childNameInput" value="Explorador(a) Elástico(a)" maxlength="26" oninput="updatePlayerNames()">
+                    </div>
+                    <div class="duo-field">
+                        <label for="adultNameInput">👨‍👩‍👧 Terapeuta / Pais</label>
+                        <input type="text" id="adultNameInput" value="Adulto Parceiro" maxlength="26" oninput="updatePlayerNames()">
+                    </div>
+                </div>
+
+                <!-- HUD -->
+                <div class="hud-bar">
+                    <div class="hud-stats">
+                        <div class="hud-stat">
+                            <span class="hud-label">⭐ Estrelas</span>
+                            <span class="hud-value" id="hudStars">0</span>
+                        </div>
+                        <div class="hud-stat">
+                            <span class="hud-label">🔄 Trocas Vencidas</span>
+                            <span class="hud-value" id="hudSwitches">0</span>
+                        </div>
+                        <div class="hud-stat">
+                            <span class="hud-label">🧩 Peças Certas</span>
+                            <span class="hud-value" id="hudCorrect">0</span>
+                        </div>
+                        <div class="hud-stat">
+                            <span class="hud-label">🏡 Dilemas Reais</span>
+                            <span class="hud-value" id="hudDilemmas">0 / 8</span>
+                        </div>
+                    </div>
+                    <div class="hud-controls">
+                        <button type="button" id="soundToggleBtn" class="hud-btn" onclick="toggleSound()">
+                            🔊 Som Ativo
+                        </button>
+                        <button type="button" class="hud-btn" onclick="switchMode('breath')">
+                            🐢 Pausa de Regulação (4s)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Abas de Modo -->
+                <div class="mode-tabs">
+                    <button type="button" class="mode-tab-btn active" data-mode="puzzle" onclick="switchMode('puzzle')">
+                        🧩 Modo 1: Oficina das Regras
+                    </button>
+                    <button type="button" class="mode-tab-btn" data-mode="dilemmas" onclick="switchMode('dilemmas')">
+                        🏡 Modo 2: Regras na Vida Real
+                    </button>
+                    <button type="button" class="mode-tab-btn" data-mode="breath" onclick="switchMode('breath')">
+                        🐢 Modo 3: Pausa do Cérebro Elástico
+                    </button>
+                </div>
+
+                <!-- MODO 1: OFICINA DAS REGRAS -->
+                <section id="panel-puzzle" class="mode-panel active">
+                    <div class="level-row">
+                        <button type="button" class="level-btn active" data-level="explorer" onclick="setGameLevel('explorer')">
+                            🌱 Nível 1: Cor e Forma (6–7 anos)
+                        </button>
+                        <button type="button" class="level-btn" data-level="chameleon" onclick="setGameLevel('chameleon')">
+                            ⚡ Nível 2: Cor, Forma e Função (8–9 anos)
+                        </button>
+                        <button type="button" class="level-btn" data-level="detective" onclick="setGameLevel('detective')">
+                            🦉 Nível 3: Regra Secreta (10–11 anos)
+                        </button>
+                    </div>
+
+                    <!-- Banner da Regra Atual -->
+                    <div id="ruleBanner" class="rule-banner">
+                        <div class="rule-who">
+                            <div class="rule-icon-box" id="ruleIcon">🎨</div>
+                            <div>
+                                <p class="rule-title" id="ruleTitle">Regra Atual: Organize pela COR!</p>
+                                <p class="rule-subtitle" id="ruleSubtitle">Olhe apenas para a cor da peça e ignore a forma e o desenho de dentro.</p>
+                            </div>
+                        </div>
+                        <span class="rule-progress-pill" id="ruleProgressPill">0 / 4 para mudar</span>
+                    </div>
+
+                    <!-- Peça em Destaque -->
+                    <div class="puzzle-stage">
+                        <p class="stage-helper-text">Observe a peça mágica e toque na caixa certa abaixo:</p>
+                        <div id="pieceCard" class="piece-card">
+                            <div class="piece-svg-wrap" id="pieceSvgWrap"></div>
+                            <div class="piece-traits-row" id="pieceTraitsRow"></div>
+                        </div>
+                    </div>
+
+                    <!-- 3 Caixas de Classificação -->
+                    <div class="bins-grid" id="binsGrid"></div>
+
+                    <div id="puzzleFeedback" class="feedback-banner"></div>
+                </section>
+
+                <!-- MODO 2: REGRAS QUE MUDAM NA VIDA REAL -->
+                <section id="panel-dilemmas" class="mode-panel">
+                    <div class="dilemma-card">
+                        <div class="dilemma-top">
+                            <span class="dilemma-badge" id="dilemmaBadge">Situação 1 de 8 • Casa e Rotina</span>
+                            <div style="display:flex; gap:8px;">
+                                <button type="button" class="level-btn" onclick="prevDilemma()">⬅️ Anterior</button>
+                                <button type="button" class="level-btn" onclick="nextDilemma()">Próxima ➡️</button>
+                            </div>
+                        </div>
+                        <h3 class="dilemma-title" id="dilemmaTitle">Carregando situação...</h3>
+                        <div class="dilemma-story" id="dilemmaStory"></div>
+                        <div class="dilemma-options" id="dilemmaOptions"></div>
+                        <div id="dilemmaFeedback" class="feedback-banner"></div>
+                        <div id="familyTalkBox" class="family-talk-box">
+                            <strong>💬 Pergunta para Conversar Juntos (Pais / Terapeuta):</strong>
+                            <p id="familyTalkQuestion" style="margin:6px 0 0 0;"></p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- MODO 3: PAUSA DE REGULAÇÃO -->
+                <section id="panel-breath" class="mode-panel">
+                    <div class="breath-box">
+                        <h3 style="margin-top:0; color:#005f73; font-size:1.3rem;">🐢 Pausa do Cérebro Elástico (Respiração 4s)</h3>
+                        <p style="color:#475569; max-width:560px; margin:0 auto;">
+                            Quando uma regra muda de repente, o cérebro pode querer insistir no jeito antigo. Faça 4 respirações calmas para deixar a mente leve e pronta para tentar outro caminho!
+                        </p>
+                        <div id="breathOrb" class="breath-orb">🦉</div>
+                        <p id="breathActionText" style="font-size:1.12rem; font-weight:800; color:#0f172a; margin:8px 0 4px 0;">
+                            Pronto para destravar a mente?
+                        </p>
+                        <p id="breathCountdown" style="font-size:0.95rem; color:#005f73; font-weight:700; margin-bottom:18px;">
+                            Inspire por 4 segundos • Segure 2 segundos • Solte por 4 segundos
+                        </p>
+                        <button type="button" id="breathStartBtn" class="primary-action-btn" onclick="toggleBreathExercise()">
+                            ▶️ Iniciar 4 Ciclos Calmos
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Ações Finais -->
+                <div class="footer-actions-bar">
+                    <button type="button" class="secondary-btn" onclick="printCertificate()">
+                        🖨️ Imprimir Certificado / Combinado (A4)
+                    </button>
+                    <a href="#" class="secondary-btn whatsapp" onclick="shareOnWhatsApp(event)">
+                        📲 Enviar Conquista para os Pais (WhatsApp)
+                    </a>
+                    <button type="button" class="secondary-btn" onclick="resetProgress()">
+                        🔄 Reiniciar Oficina
+                    </button>
+                </div>
+            </div>
+
+            <!-- Certificado Imprimível A4 -->
+            <section class="printable-certificate" aria-label="Certificado do Cérebro Elástico">
+                <div class="cert-header">
+                    <p style="margin:0; font-size:0.9rem; font-weight:700; color:#005f73; text-transform:uppercase;">
+                        Consultório de Neuropsicologia • Deo Magalhães (CRP 04/42784)
+                    </p>
+                    <h2 style="margin:8px 0 4px 0; font-size:1.75rem; color:#001219;">
+                        🦉 Certificado de Cérebro Elástico &amp; Flexibilidade Cognitiva
+                    </h2>
+                    <p style="margin:0; font-size:1rem; color:#475569;">
+                        Celebrando a capacidade de observar pistas, mudar de estratégia e lidar bem com mudanças de regra!
+                    </p>
+                </div>
+
+                <p style="font-size:1.08rem; line-height:1.6;">
+                    Certificamos que <strong id="certChildName">Explorador(a) Elástico(a)</strong>, com apoio de
+                    <strong id="certAdultName">Adulto Parceiro</strong>, treinou seu córtex pré-frontal no
+                    <strong>Quebra-Cabeça das Regras que Mudam</strong>.
+                </p>
+
+                <div class="cert-stats-grid">
+                    <div class="cert-stat-box">
+                        <div style="font-size:0.85rem; color:#64748b;">Trocas de Regra Vencidas</div>
+                        <div id="certSwitches" style="font-size:1.6rem; font-weight:800; color:#005f73;">0</div>
+                    </div>
+                    <div class="cert-stat-box">
+                        <div style="font-size:0.85rem; color:#64748b;">Peças Classificadas</div>
+                        <div id="certCorrect" style="font-size:1.6rem; font-weight:800; color:#10b981;">0</div>
+                    </div>
+                    <div class="cert-stat-box">
+                        <div style="font-size:0.85rem; color:#64748b;">Estrelas Conquistadas</div>
+                        <div id="certStars" style="font-size:1.6rem; font-weight:800; color:#d97706;">0 ⭐</div>
+                    </div>
+                </div>
+
+                <div class="cert-pact-box">
+                    <h3 style="margin-top:0; color:#92400e;">🏡 Nosso Combinado do Cérebro Elástico em Casa:</h3>
+                    <p style="margin:6px 0;">1. Quando uma regra ou plano mudar de repente, primeiro fazemos a <strong>Pausa de 4 Segundos</strong>.</p>
+                    <p style="margin:6px 0;">2. Em vez de dizer <em>"Não dá!"</em>, procuramos a nova pista e perguntamos: <strong>"Qual é o Plano B?"</strong>.</p>
+                    <p style="margin:6px 0;">3. Lembramos que trocar de ideia ou de estratégia quando a pista muda é sinal de <strong>inteligência flexível</strong>.</p>
+                    <p style="margin:14px 0 0 0;">Assinatura: ____________________________ &amp; ____________________________</p>
+                </div>
+            </section>
+
+            <!-- Guias Clínicos e Familiares Obrigatórios -->
+            <div class="mediation-grid no-print">
+                <div class="mediation-card">
+                    <h3>🩺 Guia para Sessão de Terapia</h3>
+                    <p>Baseado nos paradigmas DCCS (Zelazo) e WCST adaptados para mediação lúdica (6–11 anos):</p>
+                    <ul>
+                        <li><strong>Detecção de Perseveração vs. Inibição:</strong> Observe os primeiros 2 itens logo após uma mudança de regra. Se a criança responder pela dimensão anterior, o sistema sinaliza gentilmente o "modo antigo" — convide-a a verbalizar em voz alta: <em>"Antes era Cor, agora mudou para Forma!"</em>.</li>
+                        <li><strong>Scaffolding Gradual (Níveis 1 a 3):</strong> Comece no Nível 1 (Cor/Forma) para consolidar segurança; avance para o Nível 2 (Função semântica) e use o Nível 3 (Regra Secreta) para trabalhar formulação de hipóteses, tolerância à incerteza e monitoramento de erro sem ansiedade.</li>
+                        <li><strong>Mediação Metacognitiva:</strong> Pergunte antes de cada clique após a troca: <em>"O que seus olhos precisam procurar agora e o que eles vão deixar de lado por enquanto?"</em>.</li>
+                        <li><strong>Indicação Clínica:</strong> Crianças com TEA (rigidez cognitiva e apego a rotinas), TDAH (impulsividade atencional e dificuldade de alternância de foco) e quadros ansiosos com perfeccionismo.</li>
+                    </ul>
+                </div>
+
+                <div class="mediation-card parents">
+                    <h3>👨‍👩‍👧 Guia para os Pais (Em Casa)</h3>
+                    <p>Como usar 10 minutos de brincadeira para diminuir brigas diante de mudanças de rotina e regras:</p>
+                    <ul>
+                        <li><strong>Brinquem Sem Pressa de Tempo:</strong> Não há cronômetro punitivo. Se seu filho clicar na caixa da regra anterior, sorria e diga: <em>"Olha só, o cérebro ainda estava na regra de antes! Vamos ligar o modo elástico!"</em>.</li>
+                        <li><strong>Usem o Modo 2 à Noite:</strong> Leiam juntos uma carta de <em>"Regras na Vida Real"</em> por dia e conversem sobre situações parecidas na escola, nas brincadeiras com amigos ou na hora de trocar a tela pelo banho/jantar.</li>
+                        <li><strong>Vocabulário Comum na Rotina:</strong> Quando um passeio mudar por causa da chuva ou um combinado precisar ser ajustado, usem a expressão do jogo: <em>"Hora da Coruja Pipoca! A regra mudou — qual é nossa nova caixa?"</em>.</li>
+                        <li><strong>Conforto Sensorial:</strong> Crianças com sensibilidade a sons podem usar o botão <strong>🔇 Modo Silencioso</strong> no topo escuro a qualquer momento.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Rodapé Canônico -->
+    <footer class="main-footer no-print">
+        <div class="container footer-grid">
+            <div class="footer-column">
+                <h4>Contato</h4>
+                <ul>
+                    <li><a href="https://wa.me/5535933003807" target="_blank">(35) 9 3300-3807</a></li>
+                    <li><a href="mailto:contato@deomagalhaes.com.br">contato@deomagalhaes.com.br</a></li>
+                    <li><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg> Guaranésia, MG</li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h4>Informações Profissionais</h4>
+                <ul>
+                    <li>CRP 04/42784</li>
+                    <li>Neuropsicólogo Clínico</li>
+                    <li>Especialista em Neurociências</li>
+                    <li>Membro da SBNp</li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h4>Redes Sociais</h4>
+                <ul>
+                    <li><a href="https://instagram.com/deomagalhaesneuro" target="_blank"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg> @deomagalhaesneuro</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="container">
+                <p>&copy; 2026 Deo Magalhães - Neuropsicólogo CRP 04/42784. Todos os direitos reservados.</p>
+                <p>Desenvolvido com tecnologia moderna para melhor experiência do usuário.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../assets/script.js"></script>
+    <script>
+        /* =====================================================================
+           IJ-18: QUEBRA-CABEÇA DAS REGRAS QUE MUDAM (FLEXIBILIDADE KIDS)
+           ===================================================================== */
+        const STORAGE_KEY = 'deo_ij18_regras_mudam_kids_v1';
+
+        const COLORS = [
+            { id: 'red', label: 'Vermelho', hex: '#ef4444', stroke: '#b91c1c', emoji: '🟥' },
+            { id: 'blue', label: 'Azul', hex: '#0284c7', stroke: '#0369a1', emoji: '🟦' },
+            { id: 'yellow', label: 'Amarelo', hex: '#eab308', stroke: '#a16207', emoji: '🟨' }
+        ];
+
+        const SHAPES = [
+            { id: 'circle', label: 'Círculo', emoji: '⭕' },
+            { id: 'star', label: 'Estrela', emoji: '⭐' },
+            { id: 'triangle', label: 'Triângulo', emoji: '🔺' }
+        ];
+
+        const FUNCTIONS = [
+            { id: 'school', label: 'Escola', hint: 'Lápis, livro, mochila', items: [
+                { emoji: '✏️', name: 'Lápis' },
+                { emoji: '📖', name: 'Livro' },
+                { emoji: '🎒', name: 'Mochila' }
+            ]},
+            { id: 'food', label: 'Comida', hint: 'Maçã, banana, bolo', items: [
+                { emoji: '🍎', name: 'Maçã' },
+                { emoji: '🍌', name: 'Banana' },
+                { emoji: '🍰', name: 'Bolo' }
+            ]},
+            { id: 'animal', label: 'Animais', hint: 'Gato, cachorro, peixe', items: [
+                { emoji: '🐱', name: 'Gato' },
+                { emoji: '🐶', name: 'Cachorro' },
+                { emoji: '🐟', name: 'Peixe' }
+            ]}
+        ];
+
+        const RULES_META = {
+            color: {
+                id: 'color',
+                icon: '🎨',
+                title: 'Regra Atual: Organize pela COR!',
+                subtitle: 'Olhe apenas para a cor da peça (Vermelho, Azul ou Amarelo).',
+                bins: COLORS.map(c => ({ id: c.id, label: c.label, emoji: c.emoji, hint: 'Cor da peça', colorHex: c.hex }))
+            },
+            shape: {
+                id: 'shape',
+                icon: '🔷',
+                title: 'Regra Atual: Organize pela FORMA!',
+                subtitle: 'Esqueça a cor por um momento e olhe se é Círculo, Estrela ou Triângulo.',
+                bins: SHAPES.map(s => ({ id: s.id, label: s.label, emoji: s.emoji, hint: 'Contorno da peça', colorHex: null }))
+            },
+            func: {
+                id: 'func',
+                icon: '🎒',
+                title: 'Regra Atual: Organize pela FUNÇÃO!',
+                subtitle: 'Olhe só o desenho de dentro: é de Escola, Comida ou Animais?',
+                bins: [
+                    { id: 'school', label: 'Escola', emoji: '🎒', hint: 'Lápis, livro, mochila', colorHex: null },
+                    { id: 'food', label: 'Comida', emoji: '🍎', hint: 'Maçã, banana, bolo', colorHex: null },
+                    { id: 'animal', label: 'Animais', emoji: '🐾', hint: 'Gato, cachorro, peixe', colorHex: null }
+                ]
+            }
+        };
+
+        const REAL_LIFE_DILEMMAS = [
+            {
+                badge: 'Situação 1 de 8 • Casa e Passeio',
+                title: 'O Piquenique na Chuva',
+                story: 'Você e sua família combinaram um piquenique no parque no sábado de manhã. Na hora de sair, começou uma chuva forte e não dá para ir ao parque.',
+                options: [
+                    {
+                        text: '😤 Ficar bravo, jogar a mochila no chão e dizer que o dia acabou.',
+                        isFlex: false,
+                        feedback: '🐢 Quando a regra do dia muda por causa da chuva, o cérebro pode ficar preso no "Plano A". Vamos respirar 4 segundos e testar um Plano B!'
+                    },
+                    {
+                        text: '⛺ Estender a toalha na sala, fazer um "acampamento de almofadas" e comer os lanches lá dentro.',
+                        isFlex: true,
+                        feedback: '🌟 Cérebro Elástico ativado! A regra do lugar mudou (parque -> sala), mas a diversão do piquenique continuou!'
+                    }
+                ],
+                talk: 'Qual foi uma vez em que um passeio mudou por causa do tempo e vocês inventaram um Plano B divertido?'
+            },
+            {
+                badge: 'Situação 2 de 8 • Escola',
+                title: 'Mudança na Ordem da Aula',
+                story: 'Na escola, toda terça tem Educação Física antes do recreio. Hoje, a professora avisou que a quadra está sendo pintada e vocês vão fazer aula de Artes primeiro.',
+                options: [
+                    {
+                        text: '🎨 Guardar o tênis com calma e pegar os lápis de cor, sabendo que na próxima semana volta ao normal.',
+                        isFlex: true,
+                        feedback: '✨ Excelente flexibilidade! Você ajustou sua expectativa rapidinho sem gastar energia brigando com a mudança.'
+                    },
+                    {
+                        text: '🙈 Tapar os ouvidos e insistir em ir para a quadra mesmo assim.',
+                        isFlex: false,
+                        feedback: '🐢 Mudanças de última hora dão um susto mesmo! Uma dica é perguntar à professora: "Quando vamos ter Educação Física de novo?" para acalmar a mente.'
+                    }
+                ],
+                talk: 'Como os adultos podem avisar antes quando algo mudar na escola ou em casa para ajudar você?'
+            },
+            {
+                badge: 'Situação 3 de 8 • Brincadeira com Amigos',
+                title: 'A Regra Nova do Pega-Pega',
+                story: 'Você adora pega-pega tradicional. Hoje no recreio, os amigos votaram para jogar "pega-pega gelo", em que precisa passar por baixo das pernas para descongelar.',
+                options: [
+                    {
+                        text: '❄️ Experimentar uma rodada do jeito novo para ver como é e depois sugerir outra rodada do seu jeito.',
+                        isFlex: true,
+                        feedback: '🤝 Show de parceria! Trocar de regra na brincadeira ajuda a fazer amigos e mostra que você sabe negociar turnos!'
+                    },
+                    {
+                        text: '😡 Dizer que todo mundo está jogando errado e sair correndo sozinho.',
+                        isFlex: false,
+                        feedback: '🐢 Às vezes a regra do grupo muda e dá vontade de mandar tudo voltar ao nosso jeito. Que tal testar por 3 minutos antes de decidir?'
+                    }
+                ],
+                talk: 'Você já descobriu uma brincadeira nova legal depois de aceitar testar a regra de um amigo?'
+            },
+            {
+                badge: 'Situação 4 de 8 • Rotina em Casa',
+                title: 'A Caneca Favorita Quebrou (ou Está Lavando)',
+                story: 'Na hora do café da manhã, sua caneca azul preferida está na máquina de lavar louça. Tem um copo verde limpinho na mesa.',
+                options: [
+                    {
+                        text: '🥤 Usar o copo verde hoje e deixar um bilhetinho ou combinado de usar a azul à tarde.',
+                        isFlex: true,
+                        feedback: '🌈 Muito bem! O leite ou suco continua gostoso igual, mesmo mudando a cor do copo por uma manhã!'
+                    },
+                    {
+                        text: '😭 Recusar o café da manhã inteiro se não for exatamente na caneca azul.',
+                        isFlex: false,
+                        feedback: '🐢 Quando nosso cérebro se apega muito a um objeto, trocar parece difícil. Respire fundo e lembre: "Hoje é dia de copo verde; amanhã volta o azul!".'
+                    }
+                ],
+                talk: 'Existe algum objeto ou lugar da casa que você sente mais dificuldade de trocar? Como podemos combinar um reserva?'
+            },
+            {
+                badge: 'Situação 5 de 8 • Tecnologia & Telas',
+                title: 'O Tempo da Tela Acabou Antes da Fase',
+                story: 'O despertador do combinado de telas tocou bem na hora em que você queria começar mais uma partida do jogo.',
+                options: [
+                    {
+                        text: '⏸️ Pausar ou fechar o jogo após o combinado de 1 minuto para salvar, sabendo que amanhã você continua dali.',
+                        isFlex: true,
+                        feedback: '🧠 Controle pré-frontal campeão! Parar na hora combinada mostra que você comanda o jogo, e não o jogo comanda você.'
+                    },
+                    {
+                        text: '⚡ Gritar "Só mais dez!" e desligar o alarme escondido.',
+                        isFlex: false,
+                        feedback: '🐢 É muito difícil trocar da tela (super rápida) para a rotina (mais devagar). Pedir um aviso "faltam 5 minutos" ajuda o cérebro a se preparar!'
+                    }
+                ],
+                talk: 'O que ajuda você na hora de desligar o tablet ou videogame sem briga: um aviso de 5 minutos antes ou escolher a música para a próxima atividade?'
+            },
+            {
+                badge: 'Situação 6 de 8 • Tarefa Escolar',
+                title: 'Quando o Jeito de Resolver Muda',
+                story: 'Você aprendeu a fazer um exercício de matemática de um jeito, mas a professora mostrou um caminho diferente para a tarefa de hoje.',
+                options: [
+                    {
+                        text: '✏️ Apagar a primeira tentativa sem xingar a si mesmo e testar a dica nova passo a passo.',
+                        isFlex: true,
+                        feedback: '💡 Que mentalidade elástica! Aprender mais de um caminho para o mesmo problema deixa seu cérebro ainda mais rápido!'
+                    },
+                    {
+                        text: '🗯️ Amassar a folha dizendo "Eu sou burro e não consigo aprender coisas novas!".',
+                        isFlex: false,
+                        feedback: '🐢 Errar na primeira tentativa só mostra que seu cérebro está criando uma trilha nova! Peça ajuda para olhar a primeira linha com calma.'
+                    }
+                ],
+                talk: 'Qual matéria ou atividade faz você querer desistir mais rápido quando muda a regra? Como os pais podem ajudar sem dar a resposta pronta?'
+            },
+            {
+                badge: 'Situação 7 de 8 • Irmãos & Família',
+                title: 'Dois Filmes Diferentes na Sexta',
+                story: 'Na noite de cinema em família, você escolheu um filme de dinossauros e seu irmão (ou pai/mãe) queria uma comédia de animais.',
+                options: [
+                    {
+                        text: '🍿 Combinar na moeda ou alternar: hoje vemos a comédia e sexta que vem é 100% minha escolha de dinossauros!',
+                        isFlex: true,
+                        feedback: '🎬 Acordo justo e inteligente! Alternar turnos de escolha garante que todo mundo se sinta respeitado.'
+                    },
+                    {
+                        text: '😤 Ficar de braços cruzados na sala atrapalhando o filme de propósito.',
+                        isFlex: false,
+                        feedback: '🐢 Quando não sai do nosso jeito na hora, bate frustração. Anotar sua escolha no calendário para a próxima semana ajuda a esperar!'
+                    }
+                ],
+                talk: 'Como vocês podem decidir os turnos de escolha na TV ou nos passeios de fim de semana aqui em casa?'
+            },
+            {
+                badge: 'Situação 8 de 8 • Imprevisto',
+                title: 'O Brinquedo Ficou em Casa',
+                story: 'Vocês viajaram para visitar os avós e, ao chegar, perceberam que o boneco ou jogo preferido ficou em cima da cama em casa.',
+                options: [
+                    {
+                        text: '🔍 Procurar materiais na casa da vovó (papel, tampinhas, cartas) para inventar um jogo novo juntos.',
+                        isFlex: true,
+                        feedback: '🦉 Criatividade pura! Quando o recurso muda, o cérebro flexível transforma coisas simples em aventura!'
+                    },
+                    {
+                        text: '😭 Chorar o fim de semana todo dizendo que não existe mais nada legal para fazer.',
+                        isFlex: false,
+                        feedback: '🐢 Sentir saudade do brinquedo é super normal! Vale validar a tristeza por 2 minutinhos e depois pedir ajuda para inventar uma missão nova.'
+                    }
+                ],
+                talk: 'Se ficássemos sem internet e sem brinquedos por 1 hora hoje, que brincadeira inventada com coisas da cozinha ou sala faríamos?'
+            }
+        ];
+
+        const state = {
+            childName: 'Explorador(a) Elástico(a)',
+            adultName: 'Adulto Parceiro',
+            muted: false,
+            mode: 'puzzle',
+            level: 'explorer', // explorer | chameleon | detective
+            currentRule: 'color', // color | shape | func
+            previousRule: null,
+            streakInRule: 0,
+            neededToSwitch: 4,
+            stars: 0,
+            switches: 0,
+            correctCount: 0,
+            justSwitchedNotice: false,
+            currentPiece: null,
+            dilemmaIdx: 0,
+            completedDilemmas: []
+        };
+
+        let audioCtx = null;
+        let breathRunning = false;
+        let breathTimer = null;
+
+        /* ---------------------------------------------------------------------
+           WEB AUDIO API (NEUROAFIRMATIVA & SEGURA)
+           --------------------------------------------------------------------- */
+        function getAudioCtx() {
+            if (state.muted) return null;
+            if (!audioCtx) {
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                if (Ctx) audioCtx = new Ctx();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        function playTone(freq, type = 'sine', duration = 0.2, gainVal = 0.08, delay = 0) {
+            const ctx = getAudioCtx();
+            if (!ctx) return;
+            const now = ctx.currentTime + delay;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + duration + 0.02);
+        }
+
+        function playSuccessSound() {
+            playTone(523.25, 'sine', 0.16, 0.08, 0);
+            playTone(659.25, 'triangle', 0.22, 0.07, 0.08);
+        }
+
+        function playRuleSwitchSound() {
+            playTone(440, 'triangle', 0.15, 0.07, 0);
+            playTone(554.37, 'triangle', 0.15, 0.07, 0.10);
+            playTone(659.25, 'sine', 0.28, 0.08, 0.20);
+        }
+
+        function playGentleWaitSound() {
+            playTone(329.63, 'sine', 0.24, 0.06, 0);
+            playTone(293.66, 'sine', 0.26, 0.05, 0.12);
+        }
+
+        /* ---------------------------------------------------------------------
+           PERSISTÊNCIA
+           --------------------------------------------------------------------- */
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    Object.assign(state, parsed);
+                }
+            } catch (e) {}
+
+            document.getElementById('childNameInput').value = state.childName;
+            document.getElementById('adultNameInput').value = state.adultName;
+            updateSoundButton();
+            updateLevelButtons();
+            generateNextPiece();
+            renderPuzzleStage();
+            renderDilemma();
+            updateHUD();
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    childName: state.childName,
+                    adultName: state.adultName,
+                    muted: state.muted,
+                    level: state.level,
+                    currentRule: state.currentRule,
+                    previousRule: state.previousRule,
+                    streakInRule: state.streakInRule,
+                    stars: state.stars,
+                    switches: state.switches,
+                    correctCount: state.correctCount,
+                    completedDilemmas: state.completedDilemmas
+                }));
+            } catch (e) {}
+        }
+
+        function updatePlayerNames() {
+            state.childName = document.getElementById('childNameInput').value.trim() || 'Explorador(a) Elástico(a)';
+            state.adultName = document.getElementById('adultNameInput').value.trim() || 'Adulto Parceiro';
+            saveState();
+            updateHUD();
+        }
+
+        function toggleSound() {
+            state.muted = !state.muted;
+            updateSoundButton();
+            saveState();
+            if (!state.muted) {
+                playTone(523.25, 'sine', 0.15, 0.06);
+            }
+        }
+
+        function updateSoundButton() {
+            const btn = document.getElementById('soundToggleBtn');
+            if (state.muted) {
+                btn.textContent = '🔇 Modo Silencioso';
+                btn.classList.add('muted');
+            } else {
+                btn.textContent = '🔊 Som Ativo';
+                btn.classList.remove('muted');
+            }
+        }
+
+        function updateHUD() {
+            document.getElementById('hudStars').textContent = state.stars;
+            document.getElementById('hudSwitches').textContent = state.switches;
+            document.getElementById('hudCorrect').textContent = state.correctCount;
+            document.getElementById('hudDilemmas').textContent = `${state.completedDilemmas.length} / ${REAL_LIFE_DILEMMAS.length}`;
+
+            document.getElementById('certChildName').textContent = state.childName;
+            document.getElementById('certAdultName').textContent = state.adultName;
+            document.getElementById('certSwitches').textContent = state.switches;
+            document.getElementById('certCorrect').textContent = state.correctCount;
+            document.getElementById('certStars').textContent = `${state.stars} ⭐`;
+        }
+
+        function switchMode(mode) {
+            state.mode = mode;
+            document.querySelectorAll('.mode-tab-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-mode') === mode);
+            });
+            document.querySelectorAll('.mode-panel').forEach(panel => {
+                panel.classList.toggle('active', panel.id === 'panel-' + mode);
+            });
+            if (mode !== 'breath' && breathRunning) {
+                resetBreathExercise();
+            }
+        }
+
+        /* ---------------------------------------------------------------------
+           MODO 1: OFICINA DAS REGRAS
+           --------------------------------------------------------------------- */
+        function getAllowedRules() {
+            if (state.level === 'explorer') return ['color', 'shape'];
+            return ['color', 'shape', 'func'];
+        }
+
+        function setGameLevel(lvl) {
+            state.level = lvl;
+            state.neededToSwitch = (lvl === 'explorer') ? 4 : 3;
+            const allowed = getAllowedRules();
+            if (!allowed.includes(state.currentRule)) {
+                state.currentRule = allowed[0];
+            }
+            state.streakInRule = 0;
+            state.previousRule = null;
+            state.justSwitchedNotice = false;
+            updateLevelButtons();
+            generateNextPiece();
+            renderPuzzleStage();
+            hidePuzzleFeedback();
+            saveState();
+        }
+
+        function updateLevelButtons() {
+            document.querySelectorAll('.level-btn[data-level]').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-level') === state.level);
+            });
+        }
+
+        function generateNextPiece() {
+            const color = COLORS[Math.floor(Math.random() * COLORS.length)];
+            const shape = SHAPES[Math.floor(Math.random() * SHAPES.length)];
+            const funcGroup = FUNCTIONS[Math.floor(Math.random() * FUNCTIONS.length)];
+            const item = funcGroup.items[Math.floor(Math.random() * funcGroup.items.length)];
+
+            // Evita repetir peça idêntica consecutivamente
+            if (state.currentPiece &&
+                state.currentPiece.color.id === color.id &&
+                state.currentPiece.shape.id === shape.id &&
+                state.currentPiece.funcId === funcGroup.id) {
+                return generateNextPiece();
+            }
+
+            state.currentPiece = {
+                color,
+                shape,
+                funcId: funcGroup.id,
+                funcLabel: funcGroup.label,
+                item
+            };
+        }
+
+        function buildShapeSvg(shapeId, fillHex, strokeHex) {
+            if (shapeId === 'circle') {
+                return `<svg width="116" height="116" viewBox="0 0 120 120" aria-hidden="true">
+                    <circle cx="60" cy="60" r="52" fill="${fillHex}" stroke="${strokeHex}" stroke-width="5"/>
+                    <circle cx="60" cy="60" r="34" fill="rgba(255,255,255,0.88)"/>
+                </svg>`;
+            }
+            if (shapeId === 'triangle') {
+                return `<svg width="116" height="116" viewBox="0 0 120 120" aria-hidden="true">
+                    <polygon points="60,8 112,106 8,106" fill="${fillHex}" stroke="${strokeHex}" stroke-width="5" stroke-linejoin="round"/>
+                    <circle cx="60" cy="74" r="26" fill="rgba(255,255,255,0.88)"/>
+                </svg>`;
+            }
+            return `<svg width="116" height="116" viewBox="0 0 120 120" aria-hidden="true">
+                <polygon points="60,6 76,40 114,45 86,71 93,109 60,91 27,109 34,71 6,45 44,40" fill="${fillHex}" stroke="${strokeHex}" stroke-width="5" stroke-linejoin="round"/>
+                <circle cx="60" cy="63" r="27" fill="rgba(255,255,255,0.88)"/>
+            </svg>`;
+        }
+
+        function renderPuzzleStage() {
+            const ruleMeta = RULES_META[state.currentRule];
+            const banner = document.getElementById('ruleBanner');
+            banner.className = 'rule-banner';
+
+            if (state.level === 'detective') {
+                banner.classList.add('secret-mode');
+                document.getElementById('ruleIcon').textContent = '🦉';
+                document.getElementById('ruleTitle').textContent = 'Nível Detetive: Qual é a Regra Secreta da Coruja?';
+                document.getElementById('ruleSubtitle').textContent = 'Teste uma das dimensões (Cor, Forma ou Função) e observe a pista da Coruja!';
+                document.getElementById('ruleProgressPill').textContent = `${state.streakInRule} / ${state.neededToSwitch} na regra atual`;
+            } else {
+                if (state.justSwitchedNotice) {
+                    banner.classList.add('rule-switched');
+                }
+                document.getElementById('ruleIcon').textContent = ruleMeta.icon;
+                document.getElementById('ruleTitle').textContent = ruleMeta.title;
+                document.getElementById('ruleSubtitle').textContent = ruleMeta.subtitle;
+                document.getElementById('ruleProgressPill').textContent = `${state.streakInRule} / ${state.neededToSwitch} para trocar`;
+            }
+
+            // Renderiza Peça
+            const piece = state.currentPiece;
+            const pieceCard = document.getElementById('pieceCard');
+            pieceCard.classList.remove('pop-in');
+            void pieceCard.offsetWidth;
+            pieceCard.classList.add('pop-in');
+
+            const svgHtml = buildShapeSvg(piece.shape.id, piece.color.hex, piece.color.stroke);
+            const emojiTopOffset = piece.shape.id === 'triangle' ? 'top: 52px;' : (piece.shape.id === 'star' ? 'top: 42px;' : 'top: 39px;');
+            document.getElementById('pieceSvgWrap').innerHTML = `
+                ${svgHtml}
+                <span class="piece-item-emoji" style="${emojiTopOffset}">${piece.item.emoji}</span>
+            `;
+
+            document.getElementById('pieceTraitsRow').innerHTML = `
+                <span class="trait-chip">${piece.color.emoji} ${piece.color.label}</span>
+                <span class="trait-chip">${piece.shape.emoji} ${piece.shape.label}</span>
+                <span class="trait-chip">${piece.item.emoji} ${piece.item.name} (${piece.funcLabel})</span>
+            `;
+
+            // Renderiza Caixas
+            const binsGrid = document.getElementById('binsGrid');
+            binsGrid.innerHTML = '';
+
+            if (state.level === 'detective') {
+                // No modo Detetive, mostramos grupos organizados pela dimensão da regra atual (sem revelar o título no topo!)
+                // ou melhor: mantemos 3 caixas correspondentes à regra secreta atual OU 3 botões de dimensão?
+                // Para funcionar igual WCST infantil, mostramos as 3 caixas da regra atual? Se mostrarmos "Vermelho, Azul, Amarelo", entrega qual é a regra!
+                // Então no Nível 3 (Detetive), cada caixa é uma CARTA-ÂNCORA fixa (como no WCST!):
+                // Caixa 1: Círculo Vermelho + Lápis (Escola)
+                // Caixa 2: Estrela Azul + Maçã (Comida)
+                // Caixa 3: Triângulo Amarelo + Gato (Animais)
+                const anchorBins = [
+                    { colorId: 'red', shapeId: 'circle', funcId: 'school', title: 'Caixa 1', sub: 'Vermelho • Círculo • Escola', emoji: '🔴 ⭕ ✏️' },
+                    { colorId: 'blue', shapeId: 'star', funcId: 'food', title: 'Caixa 2', sub: 'Azul • Estrela • Comida', emoji: '🔵 ⭐ 🍎' },
+                    { colorId: 'yellow', shapeId: 'triangle', funcId: 'animal', title: 'Caixa 3', sub: 'Amarelo • Triângulo • Animais', emoji: '🟡 🔺 🐱' }
+                ];
+
+                anchorBins.forEach(bin => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'sort-bin-btn';
+                    btn.innerHTML = `
+                        <div class="bin-visual" style="width:auto; padding:0 12px; font-size:1.35rem;">${bin.emoji}</div>
+                        <span class="bin-title">${bin.title}</span>
+                        <span class="bin-hint">${bin.sub}</span>
+                    `;
+                    btn.onclick = () => handleDetectiveChoice(bin, btn);
+                    binsGrid.appendChild(btn);
+                });
+            } else {
+                ruleMeta.bins.forEach(bin => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'sort-bin-btn';
+                    const bgStyle = bin.colorHex ? `background:${bin.colorHex}; border-color:${bin.colorHex}; color:#fff;` : '';
+                    btn.innerHTML = `
+                        <div class="bin-visual" style="${bgStyle}">${bin.colorHex ? '' : bin.emoji}</div>
+                        <span class="bin-title">${bin.label}</span>
+                        <span class="bin-hint">${bin.hint}</span>
+                    `;
+                    btn.onclick = () => handleStandardChoice(bin.id, btn);
+                    binsGrid.appendChild(btn);
+                });
+            }
+        }
+
+        function getExpectedIdForRule(ruleId, piece) {
+            if (ruleId === 'color') return piece.color.id;
+            if (ruleId === 'shape') return piece.shape.id;
+            return piece.funcId;
+        }
+
+        function handleStandardChoice(chosenId, btnEl) {
+            const expected = getExpectedIdForRule(state.currentRule, state.currentPiece);
+            if (chosenId === expected) {
+                btnEl.classList.add('bin-flash-ok');
+                processCorrectMatch();
+            } else {
+                btnEl.classList.add('bin-flash-wait');
+                setTimeout(() => btnEl.classList.remove('bin-flash-wait'), 450);
+                playGentleWaitSound();
+
+                // Verifica se o erro foi por perseveração da regra anterior!
+                const oldMatch = state.previousRule && chosenId === getExpectedIdForRule(state.previousRule, state.currentPiece);
+                const ruleWord = state.currentRule === 'color' ? 'COR' : (state.currentRule === 'shape' ? 'FORMA' : 'FUNÇÃO');
+                const oldWord = state.previousRule === 'color' ? 'COR' : (state.previousRule === 'shape' ? 'FORMA' : 'FUNÇÃO');
+
+                if (oldMatch) {
+                    showPuzzleFeedback(
+                        'calibrate',
+                        `🐢 Olha que pista legal: você seguiu a regra antiga (<strong>${oldWord}</strong>)! Agora a Coruja mudou para <strong>${ruleWord}</strong>. Respire e olhe de novo!`
+                    );
+                } else {
+                    showPuzzleFeedback(
+                        'calibrate',
+                        `🦉 Quase lá! Nesta rodada estamos olhando apenas para a <strong>${ruleWord}</strong> da peça. Tente outra caixa com calma!`
+                    );
+                }
+            }
+        }
+
+        function handleDetectiveChoice(anchorBin, btnEl) {
+            const piece = state.currentPiece;
+            const matchByCurrent =
+                (state.currentRule === 'color' && anchorBin.colorId === piece.color.id) ||
+                (state.currentRule === 'shape' && anchorBin.shapeId === piece.shape.id) ||
+                (state.currentRule === 'func' && anchorBin.funcId === piece.funcId);
+
+            if (matchByCurrent) {
+                btnEl.classList.add('bin-flash-ok');
+                processCorrectMatch(true);
+            } else {
+                btnEl.classList.add('bin-flash-wait');
+                setTimeout(() => btnEl.classList.remove('bin-flash-wait'), 450);
+                playGentleWaitSound();
+
+                // Dica construtiva dizendo o que NÃO combinou
+                const matchedWrong = [];
+                if (anchorBin.colorId === piece.color.id) matchedWrong.push('Cor');
+                if (anchorBin.shapeId === piece.shape.id) matchedWrong.push('Forma');
+                if (anchorBin.funcId === piece.funcId) matchedWrong.push('Função');
+
+                if (matchedWrong.length > 0) {
+                    showPuzzleFeedback(
+                        'calibrate',
+                        `🦉 Pista de Detetive: essa caixa combinou por <strong>${matchedWrong.join(' e ')}</strong>, mas a regra secreta da Coruja agora é OUTRA! Teste outra caixa!`
+                    );
+                } else {
+                    showPuzzleFeedback(
+                        'calibrate',
+                        '🦉 Pista de Detetive: essa caixa não combina em Cor, nem Forma, nem Função! Procure uma caixa que tenha algo em comum com a peça.'
+                    );
+                }
+            }
+        }
+
+        function processCorrectMatch(isDetective = false) {
+            state.correctCount += 1;
+            state.streakInRule += 1;
+            state.stars += isDetective ? 2 : 1;
+            state.justSwitchedNotice = false;
+
+            if (state.streakInRule >= state.neededToSwitch) {
+                // Hora da Mudança de Regra!
+                const allowed = getAllowedRules().filter(r => r !== state.currentRule);
+                const nextRule = allowed[Math.floor(Math.random() * allowed.length)];
+                state.previousRule = state.currentRule;
+                state.currentRule = nextRule;
+                state.streakInRule = 0;
+                state.switches += 1;
+                state.stars += 2;
+                state.justSwitchedNotice = true;
+
+                playRuleSwitchSound();
+
+                if (isDetective) {
+                    showPuzzleFeedback(
+                        'rule-notice',
+                        '🔄 <strong>A Coruja mudou a regra secreta!</strong> (+2 ⭐ bônus de flexibilidade!) Teste uma caixa com calma para descobrir o novo segredo.'
+                    );
+                } else {
+                    const newWord = nextRule === 'color' ? '🎨 COR' : (nextRule === 'shape' ? '🔷 FORMA' : '🎒 FUNÇÃO');
+                    showPuzzleFeedback(
+                        'rule-notice',
+                        `🔄 <strong>Mudança de Regra! (+2 ⭐)</strong> Agora seu cérebro elástico vai organizar por <strong>${newWord}</strong>!`
+                    );
+                }
+            } else {
+                playSuccessSound();
+                const remain = state.neededToSwitch - state.streakInRule;
+                if (isDetective) {
+                    const ruleName = state.currentRule === 'color' ? 'Cor' : (state.currentRule === 'shape' ? 'Forma' : 'Função');
+                    showPuzzleFeedback(
+                        'success',
+                        `✨ Acertou! (+2 ⭐) Sua hipótese funcionou! Faltam <strong>${remain}</strong> para a Coruja trocar o segredo.`
+                    );
+                } else {
+                    showPuzzleFeedback(
+                        'success',
+                        `🌟 Muito bem! Cérebro atento! Faltam <strong>${remain}</strong> acertos para a regra mudar!`
+                    );
+                }
+            }
+
+            saveState();
+            updateHUD();
+            setTimeout(() => {
+                generateNextPiece();
+                renderPuzzleStage();
+            }, 340);
+        }
+
+        function showPuzzleFeedback(type, html) {
+            const box = document.getElementById('puzzleFeedback');
+            box.className = `feedback-banner show ${type}`;
+            box.innerHTML = html;
+        }
+
+        function hidePuzzleFeedback() {
+            const box = document.getElementById('puzzleFeedback');
+            box.className = 'feedback-banner';
+            box.innerHTML = '';
+        }
+
+        /* ---------------------------------------------------------------------
+           MODO 2: DILEMAS DA VIDA REAL
+           --------------------------------------------------------------------- */
+        function renderDilemma() {
+            const item = REAL_LIFE_DILEMMAS[state.dilemmaIdx];
+            document.getElementById('dilemmaBadge').textContent = item.badge;
+            document.getElementById('dilemmaTitle').textContent = item.title;
+            document.getElementById('dilemmaStory').textContent = item.story;
+
+            const optsWrap = document.getElementById('dilemmaOptions');
+            optsWrap.innerHTML = '';
+            const fb = document.getElementById('dilemmaFeedback');
+            fb.className = 'feedback-banner';
+            fb.innerHTML = '';
+            document.getElementById('familyTalkBox').classList.remove('show');
+
+            item.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'dilemma-opt-btn';
+                btn.textContent = opt.text;
+                btn.onclick = () => {
+                    optsWrap.querySelectorAll('.dilemma-opt-btn').forEach(b => {
+                        b.classList.remove('chosen-flex', 'chosen-rigid');
+                    });
+                    if (opt.isFlex) {
+                        btn.classList.add('chosen-flex');
+                        playSuccessSound();
+                        fb.className = 'feedback-banner show success';
+                        fb.innerHTML = opt.feedback;
+                        if (!state.completedDilemmas.includes(state.dilemmaIdx)) {
+                            state.completedDilemmas.push(state.dilemmaIdx);
+                            state.stars += 3;
+                            saveState();
+                            updateHUD();
+                        }
+                        document.getElementById('familyTalkQuestion').textContent = item.talk;
+                        document.getElementById('familyTalkBox').classList.add('show');
+                    } else {
+                        btn.classList.add('chosen-rigid');
+                        playGentleWaitSound();
+                        fb.className = 'feedback-banner show calibrate';
+                        fb.innerHTML = opt.feedback;
+                    }
+                };
+                optsWrap.appendChild(btn);
+            });
+        }
+
+        function prevDilemma() {
+            state.dilemmaIdx = (state.dilemmaIdx - 1 + REAL_LIFE_DILEMMAS.length) % REAL_LIFE_DILEMMAS.length;
+            renderDilemma();
+        }
+
+        function nextDilemma() {
+            state.dilemmaIdx = (state.dilemmaIdx + 1) % REAL_LIFE_DILEMMAS.length;
+            renderDilemma();
+        }
+
+        /* ---------------------------------------------------------------------
+           MODO 3: PAUSA DE REGULAÇÃO (RESPIRAÇÃO 4s)
+           --------------------------------------------------------------------- */
+        function toggleBreathExercise() {
+            if (breathRunning) {
+                resetBreathExercise();
+                return;
+            }
+            breathRunning = true;
+            document.getElementById('breathStartBtn').textContent = '⏹️ Parar Respiração';
+            runBreathCycle(1, 4);
+        }
+
+        function runBreathCycle(cycle, total) {
+            if (!breathRunning) return;
+            if (cycle > total) {
+                breathRunning = false;
+                document.getElementById('breathOrb').className = 'breath-orb';
+                document.getElementById('breathActionText').textContent = 'Mente leve e elástica! Pronto para novas regras!';
+                document.getElementById('breathCountdown').textContent = 'Você completou os 4 ciclos de respiração calma (+1 ⭐)!';
+                document.getElementById('breathStartBtn').textContent = '▶️ Iniciar 4 Ciclos Calmos';
+                state.stars += 1;
+                saveState();
+                updateHUD();
+                playRuleSwitchSound();
+                return;
+            }
+
+            const orb = document.getElementById('breathOrb');
+            const action = document.getElementById('breathActionText');
+            const count = document.getElementById('breathCountdown');
+
+            orb.className = 'breath-orb inhale';
+            action.textContent = `Ciclo ${cycle}/${total} — Puxe o ar devagar pelo nariz...`;
+            count.textContent = 'Inspire... (4 segundos)';
+            playTone(261.63, 'sine', 1.2, 0.06);
+
+            breathTimer = setTimeout(() => {
+                if (!breathRunning) return;
+                orb.className = 'breath-orb hold';
+                action.textContent = `Ciclo ${cycle}/${total} — Segure o ar bem levinho...`;
+                count.textContent = 'Mantenha... (2 segundos)';
+
+                breathTimer = setTimeout(() => {
+                    if (!breathRunning) return;
+                    orb.className = 'breath-orb exhale';
+                    action.textContent = `Ciclo ${cycle}/${total} — Solte o ar bem devagar pela boca...`;
+                    count.textContent = 'Expire... (4 segundos)';
+                    playTone(196.00, 'sine', 1.2, 0.05);
+
+                    breathTimer = setTimeout(() => {
+                        runBreathCycle(cycle + 1, total);
+                    }, 4000);
+                }, 2000);
+            }, 4000);
+        }
+
+        function resetBreathExercise() {
+            breathRunning = false;
+            clearTimeout(breathTimer);
+            document.getElementById('breathOrb').className = 'breath-orb';
+            document.getElementById('breathActionText').textContent = 'Pronto para destravar a mente?';
+            document.getElementById('breathCountdown').textContent = 'Inspire por 4 segundos • Segure 2 segundos • Solte por 4 segundos';
+            document.getElementById('breathStartBtn').textContent = '▶️ Iniciar 4 Ciclos Calmos';
+        }
+
+        /* ---------------------------------------------------------------------
+           IMPRESSÃO, WHATSAPP E REINÍCIO
+           --------------------------------------------------------------------- */
+        function printCertificate() {
+            updateHUD();
+            window.print();
+        }
+
+        function shareOnWhatsApp(event) {
+            event.preventDefault();
+            const text =
+                `🦉 Conquista no Quebra-Cabeça das Regras que Mudam!\n` +
+                `🧸 Explorador(a): ${state.childName}\n` +
+                `🔄 Trocas de Regra Vencidas: ${state.switches}\n` +
+                `🧩 Peças Classificadas: ${state.correctCount}\n` +
+                `⭐ Estrelas de Cérebro Elástico: ${state.stars}\n` +
+                `Jogue em casa ou na sessão: https://deomagalhaes.com.br/jogos/jogo-regras-que-mudam-kids.html`;
+            const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+            window.open(url, '_blank');
+        }
+
+        function resetProgress() {
+            if (!confirm('Deseja zerar as estrelas e reiniciar a Oficina das Regras neste dispositivo?')) return;
+            state.stars = 0;
+            state.switches = 0;
+            state.correctCount = 0;
+            state.streakInRule = 0;
+            state.previousRule = null;
+            state.justSwitchedNotice = false;
+            state.completedDilemmas = [];
+            state.dilemmaIdx = 0;
+            hidePuzzleFeedback();
+            generateNextPiece();
+            renderPuzzleStage();
+            renderDilemma();
+            saveState();
+            updateHUD();
+        }
+
+        document.addEventListener('DOMContentLoaded', loadState);
+    </script>
+</body>
+</html>

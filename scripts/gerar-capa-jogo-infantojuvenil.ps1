@@ -1202,6 +1202,128 @@ switch -Wildcard ($Theme) {
         $nodePen.Dispose()
         $nodeBrush.Dispose()
     }
+    "*regras-que-mudam*" {
+        # Quebra-Cabeca das Regras que Mudam (Flexibilidade Kids): Pecas Geometricas (Circulo, Estrela, Triangulo), Setas de Troca e Coruja Pipoca
+        # 1. Arco luminoso de mudanca de regra conectando as 3 pecas no alto (y = 45..275)
+        $switchArcPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(170, 253, 224, 71), 4)
+        $switchArcPen.DashStyle = [System.Drawing.Drawing2D.DashStyle]::Dash
+        $g.DrawArc($switchArcPen, 195, 55, 410, 175, 190, 160)
+
+        # 2. Card/Peca Esquerda: Circulo Vermelho Coral (Regra COR)
+        $tileBg = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(242, 255, 255, 255))
+        $tilePen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 148, 210, 189), 3.5)
+        $shadowBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(55, 0, 18, 25))
+
+        # Sombra e cartao 1
+        $g.FillRectangle($shadowBrush, 154, 108, 122, 134)
+        $g.FillRectangle($tileBg, 148, 100, 122, 134)
+        $g.DrawRectangle($tilePen, 148, 100, 122, 134)
+
+        $redBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 239, 68, 68))
+        $redStroke = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 185, 28, 28), 3)
+        $innerWhite = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(235, 255, 255, 255))
+        $g.FillEllipse($redBrush, 173, 120, 72, 72)
+        $g.DrawEllipse($redStroke, 173, 120, 72, 72)
+        $g.FillEllipse($innerWhite, 193, 140, 32, 32)
+        # Mini lapis/simbolo escolar dentro do circulo
+        $amberBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 245, 158, 11))
+        $g.FillRectangle($amberBrush, 204, 148, 10, 16)
+
+        # 3. Card/Peca Central Superior: Estrela Azul Ceu (Regra FORMA)
+        $g.FillRectangle($shadowBrush, 344, 62, 126, 138)
+        $g.FillRectangle($tileBg, 338, 54, 126, 138)
+        $tileGoldPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 238, 155, 0), 4)
+        $g.DrawRectangle($tileGoldPen, 338, 54, 126, 138)
+
+        $blueBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 2, 132, 199))
+        $blueStroke = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 3, 105, 161), 3)
+        [System.Drawing.PointF[]]$starPts = @(
+            (New-Object System.Drawing.PointF(401, 74)),
+            (New-Object System.Drawing.PointF(413, 101)),
+            (New-Object System.Drawing.PointF(442, 105)),
+            (New-Object System.Drawing.PointF(421, 125)),
+            (New-Object System.Drawing.PointF(426, 154)),
+            (New-Object System.Drawing.PointF(401, 140)),
+            (New-Object System.Drawing.PointF(376, 154)),
+            (New-Object System.Drawing.PointF(381, 125)),
+            (New-Object System.Drawing.PointF(360, 105)),
+            (New-Object System.Drawing.PointF(389, 101))
+        )
+        $g.FillPolygon($blueBrush, $starPts)
+        $g.DrawPolygon($blueStroke, $starPts)
+        $g.FillEllipse($innerWhite, 386, 104, 30, 30)
+        # Mini maca vermelha dentro da estrela
+        $g.FillEllipse($redBrush, 394, 112, 14, 14)
+
+        # 4. Card/Peca Direita: Triangulo Amarelo Sol (Regra FUNCAO)
+        $g.FillRectangle($shadowBrush, 534, 108, 122, 134)
+        $g.FillRectangle($tileBg, 528, 100, 122, 134)
+        $g.DrawRectangle($tilePen, 528, 100, 122, 134)
+
+        $yellowBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 234, 179, 8))
+        $yellowStroke = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 161, 98, 7), 3)
+        [System.Drawing.PointF[]]$triPts = @(
+            (New-Object System.Drawing.PointF(589, 118)),
+            (New-Object System.Drawing.PointF(627, 188)),
+            (New-Object System.Drawing.PointF(551, 188))
+        )
+        $g.FillPolygon($yellowBrush, $triPts)
+        $g.DrawPolygon($yellowStroke, $triPts)
+        $g.FillEllipse($innerWhite, 574, 148, 30, 30)
+        # Mini coracao/patinha verde dentro do triangulo
+        $mintBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 16, 185, 129))
+        $g.FillEllipse($mintBrush, 582, 156, 14, 14)
+
+        # 5. Pequena Coruja Pipoca girando o Mostrador de Regra entre as pecas (x=362..440, y=195..280)
+        $owlBody = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 10, 147, 150))
+        $owlBelly = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 254, 243, 199))
+        $owlPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 0, 58, 72), 3)
+        $eyeWhite = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::White)
+        $eyeDark = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 15, 23, 42))
+
+        $g.FillEllipse($owlBody, 366, 198, 70, 82)
+        $g.DrawEllipse($owlPen, 366, 198, 70, 82)
+        $g.FillEllipse($owlBelly, 380, 234, 42, 42)
+        $g.FillEllipse($eyeWhite, 377, 210, 20, 20)
+        $g.FillEllipse($eyeWhite, 405, 210, 20, 20)
+        $g.FillEllipse($eyeDark, 383, 216, 9, 9)
+        $g.FillEllipse($eyeDark, 411, 216, 9, 9)
+        [System.Drawing.PointF[]]$beakPts = @(
+            (New-Object System.Drawing.PointF(396, 224)),
+            (New-Object System.Drawing.PointF(406, 224)),
+            (New-Object System.Drawing.PointF(401, 234))
+        )
+        $g.FillPolygon($amberBrush, $beakPts)
+
+        # Setas circulares douradas de troca de regra ao redor da Coruja
+        $arrowPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 250, 204, 21), 4.5)
+        $arrowPen.StartCap = [System.Drawing.Drawing2D.LineCap]::Round
+        $arrowPen.EndCap = [System.Drawing.Drawing2D.LineCap]::ArrowAnchor
+        $g.DrawArc($arrowPen, 286, 194, 54, 54, 210, 150)
+        $g.DrawArc($arrowPen, 462, 194, 54, 54, 30, 150)
+
+        # Limpeza
+        $switchArcPen.Dispose()
+        $tileBg.Dispose()
+        $tilePen.Dispose()
+        $shadowBrush.Dispose()
+        $redBrush.Dispose()
+        $redStroke.Dispose()
+        $innerWhite.Dispose()
+        $amberBrush.Dispose()
+        $tileGoldPen.Dispose()
+        $blueBrush.Dispose()
+        $blueStroke.Dispose()
+        $yellowBrush.Dispose()
+        $yellowStroke.Dispose()
+        $mintBrush.Dispose()
+        $owlBody.Dispose()
+        $owlBelly.Dispose()
+        $owlPen.Dispose()
+        $eyeWhite.Dispose()
+        $eyeDark.Dispose()
+        $arrowPen.Dispose()
+    }
     default {
         # Constelação Neurocognitiva Lúdica Padrão
         $orbBrush1 = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(230, 238, 155, 0))

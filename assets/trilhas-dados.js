@@ -776,12 +776,20 @@
             areaBadge: 'Metacognição & Decisão',
             categorySlug: 'reabilitacao-cognitiva',
             title: 'Defesas Cognitivas, Paralisia Decisória & Desfusão Mental',
-            shortDesc: 'Da catastrofização, pensamento dicotômico e paralisia diante de escolhas à autoilusão, hiper-racionalização e liberdade metacognitiva.',
+            shortDesc: 'Do viés de negatividade, catastrofização e pensamento dicotômico à autoilusão, hiper-racionalização e liberdade metacognitiva.',
             subtitle: 'Entenda como a mente cria armadilhas sofisticadas para evitar erro e incerteza — e como observar seus pensamentos sem ficar aprisionado por eles.',
             coverImage: 'assets/imagens/hero-8.jpg',
-            estimatedTime: '67 min de leitura total',
-            clinicalRationale: 'Quanto maior a inteligência analítica, mais convincentes tendem a ser as armadilhas cognitivas que usamos para escapar da vulnerabilidade. Esta trilha mapeia oito mecanismos de aprisionamento mental: começa pela simulação catastrófica de ameaças, expõe a rigidez binária do pensamento tudo-ou-nada sob estresse, revela o tunelamento executivo gerado pela mentalidade de escassez, avança para a paralisia decisória movida pelo arrependimento antecipado, revela como a dissonância cognitiva e a hiper-racionalização mascaram a dor corporal, analisa a autópsia social após conversas e culmina na desfusão cognitiva e na metacognição.',
+            estimatedTime: '76 min de leitura total',
+            clinicalRationale: 'Quanto maior a inteligência analítica, mais convincentes tendem a ser as armadilhas cognitivas que usamos para escapar da vulnerabilidade. Esta trilha mapeia nove mecanismos de aprisionamento mental: parte do viés evolutivo de negatividade e da simulação catastrófica de ameaças, expõe a rigidez binária do pensamento tudo-ou-nada sob estresse, revela o tunelamento executivo gerado pela mentalidade de escassez, avança para a paralisia decisória movida pelo arrependimento antecipado, revela como a dissonância cognitiva e a hiper-racionalização mascaram a dor corporal, analisa a autópsia social após conversas e culmina na desfusão cognitiva e na metacognição.',
             steps: [
+                {
+                    role: 'Assimetria da Ameaça',
+                    readTime: '9 min',
+                    title: 'A Neurobiologia do Viés de Negatividade e da Assimilação Assimétrica da Ameaça',
+                    url: 'artigos/a-neurobiologia-do-vies-de-negatividade-e-assimilacao-assimetrica-da-ameaca.html',
+                    summary: 'Por que críticas e riscos pesam muito mais que elogios (Cacioppo; Baumeister; Hanson) e como recalibrar o filtro atencional (Beck; Marco Aurélio; Espinosa).',
+                    bridgeNote: 'Quando esse alarme evolutivo passa a projetar cenários futuros extremos como se fossem inevitáveis, instala-se a catastrofização.'
+                },
                 {
                     role: 'Simulação de Ameaça',
                     readTime: '8 min',
@@ -882,7 +890,7 @@
                     desc: 'Consolide âncoras de suficiência e proteja a reserva do dlPFC contra armadilhas de urgência míope.',
                     url: 'jogos/jogo-largura-banda-desarme-tunelamento.html',
                     cta: 'Iniciar Prática →'
-                }
+                },
                 {
                     type: 'Escala Psicométrica',
                     title: 'Escala de Pensamento Dicotômico e Rigidez Binária (EMPD-RB / T-77)',
@@ -895,6 +903,20 @@
                     title: 'Matriz de Pensamento Dialético e Tons de Cinza (Dia 76)',
                     desc: 'Exercite a integração dialética (ambos/e), evite extremos tudo-ou-nada e calibre o justo meio pré-frontal.',
                     url: 'jogos/jogo-pensamento-dialetico-tons-de-cinza.html',
+                    cta: 'Iniciar Prática →'
+                },
+                {
+                    type: 'Escala Psicométrica',
+                    title: 'Escala de Viés de Negatividade e Assimetria da Ameaça (EMVN-AA / T-78)',
+                    desc: 'Avalie dominância negativa, efeito Velcro/Teflon na memória, aversão à perda e absorção nutritiva.',
+                    url: 'testes/teste-vies-negatividade-assimetria-ameaca.html',
+                    cta: 'Realizar Escala →'
+                },
+                {
+                    type: 'Treino Neurocognitivo',
+                    title: 'Matriz de Calibração Atencional e Viés de Negatividade (Dia 77)',
+                    desc: 'Treine ancoragens positivas de 15 segundos, evite iscas da crítica isolada e alcance a proporção cortical.',
+                    url: 'jogos/jogo-calibracao-atencional-vies-negatividade.html',
                     cta: 'Iniciar Prática →'
                 }
             ]
