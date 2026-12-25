@@ -775,7 +775,8 @@
                 <div class="control-group">
                     <label class="control-label" for="articleSelect">Selecione o Artigo ou Fábula:</label>
                     <select id="articleSelect" onchange="loadPresetArticle(this.value)">
-                        <option value="pensamento-dicotomico-rigidez-binaria" selected>A Neurobiologia do Pensamento Dicotômico e da Rigidez Binária</option>
+                        <option value="vies-de-negatividade-assimetria-ameaca" selected>A Neurobiologia do Viés de Negatividade e da Assimilação Assimétrica da Ameaça</option>
+                        <option value="pensamento-dicotomico-rigidez-binaria">A Neurobiologia do Pensamento Dicotômico e da Rigidez Binária</option>
                         <option value="adaptacao-hedonica-falacia-chegada">A Neurobiologia da Adaptação Hedônica e da Falácia da Chegada</option>
                         <option value="ilusao-transparencia-leitura-mental">A Neurobiologia da Ilusão de Transparência e da Expectativa de Leitura Mental</option>
                         <option value="defensividade-ego-intolerancia-critica">A Neurobiologia da Defensividade do Ego e da Intolerância à Crítica</option>
@@ -1134,6 +1135,62 @@
     <script>
         // Banco de Dados Pré-Configurado de Artigos Clínicos
         const PRESETS = {
+    "vies-de-negatividade-assimetria-ameaca": {
+      "articleSlug": "2026-12-25-vies-de-negatividade-assimetria-ameaca",
+      "articleTitle": "A Neurobiologia do Viés de Negatividade e da Assimilação Assimétrica da Ameaça",
+      "slides": [
+        {
+          "type": "cover",
+          "badge": "NEUROCIÊNCIA & ATENÇÃO",
+          "title": "Por que *uma crítica* pesa mais que *dez elogios* no seu cérebro?",
+          "body": "Você recebe dez reconhecimentos genuínos e apenas um comentário negativo de passagem. À noite, qual frase continua ecoando na sua cabeça?\n\nNa neurociência afetiva, isso nasce do *viés de negatividade*.",
+          "footer": "Deslize para entender a engenharia neural por trás disso ➔"
+        },
+        {
+          "type": "concept",
+          "badge": "BAUMEISTER, CACIOPPO & LEDOUX",
+          "title": "O cérebro foi moldado para *superestimar a ameaça*",
+          "body": "Baumeister & Cacioppo: Sinais negativos disparam respostas elétricas corticais (LPP) mais rápidas e intensas do que elogios equivalentes.\n\nJoseph LeDoux: Na evolução, confundir um galho com uma cobra custava um susto; ignorar uma cobra real custava a vida.",
+          "footer": "Por que o bem-estar escorrega tão fácil da memória ➔"
+        },
+        {
+          "type": "contrast",
+          "badge": "HANSON & KAHNEMAN",
+          "title": "*Velcro para a dor*, *Teflon para o bem*",
+          "body": "Rick Hanson: Ameaças grudam instantaneamente na memória implícita da *amígdala*. Experiências boas precisam de 12 a 20 segundos de atenção para se fixar.\n\nKahneman & Tversky: A dor de uma perda ou crítica pesa cerca do dobro de um ganho igual.",
+          "footer": "Como isso distorce sua leitura de si e dos vínculos ➔"
+        },
+        {
+          "type": "concept",
+          "badge": "BECK, YOUNG & GOTTMAN",
+          "title": "Quando *1% de falha* apaga *99% de acerto*",
+          "body": "Aaron Beck (TCC): O filtro mental e a desqualificação do positivo extraem um único defeito e julgam o todo através dele.\n\nJohn Gottman: Nos vínculos, são necessárias pelo menos 5 interações positivas para equilibrar 1 interação negativa.",
+          "footer": "O olhar de Schopenhauer, Marco Aurélio e Espinosa ➔"
+        },
+        {
+          "type": "concept",
+          "badge": "SCHOPENHAUER, MARCO AURÉLIO & ESPINOSA",
+          "title": "Sentir a dor não exige que ela *governe a realidade*",
+          "body": "Schopenhauer lembrou que sentimos agudamente cada espinho, enquanto a saúde silenciosa passa despercebida.\n\nMarco Aurélio & Espinosa: O impacto inicial é involuntário, mas cultivar paixões tristes que reduzem sua potência de agir pode ser corrigido pela *proporção lúcida*.",
+          "footer": "4 passos clínicos para recalibrar sua atenção ➔"
+        },
+        {
+          "type": "steps",
+          "badge": "RECALIBRAÇÃO ATENCIONAL",
+          "title": "4 passos para *desarmar o viés de negatividade*",
+          "body": "1. *Regra dos 15s (Hanson):* Segure conquistas no corpo por 15 segundos para vencer o efeito Teflon.\n\n2. *Auditoria 5:1 (Gottman/Beck):* Liste 5 dados preservados para cada crítica que dominar sua mente.\n\n3. *Extraia o Dado Técnico:* Use o ajuste útil sem contaminar sua identidade.",
+          "footer": "Da sentinela automática à percepção proporcional ➔"
+        },
+        {
+          "type": "cta",
+          "badge": "TESTE PSICOMÉTRICO & ARTIGO",
+          "title": "Corrigir o filtro não é positividade tóxica",
+          "body": "Recalibrar o viés de negatividade devolve peso sináptico justo ao que já funciona, sem negar riscos reais.\n\n📖 Leia o artigo: A Neurobiologia do Viés de Negatividade\n\n🧠 Faça a Escala EMVN-AA (T-78) e jogue o Dia 77 no portal.",
+          "footer": "Salve este guia e compartilhe @deomagalhaesneuro"
+        }
+      ],
+      "caption": "Você recebe dez reconhecimentos sinceros pelo seu trabalho e uma única crítica feita de passagem. À noite, qual frase continua ecoando na sua cabeça?\n\nEssa desproporção não é ingratidão nem fraqueza emocional. Na neurociência afetiva, Roy Baumeister, John Cacioppo, Paul Rozin e Edward Royzman demonstraram que eventos negativos recrutam respostas elétricas corticais mais rápidas e dominantes do que estímulos positivos equivalentes. Como sintetizou Joseph LeDoux, nosso cérebro ancestral foi esculpido para superestimar ameaças porque um alarme falso custava apenas um susto, enquanto ignorar um risco real custava a vida.\n\nÉ por isso que Rick Hanson descreve a memória como 'Velcro para o ruim e Teflon para o bom', enquanto Kahneman e Tversky mostraram que a dor de uma perda pesa cerca do dobro de um ganho igual — e John Gottman comprovou que relações estáveis precisam de ao menos 5 interações positivas para compensar 1 negativa. Na clínica (TCC de Beck, Terapia do Esquema de Young e Savouring de Bryant & Veroff) e na filosofia (Schopenhauer, Marco Aurélio e Espinosa), aprender a sustentar 15 segundos de retenção nutritiva e auditar proporções devolve justiça perceptiva à mente sem cair em otimismo ingênuo.\n\nO novo ensaio completo, a Escala Multidimensional de Viés de Negatividade, Filtro Mental e Assimilação Assimétrica da Ameaça (EMVN-AA / T-78) e o jogo Dia 77: Matriz de Calibração Atencional e Desarme do Viés de Negatividade já estão disponíveis em deomagalhaes.com.br (link na bio).\n\nEm qual situação uma única observação crítica costuma apagar todo o resto do seu dia?\n\n#neuropsicologia #neurociencias #viesdenegatividade #filtromental #terapiacognitivocomportamental #saudemental #espinosa #marcoaurelio #schopenhauer #regulacaoemocional #autoconhecimento #psicologiaclinica #atencao #memoria #deomagalhaes"
+    },
     "pensamento-dicotomico-rigidez-binaria": {
       "articleSlug": "2026-12-24-pensamento-dicotomico-rigidez-binaria",
       "articleTitle": "A Neurobiologia do Pensamento Dicotômico e da Rigidez Binária",
@@ -6077,9 +6134,9 @@
         };
 
         // Estado do Studio
-        let currentPresetKey = "pensamento-dicotomico-rigidez-binaria";
-        let currentSlides = JSON.parse(JSON.stringify(PRESETS["pensamento-dicotomico-rigidez-binaria"].slides));
-        let currentCaption = PRESETS["pensamento-dicotomico-rigidez-binaria"].caption;
+        let currentPresetKey = "vies-de-negatividade-assimetria-ameaca";
+        let currentSlides = JSON.parse(JSON.stringify(PRESETS["vies-de-negatividade-assimetria-ameaca"].slides));
+        let currentCaption = PRESETS["vies-de-negatividade-assimetria-ameaca"].caption;
 
 
 
