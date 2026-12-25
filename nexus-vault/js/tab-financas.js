@@ -242,7 +242,7 @@
                 level: 2,
                 name: raw.nameClinic || 'Nível 2 • Sustentação do Consultório',
                 desc: 'Custos operacionais fixos do consultório, laudos, plataformas, tributos e anuidade CRP.',
-                cost: numOrDefault(raw.expenseClinic, 2600),
+                cost: numOrDefault(raw.expenseClinic, model.costs),
                 inputKey: 'expenseClinic',
                 nameKey: 'nameClinic',
                 color: 'cyan',
@@ -315,6 +315,7 @@
             return null;
         };
 
+        const swrPassive = model.swrMonthlySafe || 0;
         const processed = tiers.map((t) => {
             const startAcc = accumulated;
             accumulated += t.cost;
@@ -327,6 +328,15 @@
                 coverage = 100;
             } else if (passive > startAcc) {
                 coverage = ((passive - startAcc) / t.cost) * 100;
+            }
+
+            let swrCov = 0;
+            if (t.cost <= 0) {
+                swrCov = swrPassive >= startAcc ? 100 : 0;
+            } else if (swrPassive >= endAcc) {
+                swrCov = 100;
+            } else if (swrPassive > startAcc) {
+                swrCov = ((swrPassive - startAcc) / t.cost) * 100;
             }
 
             const capitalNeeded = monthlyRate > 0 ? (t.cost / monthlyRate) : 0;
@@ -348,6 +358,7 @@
                 accumulatedCapitalNeeded,
                 accumulatedSwrCapitalNeeded,
                 coveragePct: Math.min(100, Math.max(0, coverage)),
+                swrCoveragePct: Math.min(100, Math.max(0, swrCov)),
                 isFullyCovered: coverage >= 100,
                 capitalNeeded,
                 sessionsNeeded,
@@ -364,6 +375,7 @@
             t.tierSharePct = totalCost > 0 ? (t.cost / totalCost) * 100 : 0;
         });
         const globalCoverage = totalCost > 0 ? (passive / totalCost) * 100 : 0;
+        const globalSwrCoveragePct = totalCost > 0 ? (swrPassive / totalCost) * 100 : 0;
         const totalCapitalNeeded = monthlyRate > 0 ? (totalCost / monthlyRate) : 0;
         const coveredTiersCount = processed.filter(t => t.isFullyCovered).length;
         const nextUncoveredTier = processed.find(t => !t.isFullyCovered) || null;
@@ -380,7 +392,9 @@
             nextUncoveredTier,
             extraAporteToCoverNextTierIn12m,
             passive,
+            swrPassive,
             globalCoverage,
+            globalSwrCoveragePct,
             totalCapitalNeeded
         };
     }
@@ -745,6 +759,8 @@
         // Simulação de Caixa Tático de Oportunidade aportado no fundo do choque
         let monthsToRecoverWithTactical = null;
         let monthsSavedByTacticalCash = null;
+        let portfolioMonthsToRecoverWithTactical = null;
+        let portfolioMonthsSavedByTacticalCash = null;
         if (tacticalCashAmount > 0) {
             let simTac = stressedPatrimony + tacticalEffectivePatrimonyAdded;
             let mTac = 0;
@@ -763,7 +779,30 @@
             if (monthsToRecoverDynamic !== null && mTac !== null) {
                 monthsSavedByTacticalCash = Math.max(0, monthsToRecoverDynamic - mTac);
             }
+
+            let simTacMix = portfolioStressedPatrimony + tacticalEffectivePatrimonyAdded;
+            let mTacMix = 0;
+            if (simTacMix < basePatrimony && effectiveAporte <= 0 && mixMonthlyRate <= 0) {
+                mTacMix = null;
+            } else {
+                while (simTacMix < basePatrimony && mTacMix < maxScan) {
+                    simTacMix = simTacMix * (1 + mixMonthlyRate) + effectiveAporte;
+                    mTacMix++;
+                }
+                if (simTacMix < basePatrimony && mTacMix >= maxScan) {
+                    mTacMix = effectiveAporte > 0 ? Math.round(Math.max(0, basePatrimony - (portfolioStressedPatrimony + tacticalEffectivePatrimonyAdded)) / effectiveAporte) : null;
+                }
+            }
+            portfolioMonthsToRecoverWithTactical = mTacMix;
+            if (portfolioMonthsToRecoverDynamic !== null && mTacMix !== null) {
+                portfolioMonthsSavedByTacticalCash = Math.max(0, portfolioMonthsToRecoverDynamic - mTacMix);
+            }
         }
+        const tacticalTotalPassiveMonthly = portfolioIncomeShieldedMonthly + tacticalMonthlyIncomeAdded;
+        const stressedSWRGapMonthly = Math.max(0, stressedClinicCosts - stressedSWRMonthlySafe);
+        const stressedClinicalFreedomPct = baseModel.netRevenue > 0
+            ? (portfolioIncomeShieldedMonthly / baseModel.netRevenue) * 100
+            : 0;
 
         const essentialPlusClinic = Math.max(1, (numOr(raw.expenseEssential, 2500)) + stressedClinicCosts);
         const monthlyNetBurn = Math.max(0, essentialPlusClinic - portfolioIncomeShieldedMonthly);
@@ -850,10 +889,15 @@
             tacticalYieldOnCostBoostPct,
             tacticalRecoveryValueTarget,
             tacticalMonthlyIncomeAdded,
+            tacticalTotalPassiveMonthly,
             tacticalRecoveryMonthlyIncome,
             tacticalSessionsBought,
             monthsToRecoverWithTactical,
             monthsSavedByTacticalCash,
+            portfolioMonthsToRecoverWithTactical,
+            portfolioMonthsSavedByTacticalCash,
+            stressedSWRGapMonthly,
+            stressedClinicalFreedomPct,
             lostCapital,
             baseMonthlyPassive,
             stressedMonthlyPassive,
@@ -1090,6 +1134,16 @@
                 if (sumHW > 0) {
                     budgets = hyWeights.map(w => (w / sumHW) * classAporte);
                 }
+            } else if (allocationMode === 'knapsack_yield' && enrichedTickers.length > 1) {
+                const kyWeights = enrichedTickers.map(item => {
+                    const yFactor = Math.max(1.5, item.effYield + 3);
+                    const pFactor = item.effPrice > 0 ? 1 / Math.pow(item.effPrice, 0.35) : 1;
+                    return yFactor * pFactor;
+                });
+                const sumKY = kyWeights.reduce((a, b) => a + b, 0);
+                if (sumKY > 0) {
+                    budgets = kyWeights.map(w => (w / sumKY) * classAporte);
+                }
             }
 
             const tickerAlloc = enrichedTickers.map((item, idx) => {
@@ -1146,6 +1200,55 @@
                     classAnnualDiv += addDiv;
                     classRemaining = Math.max(0, classAporte - classSpent);
                     boughtExtra = true;
+                }
+            }
+
+            if (allocationMode === 'knapsack_yield' && classRemaining > 0 && tickerAlloc.length > 1) {
+                // Otimização Knapsack 1-para-1: troca 1 cota de menor retorno/preço por outra que reduza troco e eleve dividendos
+                let improved = true;
+                let guard = 0;
+                while (improved && guard < 12) {
+                    improved = false;
+                    guard++;
+                    let bestSwap = null;
+                    let bestScore = -1e9;
+                    for (let i = 0; i < tickerAlloc.length; i++) {
+                        const sell = tickerAlloc[i];
+                        if (sell.shares <= 0 || sell.price <= 0) continue;
+                        const avail = classRemaining + sell.price;
+                        for (let j = 0; j < tickerAlloc.length; j++) {
+                            if (i === j) continue;
+                            const buy = tickerAlloc[j];
+                            if (buy.price <= 0 || buy.price > avail + 1e-6) continue;
+                            const newResidual = avail - buy.price;
+                            const divDelta = (buy.price * ((Number(buy.yield) || 0) / 100)) - (sell.price * ((Number(sell.yield) || 0) / 100));
+                            const residualGain = classRemaining - newResidual;
+                            if (residualGain > 0.5 && divDelta >= -0.5) {
+                                const sc = residualGain * 1.2 + divDelta * 10;
+                                if (sc > bestScore) {
+                                    bestScore = sc;
+                                    bestSwap = { sell, buy };
+                                }
+                            }
+                        }
+                    }
+                    if (bestSwap) {
+                        const { sell, buy } = bestSwap;
+                        sell.shares -= 1;
+                        sell.totalSpent -= sell.price;
+                        const subDiv = sell.price * ((Number(sell.yield) || 0) / 100);
+                        sell.estimatedMonthlyDiv = Math.max(0, sell.estimatedMonthlyDiv - subDiv / 12);
+
+                        buy.shares += 1;
+                        buy.totalSpent += buy.price;
+                        const addDiv = buy.price * ((Number(buy.yield) || 0) / 100);
+                        buy.estimatedMonthlyDiv += addDiv / 12;
+
+                        classSpent = classSpent - sell.price + buy.price;
+                        classAnnualDiv = Math.max(0, classAnnualDiv - subDiv + addDiv);
+                        classRemaining = Math.max(0, classAporte - classSpent);
+                        improved = true;
+                    }
                 }
             }
 
@@ -2904,13 +3007,14 @@
 
         // 82. Teste de Sincronia Estrita da Cascata Ponderada (portfolioStressedCascade)
         const testSyncMix82 = resAudit81.portfolioStressedCascade &&
-            Math.abs(resAudit81.portfolioStressedCascade.passive - resAudit81.portfolioStressedMonthlyPassive) < 1e-4 &&
+            Math.abs(resAudit81.portfolioStressedCascade.passive - resAudit81.portfolioIncomeShieldedMonthly) < 1e-4 &&
+            resAudit81.portfolioIncomeShieldedMonthly >= resAudit81.portfolioStressedMonthlyPassive &&
             resAudit81.portfolioStressedCascade.globalCoverage >= resAudit81.stressedCascade.globalCoverage;
         tests.push({
             name: 'Sincronia da Cascata Ponderada com Escudo Real de Renda Fixa',
-            formula: 'portfolioStressedCascade.passive ≡ portfolioStressedMonthlyPassive ≥ stressedMonthlyPassive',
+            formula: 'portfolioStressedCascade.passive ≡ portfolioIncomeShieldedMonthly ≥ portfolioStressedMonthlyPassive ≥ stressedMonthlyPassive',
             passed: Boolean(testSyncMix82),
-            detail: `Cobertura global da cascata sobe de ${resAudit81.stressedCascade.globalCoverage.toFixed(1)}% (uniforme) para ${resAudit81.portfolioStressedCascade.globalCoverage.toFixed(1)}% (mix real).`
+            detail: `Cobertura global da cascata sobe de ${resAudit81.stressedCascade.globalCoverage.toFixed(1)}% (uniforme) para ${resAudit81.portfolioStressedCascade.globalCoverage.toFixed(1)}% (mix real blindado).`
         });
 
         // 83. Teste de Filtro de Ativos Pausados (excludedTickers) no Alocador por Ticker
@@ -3668,6 +3772,126 @@
             formula: 'Payback_Meses(ativo) ≡ 12 ÷ (DY_a.a. ÷ 100) ≡ 1200 ÷ DY%',
             passed: Boolean(testPayback130),
             detail: fiiTk130 ? `${fiiTk130.ticker} (${fiiTk130.yield}% a.a.): payback teórico de ${fiiTk130.dividendPaybackMonths.toFixed(1)} meses em proventos.` : 'Ativo não encontrado.'
+        });
+
+        // 131. Alinhamento da Cascata com Custos do Consultório quando expenseClinic não especificado
+        const casc131 = computeExpenseCascade({ monthlyCosts: 3400, currentPatrimony: 120000, realAnnualReturn: 7.5 });
+        const tierClinic131 = casc131.tiers.find(t => t.id === 'clinic');
+        const testClinic131 = Boolean(tierClinic131 && Math.abs(tierClinic131.cost - 3400) < 1e-6);
+        tests.push({
+            name: 'Alinhamento Automático do Nível 2 da Cascata com Custos do Consultório',
+            formula: 'expenseClinic_default ≡ monthlyCosts',
+            passed: Boolean(testClinic131),
+            detail: `Nível 2 assumiu R$ ${tierClinic131 ? tierClinic131.cost.toFixed(2) : 0} para monthlyCosts=3400.`
+        });
+
+        // 132. Consistência da Cobertura Conservadora SWR 4% na Cascata
+        const m132 = computeFinancialModel({ currentPatrimony: 300000, realAnnualReturn: 7.5, safeWithdrawalRate: 4.0 });
+        const casc132 = computeExpenseCascade({ currentPatrimony: 300000, realAnnualReturn: 7.5, safeWithdrawalRate: 4.0 });
+        const expSwrGlobal132 = (m132.swrMonthlySafe / casc132.totalCost) * 100;
+        const testSwr132 = Number.isFinite(casc132.globalSwrCoveragePct) &&
+            Math.abs(casc132.globalSwrCoveragePct - expSwrGlobal132) < 1e-4 &&
+            casc132.tiers.every(t => t.swrCoveragePct >= 0 && t.swrCoveragePct <= 100);
+        tests.push({
+            name: 'Identidade de Cobertura Conservadora SWR na Cascata de Despesas',
+            formula: 'SWR_Cobertura_Global ≡ (Patrimônio × SWR ÷ 12) ÷ Custo_Total × 100',
+            passed: Boolean(testSwr132),
+            detail: `SWR Seguro: R$ ${m132.swrMonthlySafe.toFixed(2)}/mês cobre ${casc132.globalSwrCoveragePct.toFixed(1)}% da cascata.`
+        });
+
+        // 133. Aceleração do Caixa Tático sobre Mix RF (portfolioMonthsToRecoverWithTactical <= Mix Base)
+        const stTac133 = computeStressTest({
+            stressScenario: 'crash30', currentPatrimony: 250000, monthlyContribution: 3500, realAnnualReturn: 7.5,
+            currentAllocFII: 60000, currentAllocRF: 100000, currentAllocAcoes: 50000, currentAllocGlobal: 40000,
+            stressTacticalCash: 25000
+        });
+        const testTac133 = stTac133.portfolioMonthsToRecoverWithTactical !== null &&
+            stTac133.portfolioMonthsToRecoverDynamic !== null &&
+            stTac133.portfolioMonthsToRecoverWithTactical <= stTac133.portfolioMonthsToRecoverDynamic;
+        tests.push({
+            name: 'Aceleração da Recuperação Mix RF via Caixa Tático de Oportunidade',
+            formula: 'Rec_MixRF(Caixa_Tático) ≤ Rec_MixRF(Base)',
+            passed: Boolean(testTac133),
+            detail: `Recuperação Mix RF: ${stTac133.portfolioMonthsToRecoverWithTactical}m (com R$ 25k tático) vs ${stTac133.portfolioMonthsToRecoverDynamic}m.`
+        });
+
+        // 134. Aditividade da Renda Passiva Tática no Estresse
+        const testTacInc134 = stTac133.tacticalTotalPassiveMonthly >= stTac133.portfolioIncomeShieldedMonthly &&
+            Math.abs(stTac133.tacticalTotalPassiveMonthly - (stTac133.portfolioIncomeShieldedMonthly + stTac133.tacticalMonthlyIncomeAdded)) < 1e-4;
+        tests.push({
+            name: 'Aditividade de Proventos do Caixa Tático sobre Renda Blindada Mix RF',
+            formula: 'Renda_Total_Tática ≡ Renda_Blindada_MixRF + Renda_Caixa_Tático',
+            passed: Boolean(testTacInc134),
+            detail: `Renda sob estresse c/ tático: R$ ${stTac133.tacticalTotalPassiveMonthly.toFixed(2)}/mês.`
+        });
+
+        // 135. Limites de Liberdade Clínica Sob Choque e Lacuna SWR
+        const testFree135 = Number.isFinite(stTac133.stressedClinicalFreedomPct) &&
+            stTac133.stressedClinicalFreedomPct >= 0 &&
+            Number.isFinite(stTac133.stressedSWRGapMonthly) &&
+            stTac133.stressedSWRGapMonthly >= 0;
+        tests.push({
+            name: 'Sanidade de Liberdade Clínica Retida & Lacuna SWR Sob Choque',
+            formula: 'Liberdade_Choque ≥ 0 ∧ Gap_SWR_Choque ≥ 0',
+            passed: Boolean(testFree135),
+            detail: `Liberdade clínica retida: ${stTac133.stressedClinicalFreedomPct.toFixed(1)}% | Gap SWR: R$ ${stTac133.stressedSWRGapMonthly.toFixed(2)}/mês.`
+        });
+
+        // 136. Conservação Orçamentária da Estratégia Knapsack (knapsack_yield) no Alocador
+        const knap136 = computeAporteByTickers(cls126, DEFAULT_TICKERS, 3, { allocationMode: 'knapsack_yield' });
+        const testKnap136 = Math.abs((knap136.totalSpent + knap136.totalResidual) - 5500) < 1e-2 && knap136.portfolioUtilizationPct >= 0;
+        tests.push({
+            name: 'Conservação Orçamentária da Otimização Knapsack (Troco Zero + Yield)',
+            formula: 'Gasto(knapsack_yield) + Troco ≡ R$ 5.500,00',
+            passed: Boolean(testKnap136),
+            detail: `Eficiência Knapsack: ${knap136.portfolioUtilizationPct.toFixed(2)}% (Troco: R$ ${knap136.totalResidual.toFixed(2)}).`
+        });
+
+        // 137. Estabilidade Numérica em Contorno Zero (0 sessões, 0% retorno, 0 aporte)
+        const zeroM137 = computeFinancialModel({ weeklySessions: 0, realAnnualReturn: 0, monthlyContribution: 0, currentPatrimony: 50000 });
+        const testZero137 = [zeroM137.netRevenue, zeroM137.netPerSession, zeroM137.netEffectiveHourly, zeroM137.currentPassiveMonthly, zeroM137.savingsRate].every(Number.isFinite);
+        tests.push({
+            name: 'Estabilidade Numérica em Condições de Contorno Zero (Sem NaN/Infinity)',
+            formula: 'Sessões=0 ∧ Retorno=0 ∧ Aporte=0 ⇒ Todos KPIs Finitos',
+            passed: Boolean(testZero137),
+            detail: `Net: R$ ${zeroM137.netRevenue} | Sessão: R$ ${zeroM137.netPerSession} | Passivo: R$ ${zeroM137.currentPassiveMonthly}.`
+        });
+
+        // 138. Limites do Score de Resiliência [0,100] e Runway [0,600] em Cisne Negro (−50%)
+        const bs138 = computeStressTest({ stressScenario: 'black_swan', currentPatrimony: 200000, monthlyContribution: 3000 });
+        const testBs138 = bs138.resilienceScore >= 0 && bs138.resilienceScore <= 100 && bs138.runwayMonths >= 0 && bs138.runwayMonths <= 600;
+        tests.push({
+            name: 'Limites Normativos de Resiliência [0, 100] e Runway [0, 600m] em Cisne Negro',
+            formula: '0 ≤ Score ≤ 100 ∧ 0 ≤ Runway ≤ 600 meses',
+            passed: Boolean(testBs138),
+            detail: `Cisne Negro: Score ${bs138.resilienceScore}/100 | Runway ${bs138.runwayMonths}m.`
+        });
+
+        // 139. Proteção de Classe Totalmente Pausada no Alocador (allPaused)
+        const paused139 = computeAporteByTickers(
+            [{ key: 'FII', name: 'FIIs', recommendedAporte: 1000 }],
+            { FII: [{ ticker: 'HGLG11', name: 'Log', price: 160, yield: 9, type: 'Tijolo' }] },
+            2,
+            { excludedTickers: ['HGLG11'] }
+        );
+        const fiiPaused139 = paused139.byClass[0];
+        const testPaused139 = Boolean(fiiPaused139 && fiiPaused139.allPaused === true && fiiPaused139.classSpent === 0 && Math.abs(fiiPaused139.residual - 1000) < 1e-6);
+        tests.push({
+            name: 'Retenção Segura em Caixa Quando Todos os Ativos da Classe Estão Pausados',
+            formula: 'allPaused ⇒ Gasto = 0 ∧ Residual ≡ Orçamento',
+            passed: Boolean(testPaused139),
+            detail: `Classe pausada: Gasto R$ ${fiiPaused139 ? fiiPaused139.classSpent : -1} | Caixa retido R$ ${fiiPaused139 ? fiiPaused139.residual : -1}.`
+        });
+
+        // 140. Amplificação de Yield-on-Cost sob Desconto de Crise (−30%)
+        const normal140 = computeAporteByTickers(cls126.slice(0, 1), DEFAULT_TICKERS, 2, { crisisDiscountPct: 0 });
+        const crisis140 = computeAporteByTickers(cls126.slice(0, 1), DEFAULT_TICKERS, 2, { crisisDiscountPct: 30 });
+        const testCrisis140 = crisis140.weightedYieldPct > normal140.weightedYieldPct && crisis140.byClass[0].tickers[0].price < normal140.byClass[0].tickers[0].price;
+        tests.push({
+            name: 'Amplificação Matemática do Yield-on-Cost sob Desconto de Crise (−30%)',
+            formula: 'Preço_Crise = 0,70 × Preço_Base ⇒ DY_Efetivo > DY_Base',
+            passed: Boolean(testCrisis140),
+            detail: `Yield médio FIIs: ${normal140.weightedYieldPct.toFixed(2)}% (normal) → ${crisis140.weightedYieldPct.toFixed(2)}% (−30% crise).`
         });
 
         const allPassed = tests.every(t => t.passed);

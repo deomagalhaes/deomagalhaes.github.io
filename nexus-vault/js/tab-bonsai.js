@@ -2737,8 +2737,11 @@
 
                 // 6. Ajuste Microclimático por Tipo de Vaso & Substrato
                 const potLow = String(plant.pot || '').toLowerCase();
+                const subLow = String(plant.substrate || '').toLowerCase();
                 const isTrainingPot = potLow.includes('treino') || potLow.includes('escorredor') || potLow.includes('plást') || potLow.includes('plast');
                 const isSlabOrShallow = potLow.includes('laje') || potLow.includes('rocha');
+                const isHighDrainMineral = subLow.includes('caqueira') || subLow.includes('pedrisco') || subLow.includes('púmice') || subLow.includes('pumice') || subLow.includes('akadama');
+                const isHeavyOrganic = subLow.includes('terra') || subLow.includes('húmus') || subLow.includes('humus') || subLow.includes('barro');
                 if (isTrainingPot && (seasonInfo.season === 'Primavera' || seasonInfo.season === 'Verão')) {
                     if (proc.category === 'PODA_RAMIFICACAO' || proc.category === 'PINCAGEM' || proc.category === 'NUTRICAO') {
                         score += 10;
@@ -2752,6 +2755,13 @@
                         score += 10;
                         potDelta += 10;
                     }
+                }
+                if (isHighDrainMineral && proc.category === 'NUTRICAO' && (seasonInfo.season === 'Primavera' || seasonInfo.season === 'Verão')) {
+                    score += 6;
+                    potDelta += 6;
+                } else if (isHeavyOrganic && seasonInfo.season === 'Verão' && (proc.category === 'TRANSPLANTE' || proc.category === 'FITOSSANIDADE')) {
+                    score += 8;
+                    potDelta += 8;
                 }
 
                 const finalScore = Math.max(15, Math.min(98, score));
@@ -4519,15 +4529,11 @@
         let monthPruneCount = 0;
         let monthFertCount = 0;
         let monthRepotCount = 0;
-        let inRecoveryCount = 0;
+        const inRecoveryCount = collectGlobalPruningTimeline('RECOVERY', '').length;
         let wiringAlertCount = 0;
         plants.forEach((pl) => {
             const pm = computePlantMetrics(pl);
             if (pm.wiringDiff !== null && pm.wiringDiff <= 7) wiringAlertCount++;
-            if (pl.lastPruning) {
-                const pd = C.daysDiffFromToday(pl.lastPruning);
-                if (pd !== null && pd <= 0 && Math.abs(pd) < 30) inRecoveryCount++;
-            }
             (pl.logs || []).forEach((lg) => {
                 if (!lg || !lg.date || !lg.date.startsWith(yearMonthPrefix)) return;
                 const low = String(lg.type || '').toLowerCase();
@@ -5804,7 +5810,7 @@
                                         <span class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-cyan-300">Espécie: ${rec.scoreBreakdown.species >= 0 ? '+' : ''}${rec.scoreBreakdown.species}</span>
                                         <span class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-300">Estágio: ${rec.scoreBreakdown.stage >= 0 ? '+' : ''}${rec.scoreBreakdown.stage}</span>
                                         ${rec.scoreBreakdown.history !== 0 ? `<span class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-purple-300">Histórico: ${rec.scoreBreakdown.history >= 0 ? '+' : ''}${rec.scoreBreakdown.history}</span>` : ''}
-                                        ${rec.scoreBreakdown.pot ? `<span class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-amber-200">Vaso: ${rec.scoreBreakdown.pot >= 0 ? '+' : ''}${rec.scoreBreakdown.pot}</span>` : ''}
+                                        ${rec.scoreBreakdown.pot ? `<span class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-amber-200">Vaso/Substrato: ${rec.scoreBreakdown.pot >= 0 ? '+' : ''}${rec.scoreBreakdown.pot}</span>` : ''}
                                     </div>
                                 ` : ''}
                                 ${rec.sapBleedWarning ? `
@@ -6143,6 +6149,7 @@
             body.innerHTML = `<div class="p-8 text-center text-sm text-slate-400">Nenhum registro encontrado para este filtro no histórico do acervo.</div>`;
             return;
         }
+        const todayReadyISO = C.todayISO();
 
         body.innerHTML = rows.map((r) => {
             const targetShield = Number(r.shieldDays) || 30;
@@ -6150,6 +6157,9 @@
                 ? Math.min(100, Math.round((r.daysAgo / targetShield) * 100))
                 : null;
             const logMoon = (r.date && /^\d{4}-\d{2}-\d{2}$/.test(r.date)) ? getMoonPhase(new Date(r.date + 'T12:00:00')) : null;
+            const nextWin = (filterMode === 'READY' && r.isReadyForPrune)
+                ? (findNextIdealWindows(r.plantId, 'PODA_RAMIFICACAO', todayReadyISO, 15)[0] || null)
+                : null;
             return `
             <div class="bg-[#090d16] border border-slate-800 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
                 <div class="space-y-1 min-w-0 flex-1">
@@ -6160,6 +6170,7 @@
                         <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${C.esc(r.type)}</span>
                         ${r.isDrastic ? `<span class="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30 text-[10px]">60d Pós-Drástica</span>` : ''}
                         ${logMoon ? `<span class="px-1.5 py-0.5 rounded text-[10px] border ${logMoon.badgeCls}" title="Fase lunar na data do manejo">${C.esc(logMoon.phaseName)}</span>` : ''}
+                        ${nextWin ? `<span class="px-1.5 py-0.5 rounded text-[10px] border border-cyan-500/30 bg-cyan-950/50 text-cyan-200" title="Próxima janela astrobotânica ideal">Ideal: ${C.formatDateBR(nextWin.dateISO)} (${C.esc(nextWin.moonName)} • ${nextWin.score}pts)</span>` : ''}
                     </div>
                     <p class="text-slate-400">${C.esc(r.detail)}</p>
                     ${recPct !== null ? `

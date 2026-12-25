@@ -4,7 +4,7 @@
  * 100% Client-Side • Zero-Backend • LGPD Compliant • Leitor Âmbar Offline Low-Blue-Light
  *
  * Módulos Integrados:
- *   • Banco Expandido de 425 Metáforas Terapêuticas Comportamentais & Regulação Autonômica
+ *   • Banco Expandido de 450 Metáforas Terapêuticas Comportamentais & Regulação Autonômica
  *   • 20 Cenários Poéticos de Biomas Brasileiros e Céu Noturno
  *   • Motor Modular Instantâneo de Geração Offline em 4 Atos Fluidos (Adaptado por Faixa Etária & Tom Narrativo) + Metáforas Pessoais Salvas
  *   • Sintetizador Acústico Web Audio API Pré-Sono (Ruído Marrom, Chuva Mansa, Ondas, Grilos) com Sleep Timer
@@ -14,7 +14,7 @@
     'use strict';
 
     // =========================================================================
-    // 1. BANCO DE 425 METÁFORAS TERAPÊUTICAS COMPORTAMENTAIS INFANTIS
+    // 1. BANCO DE 450 METÁFORAS TERAPÊUTICAS COMPORTAMENTAIS INFANTIS
     // =========================================================================
     const STORY_THEMES = {
         frustracao: {
@@ -2991,6 +2991,181 @@
             defaultQuestion: 'Seus pés e suas mãos já estão bem quentinhos, pesados e descansando como nuvens?',
             challengeAct: 'chegou ao final do dia com o corpinho ainda tenso de tantas corridas, saltos e descobertas.',
             breathCue: 'soltou o último suspiro bem longo e fundo, sentiu todo o corpo afundar no colchão macio e adormeceu sereno.'
+        },
+        piano_notas_novas: {
+            label: '426. O Piano que Testa Notas Novas (Medo de Errar na Frente dos Outros)',
+            defaultMetaphor: 'Nenhum músico nasce sabendo a melodia inteira; cada nota escorregada é só o dedo descobrindo onde mora a música bonita que vai soar amanhã.',
+            defaultQuestion: 'O que você acha gostoso tentar fazer mesmo quando ainda está aprendendo os primeiros passinhos?',
+            challengeAct: 'travou na hora de falar ou mostrar um desenho na frente dos colegas por medo de alguém rir de um errinho.',
+            breathCue: 'soltou os ombros, respirou tranquilo e lembrou que aprender é ensaiar com carinho.'
+        },
+        caracol_casa_carinho: {
+            label: '427. O Caracol que Leva o Carinho Junto (Mudança de Casa ou Quarto)',
+            defaultMetaphor: 'Paredes novas parecem estranhas na primeira noite, mas tudo que faz um lar — os abraços, a voz da família e os sonhos bonitos — viaja coladinho dentro do coração.',
+            defaultQuestion: 'Qual cantinho do seu quarto deixa você mais aconchegado antes de fechar os olhos?',
+            challengeAct: 'estranhou o som diferente do teto e das janelas novas e demorou a encontrar o sono.',
+            breathCue: 'sentiu o cheirinho conhecido do travesseiro, inspirou fundo e reconheceu o abrigo.'
+        },
+        ponte_estrelas_saudade: {
+            label: '428. A Ponte de Estrelas (Saudade de Quem Viajou)',
+            defaultMetaphor: 'Quando alguém querido dorme longe por uns dias, o mesmo céu azul-escuro cobre as duas janelas como uma ponte silenciosa cheia de estrelas acesas.',
+            defaultQuestion: 'Que recadinho doce de boa-noite você gostaria de mandar pelo vento para quem você ama?',
+            challengeAct: 'sentiu um aperto saudoso na hora de deitar porque faltava o abraço de alguém que estava viajando.',
+            breathCue: 'olhou para o teto escuro imaginando a mesma lua brilhando lá longe e sorriu tranquilo.'
+        },
+        rio_curvas_paciencia: {
+            label: '429. O Rio que Faz Curvas Sem Brigar (Impaciência na Fila ou Trânsito)',
+            defaultMetaphor: 'O rio inteligente nunca empurra a pedra que está no caminho; ele desliza cantando pela curva macia e, no tempo certo, chega sempre ao mesmo mar.',
+            defaultQuestion: 'Qual brincadeira de imaginação ajuda o tempo a passar bem gostoso quando a gente precisa esperar?',
+            challengeAct: 'ficou irritado esperando a vez na fila e sentiu vontade de reclamar bem alto.',
+            breathCue: 'deixou o pensamento correr manso como água fresca e relaxou as mãozinhas.'
+        },
+        filtro_sonhos_coruja: {
+            label: '430. O Filtro de Sonhos da Coruja Guardiã (Acolhimento Pós-Pesadelo)',
+            defaultMetaphor: 'Um sonho assustador é só uma imagem de fumaça que o cérebro misturou sem querer; basta acender o vento suave da respiração para a fumaça ir embora pela janela.',
+            defaultQuestion: 'Qual lugar bonito e seguro você quer escolher para passear no seu sonho de agora?',
+            challengeAct: 'acordou assustado no meio da madrugada com o coração batendo depressa como tambor.',
+            breathCue: 'segurou a mão firme ao lado da cama, soprou devagar três vezes e sentiu o coração desacelerar.'
+        },
+        semente_perder_jogo: {
+            label: '431. A Semente que Cai e Nasce Mais Forte (Aprender a Perder no Jogo)',
+            defaultMetaphor: 'Perder uma partida não apaga nada do quanto você é incrível; o jogo acaba no tabuleiro, mas a amizade e a alegria de brincar junto ficam inteirinhas.',
+            defaultQuestion: 'O que foi mais divertido na brincadeira de hoje, mesmo antes de saber quem ganhou?',
+            challengeAct: 'chorou e quis guardar as peças antes do fim quando percebeu que ia perder o jogo.',
+            breathCue: 'respirou fundo contando até quatro, soltou a tensão do peito e deu um abraço apertado.'
+        },
+        patinhas_algodao_cuidado: {
+            label: '432. As Patinhas de Algodão (Cuidar de Animais e Natureza com Gentileza)',
+            defaultMetaphor: 'Bichinhos e plantinhas são menores que nós e confiam na suavidade das nossas mãos; tocar com mãos de algodão ensina força e delicadeza ao mesmo tempo.',
+            defaultQuestion: 'Como um guardião gentil da natureza trata os bichinhos pequenos que encontra no jardim?',
+            challengeAct: 'apertou forte demais sem perceber na hora da empolgação e precisou aprender a dosar o toque.',
+            breathCue: 'abriu os dedos bem macios no lençol, sentindo a leveza de uma pena pousando.'
+        },
+        curativo_luz_desculpa: {
+            label: '433. O Curativo de Luz (Vergonha Depois de Pedir Desculpas)',
+            defaultMetaphor: 'Pedir desculpas verdadeiras não diminui ninguém; é colocar um curativo de luz num arranhão para ele sarar limpinho e seguir o caminho em paz.',
+            defaultQuestion: 'Você sentiu como o coração fica mais leve depois que a gente conversa e faz as pazes?',
+            challengeAct: 'ficou escondido de cabeça baixa com vergonha de ter errado mais cedo.',
+            breathCue: 'recebeu um beijo sereno na testa e percebeu que todo dia traz um recomeço limpo.'
+        },
+        tambor_ceu_trovao: {
+            label: '434. O Tambor do Céu que Rega as Flores (Medo de Chuva Forte e Trovões)',
+            defaultMetaphor: 'O trovão faz barulho grosso lá no alto só porque as nuvens estão dançando e derramando água fresca para matar a sede das árvores lá fora; aqui dentro tudo está seco e seguro.',
+            defaultQuestion: 'Como é gostoso ouvir a chuvinha batendo no telhado enquanto a gente está quentinho na cama?',
+            challengeAct: 'tapou os ouvidos assustado quando um clarão e um estrondo sacudiram a janela.',
+            breathCue: 'cobriu-se até o queixo, ouviu o som da chuva virar música de ninar e relaxou.'
+        },
+        explorador_sabores: {
+            label: '435. O Explorador de Sabores (Curiosidade Sem Medo Diante de Alimentos Novos)',
+            defaultMetaphor: 'Provar uma mordidinha minúscula de algo novo é como ser um explorador curioso: a língua só está conhecendo uma cor diferente, sem precisar gostar na primeira vez.',
+            defaultQuestion: 'Qual fruta ou comida colorida parece a poção mágica de um herói da floresta?',
+            challengeAct: 'fechou a boca bem apertada diante do prato colorido achando que não ia gostar antes mesmo de cheirar.',
+            breathCue: 'soltou a mandíbula e os lábios, sorriu baixinho e deixou o corpo descansar leve.'
+        },
+        colmeia_organizada: {
+            label: '436. A Colmeia Organizada Antes do Pôr do Sol (Guardar Brinquedos Sem Choro)',
+            defaultMetaphor: 'Cada brinquedo guardado na caixinha é um amiguinho indo dormir na própria caminha; assim amanhã a gente acorda e encontra todo mundo pronto para brincar.',
+            defaultQuestion: 'Qual brinquedo vai dormir bem arrumadinho te esperando até amanhã cedo?',
+            challengeAct: 'sentiu preguiça pesada quando chegou a hora de encerrar a bagunça gostosa da sala.',
+            breathCue: 'respirou fundo vendo o quarto calmo e escuro e sentiu paz na hora de deitar.'
+        },
+        barquinho_muda_vela: {
+            label: '437. O Barquinho de Papel que Muda a Vela (Mudança de Plano de Última Hora)',
+            defaultMetaphor: 'Quando a chuva cancela um passeio, o capitão esperto não afunda o barquinho: ele vira a vela para o tapete da sala e inventa uma aventura secreta em casa.',
+            defaultQuestion: 'Que plano surpresa legal a gente pode inventar quando algo muda de repente?',
+            challengeAct: 'jogou o corpo no chão desapontado porque o passeio planejado precisou ser adiado.',
+            breathCue: 'deixou o ar entrar devagar pelo nariz e aceitou o abraço que transforma o plano.'
+        },
+        escudo_beija_flor: {
+            label: '438. O Escudo do Pequeno Beija-Flor (Coragem em Consulta Médica ou Vacina)',
+            defaultMetaphor: 'Um beliscãozinho rápido passa em três respirações curtas, mas a proteção invisível que ele deixa no corpo dura meses inteiros como uma armadura brilhante.',
+            defaultQuestion: 'Qual pensamento gostoso você pode segurar na mão enquanto respira bem fundo?',
+            challengeAct: 'ficou com o coração apertado pensando na consulta e não queria soltar o colo.',
+            breathCue: 'contou uma inspiração mansa e três sopros compridos sentindo o corpinho voltar à calma.'
+        },
+        arvores_altas_bosque: {
+            label: '439. As Árvores Altas do Bosque (Orgulho Saudável Sem Diminuir Ninguém)',
+            defaultMetaphor: 'O jequitibá gigante não precisa apagar a flor pequena para mostrar sua beleza; comemorar o próprio esforço e torcer pelo amigo faz o bosque inteiro crescer.',
+            defaultQuestion: 'O que você conseguiu aprender recentemente que te deixou com o coração quentinho?',
+            challengeAct: 'ficou se comparando o tempo todo para provar que era o mais rápido da turma.',
+            breathCue: 'soltou a necessidade de competir, agradeceu pelo próprio passo e adormeceu sereno.'
+        },
+        mensageiro_gentil_corpo: {
+            label: '440. O Mensageiro Gentil do Corpo (Ouvir Sinais Internos Antes de Dormir)',
+            defaultMetaphor: 'Quando a barriga ou a bexiga manda um recadinho antes de dormir, ela não quer atrapalhar a história; só quer deixar a caminha confortável a noite inteira.',
+            defaultQuestion: 'O seu corpo está todo confortável, quentinho e leve para passar a noite inteira tranquilo?',
+            challengeAct: 'teimou em não ir ao banheiro porque não queria pausar a história de jeito nenhum.',
+            breathCue: 'voltou limpinho e aliviado para debaixo do edredom e fechou os olhos em segundos.'
+        },
+        album_dourado_ferias: {
+            label: '441. O Álbum Dourado de Memórias (Despedida de Férias ou Fim de Semana)',
+            defaultMetaphor: 'Os dias felizes não somem quando o domingo acaba; eles viram fotos brilhantes guardadas num álbum secreto dentro da memória que a gente pode visitar quando quiser.',
+            defaultQuestion: 'Qual foi o momento mais gostoso dos últimos dias que você quer guardar nesse álbum?',
+            challengeAct: 'ficou choroso no domingo à noite sabendo que amanhã voltava a rotina cedo.',
+            breathCue: 'guardou a lembrança boa debaixo do travesseiro e deixou o sono restaurar a energia.'
+        },
+        marcador_pagina_brilhante: {
+            label: '442. O Marcador de Página Brilhante (Pausar Brincadeira ou Leitura em Hiperfoco)',
+            defaultMetaphor: 'Pausar uma coisa boa não é perder a diversão; é colocar um marcador dourado brilhando na página certa para continuar amanhã exatamente de onde parou.',
+            defaultQuestion: 'Onde você vai deixar o seu marcador imaginário hoje para reencontrar sua brincadeira amanhã?',
+            challengeAct: 'ficou nervoso quando precisou parar de montar suas peças exatamente no meio da construção.',
+            breathCue: 'deu um tchauzinho calmo ao brinquedo na estante e trouxe a atenção para a cama macia.'
+        },
+        nuvens_mudam_brincadeira: {
+            label: '443. As Nuvens que Mudam de Brincadeira (Quando Um Amigo Quer Brincar de Outra Coisa)',
+            defaultMetaphor: 'Às vezes um amigo quer correr como vento e nós queremos desenhar como montanha; cada nuvem pode passear num ritmo sem deixar de gostar do céu inteiro.',
+            defaultQuestion: 'O que você gosta de brincar sozinho com calma quando os amigos estão em outro ritmo?',
+            challengeAct: 'voltou tristinho achando que o colega não gostava mais dele só porque escolheu outro brinquedo.',
+            breathCue: 'respirou fundo soltando a dúvida e descansou sabendo que amizades verdadeiras respiram livres.'
+        },
+        sentinela_corredor: {
+            label: '444. A Sentinela Invisível do Corredor (Segurança ao Dormir na Própria Cama)',
+            defaultMetaphor: 'Mesmo quando a porta fica encostada, o cuidado dos pais fica acordado como um farol manso bem perto; você nunca está sozinho no silêncio da casa.',
+            defaultQuestion: 'O som baixinho da casa respirando à noite te ajuda a sentir que está tudo protegido?',
+            challengeAct: 'levantou duas vezes da cama com receio de ficar sozinho quando as luzes da sala apagaram.',
+            breathCue: 'abraçou o bichinho de pano, ouviu os passos calmos por perto e entregou-se ao sono.'
+        },
+        tempo_ipe_orquidea: {
+            label: '445. O Tempo do Ipê e da Orquídea (Respeito ao Próprio Ritmo de Aprendizagem)',
+            defaultMetaphor: 'O ipê floresce no inverno seco e a orquídea espera a umidade da primavera; nenhuma flor do jardim está atrasada — cada uma abre no seu mês exato.',
+            defaultQuestion: 'Em que coisinha você já melhorou bastante comparado a alguns meses atrás?',
+            challengeAct: 'ficou desanimado vendo outro colega ler ou amarrar o sapato mais depressa.',
+            breathCue: 'sentiu paz no próprio ritmo e descansou sabendo que todo crescimento acontece no tempo certo.'
+        },
+        ninho_seda_macia: {
+            label: '446. O Ninho de Seda Macia (Acolhimento de Sensibilidade Sensorial Tátil)',
+            defaultMetaphor: 'Quando a pele sente demais uma costura, etiqueta ou barulho fino, ela só está avisando como um radar muito sensível que precisa de tecidos macios e toque suave.',
+            defaultQuestion: 'Qual pijama ou cobertor tem o toque mais gostoso e macio para a sua pele esta noite?',
+            challengeAct: 'ficou irritado e inquieto com a costura da meia e a luz forte antes de se acalmar.',
+            breathCue: 'ajeitou o lençol bem lisinho sobre as pernas e sentiu a pele relaxar na penumbra.'
+        },
+        ponte_cristal_verdade: {
+            label: '447. A Ponte Transparente de Cristal (Contar a Verdade Sem Medo Quando Quebra Algo)',
+            defaultMetaphor: 'Esconder um acidente pesa como carregar pedra no bolso; contar a verdade com carinho constrói uma ponte limpa de confiança onde tudo tem conserto.',
+            defaultQuestion: 'Você sabe que os adultos valorizam muito mais a coragem da verdade do que objetos inteiros?',
+            challengeAct: 'ficou agitado antes de dormir guardando medo de contar que derrubou algo sem querer.',
+            breathCue: 'sentiu o alívio gostoso do perdão e da honestidade e dormiu com o peito bem leve.'
+        },
+        caixa_musica_mente: {
+            label: '448. A Caixa de Música que Desliga Suave (Acalmar Pensamentos Repetitivos à Noite)',
+            defaultMetaphor: 'Quando uma musiquinha ou preocupação fica girando na cabeça como carrossel, a gente diminui a velocidade da manivela devagarinho até a última nota virar silêncio.',
+            defaultQuestion: 'Seus pensamentos já estão girando bem mais devagar como uma caixa de música no fim?',
+            challengeAct: 'virava de um lado para o outro na cama com a cabeça cheia de perguntas e conversas do dia.',
+            breathCue: 'acompanhou o ritmo lento da expiração, deixando cada pensamento passar como folha no rio.'
+        },
+        pote_vagalumes_gratidao: {
+            label: '449. O Pote de Vaga-Lumes Bons (Gratidão Pelos Pequenos Gestos do Dia)',
+            defaultMetaphor: 'Antes de dormir, a gente recolhe três luzinhas boas do dia — um sorriso, uma comida gostosa, um abraço — e guarda num pote dourado bem perto do coração.',
+            defaultQuestion: 'Quais são os três vaga-lumes de coisas boas que você quer guardar do dia de hoje?',
+            challengeAct: 'só lembrava da única coisa chata que aconteceu à tarde e esquecia todo o resto bonito.',
+            breathCue: 'sorriu ao acender as três luzinhas boas na memória e apagou as luzes do dia em paz.'
+        },
+        semente_sol_volta: {
+            label: '450. A Semente que Sabe que o Sol Volta (Despertar Seguro Para o Novo Dia)',
+            defaultMetaphor: 'Nenhuma árvore tem medo de fechar as folhinhas à noite porque ela sabe, bem lá no fundo da terra, que o sol nunca esquece o caminho de voltar pela manhã.',
+            defaultQuestion: 'Qual coisa gostosa espera por você amanhã quando o sol pintar a cortina de dourado?',
+            challengeAct: 'não queria encerrar o dia com medo de que o amanhã chegasse depressa demais.',
+            breathCue: 'entregou o peso do corpo ao colchão fofo, respirou fundo e dormiu protegido até o amanhecer.'
         }
     };
 
@@ -3821,13 +3996,18 @@
         if ('speechSynthesis' in window) {
             try {
                 cachedVoices = window.speechSynthesis.getVoices() || [];
+                const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
                 const sel = document.getElementById('amber-voice-select');
                 if (sel) {
                     const ptVoices = cachedVoices.filter(v => v.lang && v.lang.toLowerCase().startsWith('pt'));
-                    const list = ptVoices.length > 0 ? ptVoices : cachedVoices;
+                    let list = ptVoices.length > 0 ? ptVoices : cachedVoices;
+                    if (isOffline) {
+                        const localList = list.filter(v => v.localService !== false);
+                        if (localList.length > 0) list = localList;
+                    }
                     const cur = amberPreferredVoiceURI || sel.value || '';
                     sel.innerHTML = '<option value="">Voz Automática (PT-BR)</option>' +
-                        list.map((v) => `<option value="${String(v.voiceURI).replace(/"/g, '&quot;')}">${v.name} (${v.lang})</option>`).join('');
+                        list.map((v) => `<option value="${String(v.voiceURI).replace(/"/g, '&quot;')}">${v.name} (${v.lang}${v.localService ? ' • Offline' : ''})</option>`).join('');
                     if (cur && list.some(v => v.voiceURI === cur)) {
                         sel.value = cur;
                     }
@@ -3910,12 +4090,17 @@
         utt.pitch = 0.95;
 
         const allVoices = (cachedVoices && cachedVoices.length > 0) ? cachedVoices : (window.speechSynthesis.getVoices() || []);
+        const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
         const voiceSel = document.getElementById('amber-voice-select');
         const preferredURI = (voiceSel && voiceSel.value) || amberPreferredVoiceURI;
         const explicitVoice = preferredURI ? allVoices.find(v => v.voiceURI === preferredURI) : null;
         const ptBrVoices = allVoices.filter(v => v.lang && (v.lang.toLowerCase().includes('pt-br') || v.lang.toLowerCase().includes('pt_br')));
-        const naturalPtBr = ptBrVoices.find(v => (v.name.includes('Natural') || v.name.includes('Online') || v.name.includes('Google') || v.name.includes('Maria') || v.name.includes('Francisca') || v.name.includes('Luciana')));
-        const ptVoice = explicitVoice || naturalPtBr || ptBrVoices[0] || allVoices.find(v => v.lang && v.lang.toLowerCase().startsWith('pt'));
+        const offlineSafePtBr = isOffline ? ptBrVoices.filter(v => v.localService) : ptBrVoices;
+        const candidatePool = offlineSafePtBr.length > 0 ? offlineSafePtBr : ptBrVoices;
+        const naturalPtBr = candidatePool.find(v => (v.name.includes('Natural') || v.name.includes('Online') || v.name.includes('Google') || v.name.includes('Maria') || v.name.includes('Francisca') || v.name.includes('Luciana')));
+        const ptVoice = (explicitVoice && (!isOffline || explicitVoice.localService))
+            ? explicitVoice
+            : (naturalPtBr || candidatePool[0] || allVoices.find(v => v.lang && v.lang.toLowerCase().startsWith('pt') && (!isOffline || v.localService)) || allVoices.find(v => v.lang && v.lang.toLowerCase().startsWith('pt')));
         if (ptVoice) utt.voice = ptVoice;
 
         utt.onend = () => {
@@ -4344,9 +4529,11 @@
         };
         overlay.ontouchend = (ev) => {
             if (!savedStories || savedStories.length < 2 || !ev.changedTouches || !ev.changedTouches.length) return;
+            const selText = window.getSelection ? String(window.getSelection() || '').trim() : '';
+            if (selText.length > 0) return;
             const dx = ev.changedTouches[0].clientX - swipeStartX;
             const dy = ev.changedTouches[0].clientY - swipeStartY;
-            if (Math.abs(dx) > 85 && Math.abs(dy) < 55) {
+            if (Math.abs(dx) > 95 && Math.abs(dy) < 50 && Math.abs(dx) > Math.abs(dy) * 1.8) {
                 if (dx > 0) {
                     document.getElementById('btn-amber-prev-story')?.click();
                 } else {
@@ -5280,8 +5467,10 @@
 <meta name="robots" content="noindex, nofollow, noarchive">
 <title>${C.esc(target.title)} — Leitura Âmbar Offline</title>
 <style>
-  body { background: ${pal.bg}; color: ${pal.text}; font-family: ${amberFontFamily === 'sans' ? 'system-ui, sans-serif' : 'Georgia, serif'}; margin: 0; padding: 28px 18px 64px; line-height: ${amberLineHeight}; font-size: ${Math.round(amberFontSizeRem * 16)}px; }
+  body { background: ${pal.bg}; color: ${pal.text}; font-family: ${amberFontFamily === 'sans' ? 'system-ui, sans-serif' : 'Georgia, serif'}; margin: 0; padding: 20px 18px 64px; line-height: ${amberLineHeight}; font-size: ${Math.round(amberFontSizeRem * 16)}px; transition: background 0.2s, color 0.2s; }
   main { max-width: 680px; margin: 0 auto; }
+  .toolbar { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 18px; }
+  .toolbar button { background: ${pal.boxBg}; color: ${pal.title}; border: 1px solid ${pal.boxBorder}; border-radius: 8px; padding: 6px 10px; font-family: monospace; font-size: 12px; cursor: pointer; }
   h1 { color: ${pal.title}; font-size: 1.5rem; margin-bottom: 6px; }
   .meta { font-family: monospace; font-size: 0.78rem; opacity: 0.72; margin-bottom: 24px; }
   p { margin: 16px 0; text-align: justify; }
@@ -5290,6 +5479,12 @@
 </head>
 <body>
 <main>
+  <div class="toolbar">
+    <button type="button" onclick="var fs=parseFloat(getComputedStyle(document.body).fontSize)||18;document.body.style.fontSize=Math.max(14,fs-2)+'px'">A-</button>
+    <button type="button" onclick="var fs=parseFloat(getComputedStyle(document.body).fontSize)||18;document.body.style.fontSize=Math.min(28,fs+2)+'px'">A+</button>
+    <button type="button" onclick="document.body.style.background='#0c0402';document.body.style.color='#fca5a5';">Melatonina</button>
+    <button type="button" onclick="document.body.style.background='${pal.bg}';document.body.style.color='${pal.text}';">Âmbar</button>
+  </div>
   <h1>${C.esc(target.title)}</h1>
   <div class="meta">${C.esc(target.scenario || 'Conto Noturno')} • ${C.esc(target.source || 'Offline')} • Low-Blue-Light</div>
   ${pars}
@@ -5584,6 +5779,20 @@
         };
         window.addEventListener('pagehide', flushOfflineAmberState);
         window.addEventListener('beforeunload', flushOfflineAmberState);
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') {
+                const ov = document.getElementById('amber-night-reader');
+                if (ov && !ov.classList.contains('hidden')) {
+                    if (currentComposedStory && (currentComposedStory.id || currentComposedStory.title) && ov.scrollHeight > ov.clientHeight) {
+                        const sk = currentComposedStory.id
+                            ? encodeURIComponent(String(currentComposedStory.id))
+                            : encodeURIComponent(currentComposedStory.title.slice(0, 64));
+                        amberReadingPositions[sk] = Math.round(ov.scrollTop);
+                    }
+                    saveAmberPrefs();
+                }
+            }
+        });
     }
 
     function init() {

@@ -6626,12 +6626,13 @@ ${bodyRowsHtml}
                     return;
                 }
                 const isSymp = Boolean(row && row.isSymptom);
-                const m = buildMetricsFromZ(zVal, { rxx: 0.88, polarity: isSymp ? 'SYMPTOM' : 'SKILL', isSymptom: isSymp });
+                const rxxUsed = (row && Number.isFinite(Number(row.rxx))) ? Number(row.rxx) : 0.88;
+                const m = buildMetricsFromZ(zVal, { rxx: rxxUsed, polarity: isSymp ? 'SYMPTOM' : 'SKILL', isSymptom: isSymp });
                 const pctInp = document.getElementById('abnt-edit-pct');
                 const clsInp = document.getElementById('abnt-edit-cls');
                 if (pctInp) pctInp.value = m.pctFormatted;
                 if (clsInp) clsInp.value = m.classification.label;
-                C.toast(`Recalculado: Z = ${fmtSigned(m.z, 2)} → Pc ${m.pctFormatted} (${m.classification.label})`, 'info', 2000);
+                C.toast(`Recalculado (r_xx=${fmtPlain(rxxUsed, 2)}): Z = ${fmtSigned(m.z, 2)} → Pc ${m.pctFormatted} (${m.classification.label})`, 'info', 2000);
             });
         }
         if (btnEdSave && inlineEdBox) {
@@ -6656,7 +6657,9 @@ ${bodyRowsHtml}
                     row.z = newZParsed;
                     if (prevZ === null || Math.abs(newZParsed - Number(prevZ)) > 1e-6) {
                         const isSymp = Boolean(row.isSymptom);
-                        const m = buildMetricsFromZ(newZParsed, { rxx: 0.88, polarity: isSymp ? 'SYMPTOM' : 'SKILL', isSymptom: isSymp });
+                        const rxxUsed = Number.isFinite(Number(row.rxx)) ? Number(row.rxx) : 0.88;
+                        const m = buildMetricsFromZ(newZParsed, { rxx: rxxUsed, polarity: isSymp ? 'SYMPTOM' : 'SKILL', isSymptom: isSymp });
+                        row.rxx = rxxUsed;
                         row.ep = isSymp ? null : m.ep;
                         row.t = m.t;
                         row.qi = isSymp ? null : Math.round(m.qi);
@@ -6789,6 +6792,7 @@ ${bodyRowsHtml}
                     measure: isSymp && !meas.endsWith('*') ? `${meas} *` : meas,
                     raw: rawVal,
                     z: m.z,
+                    rxx: rxxVal,
                     ep: isSymp ? null : m.ep,
                     t: m.t,
                     qi: isSymp ? null : Math.round(m.qi),
@@ -6917,12 +6921,24 @@ ${bodyRowsHtml}
                 const mdHead = `| Domínio | Instrumento | Subteste / Índice | ${cols.map(c => c.label).join(' | ')} |`;
                 const mdSep = `| :--- | :--- | :--- | ${cols.map(() => ':---').join(' | ')} |`;
                 const mdRows = (rep.rows || []).map((r) => `| ${r.domain} | ${r.instrument} | ${r.measure} | ${cols.map(c => formatCellForAbnt(r, c.key)).join(' | ')} |`);
+                const mdSkills = (rep.rows || []).filter(r => !r.isSymptom && Number.isFinite(r.z));
+                const mdDomMap = {};
+                mdSkills.forEach((r) => {
+                    const d = r.domain || 'Outros';
+                    if (!mdDomMap[d]) mdDomMap[d] = { sum: 0, cnt: 0 };
+                    mdDomMap[d].sum += r.z;
+                    mdDomMap[d].cnt += 1;
+                });
+                const mdDomLines = Object.entries(mdDomMap).map(([dn, inf]) => `- **${dn}:** Z médio = ${fmtSigned(inf.sum / inf.cnt, 2)} (${inf.cnt} medida${inf.cnt > 1 ? 's' : ''})`);
+                const mdZMean = mdSkills.length > 0 ? fmtSigned(mdSkills.reduce((a, r) => a + r.z, 0) / mdSkills.length, 2) : null;
                 const fullMd = [
                     `# Dossiê Técnico de Avaliação Neuropsicológica`,
                     `- **Protocolo (LGPD):** ${prot.code}`,
                     `- **Data do Exame:** ${C.formatDateBR(prot.evalDate)}${age ? ` (${age.formatted})` : ''}`,
                     `- **Escolaridade / Lateralidade:** ${prot.schooling || '—'} • ${prot.handedness || '—'}`,
+                    mdZMean !== null ? `- **Perfil Psicométrico Global:** ${rep.rows.length} medida(s) • Z médio = ${mdZMean}` : null,
                     '',
+                    mdDomLines.length > 0 ? `## Síntese Quantitativa por Domínio Cognitivo\n\n${mdDomLines.join('\n')}\n` : null,
                     `## ${rep.tableTitle || 'Resultados Psicométricos'}`,
                     '',
                     rep.rows && rep.rows.length > 0 ? [mdHead, mdSep, ...mdRows].join('\n') : '_Nenhuma linha na tabela ABNT._',
@@ -6932,7 +6948,7 @@ ${bodyRowsHtml}
                     '## Síntese Redacional Técnica',
                     '',
                     draftArea.value || generateTechnicalNarrativeDraft(prot)
-                ].join('\n');
+                ].filter((line) => line !== null).join('\n');
                 const blob = new Blob([fullMd], { type: 'text/markdown;charset=utf-8' });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
@@ -6993,6 +7009,12 @@ ${bodyRowsHtml}
 
         window.addEventListener('pagehide', () => {
             saveState();
+        });
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') {
+                saveState();
+            }
         });
 
         window.addEventListener('vault:tab-changed', (ev) => {

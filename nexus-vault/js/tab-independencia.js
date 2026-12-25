@@ -944,8 +944,8 @@
                         <div class="text-[11px] font-mono text-slate-400 mt-1 flex flex-wrap items-center gap-2">
                             <span>Patrimônio vs Meta Full FIRE (SWR ${C.formatNum(m.swr, 1)}%): <strong class="text-cyan-300">${C.formatNum(firePatPct, 1)}%</strong> (${C.formatBRL(m.initPatrimony)} / ${C.formatBRL(m.targetFullFire)})</span>
                             ${m.crossTotalCascadeMonth !== undefined ? `<span class="px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-200 border border-purple-500/25" title="Previsão para 100% da Cascata de Vida">100% Cascata: ${formatMonthYearFromOffset(m.crossTotalCascadeMonth)}</span>` : ''}
-                            <button type="button" data-ind-jump-subtab="cascata" class="px-1.5 py-0.5 rounded bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/25 transition" title="Abrir Cascata Editável (${cascadeSnap.tiers.length} níveis)">Cascata (${cascadeSnap.coveredTiersCount !== undefined ? `${cascadeSnap.coveredTiersCount}/${cascadeSnap.tiers.length}` : `${cascadeSnap.tiers.length}N`}): ${C.formatNum(cascadeSnap.globalCoverage, 1)}%</button>
-                            <button type="button" data-ind-jump-subtab="estresse" class="px-1.5 py-0.5 rounded bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/25 transition" title="Abrir Matriz de Estresse">Sob Estresse (${C.esc(stressSnap.scenarioKey)}): ${C.formatBRL(stressSnap.portfolioIncomeShieldedMonthly !== undefined ? stressSnap.portfolioIncomeShieldedMonthly : (stressSnap.portfolioStressedMonthlyPassive !== undefined ? stressSnap.portfolioStressedMonthlyPassive : stressSnap.stressedMonthlyPassive))}/mês</button>
+                            <button type="button" data-ind-jump-subtab="cascata" class="px-1.5 py-0.5 rounded bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/25 transition" title="Abrir Cascata Editável (${cascadeSnap.tiers.length} níveis)">Cascata (${cascadeSnap.coveredTiersCount !== undefined ? `${cascadeSnap.coveredTiersCount}/${cascadeSnap.tiers.length}` : `${cascadeSnap.tiers.length}N`}): ${C.formatNum(cascadeSnap.globalCoverage, 1)}%${cascadeSnap.globalSwrCoveragePct !== undefined ? ` • SWR ${C.formatNum(cascadeSnap.globalSwrCoveragePct, 1)}%` : ''}</button>
+                            <button type="button" data-ind-jump-subtab="estresse" class="px-1.5 py-0.5 rounded bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/25 transition" title="Abrir Matriz de Estresse">Sob Estresse (${C.esc(stressSnap.scenarioKey)}): ${C.formatBRL(stressSnap.portfolioIncomeShieldedMonthly !== undefined ? stressSnap.portfolioIncomeShieldedMonthly : (stressSnap.portfolioStressedMonthlyPassive !== undefined ? stressSnap.portfolioStressedMonthlyPassive : stressSnap.stressedMonthlyPassive))}/mês${stressSnap.stressedClinicalFreedomPct !== undefined ? ` (${C.formatNum(stressSnap.stressedClinicalFreedomPct, 0)}% clínica)` : ''}</button>
                             ${stressSnap.resilienceScore !== undefined ? `<span class="px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/25">Resiliência: ${stressSnap.resilienceScore}/100</span>` : ''}
                         </div>
                     </div>
@@ -1576,6 +1576,7 @@
                                         <option value="yield_weighted" ${inputs.allocationMode === 'yield_weighted' ? 'selected' : ''}>Priorizar Yield</option>
                                         <option value="min_residual" ${inputs.allocationMode === 'min_residual' ? 'selected' : ''}>Mínimo Troco</option>
                                         <option value="balanced_hybrid" ${inputs.allocationMode === 'balanced_hybrid' ? 'selected' : ''}>Híbrido (Yield + Cotas)</option>
+                                        <option value="knapsack_yield" ${inputs.allocationMode === 'knapsack_yield' ? 'selected' : ''}>Otimizador Knapsack (Troco Zero)</option>
                                     </select>
                                 </label>
                                 <label class="inline-flex items-center gap-1.5 text-[11px] font-mono text-slate-300 bg-slate-900 border border-slate-800 rounded px-2 py-1">
@@ -1628,6 +1629,14 @@
                         </div>
 
                         ${crisisComparisonBanner}
+                        ${tickerData.totalSpent > 0 ? `
+                            <div class="bg-emerald-950/25 border border-emerald-500/30 rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+                                <span class="text-emerald-200">
+                                    📈 <strong>Impacto na Liberdade Clínica:</strong> Executando este aporte de <strong>${C.formatBRL(tickerData.totalSpent)}</strong> (${C.formatNum(tickerData.portfolioUtilizationPct || 0, 1)}% alocado), sua renda passiva sobe <strong class="text-emerald-300">+${C.formatBRL(tickerData.estimatedMonthlyDividendAdded || 0)}/mês</strong>${tickerData.estimatedSessionsBought ? ` (compra perpétua de <strong class="text-cyan-300">+${C.formatNum(tickerData.estimatedSessionsBought, 2)} sessões/mês</strong>` : ''}${tickerData.estimatedEffectiveHoursBought ? ` / +${C.formatNum(tickerData.estimatedEffectiveHoursBought, 2)}h totais` : ''}${tickerData.estimatedSessionsBought ? ')' : ''}.
+                                </span>
+                                <span class="text-slate-400">Anualizado: <strong class="text-amber-300">+${C.formatBRL(tickerData.estimatedAnnualDividendAdded || 0)}/ano</strong></span>
+                            </div>
+                        ` : ''}
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                             ${(tickerData.byClass || []).map((item) => `
                                 <div class="bg-[#090d16] border border-slate-800/90 rounded-xl p-3.5 space-y-2.5">
@@ -1688,7 +1697,11 @@
                     <div class="pt-4 border-t border-slate-800 space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div class="text-xs font-mono font-bold text-slate-300 uppercase tracking-wider">Ajuste de Metas Percentuais &amp; Saldos Atuais</div>
-                            <div class="flex items-center gap-2 text-[11px] font-mono">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <button type="button" data-alloc-preset="35|30|20|15" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-200 transition">Equilibrada 35/30/20/15</button>
+                                <button type="button" data-alloc-preset="20|50|15|15" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-200 transition">Conservadora RF 50%</button>
+                                <button type="button" data-alloc-preset="45|25|20|10" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-200 transition">Renda FIIs 45%</button>
+                                <button type="button" data-alloc-preset="25|25|20|30" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-purple-200 transition">Global 30%</button>
                                 <span id="ind-alloc-target-sum-badge" class="px-2 py-0.5 rounded border ${isTargetBalanced ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' : 'bg-rose-500/20 text-rose-300 border-rose-500/40'}">
                                     Soma das Metas: ${C.formatNum(targetSum, 0)}% ${isTargetBalanced ? '✓' : '(!= 100%)'}
                                 </span>
@@ -2140,6 +2153,7 @@
                                 <div class="text-2xl font-mono font-extrabold ${cascade.globalCoverage >= 100 ? 'text-emerald-400' : 'text-cyan-300'}">
                                     ${C.formatNum(cascade.globalCoverage, 1)}%
                                 </div>
+                                ${cascade.globalSwrCoveragePct !== undefined ? `<div class="text-[10px] font-mono text-purple-300 mt-0.5">SWR Conservador: <strong>${C.formatNum(cascade.globalSwrCoveragePct, 1)}%</strong> (${C.formatBRL(cascade.swrPassive || 0)}/mês)</div>` : ''}
                                 ${cascade.tiers.length > 0 ? `<div class="text-[10px] font-mono text-slate-400 mt-1">100% Cascata: <strong class="text-amber-300">${formatMonthYearFromOffset(cascade.tiers[cascade.tiers.length - 1].monthsToCoverTier)}</strong></div>` : ''}
                             </div>
                         </div>
@@ -2297,6 +2311,7 @@
                                     <span class="text-slate-400 flex items-center gap-1.5 flex-wrap">
                                         <span class="w-2 h-2 rounded-full ${t.isFullyCovered ? 'bg-emerald-400' : 'bg-cyan-400'}"></span>
                                         <span>Status: <strong class="${t.isFullyCovered ? 'text-emerald-300' : 'text-slate-200'}">${t.isFullyCovered ? '✓ Totalmente Coberto' : `${C.formatNum(t.coveragePct, 1)}% Coberto`}</strong></span>
+                                        ${t.swrCoveragePct !== undefined ? `<span class="px-1.5 py-0.5 rounded text-[10px] border border-purple-500/30 bg-purple-500/10 text-purple-200">SWR: ${C.formatNum(t.swrCoveragePct, 0)}%</span>` : ''}
                                         ${stressTiersMap[t.id] ? `<span class="px-1.5 py-0.5 rounded text-[10px] border ${stressTiersMap[t.id].isFullyCovered ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30' : 'bg-rose-500/10 text-rose-300 border-rose-500/30'}">Choque Unif.: ${C.formatNum(stressTiersMap[t.id].coveragePct, 0)}%</span>` : ''}
                                         ${stressMixTiersMap[t.id] ? `<span class="px-1.5 py-0.5 rounded text-[10px] border ${stressMixTiersMap[t.id].isFullyCovered ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30' : 'bg-cyan-500/10 text-cyan-300 border-cyan-500/30'}">Mix RF: ${C.formatNum(stressMixTiersMap[t.id].coveragePct, 0)}%</span>` : ''}
                                     </span>
@@ -3030,8 +3045,8 @@
                             </div>
                             ${st.tacticalCashAmount > 0 ? `
                                 <div class="w-full text-[11px] text-emerald-300 pt-1 border-t border-slate-800/80 flex flex-wrap justify-between gap-2">
-                                    <span>YoC +${C.formatNum(st.tacticalYieldOnCostBoostPct, 1)}% (equiv. ${C.formatBRL(st.tacticalRecoveryValueTarget)} pré-crise${st.tacticalSessionsBought ? ` • +${C.formatNum(st.tacticalSessionsBought, 2)} sess./mês` : ''})</span>
-                                    <strong>${st.monthsSavedByTacticalCash ? `−${st.monthsSavedByTacticalCash}m na recuperação (~${st.monthsToRecoverWithTactical}m)` : `Recup. ~${st.monthsToRecoverWithTactical}m`}</strong>
+                                    <span>YoC +${C.formatNum(st.tacticalYieldOnCostBoostPct, 1)}% (equiv. ${C.formatBRL(st.tacticalRecoveryValueTarget)} pré-crise${st.tacticalSessionsBought ? ` • +${C.formatNum(st.tacticalSessionsBought, 2)} sess./mês` : ''})${st.tacticalTotalPassiveMonthly ? ` • Total: ${C.formatBRL(st.tacticalTotalPassiveMonthly)}/mês` : ''}</span>
+                                    <strong>${st.monthsSavedByTacticalCash ? `−${st.monthsSavedByTacticalCash}m Unif. (~${st.monthsToRecoverWithTactical}m)` : `Recup. ~${st.monthsToRecoverWithTactical}m`}${st.portfolioMonthsToRecoverWithTactical !== null && st.portfolioMonthsToRecoverWithTactical !== undefined ? ` • Mix RF: ~${st.portfolioMonthsToRecoverWithTactical}m` : ''}</strong>
                                 </div>
                             ` : ''}
                         </div>
@@ -3154,6 +3169,12 @@
                                 <span class="text-slate-400">Recuperação Mix Real:</span>
                                 <strong class="text-emerald-300">${st.portfolioMonthsToRecoverDynamic !== null && st.portfolioMonthsToRecoverDynamic !== undefined ? `~${st.portfolioMonthsToRecoverDynamic}m` : '—'}${st.portfolioMonthsSavedByShield ? ` (−${st.portfolioMonthsSavedByShield}m)` : ''}</strong>
                             </div>
+                            ${st.stressedClinicalFreedomPct !== undefined ? `
+                                <div class="flex justify-between">
+                                    <span class="text-slate-400">Liberdade Clínica Retida:</span>
+                                    <strong class="text-cyan-300">${C.formatNum(st.stressedClinicalFreedomPct, 1)}%</strong>
+                                </div>
+                            ` : ''}
                         </div>
                         ${st.monthsSavedByBoost !== null && st.monthsSavedByBoost > 0 ? `
                             <div class="bg-emerald-950/30 border border-emerald-500/30 rounded-lg p-2.5 text-[11px] font-mono text-emerald-300">
@@ -5016,6 +5037,21 @@
                 refreshAlocadorResults();
             });
         }
+
+        document.querySelectorAll('[data-alloc-preset]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const parts = String(btn.getAttribute('data-alloc-preset') || '').split('|').map(Number);
+                if (parts.length === 4 && parts.every(Number.isFinite)) {
+                    inputs.targetAllocFII = parts[0];
+                    inputs.targetAllocRF = parts[1];
+                    inputs.targetAllocAcoes = parts[2];
+                    inputs.targetAllocGlobal = parts[3];
+                    saveInputs();
+                    refreshAlocadorResults();
+                    C.toast(`Metas aplicadas: ${parts.join('/')}%.`, 'info', 1800);
+                }
+            });
+        });
 
         const btnNormalizeTargets = document.getElementById('btn-normalize-alloc-targets');
         if (btnNormalizeTargets) {

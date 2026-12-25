@@ -797,6 +797,15 @@
                     }
                 });
                 const domainEntries = Object.entries(domainStats).sort((a, b) => b[1].count - a[1].count).slice(0, 4);
+                const regSamplesAll = desfusaoHistory.filter(i => i.postAutonomicLevel !== undefined && i.postAutonomicLevel !== null && Number.isFinite(Number(i.postAutonomicLevel)));
+                const regReducedCount = regSamplesAll.filter(i => Number(i.postAutonomicLevel) < (Number(i.autonomicLevel) || 5)).length;
+                const regSuccessPct = regSamplesAll.length > 0 ? Math.round((regReducedCount / regSamplesAll.length) * 100) : null;
+                const valFreq = {};
+                desfusaoHistory.forEach((it) => {
+                    const v = String(it.coreValue || '').trim();
+                    if (v) valFreq[v] = (valFreq[v] || 0) + 1;
+                });
+                const topCoreEntry = Object.entries(valFreq).sort((a, b) => b[1] - a[1])[0];
                 if (topEntries.length === 0 && domainEntries.length === 0) {
                     distAnalyticsEl.classList.add('hidden');
                     distAnalyticsEl.innerHTML = '';
@@ -837,6 +846,12 @@
                                     }).join('')}
                                 </div>
                                 ${trendAutoDelta !== null ? `<span class="text-[10px] font-mono ${trendAutoDelta <= 0 ? 'text-emerald-300' : 'text-amber-300'}" title="Ativação média dos últimos 5 registros vs anteriores">Tendência (5 últimos): ${trendAutoDelta <= 0 ? '' : '+'}${trendAutoDelta.toFixed(1)} pts</span>` : ''}
+                            </div>
+                        ` : ''}
+                        ${(regSuccessPct !== null || topCoreEntry) ? `
+                            <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-800/80 text-[10px] font-mono">
+                                ${regSuccessPct !== null ? `<span class="text-emerald-300">Desaceleração Autonômica Efetiva: <strong>${regSuccessPct}%</strong> (${regReducedCount}/${regSamplesAll.length} sessões com queda)</span>` : '<span></span>'}
+                                ${topCoreEntry ? `<span class="text-amber-200">Valor Guia Dominante: <strong>${C.esc(topCoreEntry[0])}</strong> (${topCoreEntry[1]}×)</span>` : ''}
                             </div>
                         ` : ''}
                     `;
@@ -1693,6 +1708,11 @@
             desfusaoUnloadBound = true;
             window.addEventListener('beforeunload', saveDesfusaoDraft);
             window.addEventListener('pagehide', saveDesfusaoDraft);
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'hidden') {
+                    saveDesfusaoDraft();
+                }
+            });
             document.addEventListener('keydown', (ev) => {
                 if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 's') {
                     const panel = document.getElementById('tab-panel-desfusao');
