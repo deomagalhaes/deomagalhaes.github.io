@@ -6105,6 +6105,157 @@ const DEFAULT_REHARM_STATE = {
     playingIdx: -1
 };
 
+// =========================================================================
+// FASE 30: TREINADOR DE REPERTÓRIO (SM-2), METAS & DIÁRIO DE ESTUDO
+// =========================================================================
+const PRACTICE_TRACKER_BLOCKS = [
+    {
+        id: 'warmup',
+        label: 'Aquecimento',
+        shortLabel: 'Aquec.',
+        defaultMin: 10,
+        color: '#f59e0b',
+        badgeCls: 'bg-amber-500/15 text-amber-300 border-amber-500/35',
+        barCls: 'bg-amber-400',
+        tip: 'Cordas soltas, ligados suaves e arpejos lentos sem tensão muscular.'
+    },
+    {
+        id: 'reading',
+        label: 'Leitura & Percepção',
+        shortLabel: 'Leitura',
+        defaultMin: 5,
+        color: '#06b6d4',
+        badgeCls: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/35',
+        barCls: 'bg-cyan-400',
+        tip: 'Leitura à primeira vista (TAB/Partitura), ditado rítmico e solfejo.'
+    },
+    {
+        id: 'repertoire',
+        label: 'Repertório (SM-2)',
+        shortLabel: 'Repertório',
+        defaultMin: 15,
+        color: '#10b981',
+        badgeCls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35',
+        barCls: 'bg-emerald-400',
+        tip: 'Revisão ativa de memória sem cifra, ponteios, pagodes e trechos críticos.'
+    },
+    {
+        id: 'improvisation',
+        label: 'Improviso & Criação',
+        shortLabel: 'Improviso',
+        defaultMin: 10,
+        color: '#a855f7',
+        badgeCls: 'bg-purple-500/15 text-purple-300 border-purple-500/35',
+        barCls: 'bg-purple-400',
+        tip: 'Escalas modais, baixarias, reharmonização e loops em 4 pistas.'
+    }
+];
+
+const PRACTICE_SOURCE_META = {
+    songbook: {
+        id: 'songbook',
+        label: 'Caderno de Cifras',
+        shortLabel: 'Cifra',
+        toolId: 'caderno-cifras',
+        badgeCls: 'bg-amber-500/15 text-amber-200 border-amber-500/35'
+    },
+    ponteio: {
+        id: 'ponteio',
+        label: 'Ponteios Clássicos',
+        shortLabel: 'Ponteio',
+        toolId: 'ponteios',
+        badgeCls: 'bg-emerald-500/15 text-emerald-200 border-emerald-500/35'
+    },
+    pagode: {
+        id: 'pagode',
+        label: 'Introduções de Pagode',
+        shortLabel: 'Pagode',
+        toolId: 'pagode',
+        badgeCls: 'bg-rose-500/15 text-rose-200 border-rose-500/35'
+    },
+    expressive: {
+        id: 'expressive',
+        label: 'Técnicas Expressivas',
+        shortLabel: 'Técnica',
+        toolId: 'tecnicas-expressivas',
+        badgeCls: 'bg-cyan-500/15 text-cyan-200 border-cyan-500/35'
+    },
+    custom: {
+        id: 'custom',
+        label: 'Meus Estudos',
+        shortLabel: 'Custom',
+        toolId: null,
+        badgeCls: 'bg-violet-500/15 text-violet-200 border-violet-500/35'
+    }
+};
+
+const PRACTICE_POSTURE_CHECKS = [
+    {
+        id: 'body_support',
+        title: 'Apoio do Corpo & Bojo',
+        left: 'Viola/violão apoiado na coxa esquerda (ou banquinho), braço inclinado para a direita com tronco ereto.',
+        right: 'Viola/violão apoiado na coxa direita (ou esquerda clássica), braço inclinado para a esquerda com tronco ereto.'
+    },
+    {
+        id: 'neck_thumb',
+        title: 'Polegar da Mão da Escala',
+        left: 'Canhoto: mão DIREITA no braço com polegar relaxado atrás das casas 2ª–4ª, sem apertar em pinça excessiva.',
+        right: 'Destro: mão ESQUERDA no braço com polegar relaxado atrás das casas 2ª–4ª, sem apertar em pinça excessiva.'
+    },
+    {
+        id: 'pick_wrist',
+        title: 'Ombro & Punho de Ataque',
+        left: 'Canhoto: ombro ESQUERDO solto e antebraço apoiado na curva do tampo; punho livre para p-i-m-a e repique.',
+        right: 'Destro: ombro DIREITO solto e antebraço apoiado na curva do tampo; punho livre para p-i-m-a e repique.'
+    },
+    {
+        id: 'neck_angle',
+        title: 'Ângulo do Braço (25°–35°)',
+        left: 'Mão direita alcança da 1ª à 12ª casa sem torcer o punho; mão esquerda repousa sobre a boca com folga.',
+        right: 'Mão esquerda alcança da 1ª à 12ª casa sem torcer o punho; mão direita repousa sobre a boca com folga.'
+    },
+    {
+        id: 'micro_break',
+        title: 'Respiração & Pausa (15 min)',
+        left: 'Mandíbula e trapézio destravados; micro-pausa de 40s para alongar os dedos a cada bloco de estudo.',
+        right: 'Mandíbula e trapézio destravados; micro-pausa de 40s para alongar os dedos a cada bloco de estudo.'
+    }
+];
+
+const PRACTICE_BADGES_CATALOG = [
+    { id: 'first_review', label: 'Primeira Revisão', icon: '🎯', desc: 'Conclua 1 revisão SM-2.' },
+    { id: 'streak_3', label: 'Firme na Estrada', icon: '🔥', desc: 'Alcance 3 dias seguidos de estudo.' },
+    { id: 'streak_7', label: 'Rotina de Violeiro', icon: '🏅', desc: 'Alcance 7 dias seguidos de estudo.' },
+    { id: 'goal_hit', label: 'Meta Batida', icon: '✅', desc: 'Cumpra 100% da meta diária.' },
+    { id: 'memory_gold', label: 'Memória de Ouro', icon: '🧠', desc: 'Domine 5 itens no algoritmo SM-2.' },
+    { id: 'bpm_master', label: 'Mestre do Andamento', icon: '⚡', desc: 'Atingiu BPM alvo em 3 itens.' }
+];
+
+const DEFAULT_PRACTICE_TRACKER_STATE = {
+    subTab: 'queue',                // 'queue' | 'session' | 'analytics' | 'journal'
+    selectedItemUid: 'ponteio:pagode_brasilia',
+    filterQueue: 'all',             // 'all' | 'today' | 'overdue' | 'new' | 'mastered'
+    filterSource: 'all',            // 'all' | 'songbook' | 'ponteio' | 'pagode' | 'expressive' | 'custom'
+    searchQuery: '',
+    activeBlockId: 'repertoire',    // 'warmup' | 'reading' | 'repertoire' | 'improvisation'
+    goals: {
+        warmup: 10,
+        reading: 5,
+        repertoire: 15,
+        improvisation: 10
+    },
+    pulseSoundEnabled: true,
+    chimeEnabled: true,
+    cards: {},                      // { [uid]: { reps, intervalDays, easeFactor, lapses, dueDate, lastReviewed, lastQuality, maxBpm, bpmHistory, memoryNotes } }
+    customItems: [],                // [{ id, title, artist, keyLabel, targetBpm, notes, createdAt }]
+    dailyLogs: {},                  // { 'YYYY-MM-DD': { blocks: { warmup, reading, repertoire, improvisation } (seg), reviews: 0, note: '' } }
+    postureChecksByDate: {},        // { 'YYYY-MM-DD': { [checkId]: true } }
+    recentReviews: [],              // [{ ts, date, uid, title, source, quality, bpm, nextIntervalDays }]
+    // Flags voláteis
+    timerRunning: false,
+    pulseRunning: false
+};
+
 
 const DEFAULT_SOLFEGE_STATE = {
     subTab: 'interval', // 'interval' | 'dictation'
@@ -6496,7 +6647,8 @@ const CAIPIRA_DICTATION_PHRASES = [
         rhythmLab: JSON.parse(JSON.stringify(DEFAULT_RHYTHM_LAB_STATE)),
         songbook: JSON.parse(JSON.stringify(DEFAULT_SONGBOOK_STATE)),
         harmonyAnalyzer: JSON.parse(JSON.stringify(DEFAULT_HARMONY_ANALYZER_STATE)),
-        reharmLab: JSON.parse(JSON.stringify(DEFAULT_REHARM_STATE))
+        reharmLab: JSON.parse(JSON.stringify(DEFAULT_REHARM_STATE)),
+        practiceTracker: JSON.parse(JSON.stringify(DEFAULT_PRACTICE_TRACKER_STATE))
     };
 
     // Estado do Web Audio API e Metrônomo Lookahead
@@ -6766,6 +6918,19 @@ const CAIPIRA_DICTATION_PHRASES = [
     let rhAudioGraph = null;
     let rhSeqTimerIds = [];
     let rhLastResult = null;
+
+    // Fase 30: Variáveis de execução do Treinador de Repertório (SM-2) & Diário de Estudo
+    let ptAudioGraph = null;
+    let ptTimerIntervalId = null;
+    let ptLastTickMs = 0;
+    let ptMetroTimerId = null;
+    let ptMetroNextTime = 0;
+    let ptMetroBeatIdx = 0;
+    let ptRuntime = {
+        pendingBpmInput: '',
+        pendingNoteInput: '',
+        liveStatus: 'Selecione um item da fila SM-2, ligue o cronômetro da sessão ou abra o trecho direto no estúdio.'
+    };
 
     function ensureAudioContext() {
         if (!audioCtx) {
@@ -40458,6 +40623,1703 @@ function bindSolfegeEvents() {
         }
     }
 
+    // =========================================================================
+    // MOTOR FASE 30: TREINADOR DE REPERTÓRIO (SM-2) & DIÁRIO DE ESTUDO
+    // =========================================================================
+    function ptPad2(n) {
+        return String(Math.floor(n)).padStart(2, '0');
+    }
+
+    function ptTodayKey(refDate) {
+        const d = refDate instanceof Date ? refDate : new Date();
+        return `${d.getFullYear()}-${ptPad2(d.getMonth() + 1)}-${ptPad2(d.getDate())}`;
+    }
+
+    function ptParseDateKey(key) {
+        const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(key || ''));
+        if (!m) return new Date();
+        return new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10), 12, 0, 0, 0);
+    }
+
+    function ptAddDays(dateKey, deltaDays) {
+        const dt = ptParseDateKey(dateKey);
+        dt.setDate(dt.getDate() + (Number(deltaDays) || 0));
+        return ptTodayKey(dt);
+    }
+
+    function ptDiffDays(fromKey, toKey) {
+        const a = ptParseDateKey(fromKey);
+        const b = ptParseDateKey(toKey);
+        return Math.round((b.getTime() - a.getTime()) / 86400000);
+    }
+
+    function ptFormatClock(totalSec) {
+        const s = Math.max(0, Math.floor(Number(totalSec) || 0));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const rem = s % 60;
+        if (h > 0) return `${h}:${ptPad2(m)}:${ptPad2(rem)}`;
+        return `${ptPad2(m)}:${ptPad2(rem)}`;
+    }
+
+    function ptFormatMinutesLabel(totalSec) {
+        const m = Math.round(((Number(totalSec) || 0) / 60) * 10) / 10;
+        return m % 1 === 0 ? `${m.toFixed(0)} min` : `${m.toFixed(1)} min`;
+    }
+
+    function ptFormatDateBR(dateKey) {
+        const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateKey || ''));
+        if (!m) return '—';
+        return `${m[3]}/${m[2]}`;
+    }
+
+    function ptEnsureState() {
+        if (!state.practiceTracker || typeof state.practiceTracker !== 'object') {
+            state.practiceTracker = JSON.parse(JSON.stringify(DEFAULT_PRACTICE_TRACKER_STATE));
+        }
+        const st = state.practiceTracker;
+        if (!st.goals || typeof st.goals !== 'object') {
+            st.goals = Object.assign({}, DEFAULT_PRACTICE_TRACKER_STATE.goals);
+        }
+        if (!st.cards || typeof st.cards !== 'object') st.cards = {};
+        if (!Array.isArray(st.customItems)) st.customItems = [];
+        if (!st.dailyLogs || typeof st.dailyLogs !== 'object') st.dailyLogs = {};
+        if (!st.postureChecksByDate || typeof st.postureChecksByDate !== 'object') st.postureChecksByDate = {};
+        if (!Array.isArray(st.recentReviews)) st.recentReviews = [];
+        return st;
+    }
+
+    function ptGetCard(uid) {
+        const st = ptEnsureState();
+        const raw = st.cards[uid];
+        if (!raw || typeof raw !== 'object') {
+            return {
+                reps: 0,
+                intervalDays: 0,
+                easeFactor: 2.5,
+                lapses: 0,
+                dueDate: ptTodayKey(),
+                lastReviewed: null,
+                lastQuality: null,
+                maxBpm: 0,
+                bpmHistory: [],
+                memoryNotes: ''
+            };
+        }
+        return {
+            reps: Math.max(0, parseInt(raw.reps, 10) || 0),
+            intervalDays: Math.max(0, parseInt(raw.intervalDays, 10) || 0),
+            easeFactor: Math.max(1.3, Math.min(3.4, Number(raw.easeFactor) || 2.5)),
+            lapses: Math.max(0, parseInt(raw.lapses, 10) || 0),
+            dueDate: /^\d{4}-\d{2}-\d{2}$/.test(String(raw.dueDate || '')) ? raw.dueDate : ptTodayKey(),
+            lastReviewed: raw.lastReviewed || null,
+            lastQuality: typeof raw.lastQuality === 'number' ? raw.lastQuality : null,
+            maxBpm: Math.max(0, parseInt(raw.maxBpm, 10) || 0),
+            bpmHistory: Array.isArray(raw.bpmHistory) ? raw.bpmHistory.slice(-30) : [],
+            memoryNotes: String(raw.memoryNotes || '')
+        };
+    }
+
+    function ptGetStageInfo(card) {
+        if (!card.lastReviewed) {
+            return { id: 'new', label: 'Novo', cls: 'bg-slate-800 text-slate-300 border-slate-700' };
+        }
+        if (card.reps >= 3 && card.intervalDays >= 14) {
+            return { id: 'mastered', label: 'Dominado', cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35' };
+        }
+        if (card.reps >= 2 || card.intervalDays >= 4) {
+            return { id: 'consolidating', label: 'Consolidando', cls: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/35' };
+        }
+        return { id: 'learning', label: 'Aprendendo', cls: 'bg-amber-500/15 text-amber-300 border-amber-500/35' };
+    }
+
+    function ptComputeSM2(card, quality, todayKey) {
+        const q = Math.max(0, Math.min(5, parseInt(quality, 10) || 0));
+        const today = todayKey || ptTodayKey();
+        let reps = card.reps || 0;
+        let intervalDays = card.intervalDays || 0;
+        let ef = card.easeFactor || 2.5;
+        let lapses = card.lapses || 0;
+
+        if (q < 3) {
+            reps = 0;
+            intervalDays = 1;
+            lapses += 1;
+            ef = Math.max(1.3, ef - 0.22);
+        } else {
+            if (q === 3) {
+                if (reps === 0) intervalDays = 1;
+                else if (reps === 1) intervalDays = 3;
+                else intervalDays = Math.max(intervalDays + 1, Math.round(intervalDays * 1.2));
+                reps += 1;
+                ef = Math.max(1.3, ef - 0.14);
+            } else if (q === 4) {
+                if (reps === 0) intervalDays = 1;
+                else if (reps === 1) intervalDays = 4;
+                else intervalDays = Math.max(intervalDays + 1, Math.round(intervalDays * ef));
+                reps += 1;
+            } else {
+                // q === 5 (Dominado / Fluente de memória)
+                if (reps === 0) intervalDays = 3;
+                else if (reps === 1) intervalDays = 7;
+                else intervalDays = Math.max(intervalDays + 2, Math.round(intervalDays * ef * 1.3));
+                reps += 1;
+                ef = Math.min(3.4, ef + 0.12);
+            }
+        }
+
+        const clampedInterval = Math.min(365, Math.max(1, intervalDays));
+        return {
+            reps,
+            intervalDays: clampedInterval,
+            easeFactor: Math.round(ef * 100) / 100,
+            lapses,
+            dueDate: ptAddDays(today, clampedInterval),
+            lastQuality: q
+        };
+    }
+
+    function ptBuildUnifiedItems() {
+        const st = ptEnsureState();
+        const today = ptTodayKey();
+        const items = [];
+
+        // 1. Caderno de Cifras (Fase 27)
+        const sbSongs = (state.songbook && Array.isArray(state.songbook.songs) && state.songbook.songs.length > 0)
+            ? state.songbook.songs
+            : DEFAULT_SONGBOOK_SONGS;
+        sbSongs.forEach((song) => {
+            if (!song || !song.id) return;
+            items.push({
+                uid: `songbook:${song.id}`,
+                source: 'songbook',
+                sourceId: song.id,
+                title: song.title || 'Cifra sem título',
+                subtitle: song.artist || 'Caderno de Cifras',
+                keyLabel: song.originalKey || 'E',
+                rhythmLabel: song.rhythm || (song.timeSignature || '4/4'),
+                targetBpm: parseInt(song.bpm, 10) || 90,
+                difficulty: 'Repertório',
+                defaultNote: 'Tocar a sequência completa de memória sem olhar a cifra.'
+            });
+        });
+
+        // 2. Ponteios Clássicos (Fase 6)
+        PONTEIOS_REPERTOIRE.forEach((pt) => {
+            const rawKey = String(pt.key || 'E');
+            const shortKey = rawKey.indexOf('Mi Menor') !== -1 ? 'Em' : (rawKey.indexOf('Mi Maior') !== -1 ? 'E' : rawKey.split(' ')[0]);
+            items.push({
+                uid: `ponteio:${pt.id}`,
+                source: 'ponteio',
+                sourceId: pt.id,
+                title: pt.title,
+                subtitle: pt.author || 'Tradicional Caipira',
+                keyLabel: shortKey,
+                rhythmLabel: pt.rhythm || 'Moda',
+                targetBpm: parseInt(pt.bpmDefault, 10) || 88,
+                difficulty: 'Ponteio',
+                defaultNote: pt.techniqueTip || 'Articulação limpa em terças e sextas no andamento estável.'
+            });
+        });
+
+        // 3. Introduções de Pagode (Fase 18)
+        PAGODE_INTRO_CATALOG.forEach((pg) => {
+            items.push({
+                uid: `pagode:${pg.id}`,
+                source: 'pagode',
+                sourceId: pg.id,
+                title: pg.title,
+                subtitle: pg.artist || 'Pagode de Viola',
+                keyLabel: pg.tonality || 'E',
+                rhythmLabel: pg.rhythm || 'Pagode Caipira',
+                targetBpm: parseInt(pg.baseBpm, 10) || 120,
+                difficulty: pg.difficulty || 'Intermediário',
+                defaultNote: pg.teachingTips || 'Manter o repique estalado e a acentuação da síncope.'
+            });
+        });
+
+        // 4. Técnicas Expressivas (Fase 22)
+        EXPRESSIVE_EXERCISES_CATALOG.forEach((ex) => {
+            items.push({
+                uid: `expressive:${ex.id}`,
+                source: 'expressive',
+                sourceId: ex.id,
+                title: ex.title,
+                subtitle: ex.level || 'Técnicas Expressivas',
+                keyLabel: ex.badge || 'Técnica',
+                rhythmLabel: ex.timeSignature || '2/4',
+                targetBpm: parseInt(ex.defaultBpm, 10) || 84,
+                difficulty: ex.badge || 'Estudo',
+                defaultNote: ex.biomechFocus || 'Executar com economia de tensão na mão da escala.'
+            });
+        });
+
+        // 5. Itens Personalizados do Usuário
+        st.customItems.forEach((ci) => {
+            if (!ci || !ci.id) return;
+            items.push({
+                uid: `custom:${ci.id}`,
+                source: 'custom',
+                sourceId: ci.id,
+                title: ci.title || 'Estudo Personalizado',
+                subtitle: ci.artist || 'Repertório Pessoal',
+                keyLabel: ci.keyLabel || 'E',
+                rhythmLabel: ci.rhythmLabel || 'Livre',
+                targetBpm: Math.max(40, Math.min(220, parseInt(ci.targetBpm, 10) || 96)),
+                difficulty: 'Pessoal',
+                defaultNote: ci.notes || 'Revisão livre registrada no Diário de Estudo.'
+            });
+        });
+
+        return items.map((item) => {
+            const card = ptGetCard(item.uid);
+            const isNew = !card.lastReviewed;
+            const daysDiff = ptDiffDays(today, card.dueDate);
+            const isOverdue = !isNew && daysDiff < 0;
+            const isDueToday = !isNew && daysDiff === 0;
+            const stage = ptGetStageInfo(card);
+            return Object.assign({}, item, {
+                card,
+                isNew,
+                isOverdue,
+                isDueToday,
+                isDue: isOverdue || isDueToday,
+                daysUntilDue: daysDiff,
+                stage
+            });
+        });
+    }
+
+    function ptGetFilteredQueue(allItems) {
+        const st = ptEnsureState();
+        const q = String(st.searchQuery || '').trim().toLowerCase();
+        const filtered = allItems.filter((it) => {
+            if (st.filterSource !== 'all' && it.source !== st.filterSource) return false;
+            if (st.filterQueue === 'today' && !(it.isDue || it.isNew)) return false;
+            if (st.filterQueue === 'overdue' && !it.isOverdue) return false;
+            if (st.filterQueue === 'new' && !it.isNew) return false;
+            if (st.filterQueue === 'mastered' && it.stage.id !== 'mastered') return false;
+            if (q) {
+                const hay = `${it.title} ${it.subtitle} ${it.keyLabel} ${it.rhythmLabel} ${it.card.memoryNotes}`.toLowerCase();
+                if (hay.indexOf(q) === -1) return false;
+            }
+            return true;
+        });
+
+        return filtered.sort((a, b) => {
+            const rank = (x) => {
+                if (x.isOverdue) return 0;
+                if (x.isDueToday) return 1;
+                if (x.isNew) return 2;
+                return 3;
+            };
+            const ra = rank(a);
+            const rb = rank(b);
+            if (ra !== rb) return ra - rb;
+            if ((ra === 0 || ra === 3) && a.daysUntilDue !== b.daysUntilDue) {
+                return a.daysUntilDue - b.daysUntilDue;
+            }
+            return a.title.localeCompare(b.title, 'pt-BR');
+        });
+    }
+
+    function ptEnsureDayLog(dateKey) {
+        const st = ptEnsureState();
+        const dk = dateKey || ptTodayKey();
+        if (!st.dailyLogs[dk] || typeof st.dailyLogs[dk] !== 'object') {
+            st.dailyLogs[dk] = {
+                blocks: { warmup: 0, reading: 0, repertoire: 0, improvisation: 0 },
+                reviews: 0,
+                note: ''
+            };
+        }
+        const log = st.dailyLogs[dk];
+        if (!log.blocks || typeof log.blocks !== 'object') {
+            log.blocks = { warmup: 0, reading: 0, repertoire: 0, improvisation: 0 };
+        }
+        PRACTICE_TRACKER_BLOCKS.forEach((b) => {
+            log.blocks[b.id] = Math.max(0, Number(log.blocks[b.id]) || 0);
+        });
+        log.reviews = Math.max(0, parseInt(log.reviews, 10) || 0);
+        log.note = String(log.note || '');
+        return log;
+    }
+
+    function ptGetDayTotalSec(log) {
+        if (!log || !log.blocks) return 0;
+        return PRACTICE_TRACKER_BLOCKS.reduce((acc, b) => acc + (Number(log.blocks[b.id]) || 0), 0);
+    }
+
+    function ptGetGoalTotalSec() {
+        const st = ptEnsureState();
+        return PRACTICE_TRACKER_BLOCKS.reduce((acc, b) => acc + Math.max(0, parseInt(st.goals[b.id], 10) || 0) * 60, 0);
+    }
+
+    function ptComputeStreakDays() {
+        const st = ptEnsureState();
+        const today = ptTodayKey();
+        const hasActivity = (dk) => {
+            const lg = st.dailyLogs[dk];
+            if (!lg) return false;
+            return ptGetDayTotalSec(lg) >= 60 || (lg.reviews || 0) >= 1;
+        };
+        let streak = 0;
+        let cursor = today;
+        if (!hasActivity(cursor)) {
+            const yesterday = ptAddDays(today, -1);
+            if (!hasActivity(yesterday)) return 0;
+            cursor = yesterday;
+        }
+        for (let i = 0; i < 365; i++) {
+            if (hasActivity(cursor)) {
+                streak++;
+                cursor = ptAddDays(cursor, -1);
+            } else {
+                break;
+            }
+        }
+        return streak;
+    }
+
+    function ptComputeDashboardStats(allItems) {
+        const st = ptEnsureState();
+        const today = ptTodayKey();
+        const todayLog = ptEnsureDayLog(today);
+        const todaySec = ptGetDayTotalSec(todayLog);
+        const goalSec = Math.max(60, ptGetGoalTotalSec());
+        const goalPct = Math.min(100, Math.round((todaySec / goalSec) * 100));
+
+        const overdueCount = allItems.filter((x) => x.isOverdue).length;
+        const dueTodayCount = allItems.filter((x) => x.isDueToday).length;
+        const newCount = allItems.filter((x) => x.isNew).length;
+        const masteredCount = allItems.filter((x) => x.stage.id === 'mastered').length;
+        const bpmTargetHitCount = allItems.filter((x) => x.card.maxBpm >= x.targetBpm && x.card.maxBpm > 0).length;
+
+        let weekSec = 0;
+        let weekReviews = 0;
+        for (let i = 6; i >= 0; i--) {
+            const dk = ptAddDays(today, -i);
+            const lg = st.dailyLogs[dk];
+            if (lg) {
+                weekSec += ptGetDayTotalSec(lg);
+                weekReviews += parseInt(lg.reviews, 10) || 0;
+            }
+        }
+
+        const totalReviews = Object.keys(st.dailyLogs).reduce((acc, dk) => acc + (parseInt(st.dailyLogs[dk].reviews, 10) || 0), 0);
+        const anyGoalHit = Object.keys(st.dailyLogs).some((dk) => ptGetDayTotalSec(st.dailyLogs[dk]) >= goalSec);
+        const streakDays = ptComputeStreakDays();
+
+        const badges = PRACTICE_BADGES_CATALOG.map((b) => {
+            let unlocked = false;
+            if (b.id === 'first_review') unlocked = totalReviews >= 1 || allItems.some((x) => !x.isNew);
+            else if (b.id === 'streak_3') unlocked = streakDays >= 3;
+            else if (b.id === 'streak_7') unlocked = streakDays >= 7;
+            else if (b.id === 'goal_hit') unlocked = anyGoalHit;
+            else if (b.id === 'memory_gold') unlocked = masteredCount >= 5;
+            else if (b.id === 'bpm_master') unlocked = bpmTargetHitCount >= 3;
+            return Object.assign({}, b, { unlocked });
+        });
+
+        return {
+            today,
+            todayLog,
+            todaySec,
+            goalSec,
+            goalPct,
+            overdueCount,
+            dueTodayCount,
+            dueTotalCount: overdueCount + dueTodayCount,
+            newCount,
+            masteredCount,
+            bpmTargetHitCount,
+            weekSec,
+            weekReviews,
+            totalReviews,
+            streakDays,
+            badges
+        };
+    }
+
+    function ensurePracticeAudioGraph() {
+        const ctx = ensureAudioContext();
+        if (!ctx) return null;
+        if (!ptAudioGraph || ptAudioGraph.ctx !== ctx) {
+            const master = ctx.createGain();
+            master.gain.value = 0.7;
+            const limiter = ctx.createDynamicsCompressor();
+            limiter.threshold.value = -4;
+            limiter.knee.value = 12;
+            limiter.ratio.value = 10;
+            limiter.attack.value = 0.004;
+            limiter.release.value = 0.14;
+            master.connect(limiter);
+            limiter.connect(ctx.destination);
+            ptAudioGraph = { ctx, master, limiter };
+        }
+        return ptAudioGraph;
+    }
+
+    function playPracticeChime(kind) {
+        const st = ptEnsureState();
+        if (!st.chimeEnabled) return;
+        const g = ensurePracticeAudioGraph();
+        if (!g) return;
+        const ctx = g.ctx;
+        const now = ctx.currentTime + 0.01;
+        const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+        const rootMidi = inst.courses[inst.courses.length - 1].midi[0];
+        const intervals = kind === 'mastered'
+            ? [0, 4, 7, 12, 16]
+            : (kind === 'goal' ? [0, 7, 12, 16, 19] : [0, 4, 7]);
+
+        intervals.forEach((semi, idx) => {
+            const osc = ctx.createOscillator();
+            const harm = ctx.createOscillator();
+            const gain = ctx.createGain();
+            const hGain = ctx.createGain();
+            const start = now + idx * 0.065;
+            const freq = midiToFreq(rootMidi + 12 + semi);
+            osc.type = 'triangle';
+            harm.type = 'sine';
+            osc.frequency.setValueAtTime(freq, start);
+            harm.frequency.setValueAtTime(freq * 2, start);
+            hGain.gain.value = 0.18;
+            gain.gain.setValueAtTime(0.0001, start);
+            gain.gain.linearRampToValueAtTime(0.18, start + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0001, start + 1.15);
+            osc.connect(gain);
+            harm.connect(hGain);
+            hGain.connect(gain);
+            gain.connect(g.master);
+            osc.start(start);
+            harm.start(start);
+            osc.stop(start + 1.25);
+            harm.stop(start + 1.25);
+        });
+    }
+
+    function schedulePracticeClick(audioTime, isAccent) {
+        const g = ensurePracticeAudioGraph();
+        if (!g) return;
+        const ctx = g.ctx;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(isAccent ? 1280 : 860, audioTime);
+        osc.frequency.exponentialRampToValueAtTime(isAccent ? 560 : 380, audioTime + 0.032);
+        gain.gain.setValueAtTime(0.0001, audioTime);
+        gain.gain.linearRampToValueAtTime(isAccent ? 0.34 : 0.2, audioTime + 0.003);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioTime + 0.045);
+        osc.connect(gain);
+        gain.connect(g.master);
+        osc.start(audioTime);
+        osc.stop(audioTime + 0.05);
+    }
+
+    function stopPracticePulse() {
+        if (ptMetroTimerId) {
+            clearInterval(ptMetroTimerId);
+            ptMetroTimerId = null;
+        }
+        if (state.practiceTracker) state.practiceTracker.pulseRunning = false;
+    }
+
+    function startPracticePulse(bpm) {
+        stopPracticePulse();
+        const st = ptEnsureState();
+        const g = ensurePracticeAudioGraph();
+        if (!g) return;
+        const targetBpm = Math.max(40, Math.min(220, parseInt(bpm, 10) || 90));
+        st.pulseRunning = true;
+        ptMetroBeatIdx = 0;
+        ptMetroNextTime = g.ctx.currentTime + 0.06;
+        const secPerBeat = 60 / targetBpm;
+
+        ptMetroTimerId = setInterval(() => {
+            if (!st.pulseRunning || !ptAudioGraph) {
+                stopPracticePulse();
+                return;
+            }
+            const now = ptAudioGraph.ctx.currentTime;
+            while (ptMetroNextTime < now + 0.14) {
+                schedulePracticeClick(ptMetroNextTime, (ptMetroBeatIdx % 4) === 0);
+                ptMetroBeatIdx = (ptMetroBeatIdx + 1) % 4;
+                ptMetroNextTime += secPerBeat;
+            }
+        }, 30);
+    }
+
+    function stopPracticeTrackerAudio() {
+        stopPracticePulse();
+    }
+
+    function ptUpdateTimerDomOnly() {
+        const st = ptEnsureState();
+        const log = ptEnsureDayLog(ptTodayKey());
+        const todaySec = ptGetDayTotalSec(log);
+        const goalSec = Math.max(60, ptGetGoalTotalSec());
+        const pct = Math.min(100, Math.round((todaySec / goalSec) * 100));
+
+        const activeBlockSec = Number(log.blocks[st.activeBlockId]) || 0;
+        const activeBlockGoalSec = Math.max(60, (parseInt(st.goals[st.activeBlockId], 10) || 10) * 60);
+        const activePct = Math.min(100, Math.round((activeBlockSec / activeBlockGoalSec) * 100));
+
+        const clockEl = document.getElementById('pt-active-timer-clock');
+        if (clockEl) clockEl.textContent = ptFormatClock(activeBlockSec);
+        const activeBar = document.getElementById('pt-active-timer-bar');
+        if (activeBar) activeBar.style.width = `${activePct}%`;
+        const todayTotEl = document.getElementById('pt-kpi-today-min');
+        if (todayTotEl) todayTotEl.textContent = ptFormatMinutesLabel(todaySec);
+        const todayPctEl = document.getElementById('pt-kpi-goal-pct');
+        if (todayPctEl) todayPctEl.textContent = `${pct}% da meta`;
+        const totBar = document.getElementById('pt-total-goal-bar');
+        if (totBar) totBar.style.width = `${pct}%`;
+
+        PRACTICE_TRACKER_BLOCKS.forEach((b) => {
+            const valEl = document.getElementById(`pt-block-sec-${b.id}`);
+            const barEl = document.getElementById(`pt-block-bar-${b.id}`);
+            const sec = Number(log.blocks[b.id]) || 0;
+            const gSec = Math.max(60, (parseInt(st.goals[b.id], 10) || b.defaultMin) * 60);
+            if (valEl) valEl.textContent = ptFormatClock(sec);
+            if (barEl) barEl.style.width = `${Math.min(100, Math.round((sec / gSec) * 100))}%`;
+        });
+    }
+
+    function ptPauseTimer(skipSave) {
+        const st = ptEnsureState();
+        if (ptTimerIntervalId) {
+            clearInterval(ptTimerIntervalId);
+            ptTimerIntervalId = null;
+        }
+        st.timerRunning = false;
+        ptLastTickMs = 0;
+        if (!skipSave) saveViolaState();
+    }
+
+    function ptStartTimer() {
+        const st = ptEnsureState();
+        if (ptTimerIntervalId) clearInterval(ptTimerIntervalId);
+        st.timerRunning = true;
+        ptLastTickMs = Date.now();
+        let saveCounter = 0;
+
+        ptTimerIntervalId = setInterval(() => {
+            if (!st.timerRunning) {
+                ptPauseTimer(true);
+                return;
+            }
+            const nowMs = Date.now();
+            const deltaSec = Math.max(0, Math.min(5, (nowMs - ptLastTickMs) / 1000));
+            ptLastTickMs = nowMs;
+            const log = ptEnsureDayLog(ptTodayKey());
+            const prevTotal = ptGetDayTotalSec(log);
+            const prevBlock = Number(log.blocks[st.activeBlockId]) || 0;
+            const blockGoal = Math.max(60, (parseInt(st.goals[st.activeBlockId], 10) || 10) * 60);
+            const totalGoal = Math.max(60, ptGetGoalTotalSec());
+
+            log.blocks[st.activeBlockId] = prevBlock + deltaSec;
+            const newTotal = prevTotal + deltaSec;
+
+            if (prevBlock < blockGoal && log.blocks[st.activeBlockId] >= blockGoal) {
+                playPracticeChime('block');
+                const meta = PRACTICE_TRACKER_BLOCKS.find((b) => b.id === st.activeBlockId);
+                if (window.showToast) window.showToast(`Bloco "${meta ? meta.label : 'Estudo'}" atingiu a meta diária!`);
+            } else if (prevTotal < totalGoal && newTotal >= totalGoal) {
+                playPracticeChime('goal');
+                if (window.showToast) window.showToast('Meta diária total concluída! Excelente consistência!');
+            }
+
+            saveCounter++;
+            if (saveCounter >= 10) {
+                saveCounter = 0;
+                saveViolaState();
+            }
+            if (state.activeToolId === 'pratica-espacada') {
+                ptUpdateTimerDomOnly();
+            }
+        }, 1000);
+        saveViolaState();
+    }
+
+    function ptToggleTimer() {
+        const st = ptEnsureState();
+        if (st.timerRunning) ptPauseTimer();
+        else ptStartTimer();
+        renderPracticeTrackerSection();
+    }
+
+    function ptAddManualMinutes(blockId, deltaMin) {
+        const log = ptEnsureDayLog(ptTodayKey());
+        const prevTotal = ptGetDayTotalSec(log);
+        const totalGoal = Math.max(60, ptGetGoalTotalSec());
+        const cur = Number(log.blocks[blockId]) || 0;
+        log.blocks[blockId] = Math.max(0, cur + deltaMin * 60);
+        const newTotal = ptGetDayTotalSec(log);
+        if (deltaMin > 0 && prevTotal < totalGoal && newTotal >= totalGoal) {
+            playPracticeChime('goal');
+            if (window.showToast) window.showToast('Meta diária batida!');
+        }
+        saveViolaState();
+        renderPracticeTrackerSection();
+    }
+
+    function ptApplyReview(uid, quality, bpmInput, noteText) {
+        const st = ptEnsureState();
+        const allItems = ptBuildUnifiedItems();
+        const item = allItems.find((x) => x.uid === uid);
+        if (!item) return;
+
+        const today = ptTodayKey();
+        const card = ptGetCard(uid);
+        const next = ptComputeSM2(card, quality, today);
+        const bpmVal = parseInt(bpmInput, 10);
+        const hasValidBpm = !isNaN(bpmVal) && bpmVal >= 35 && bpmVal <= 240;
+
+        const updatedHistory = Array.isArray(card.bpmHistory) ? card.bpmHistory.slice() : [];
+        if (hasValidBpm) {
+            updatedHistory.push({
+                date: today,
+                bpm: bpmVal,
+                quality,
+                notes: String(noteText || '').trim().slice(0, 120)
+            });
+        }
+        const newMaxBpm = hasValidBpm ? Math.max(card.maxBpm || 0, bpmVal) : (card.maxBpm || 0);
+
+        st.cards[uid] = {
+            reps: next.reps,
+            intervalDays: next.intervalDays,
+            easeFactor: next.easeFactor,
+            lapses: next.lapses,
+            dueDate: next.dueDate,
+            lastReviewed: new Date().toISOString(),
+            lastQuality: next.lastQuality,
+            maxBpm: newMaxBpm,
+            bpmHistory: updatedHistory.slice(-30),
+            memoryNotes: typeof noteText === 'string' ? noteText.trim().slice(0, 400) : card.memoryNotes
+        };
+
+        const log = ptEnsureDayLog(today);
+        log.reviews = (log.reviews || 0) + 1;
+
+        st.recentReviews.unshift({
+            ts: new Date().toISOString(),
+            date: today,
+            uid,
+            title: item.title,
+            source: item.source,
+            quality,
+            bpm: hasValidBpm ? bpmVal : (newMaxBpm || 0),
+            nextIntervalDays: next.intervalDays
+        });
+        st.recentReviews = st.recentReviews.slice(0, 40);
+
+        if (quality === 5) playPracticeChime('mastered');
+        else if (quality >= 4) playPracticeChime('block');
+
+        const qLabels = { 1: 'Errei — revisa amanhã', 3: 'Difícil', 4: 'Bom', 5: 'Dominado!' };
+        ptRuntime.liveStatus = `${item.title}: ${qLabels[quality] || 'Avaliado'} → próxima revisão em ${next.intervalDays}d (${ptFormatDateBR(next.dueDate)}).`;
+        ptRuntime.pendingBpmInput = '';
+
+        const afterItems = ptBuildUnifiedItems();
+        const nextQueue = ptGetFilteredQueue(afterItems).filter((x) => x.uid !== uid && (x.isDue || x.isNew));
+        if (nextQueue.length > 0) {
+            st.selectedItemUid = nextQueue[0].uid;
+        }
+
+        saveViolaState();
+        renderPracticeTrackerSection();
+        if (window.showToast) window.showToast(`Revisão salva: próximo retorno em ${next.intervalDays} dia(s).`);
+    }
+
+    function stPtCheckQueueShortcut(k) {
+        const st = ptEnsureState();
+        if (st.subTab !== 'queue' || !st.selectedItemUid) return false;
+        const map = { '1': 1, '2': 3, '3': 4, '4': 5 };
+        if (!Object.prototype.hasOwnProperty.call(map, k)) return false;
+        const bpmEl = document.getElementById('pt-input-bpm');
+        const noteEl = document.getElementById('pt-input-note');
+        ptApplyReview(st.selectedItemUid, map[k], bpmEl ? bpmEl.value : ptRuntime.pendingBpmInput, noteEl ? noteEl.value : undefined);
+        return true;
+    }
+
+    function ptOpenItemInStudio(item) {
+        if (!item || !item.source) return;
+        stopPracticePulse();
+
+        if (item.source === 'songbook') {
+            if (!state.songbook) state.songbook = JSON.parse(JSON.stringify(DEFAULT_SONGBOOK_STATE));
+            state.songbook.activeSongId = item.sourceId;
+            state.songbook.subTab = 'teleprompter';
+            setActiveViolaTool('caderno-cifras');
+            if (window.showToast) window.showToast(`Aberto no Teleprompter: ${item.title}`);
+        } else if (item.source === 'ponteio') {
+            selectPonteio(item.sourceId);
+            setActiveViolaTool('ponteios');
+            if (window.showToast) window.showToast(`Ponteio carregado: ${item.title}`);
+        } else if (item.source === 'pagode') {
+            if (!state.pagode) state.pagode = Object.assign({}, DEFAULT_PAGODE_STATE);
+            state.pagode.selectedCatalogId = item.sourceId;
+            state.pagode.customIntroNotes = null;
+            state.pagode.activeNoteIndex = -1;
+            setActiveViolaTool('pagode');
+            if (window.showToast) window.showToast(`Pagode carregado: ${item.title}`);
+        } else if (item.source === 'expressive') {
+            const ex = EXPRESSIVE_EXERCISES_CATALOG.find((x) => x.id === item.sourceId);
+            if (!state.expressiveLab) state.expressiveLab = JSON.parse(JSON.stringify(DEFAULT_EXPRESSIVE_LAB_STATE));
+            state.expressiveLab.activeExerciseId = item.sourceId;
+            state.expressiveLab.customModeActive = false;
+            if (ex) {
+                state.expressiveLab.bpm = ex.defaultBpm || 84;
+                state.expressiveLab.selectedTechId = ex.primaryTech || 'hammer_on';
+            }
+            state.expressiveLab.currentStepIdx = 0;
+            setActiveViolaTool('tecnicas-expressivas');
+            if (window.showToast) window.showToast(`Exercício carregado: ${item.title}`);
+        }
+    }
+
+    function renderPracticeWeeklyMinutesSVG() {
+        const st = ptEnsureState();
+        const today = ptTodayKey();
+        const goalMin = Math.max(5, Math.round(ptGetGoalTotalSec() / 60));
+        const dayNames = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+        const days = [];
+        let maxMin = goalMin;
+        for (let i = 6; i >= 0; i--) {
+            const dk = ptAddDays(today, -i);
+            const dt = ptParseDateKey(dk);
+            const lg = st.dailyLogs[dk];
+            const sec = lg ? ptGetDayTotalSec(lg) : 0;
+            const mins = Math.round((sec / 60) * 10) / 10;
+            if (mins > maxMin) maxMin = mins;
+            days.push({
+                dk,
+                label: dayNames[dt.getDay()],
+                dateBR: ptFormatDateBR(dk),
+                mins,
+                blocks: lg && lg.blocks ? lg.blocks : { warmup: 0, reading: 0, repertoire: 0, improvisation: 0 },
+                isToday: i === 0
+            });
+        }
+        const scaleMax = Math.max(10, Math.ceil(maxMin * 1.15));
+        const W = 440, H = 172, padL = 34, padR = 14, padT = 18, padB = 34;
+        const chartW = W - padL - padR;
+        const chartH = H - padT - padB;
+        const goalY = padT + chartH - (goalMin / scaleMax) * chartH;
+        const slotW = chartW / 7;
+        const barW = Math.min(34, slotW * 0.58);
+
+        const barsSvg = days.map((d, idx) => {
+            const cx = padL + idx * slotW + slotW / 2;
+            const x = cx - barW / 2;
+            let curY = padT + chartH;
+            const segments = PRACTICE_TRACKER_BLOCKS.map((b) => {
+                const bMin = (Number(d.blocks[b.id]) || 0) / 60;
+                if (bMin <= 0.02) return '';
+                const segH = Math.max(2, (bMin / scaleMax) * chartH);
+                curY -= segH;
+                return `<rect x="${x.toFixed(1)}" y="${curY.toFixed(1)}" width="${barW.toFixed(1)}" height="${segH.toFixed(1)}" rx="2" fill="${b.color}" opacity="0.92"><title>${d.dateBR} • ${b.label}: ${bMin.toFixed(1)} min</title></rect>`;
+            }).join('');
+            const topLbl = d.mins > 0 ? `<text x="${cx.toFixed(1)}" y="${Math.max(11, curY - 4).toFixed(1)}" text-anchor="middle" font-size="9" font-family="JetBrains Mono, monospace" fill="${d.mins >= goalMin ? '#34d399' : '#cbd5e1'}">${Math.round(d.mins)}m</text>` : '';
+            return `
+                <rect x="${x.toFixed(1)}" y="${padT}" width="${barW.toFixed(1)}" height="${chartH}" rx="4" fill="#0f172a" opacity="0.65"></rect>
+                ${segments}
+                ${topLbl}
+                <text x="${cx.toFixed(1)}" y="${H - 18}" text-anchor="middle" font-size="9.5" font-weight="${d.isToday ? '700' : '500'}" font-family="JetBrains Mono, monospace" fill="${d.isToday ? '#fbbf24' : '#94a3b8'}">${d.label}</text>
+                <text x="${cx.toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="8" font-family="JetBrains Mono, monospace" fill="#64748b">${d.dateBR}</text>
+            `;
+        }).join('');
+
+        return `
+            <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="Minutos praticados nos últimos 7 dias">
+                <line x1="${padL}" y1="${padT + chartH}" x2="${W - padR}" y2="${padT + chartH}" stroke="#334155" stroke-width="1"></line>
+                <line x1="${padL}" y1="${goalY.toFixed(1)}" x2="${W - padR}" y2="${goalY.toFixed(1)}" stroke="#10b981" stroke-width="1" stroke-dasharray="4 3" opacity="0.75"></line>
+                <text x="${padL - 4}" y="${(goalY + 3).toFixed(1)}" text-anchor="end" font-size="8.5" font-family="JetBrains Mono, monospace" fill="#34d399">${goalMin}</text>
+                <text x="${padL - 4}" y="${padT + 4}" text-anchor="end" font-size="8.5" font-family="JetBrains Mono, monospace" fill="#64748b">${scaleMax}</text>
+                <text x="${padL - 4}" y="${padT + chartH + 3}" text-anchor="end" font-size="8.5" font-family="JetBrains Mono, monospace" fill="#64748b">0</text>
+                ${barsSvg}
+            </svg>
+        `;
+    }
+
+    function renderPracticeBpmCurveSVG(item) {
+        if (!item) return '<div class="text-xs font-mono text-slate-500 py-8 text-center">Selecione um item para acompanhar a curva de BPM.</div>';
+        const history = Array.isArray(item.card.bpmHistory) ? item.card.bpmHistory.slice(-14) : [];
+        const target = Math.max(40, parseInt(item.targetBpm, 10) || 90);
+        const W = 440, H = 172, padL = 38, padR = 16, padT = 20, padB = 30;
+        const chartW = W - padL - padR;
+        const chartH = H - padT - padB;
+
+        if (history.length === 0) {
+            return `
+                <div class="h-[156px] rounded-xl bg-[#070b12] border border-dashed border-slate-800 flex flex-col items-center justify-center text-center px-4">
+                    <div class="text-xs font-semibold text-slate-300">Sem registros de BPM ainda</div>
+                    <div class="text-[11px] font-mono text-slate-500 mt-1">Informe o BPM ao avaliar "${sbEscapeHtml(item.title)}" para desenhar sua curva de evolução.</div>
+                </div>
+            `;
+        }
+
+        const vals = history.map((h) => Number(h.bpm) || 0).concat([target]);
+        const minV = Math.max(30, Math.floor((Math.min.apply(null, vals) - 8) / 5) * 5);
+        const maxV = Math.ceil((Math.max.apply(null, vals) + 8) / 5) * 5;
+        const span = Math.max(10, maxV - minV);
+        const yOf = (v) => padT + chartH - ((v - minV) / span) * chartH;
+        const xOf = (i) => history.length === 1 ? padL + chartW / 2 : padL + (i / (history.length - 1)) * chartW;
+        const targetY = yOf(target);
+
+        const pts = history.map((h, i) => ({ x: xOf(i), y: yOf(h.bpm), h }));
+        const linePath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+        const areaPath = pts.length > 1
+            ? `${linePath} L ${pts[pts.length - 1].x.toFixed(1)} ${(padT + chartH).toFixed(1)} L ${pts[0].x.toFixed(1)} ${(padT + chartH).toFixed(1)} Z`
+            : '';
+
+        const dotsSvg = pts.map((p) => `
+            <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#fbbf24" stroke="#070b12" stroke-width="1.5">
+                <title>${ptFormatDateBR(p.h.date)} • ${p.h.bpm} BPM (q=${p.h.quality})</title>
+            </circle>
+            <text x="${p.x.toFixed(1)}" y="${Math.max(11, p.y - 7).toFixed(1)}" text-anchor="middle" font-size="8.5" font-family="JetBrains Mono, monospace" fill="#fde68a">${p.h.bpm}</text>
+            <text x="${p.x.toFixed(1)}" y="${H - 10}" text-anchor="middle" font-size="8" font-family="JetBrains Mono, monospace" fill="#64748b">${ptFormatDateBR(p.h.date)}</text>
+        `).join('');
+
+        return `
+            <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="Curva de evolução em BPM">
+                <defs>
+                    <linearGradient id="ptBpmArea" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.32"></stop>
+                        <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.02"></stop>
+                    </linearGradient>
+                </defs>
+                <line x1="${padL}" y1="${padT + chartH}" x2="${W - padR}" y2="${padT + chartH}" stroke="#334155" stroke-width="1"></line>
+                <line x1="${padL}" y1="${targetY.toFixed(1)}" x2="${W - padR}" y2="${targetY.toFixed(1)}" stroke="#06b6d4" stroke-width="1" stroke-dasharray="4 3" opacity="0.85"></line>
+                <text x="${padL - 4}" y="${(targetY + 3).toFixed(1)}" text-anchor="end" font-size="8.5" font-family="JetBrains Mono, monospace" fill="#67e8f9">${target}</text>
+                <text x="${padL - 4}" y="${padT + 4}" text-anchor="end" font-size="8.5" font-family="JetBrains Mono, monospace" fill="#64748b">${maxV}</text>
+                <text x="${padL - 4}" y="${padT + chartH + 3}" text-anchor="end" font-size="8.5" font-family="JetBrains Mono, monospace" fill="#64748b">${minV}</text>
+                ${areaPath ? `<path d="${areaPath}" fill="url(#ptBpmArea)"></path>` : ''}
+                ${pts.length > 1 ? `<path d="${linePath}" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>` : ''}
+                ${dotsSvg}
+            </svg>
+        `;
+    }
+
+    function renderPracticeHeatmapHTML(goalSec) {
+        const st = ptEnsureState();
+        const today = ptTodayKey();
+        const cells = [];
+        for (let i = 27; i >= 0; i--) {
+            const dk = ptAddDays(today, -i);
+            const lg = st.dailyLogs[dk];
+            const sec = lg ? ptGetDayTotalSec(lg) : 0;
+            const rev = lg ? (lg.reviews || 0) : 0;
+            const ratio = goalSec > 0 ? sec / goalSec : 0;
+            let cls = 'bg-slate-900 border-slate-800/80';
+            if (ratio >= 1) cls = 'bg-emerald-500 border-emerald-400 shadow-sm shadow-emerald-500/30';
+            else if (ratio >= 0.5) cls = 'bg-emerald-600/75 border-emerald-500/60';
+            else if (ratio > 0.05 || rev >= 1) cls = 'bg-amber-500/45 border-amber-400/50';
+            const ring = i === 0 ? ' ring-1 ring-amber-300' : '';
+            cells.push(`<div class="h-6 rounded-md border ${cls}${ring} flex items-center justify-center text-[9px] font-mono text-white/85" title="${ptFormatDateBR(dk)}: ${ptFormatMinutesLabel(sec)} • ${rev} rev.">${dk.slice(8)}</div>`);
+        }
+        return `<div class="grid grid-cols-7 gap-1.5">${cells.join('')}</div>`;
+    }
+
+    function ptBuildTextReport(allItems, stats) {
+        const handLabel = state.isLeftHanded ? 'Canhoto' : 'Destro';
+        const lines = [];
+        lines.push('=== VIOLA STUDIO — DIÁRIO DE ESTUDO & REPERTÓRIO (SM-2) ===');
+        lines.push(`Data: ${ptFormatDateBR(stats.today)} (${stats.today}) | Orientação: ${handLabel}`);
+        lines.push(`Streak Atual: ${stats.streakDays} dia(s) | Hoje: ${ptFormatMinutesLabel(stats.todaySec)} / ${ptFormatMinutesLabel(stats.goalSec)} (${stats.goalPct}%)`);
+        lines.push(`Últimos 7 dias: ${ptFormatMinutesLabel(stats.weekSec)} | Revisões na semana: ${stats.weekReviews}`);
+        lines.push(`Dominados: ${stats.masteredCount}/${allItems.length} | Atrasados: ${stats.overdueCount} | Hoje: ${stats.dueTodayCount}`);
+        lines.push('');
+        lines.push('--- BLOCOS DE HOJE ---');
+        PRACTICE_TRACKER_BLOCKS.forEach((b) => {
+            const sec = Number(stats.todayLog.blocks[b.id]) || 0;
+            const gMin = parseInt(state.practiceTracker.goals[b.id], 10) || b.defaultMin;
+            lines.push(`• ${b.label}: ${ptFormatMinutesLabel(sec)} / ${gMin} min`);
+        });
+        if (stats.todayLog.note) {
+            lines.push('');
+            lines.push(`Nota do dia: ${stats.todayLog.note}`);
+        }
+        lines.push('');
+        lines.push('--- ITENS ESTUDADOS / RECORDES DE BPM ---');
+        const practiced = allItems.filter((it) => !it.isNew || it.card.maxBpm > 0);
+        if (practiced.length === 0) {
+            lines.push('(Nenhuma revisão registrada ainda)');
+        } else {
+            practiced.forEach((it) => {
+                lines.push(`• [${it.stage.label}] ${it.title} (${it.source}) — Recorde: ${it.card.maxBpm || '—'}/${it.targetBpm} BPM | Próx: ${ptFormatDateBR(it.card.dueDate)} (${it.card.intervalDays}d, EF ${it.card.easeFactor.toFixed(2)})`);
+            });
+        }
+        return lines.join('\n');
+    }
+
+    function ptDownloadFile(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+
+    function ptImportJsonText(rawText) {
+        const parsed = JSON.parse(rawText);
+        const src = (parsed && parsed.practiceTracker) ? parsed.practiceTracker : parsed;
+        if (!src || typeof src !== 'object' || (!src.cards && !src.dailyLogs && !src.customItems)) {
+            throw new Error('Estrutura JSON não reconhecida para o Diário de Estudo.');
+        }
+        const st = ptEnsureState();
+        if (src.goals && typeof src.goals === 'object') {
+            PRACTICE_TRACKER_BLOCKS.forEach((b) => {
+                const v = parseInt(src.goals[b.id], 10);
+                if (v >= 0 && v <= 180) st.goals[b.id] = v;
+            });
+        }
+        if (src.cards && typeof src.cards === 'object') {
+            Object.keys(src.cards).forEach((uid) => { st.cards[uid] = src.cards[uid]; });
+        }
+        if (src.dailyLogs && typeof src.dailyLogs === 'object') {
+            Object.keys(src.dailyLogs).forEach((dk) => { st.dailyLogs[dk] = src.dailyLogs[dk]; });
+        }
+        if (src.postureChecksByDate && typeof src.postureChecksByDate === 'object') {
+            Object.keys(src.postureChecksByDate).forEach((dk) => { st.postureChecksByDate[dk] = src.postureChecksByDate[dk]; });
+        }
+        if (Array.isArray(src.customItems)) {
+            const seen = new Set(st.customItems.map((x) => x.id));
+            src.customItems.forEach((ci) => {
+                if (ci && ci.id && !seen.has(ci.id)) {
+                    st.customItems.push(ci);
+                    seen.add(ci.id);
+                }
+            });
+        }
+        if (Array.isArray(src.recentReviews)) {
+            st.recentReviews = src.recentReviews.slice(0, 40);
+        }
+        saveViolaState();
+        renderPracticeTrackerSection();
+    }
+
+    function renderPracticeTrackerSection() {
+        const container = document.getElementById('viola-practice-tracker-container');
+        if (!container) return;
+
+        const st = ptEnsureState();
+        const allItems = ptBuildUnifiedItems();
+        const stats = ptComputeDashboardStats(allItems);
+        const queue = ptGetFilteredQueue(allItems);
+        const selectedItem = allItems.find((x) => x.uid === st.selectedItemUid) || queue[0] || allItems[0];
+        if (selectedItem && st.selectedItemUid !== selectedItem.uid) {
+            st.selectedItemUid = selectedItem.uid;
+        }
+        const handLabel = state.isLeftHanded ? 'Canhoto' : 'Destro';
+        const postureToday = st.postureChecksByDate[stats.today] || {};
+        const postureDoneCount = PRACTICE_POSTURE_CHECKS.filter((p) => postureToday[p.id]).length;
+
+        const sm2Buttons = selectedItem ? [
+            { q: 1, key: '1', label: 'Errei', cls: 'bg-rose-500/15 hover:bg-rose-500/25 border-rose-500/40 text-rose-200', preview: ptComputeSM2(selectedItem.card, 1, stats.today).intervalDays },
+            { q: 3, key: '2', label: 'Difícil', cls: 'bg-amber-500/15 hover:bg-amber-500/25 border-amber-500/40 text-amber-200', preview: ptComputeSM2(selectedItem.card, 3, stats.today).intervalDays },
+            { q: 4, key: '3', label: 'Bom', cls: 'bg-cyan-500/15 hover:bg-cyan-500/25 border-cyan-500/40 text-cyan-200', preview: ptComputeSM2(selectedItem.card, 4, stats.today).intervalDays },
+            { q: 5, key: '4', label: 'Dominado', cls: 'bg-emerald-500/20 hover:bg-emerald-500/30 border-emerald-500/45 text-emerald-200', preview: ptComputeSM2(selectedItem.card, 5, stats.today).intervalDays }
+        ] : [];
+
+        const activeBlockMeta = PRACTICE_TRACKER_BLOCKS.find((b) => b.id === st.activeBlockId) || PRACTICE_TRACKER_BLOCKS[2];
+        const activeBlockSec = Number(stats.todayLog.blocks[activeBlockMeta.id]) || 0;
+        const activeBlockGoalSec = Math.max(60, (parseInt(st.goals[activeBlockMeta.id], 10) || activeBlockMeta.defaultMin) * 60);
+
+        let subBody = '';
+
+        if (st.subTab === 'queue') {
+            const srcMeta = selectedItem ? (PRACTICE_SOURCE_META[selectedItem.source] || PRACTICE_SOURCE_META.custom) : PRACTICE_SOURCE_META.custom;
+            const defaultBpmInput = ptRuntime.pendingBpmInput !== ''
+                ? ptRuntime.pendingBpmInput
+                : (selectedItem ? String(selectedItem.card.maxBpm || selectedItem.targetBpm) : '90');
+            const progressPct = selectedItem && selectedItem.targetBpm > 0
+                ? Math.min(100, Math.round(((selectedItem.card.maxBpm || 0) / selectedItem.targetBpm) * 100))
+                : 0;
+
+            const activeCardHtml = selectedItem ? `
+                <div class="rounded-2xl bg-[#090f1d] border border-slate-800/90 p-4 space-y-3.5 shadow-lg">
+                    <div class="flex flex-wrap items-start justify-between gap-2">
+                        <div class="min-w-0 space-y-1">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="px-2 py-0.5 text-[10px] font-mono rounded-full border ${srcMeta.badgeCls}">${sbEscapeHtml(srcMeta.label)}</span>
+                                <span class="px-2 py-0.5 text-[10px] font-mono rounded-full border ${selectedItem.stage.cls}">${selectedItem.stage.label}</span>
+                                <span class="px-2 py-0.5 text-[10px] font-mono rounded-full bg-slate-900 border border-slate-700 text-slate-300">${sbEscapeHtml(selectedItem.keyLabel)}</span>
+                                <span class="text-[10px] font-mono text-slate-400">${sbEscapeHtml(selectedItem.rhythmLabel)}</span>
+                            </div>
+                            <h3 class="text-base sm:text-lg font-extrabold text-white leading-tight">${sbEscapeHtml(selectedItem.title)}</h3>
+                            <p class="text-[11px] text-slate-400">${sbEscapeHtml(selectedItem.subtitle)} • ${selectedItem.isNew ? 'Ainda não revisado (Novo)' : (selectedItem.isOverdue ? `<strong class="text-rose-300">Atrasado há ${Math.abs(selectedItem.daysUntilDue)}d</strong>` : (selectedItem.isDueToday ? '<strong class="text-amber-300">Vence hoje</strong>' : `Próx. revisão em ${selectedItem.daysUntilDue}d (${ptFormatDateBR(selectedItem.card.dueDate)})`))}</p>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5 shrink-0">
+                            <button type="button" id="btn-pt-toggle-pulse" class="h-8 px-2.5 rounded-lg border text-[11px] font-mono font-semibold transition ${st.pulseRunning ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-200'}" title="Pulso Web Audio no BPM do item (Tecla M)">
+                                ${st.pulseRunning ? '■ Parar Pulso' : '♪ Pulso BPM'}
+                            </button>
+                            ${srcMeta.toolId ? `
+                                <button type="button" id="btn-pt-open-studio" class="h-8 px-3 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-bold flex items-center gap-1.5 transition">
+                                    <span>Abrir no Estúdio →</span>
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <div class="p-2.5 rounded-xl bg-[#070b12] border border-slate-800/80 space-y-1">
+                            <div class="flex items-center justify-between text-[10px] font-mono text-slate-400">
+                                <span>BPM Atingido</span>
+                                <span class="text-cyan-300">Meta: ${selectedItem.targetBpm}</span>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <input type="number" id="pt-input-bpm" min="35" max="240" value="${sbEscapeHtml(defaultBpmInput)}"
+                                    class="w-full h-8 px-2.5 rounded-lg bg-[#0b111e] border border-slate-700 text-xs font-mono font-bold text-amber-200 focus:border-amber-400 focus:outline-none">
+                                <span class="text-[10px] font-mono text-slate-500">BPM</span>
+                            </div>
+                            <div class="h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-amber-500 to-emerald-400" style="width:${progressPct}%"></div>
+                            </div>
+                        </div>
+
+                        <div class="p-2.5 rounded-xl bg-[#070b12] border border-slate-800/80 flex flex-col justify-between">
+                            <div class="text-[10px] font-mono text-slate-400">Parâmetros SM-2</div>
+                            <div class="grid grid-cols-3 gap-1 text-center font-mono mt-1">
+                                <div><div class="text-[9px] text-slate-500">Reps</div><div class="text-xs font-bold text-white">${selectedItem.card.reps}</div></div>
+                                <div><div class="text-[9px] text-slate-500">Intervalo</div><div class="text-xs font-bold text-cyan-300">${selectedItem.card.intervalDays}d</div></div>
+                                <div><div class="text-[9px] text-slate-500">Fator</div><div class="text-xs font-bold text-emerald-300">${selectedItem.card.easeFactor.toFixed(2)}</div></div>
+                            </div>
+                        </div>
+
+                        <div class="p-2.5 rounded-xl bg-[#070b12] border border-slate-800/80 flex flex-col justify-between">
+                            <div class="text-[10px] font-mono text-slate-400">Recorde Pessoal</div>
+                            <div class="flex items-baseline justify-between mt-1">
+                                <span class="text-sm font-extrabold font-mono text-amber-300">${selectedItem.card.maxBpm || '—'} <span class="text-[10px] font-normal text-slate-500">BPM</span></span>
+                                <span class="text-[10px] font-mono text-slate-400">${selectedItem.card.lapses} lapso(s)</span>
+                            </div>
+                            <div class="text-[9px] font-mono text-slate-500">${selectedItem.card.bpmHistory.length} registro(s) na curva</div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between text-[10px] font-mono text-slate-400">
+                            <span>Nota de Memória / Digitação (${handLabel})</span>
+                            <span class="text-slate-500">Dica: ${sbEscapeHtml(selectedItem.defaultNote.slice(0, 58))}${selectedItem.defaultNote.length > 58 ? '…' : ''}</span>
+                        </div>
+                        <textarea id="pt-input-note" rows="2" placeholder="Ex: atenção à troca de terça na casa 7, tocar o baixo apoiado antes da entrada da voz..."
+                            class="w-full px-3 py-2 rounded-lg bg-[#070b12] border border-slate-800 focus:border-amber-500/60 focus:outline-none text-xs text-slate-200 placeholder-slate-500 resize-none">${sbEscapeHtml(selectedItem.card.memoryNotes)}</textarea>
+                    </div>
+
+                    <div class="space-y-1.5 pt-1 border-t border-slate-800/70">
+                        <div class="flex items-center justify-between text-[10px] font-mono text-slate-400">
+                            <span>Como saiu de memória? (Atalhos: teclas 1–4)</span>
+                            <span class="text-amber-300/90">${sbEscapeHtml(ptRuntime.liveStatus.slice(0, 62))}</span>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                            ${sm2Buttons.map((b) => `
+                                <button type="button" data-pt-rate="${b.q}" class="p-2 rounded-xl border text-center transition ${b.cls}">
+                                    <div class="text-xs font-bold">${b.label} <span class="text-[10px] opacity-70 font-mono">[${b.key}]</span></div>
+                                    <div class="text-[10px] font-mono opacity-85 mt-0.5">Próx: ${b.preview} dia(s)</div>
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            ` : '<div class="rounded-2xl bg-[#090f1d] border border-slate-800 p-8 text-center text-xs text-slate-400">Nenhum item encontrado neste filtro.</div>';
+
+            const queueRowsHtml = queue.map((it) => {
+                const isSel = selectedItem && it.uid === selectedItem.uid;
+                const sm = PRACTICE_SOURCE_META[it.source] || PRACTICE_SOURCE_META.custom;
+                const dueLabel = it.isNew ? 'Novo' : (it.isOverdue ? `${it.daysUntilDue}d` : (it.isDueToday ? 'Hoje' : `+${it.daysUntilDue}d`));
+                const dueCls = it.isOverdue ? 'text-rose-300' : (it.isDueToday ? 'text-amber-300' : (it.isNew ? 'text-slate-400' : 'text-emerald-300'));
+                return `
+                    <button type="button" data-pt-select="${sbEscapeHtml(it.uid)}"
+                        class="w-full px-2.5 py-2 rounded-xl border text-left transition flex items-center justify-between gap-2 ${isSel ? 'bg-amber-500/12 border-amber-500/45 shadow-sm' : 'bg-[#070b12] border-slate-800/80 hover:border-slate-700 hover:bg-slate-900/70'}">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5">
+                                <span class="px-1.5 py-0.5 text-[9px] font-mono rounded border ${sm.badgeCls}">${sm.shortLabel}</span>
+                                <span class="text-xs font-semibold ${isSel ? 'text-amber-100' : 'text-slate-200'} truncate">${sbEscapeHtml(it.title)}</span>
+                            </div>
+                            <div class="text-[10px] font-mono text-slate-500 mt-0.5 truncate">${sbEscapeHtml(it.keyLabel)} • ${it.card.maxBpm || '—'}/${it.targetBpm} BPM • ${it.stage.label}</div>
+                        </div>
+                        <span class="shrink-0 text-[10px] font-mono font-bold ${dueCls}">${dueLabel}</span>
+                    </button>
+                `;
+            }).join('');
+
+            subBody = `
+                <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+                    <div class="xl:col-span-5 rounded-2xl bg-[#090f1d] border border-slate-800/90 p-3 flex flex-col gap-2.5 max-h-[430px]">
+                        <div class="flex items-center gap-2">
+                            <input type="text" id="pt-search-input" value="${sbEscapeHtml(st.searchQuery)}" placeholder="Buscar peça, tom ou nota..."
+                                class="flex-1 h-8 px-2.5 rounded-lg bg-[#070b12] border border-slate-800 focus:border-amber-500/60 focus:outline-none text-xs text-slate-200 placeholder-slate-500">
+                            <select id="pt-filter-source" class="h-8 px-2 rounded-lg bg-[#070b12] border border-slate-800 text-[11px] font-mono text-slate-300">
+                                <option value="all" ${st.filterSource === 'all' ? 'selected' : ''}>Todas Fontes</option>
+                                <option value="songbook" ${st.filterSource === 'songbook' ? 'selected' : ''}>Cifras</option>
+                                <option value="ponteio" ${st.filterSource === 'ponteio' ? 'selected' : ''}>Ponteios</option>
+                                <option value="pagode" ${st.filterSource === 'pagode' ? 'selected' : ''}>Pagodes</option>
+                                <option value="expressive" ${st.filterSource === 'expressive' ? 'selected' : ''}>Técnicas</option>
+                                <option value="custom" ${st.filterSource === 'custom' ? 'selected' : ''}>Custom</option>
+                            </select>
+                        </div>
+                        <div class="flex flex-wrap gap-1">
+                            ${[
+                                { id: 'all', lbl: `Todos (${allItems.length})` },
+                                { id: 'today', lbl: `Fila Hoje (${stats.dueTotalCount + stats.newCount})` },
+                                { id: 'overdue', lbl: `Atrasados (${stats.overdueCount})` },
+                                { id: 'new', lbl: `Novos (${stats.newCount})` },
+                                { id: 'mastered', lbl: `Dominados (${stats.masteredCount})` }
+                            ].map((f) => `<button type="button" data-pt-filter="${f.id}" class="px-2 py-1 rounded-lg text-[10px] font-mono border transition ${st.filterQueue === f.id ? 'bg-amber-500 text-slate-950 border-amber-400 font-bold' : 'bg-[#070b12] text-slate-400 border-slate-800 hover:text-slate-200'}">${f.lbl}</button>`).join('')}
+                        </div>
+                        <div class="flex-1 overflow-y-auto space-y-1.5 pr-1">
+                            ${queueRowsHtml || '<div class="text-xs font-mono text-slate-500 py-6 text-center">Nenhum item neste filtro.</div>'}
+                        </div>
+                    </div>
+                    <div class="xl:col-span-7 space-y-3">
+                        ${activeCardHtml}
+                    </div>
+                </div>
+            `;
+        } else if (st.subTab === 'session') {
+            subBody = `
+                <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+                    <div class="xl:col-span-7 rounded-2xl bg-[#090f1d] border border-slate-800/90 p-4 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800/70">
+                            <div>
+                                <div class="text-[10px] font-mono uppercase tracking-wider text-amber-400">Cronômetro Ativo • ${activeBlockMeta.label}</div>
+                                <div id="pt-active-timer-clock" class="text-3xl sm:text-4xl font-extrabold font-mono text-white mt-0.5">${ptFormatClock(activeBlockSec)}</div>
+                            </div>
+                            <div class="flex flex-wrap gap-1.5">
+                                <button type="button" id="btn-pt-timer-toggle" class="h-10 px-4 rounded-xl font-bold text-xs flex items-center gap-1.5 transition ${st.timerRunning ? 'bg-rose-500 hover:bg-rose-400 text-white' : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'}">
+                                    ${st.timerRunning ? '⏸ Pausar [Espaço]' : '▶ Iniciar [Espaço]'}
+                                </button>
+                                <button type="button" id="btn-pt-add-5min" class="h-10 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-mono">+5 min</button>
+                                <button type="button" id="btn-pt-reset-block" class="h-10 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-400 text-xs font-mono">Zerar Bloco</button>
+                            </div>
+                        </div>
+
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between text-[10px] font-mono text-slate-400">
+                                <span>Progresso de ${activeBlockMeta.label}</span>
+                                <span>Meta: ${parseInt(st.goals[activeBlockMeta.id], 10) || activeBlockMeta.defaultMin} min</span>
+                            </div>
+                            <div class="h-2 rounded-full bg-slate-800 overflow-hidden">
+                                <div id="pt-active-timer-bar" class="h-full ${activeBlockMeta.barCls} transition-all duration-300" style="width:${Math.min(100, Math.round((activeBlockSec / activeBlockGoalSec) * 100))}%"></div>
+                            </div>
+                            <p class="text-[11px] text-slate-400 pt-1">${activeBlockMeta.tip}</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            ${PRACTICE_TRACKER_BLOCKS.map((b) => {
+                                const sec = Number(stats.todayLog.blocks[b.id]) || 0;
+                                const gMin = parseInt(st.goals[b.id], 10);
+                                const safeGoalMin = isNaN(gMin) ? b.defaultMin : gMin;
+                                const gSec = Math.max(60, safeGoalMin * 60);
+                                const isSel = st.activeBlockId === b.id;
+                                return `
+                                    <div class="p-3 rounded-xl border transition ${isSel ? 'bg-slate-800/70 border-amber-500/45' : 'bg-[#070b12] border-slate-800/80'} space-y-2">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <button type="button" data-pt-block="${b.id}" class="text-left flex-1 min-w-0">
+                                                <div class="text-xs font-bold text-slate-100">${b.label}</div>
+                                                <div id="pt-block-sec-${b.id}" class="text-[11px] font-mono text-amber-300">${ptFormatClock(sec)}</div>
+                                            </button>
+                                            <label class="flex items-center gap-1 text-[10px] font-mono text-slate-400 shrink-0">
+                                                <span>Meta</span>
+                                                <input type="number" data-pt-goal="${b.id}" min="0" max="180" value="${safeGoalMin}"
+                                                    class="w-12 h-7 px-1.5 rounded bg-[#0b111e] border border-slate-700 text-center text-[11px] font-mono text-slate-200">
+                                                <span>m</span>
+                                            </label>
+                                        </div>
+                                        <div class="h-1.5 rounded-full bg-slate-900 overflow-hidden">
+                                            <div id="pt-block-bar-${b.id}" class="h-full ${b.barCls}" style="width:${Math.min(100, Math.round((sec / gSec) * 100))}%"></div>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] font-mono text-slate-400">
+                            <label class="inline-flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" id="pt-check-chime" ${st.chimeEnabled ? 'checked' : ''} class="accent-amber-500">
+                                <span>Sino acústico Web Audio ao concluir metas/revisões</span>
+                            </label>
+                            <span>Total Diário Planejado: <strong class="text-white">${ptFormatMinutesLabel(stats.goalSec)}</strong></span>
+                        </div>
+                    </div>
+
+                    <div class="xl:col-span-5 rounded-2xl bg-[#090f1d] border border-slate-800/90 p-4 space-y-3">
+                        <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-800/70">
+                            <div>
+                                <div class="text-xs font-bold text-slate-100">Checklist Postural (${handLabel})</div>
+                                <div class="text-[10px] font-mono text-slate-400">Ergonomia adaptada automaticamente à sua mão ativa</div>
+                            </div>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-mono border ${postureDoneCount === PRACTICE_POSTURE_CHECKS.length ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : 'bg-slate-900 text-slate-300 border-slate-700'}">${postureDoneCount}/${PRACTICE_POSTURE_CHECKS.length}</span>
+                        </div>
+                        <div class="space-y-2 max-h-[310px] overflow-y-auto pr-1">
+                            ${PRACTICE_POSTURE_CHECKS.map((chk) => {
+                                const checked = Boolean(postureToday[chk.id]);
+                                const tip = state.isLeftHanded ? chk.left : chk.right;
+                                return `
+                                    <label class="flex items-start gap-2.5 p-2.5 rounded-xl border cursor-pointer transition ${checked ? 'bg-emerald-500/10 border-emerald-500/35' : 'bg-[#070b12] border-slate-800/80 hover:border-slate-700'}">
+                                        <input type="checkbox" data-pt-posture="${chk.id}" ${checked ? 'checked' : ''} class="mt-0.5 accent-emerald-500">
+                                        <div class="min-w-0">
+                                            <div class="text-xs font-semibold ${checked ? 'text-emerald-200 line-through' : 'text-slate-200'}">${chk.title}</div>
+                                            <div class="text-[11px] text-slate-400 leading-snug mt-0.5">${tip}</div>
+                                        </div>
+                                    </label>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        } else if (st.subTab === 'analytics') {
+            subBody = `
+                <div class="space-y-4">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        <div class="rounded-2xl bg-[#090f1d] border border-slate-800/90 p-4 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <div>
+                                    <div class="text-xs font-bold text-slate-100">Minutos Praticados (7 dias)</div>
+                                    <div class="text-[10px] font-mono text-slate-400">Linha verde tracejada = meta diária (${Math.round(stats.goalSec / 60)} min)</div>
+                                </div>
+                                <span class="text-xs font-mono font-bold text-amber-300">${ptFormatMinutesLabel(stats.weekSec)}</span>
+                            </div>
+                            ${renderPracticeWeeklyMinutesSVG()}
+                            <div class="flex flex-wrap gap-2 text-[9.5px] font-mono text-slate-400">
+                                ${PRACTICE_TRACKER_BLOCKS.map((b) => `<span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm" style="background:${b.color}"></span>${b.shortLabel}</span>`).join('')}
+                            </div>
+                        </div>
+
+                        <div class="rounded-2xl bg-[#090f1d] border border-slate-800/90 p-4 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="min-w-0">
+                                    <div class="text-xs font-bold text-slate-100 truncate">Curva de BPM • ${selectedItem ? sbEscapeHtml(selectedItem.title) : '—'}</div>
+                                    <div class="text-[10px] font-mono text-slate-400">Linha ciano tracejada = BPM alvo (${selectedItem ? selectedItem.targetBpm : 90})</div>
+                                </div>
+                                <select id="pt-analytics-item-select" class="h-7 max-w-[160px] px-2 rounded-lg bg-[#070b12] border border-slate-800 text-[10px] font-mono text-slate-300">
+                                    ${allItems.map((it) => `<option value="${sbEscapeHtml(it.uid)}" ${selectedItem && it.uid === selectedItem.uid ? 'selected' : ''}>${sbEscapeHtml(it.title)}</option>`).join('')}
+                                </select>
+                            </div>
+                            ${renderPracticeBpmCurveSVG(selectedItem)}
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                        <div class="lg:col-span-5 rounded-2xl bg-[#090f1d] border border-slate-800/90 p-4 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <div class="text-xs font-bold text-slate-100">Consistência (28 dias)</div>
+                                <span class="text-[10px] font-mono text-emerald-300">Streak: ${stats.streakDays}d</span>
+                            </div>
+                            ${renderPracticeHeatmapHTML(stats.goalSec)}
+                            <div class="flex items-center justify-between text-[9.5px] font-mono text-slate-500">
+                                <span><span class="inline-block w-2 h-2 rounded-sm bg-slate-800 mr-1"></span>0</span>
+                                <span><span class="inline-block w-2 h-2 rounded-sm bg-amber-500/50 mr-1"></span>Iniciado</span>
+                                <span><span class="inline-block w-2 h-2 rounded-sm bg-emerald-600/80 mr-1"></span>50%+</span>
+                                <span><span class="inline-block w-2 h-2 rounded-sm bg-emerald-500 mr-1"></span>Meta 100%</span>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-7 rounded-2xl bg-[#090f1d] border border-slate-800/90 p-4 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <div class="text-xs font-bold text-slate-100">Badges de Consistência</div>
+                                <span class="text-[10px] font-mono text-amber-300">${stats.badges.filter((b) => b.unlocked).length}/${stats.badges.length} desbloqueados</span>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                                ${stats.badges.map((b) => `
+                                    <div class="p-2.5 rounded-xl border ${b.unlocked ? 'bg-amber-500/12 border-amber-500/40' : 'bg-[#070b12] border-slate-800/80 opacity-55'}">
+                                        <div class="flex items-center gap-1.5 text-xs font-bold ${b.unlocked ? 'text-amber-100' : 'text-slate-400'}">
+                                            <span>${b.icon}</span>
+                                            <span class="truncate">${b.label}</span>
+                                        </div>
+                                        <div class="text-[10px] text-slate-400 mt-0.5 leading-snug">${b.desc}</div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        } else {
+            const customListHtml = st.customItems.map((ci) => `
+                <div class="p-2.5 rounded-xl bg-[#070b12] border border-slate-800/80 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="text-xs font-semibold text-slate-200 truncate">${sbEscapeHtml(ci.title)}</div>
+                        <div class="text-[10px] font-mono text-slate-500">${sbEscapeHtml(ci.keyLabel || 'E')} • Meta: ${ci.targetBpm || 96} BPM • ${sbEscapeHtml(ci.notes || '')}</div>
+                    </div>
+                    <button type="button" data-pt-del-custom="${sbEscapeHtml(ci.id)}" class="h-7 px-2 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-200 text-[10px] font-mono">Remover</button>
+                </div>
+            `).join('');
+
+            const recentHtml = st.recentReviews.slice(0, 12).map((r) => `
+                <div class="flex items-center justify-between gap-2 py-1.5 border-b border-slate-800/60 text-[11px] font-mono">
+                    <span class="text-slate-500 shrink-0">${ptFormatDateBR(r.date)}</span>
+                    <span class="text-slate-200 truncate flex-1">${sbEscapeHtml(r.title)}</span>
+                    <span class="text-amber-300 shrink-0">${r.bpm ? r.bpm + ' BPM' : '—'}</span>
+                    <span class="px-1.5 py-0.5 rounded text-[9px] shrink-0 ${r.quality >= 4 ? 'bg-emerald-500/15 text-emerald-300' : (r.quality === 3 ? 'bg-amber-500/15 text-amber-300' : 'bg-rose-500/15 text-rose-300')}">q=${r.quality} • ${r.nextIntervalDays}d</span>
+                </div>
+            `).join('');
+
+            subBody = `
+                <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+                    <div class="xl:col-span-6 rounded-2xl bg-[#090f1d] border border-slate-800/90 p-4 space-y-3">
+                        <div class="text-xs font-bold text-slate-100">Cadastrar Estudo / Trecho Personalizado</div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <input type="text" id="pt-custom-title" placeholder="Ex: Intro de Chalana (parte B)"
+                                class="h-8 px-2.5 rounded-lg bg-[#070b12] border border-slate-800 text-xs text-slate-200 placeholder-slate-500 focus:border-amber-400 focus:outline-none">
+                            <input type="text" id="pt-custom-artist" placeholder="Artista / Fonte (opcional)"
+                                class="h-8 px-2.5 rounded-lg bg-[#070b12] border border-slate-800 text-xs text-slate-200 placeholder-slate-500 focus:border-amber-400 focus:outline-none">
+                            <input type="text" id="pt-custom-key" placeholder="Tom (ex: E, A, Bm)" value="E"
+                                class="h-8 px-2.5 rounded-lg bg-[#070b12] border border-slate-800 text-xs font-mono text-slate-200 focus:border-amber-400 focus:outline-none">
+                            <input type="number" id="pt-custom-bpm" placeholder="BPM Alvo" min="40" max="220" value="96"
+                                class="h-8 px-2.5 rounded-lg bg-[#070b12] border border-slate-800 text-xs font-mono text-amber-200 focus:border-amber-400 focus:outline-none">
+                        </div>
+                        <textarea id="pt-custom-notes" rows="2" placeholder="Objetivo técnico, trecho difícil ou observação de digitação..."
+                            class="w-full px-2.5 py-1.5 rounded-lg bg-[#070b12] border border-slate-800 text-xs text-slate-200 placeholder-slate-500 resize-none focus:border-amber-400 focus:outline-none"></textarea>
+                        <button type="button" id="btn-pt-add-custom" class="h-8 px-3 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs">+ Adicionar à Fila SM-2</button>
+                        <div class="space-y-1.5 max-h-[150px] overflow-y-auto pr-1 pt-1">
+                            ${customListHtml || '<div class="text-[11px] font-mono text-slate-500">Nenhum item personalizado ainda.</div>'}
+                        </div>
+                    </div>
+
+                    <div class="xl:col-span-6 space-y-4">
+                        <div class="rounded-2xl bg-[#090f1d] border border-slate-800/90 p-4 space-y-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="text-xs font-bold text-slate-100">Diário de Hoje (${ptFormatDateBR(stats.today)}) &amp; Backup</div>
+                                <div class="flex flex-wrap gap-1.5">
+                                    <button type="button" id="btn-pt-export-json" class="h-7 px-2.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-200 text-[10px] font-mono">.JSON</button>
+                                    <button type="button" id="btn-pt-import-json" class="h-7 px-2.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/35 text-cyan-200 text-[10px] font-mono">Importar</button>
+                                    <input type="file" id="pt-import-json-input" accept=".json,application/json" class="hidden">
+                                    <button type="button" id="btn-pt-export-txt" class="h-7 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[10px] font-mono">Resumo .TXT</button>
+                                    <button type="button" id="btn-pt-copy-txt" class="h-7 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[10px] font-mono">Copiar</button>
+                                </div>
+                            </div>
+                            <textarea id="pt-daily-note" rows="3" placeholder="Como sentiu as mãos hoje? Qual passagem destravou? Meta para amanhã..."
+                                class="w-full px-3 py-2 rounded-lg bg-[#070b12] border border-slate-800 text-xs text-slate-200 placeholder-slate-500 resize-none focus:border-amber-400 focus:outline-none">${sbEscapeHtml(stats.todayLog.note)}</textarea>
+                        </div>
+
+                        <div class="rounded-2xl bg-[#090f1d] border border-slate-800/90 p-4 space-y-2">
+                            <div class="text-xs font-bold text-slate-100">Histórico Recente de Revisões</div>
+                            <div class="max-h-[155px] overflow-y-auto pr-1">
+                                ${recentHtml || '<div class="text-[11px] font-mono text-slate-500 py-3">As revisões feitas na aba Fila SM-2 aparecerão aqui.</div>'}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        container.innerHTML = `
+            <div class="bg-[#0f172a] border border-slate-800/90 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl">
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/15 border border-amber-500/40 text-amber-300">Fase 30 • SM-2</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-slate-900 border border-slate-700 text-slate-300">Modo ${handLabel}</span>
+                            ${st.timerRunning ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 animate-pulse">● Sessão Ativa</span>` : ''}
+                        </div>
+                        <h2 class="text-lg sm:text-xl font-extrabold text-white mt-1">Treinador de Repertório por Memória &amp; Diário de Estudo</h2>
+                        <p class="text-xs text-slate-400">Repetição espaçada integrada às Cifras (F27), Ponteios (F6), Pagodes (F18) e Técnicas Expressivas (F22), com metas e curvas de BPM.</p>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 shrink-0">
+                        <div class="px-3 py-2 rounded-xl bg-[#070b12] border border-slate-800/90">
+                            <div class="text-[9px] font-mono uppercase text-slate-500">Hoje</div>
+                            <div id="pt-kpi-today-min" class="text-sm font-extrabold font-mono text-white">${ptFormatMinutesLabel(stats.todaySec)}</div>
+                            <div id="pt-kpi-goal-pct" class="text-[9px] font-mono text-emerald-300">${stats.goalPct}% da meta</div>
+                        </div>
+                        <div class="px-3 py-2 rounded-xl bg-[#070b12] border border-slate-800/90">
+                            <div class="text-[9px] font-mono uppercase text-slate-500">Fila Devida</div>
+                            <div class="text-sm font-extrabold font-mono text-amber-300">${stats.dueTotalCount} <span class="text-[10px] text-slate-500">+${stats.newCount} novos</span></div>
+                            <div class="text-[9px] font-mono text-rose-300">${stats.overdueCount} atrasado(s)</div>
+                        </div>
+                        <div class="px-3 py-2 rounded-xl bg-[#070b12] border border-slate-800/90">
+                            <div class="text-[9px] font-mono uppercase text-slate-500">Streak</div>
+                            <div class="text-sm font-extrabold font-mono text-cyan-300">${stats.streakDays} dia(s)</div>
+                            <div class="text-[9px] font-mono text-slate-400">${stats.weekReviews} rev./7d</div>
+                        </div>
+                        <div class="px-3 py-2 rounded-xl bg-[#070b12] border border-slate-800/90">
+                            <div class="text-[9px] font-mono uppercase text-slate-500">Dominados</div>
+                            <div class="text-sm font-extrabold font-mono text-emerald-300">${stats.masteredCount}/${allItems.length}</div>
+                            <div class="text-[9px] font-mono text-purple-300">${stats.bpmTargetHitCount} no BPM alvo</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+                    <div class="inline-flex flex-wrap rounded-xl bg-[#070b12] border border-slate-800 p-1 gap-1">
+                        ${[
+                            { id: 'queue', label: 'Fila SM-2' },
+                            { id: 'session', label: `Sessão & Postura (${postureDoneCount}/5)` },
+                            { id: 'analytics', label: 'Evolução & Badges' },
+                            { id: 'journal', label: 'Diário & Backup' }
+                        ].map((tab) => `<button type="button" data-pt-subtab="${tab.id}" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold transition ${st.subTab === tab.id ? 'bg-amber-500 text-slate-950 shadow' : 'text-slate-400 hover:text-slate-100'}">${tab.label}</button>`).join('')}
+                    </div>
+                    <div class="flex items-center gap-2 min-w-[180px] sm:w-56">
+                        <span class="text-[10px] font-mono text-slate-400 shrink-0">Meta</span>
+                        <div class="flex-1 h-2 rounded-full bg-slate-800 overflow-hidden">
+                            <div id="pt-total-goal-bar" class="h-full bg-gradient-to-r from-amber-400 via-emerald-400 to-cyan-400 transition-all duration-300" style="width:${stats.goalPct}%"></div>
+                        </div>
+                        <span class="text-[10px] font-mono text-slate-300 shrink-0">${Math.round(stats.goalSec / 60)}m</span>
+                    </div>
+                </div>
+
+                ${subBody}
+            </div>
+        `;
+
+        bindPracticeTrackerEvents();
+    }
+
+    function bindPracticeTrackerEvents() {
+        const st = ptEnsureState();
+
+        document.querySelectorAll('[data-pt-subtab]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                st.subTab = btn.getAttribute('data-pt-subtab') || 'queue';
+                saveViolaState();
+                renderPracticeTrackerSection();
+            });
+        });
+
+        const searchEl = document.getElementById('pt-search-input');
+        if (searchEl) {
+            searchEl.addEventListener('input', () => {
+                st.searchQuery = searchEl.value || '';
+                const pos = searchEl.selectionStart || st.searchQuery.length;
+                renderPracticeTrackerSection();
+                const ref = document.getElementById('pt-search-input');
+                if (ref) { ref.focus(); try { ref.setSelectionRange(pos, pos); } catch (_) {} }
+            });
+        }
+        const srcFilterEl = document.getElementById('pt-filter-source');
+        if (srcFilterEl) {
+            srcFilterEl.addEventListener('change', () => {
+                st.filterSource = srcFilterEl.value || 'all';
+                saveViolaState();
+                renderPracticeTrackerSection();
+            });
+        }
+        document.querySelectorAll('[data-pt-filter]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                st.filterQueue = btn.getAttribute('data-pt-filter') || 'all';
+                saveViolaState();
+                renderPracticeTrackerSection();
+            });
+        });
+        document.querySelectorAll('[data-pt-select]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                stopPracticePulse();
+                st.selectedItemUid = btn.getAttribute('data-pt-select');
+                ptRuntime.pendingBpmInput = '';
+                saveViolaState();
+                renderPracticeTrackerSection();
+            });
+        });
+
+        const bpmEl = document.getElementById('pt-input-bpm');
+        if (bpmEl) {
+            bpmEl.addEventListener('input', () => { ptRuntime.pendingBpmInput = bpmEl.value; });
+        }
+        const noteEl = document.getElementById('pt-input-note');
+        if (noteEl) {
+            noteEl.addEventListener('change', () => {
+                const c = ptGetCard(st.selectedItemUid);
+                c.memoryNotes = noteEl.value.trim().slice(0, 400);
+                st.cards[st.selectedItemUid] = c;
+                saveViolaState();
+            });
+        }
+        document.querySelectorAll('[data-pt-rate]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const q = parseInt(btn.getAttribute('data-pt-rate'), 10);
+                const bpmVal = bpmEl ? bpmEl.value : ptRuntime.pendingBpmInput;
+                const noteVal = noteEl ? noteEl.value : undefined;
+                ptApplyReview(st.selectedItemUid, q, bpmVal, noteVal);
+            });
+        });
+
+        const pulseBtn = document.getElementById('btn-pt-toggle-pulse');
+        if (pulseBtn) {
+            pulseBtn.addEventListener('click', () => {
+                if (st.pulseRunning) {
+                    stopPracticePulse();
+                } else {
+                    const allItems = ptBuildUnifiedItems();
+                    const cur = allItems.find((x) => x.uid === st.selectedItemUid);
+                    const bpm = (bpmEl && parseInt(bpmEl.value, 10)) || (cur ? (cur.card.maxBpm || cur.targetBpm) : 90);
+                    startPracticePulse(bpm);
+                }
+                renderPracticeTrackerSection();
+            });
+        }
+
+        const openStudioBtn = document.getElementById('btn-pt-open-studio');
+        if (openStudioBtn) {
+            openStudioBtn.addEventListener('click', () => {
+                const allItems = ptBuildUnifiedItems();
+                const cur = allItems.find((x) => x.uid === st.selectedItemUid);
+                if (cur) ptOpenItemInStudio(cur);
+            });
+        }
+
+        const timerToggleBtn = document.getElementById('btn-pt-timer-toggle');
+        if (timerToggleBtn) timerToggleBtn.addEventListener('click', ptToggleTimer);
+        const add5Btn = document.getElementById('btn-pt-add-5min');
+        if (add5Btn) add5Btn.addEventListener('click', () => ptAddManualMinutes(st.activeBlockId, 5));
+        const resetBlockBtn = document.getElementById('btn-pt-reset-block');
+        if (resetBlockBtn) {
+            resetBlockBtn.addEventListener('click', () => {
+                const lg = ptEnsureDayLog(ptTodayKey());
+                lg.blocks[st.activeBlockId] = 0;
+                saveViolaState();
+                renderPracticeTrackerSection();
+            });
+        }
+        document.querySelectorAll('[data-pt-block]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                st.activeBlockId = btn.getAttribute('data-pt-block') || 'repertoire';
+                saveViolaState();
+                renderPracticeTrackerSection();
+            });
+        });
+        document.querySelectorAll('[data-pt-goal]').forEach((inp) => {
+            inp.addEventListener('change', () => {
+                const bId = inp.getAttribute('data-pt-goal');
+                st.goals[bId] = Math.max(0, Math.min(180, parseInt(inp.value, 10) || 0));
+                saveViolaState();
+                renderPracticeTrackerSection();
+            });
+        });
+        const chimeCheck = document.getElementById('pt-check-chime');
+        if (chimeCheck) {
+            chimeCheck.addEventListener('change', () => {
+                st.chimeEnabled = chimeCheck.checked;
+                saveViolaState();
+            });
+        }
+        document.querySelectorAll('[data-pt-posture]').forEach((chk) => {
+            chk.addEventListener('change', () => {
+                const today = ptTodayKey();
+                if (!st.postureChecksByDate[today]) st.postureChecksByDate[today] = {};
+                st.postureChecksByDate[today][chk.getAttribute('data-pt-posture')] = chk.checked;
+                saveViolaState();
+                renderPracticeTrackerSection();
+            });
+        });
+
+        const analyticsSel = document.getElementById('pt-analytics-item-select');
+        if (analyticsSel) {
+            analyticsSel.addEventListener('change', () => {
+                st.selectedItemUid = analyticsSel.value;
+                saveViolaState();
+                renderPracticeTrackerSection();
+            });
+        }
+
+        const addCustomBtn = document.getElementById('btn-pt-add-custom');
+        if (addCustomBtn) {
+            addCustomBtn.addEventListener('click', () => {
+                const tEl = document.getElementById('pt-custom-title');
+                const aEl = document.getElementById('pt-custom-artist');
+                const kEl = document.getElementById('pt-custom-key');
+                const bEl = document.getElementById('pt-custom-bpm');
+                const nEl = document.getElementById('pt-custom-notes');
+                const title = tEl ? tEl.value.trim() : '';
+                if (!title) {
+                    if (window.showToast) window.showToast('Informe um título para o estudo.', 'error');
+                    return;
+                }
+                const newId = 'ci_' + Date.now();
+                st.customItems.unshift({
+                    id: newId,
+                    title: title.slice(0, 90),
+                    artist: aEl ? aEl.value.trim().slice(0, 60) : '',
+                    keyLabel: kEl ? (kEl.value.trim().slice(0, 12) || 'E') : 'E',
+                    targetBpm: Math.max(40, Math.min(220, parseInt(bEl ? bEl.value : '96', 10) || 96)),
+                    notes: nEl ? nEl.value.trim().slice(0, 240) : '',
+                    createdAt: new Date().toISOString()
+                });
+                st.selectedItemUid = `custom:${newId}`;
+                saveViolaState();
+                renderPracticeTrackerSection();
+                if (window.showToast) window.showToast('Item adicionado à fila SM-2!');
+            });
+        }
+        document.querySelectorAll('[data-pt-del-custom]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const id = btn.getAttribute('data-pt-del-custom');
+                st.customItems = st.customItems.filter((ci) => ci.id !== id);
+                delete st.cards[`custom:${id}`];
+                if (st.selectedItemUid === `custom:${id}`) st.selectedItemUid = 'ponteio:pagode_brasilia';
+                saveViolaState();
+                renderPracticeTrackerSection();
+            });
+        });
+        const dailyNoteEl = document.getElementById('pt-daily-note');
+        if (dailyNoteEl) {
+            dailyNoteEl.addEventListener('change', () => {
+                const lg = ptEnsureDayLog(ptTodayKey());
+                lg.note = dailyNoteEl.value.slice(0, 1000);
+                saveViolaState();
+            });
+        }
+        const expJsonBtn = document.getElementById('btn-pt-export-json');
+        if (expJsonBtn) {
+            expJsonBtn.addEventListener('click', () => {
+                const payload = {
+                    module: 'viola-practice-tracker-sm2',
+                    version: '1.0',
+                    exportedAt: new Date().toISOString(),
+                    practiceTracker: Object.assign({}, st, { timerRunning: false, pulseRunning: false })
+                };
+                ptDownloadFile(`diario-viola-sm2-${ptTodayKey()}.json`, JSON.stringify(payload, null, 2), 'application/json');
+                if (window.showToast) window.showToast('Diário exportado em .JSON!');
+            });
+        }
+        const impJsonBtn = document.getElementById('btn-pt-import-json');
+        const impJsonInp = document.getElementById('pt-import-json-input');
+        if (impJsonBtn && impJsonInp) {
+            impJsonBtn.addEventListener('click', () => { impJsonInp.value = ''; impJsonInp.click(); });
+            impJsonInp.addEventListener('change', (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    try {
+                        ptImportJsonText(String(ev.target.result || ''));
+                        if (window.showToast) window.showToast('Diário importado com sucesso!');
+                    } catch (err) {
+                        if (window.showToast) window.showToast('JSON inválido para o Diário.', 'error');
+                    }
+                };
+                reader.readAsText(file);
+            });
+        }
+        const expTxtBtn = document.getElementById('btn-pt-export-txt');
+        if (expTxtBtn) {
+            expTxtBtn.addEventListener('click', () => {
+                const allItems = ptBuildUnifiedItems();
+                const rep = ptBuildTextReport(allItems, ptComputeDashboardStats(allItems));
+                ptDownloadFile(`resumo-estudo-viola-${ptTodayKey()}.txt`, rep, 'text/plain;charset=utf-8');
+                if (window.showToast) window.showToast('Resumo .TXT gerado!');
+            });
+        }
+        const copyTxtBtn = document.getElementById('btn-pt-copy-txt');
+        if (copyTxtBtn) {
+            copyTxtBtn.addEventListener('click', () => {
+                const allItems = ptBuildUnifiedItems();
+                const rep = ptBuildTextReport(allItems, ptComputeDashboardStats(allItems));
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(rep).then(() => {
+                        if (window.showToast) window.showToast('Resumo copiado para a área de transferência!');
+                    }).catch(() => {});
+                }
+            });
+        }
+    }
+
     let tunerOsc = null;
     let tunerGain = null;
     let activeTunerCourse = null;
@@ -45035,6 +46897,22 @@ function bindSolfegeEvents() {
             } else {
                 state.reharmLab = JSON.parse(JSON.stringify(DEFAULT_REHARM_STATE));
             }
+
+            if (saved.practiceTracker && typeof saved.practiceTracker === 'object') {
+                const ptGoals = Object.assign({}, DEFAULT_PRACTICE_TRACKER_STATE.goals, (saved.practiceTracker.goals && typeof saved.practiceTracker.goals === 'object') ? saved.practiceTracker.goals : {});
+                state.practiceTracker = Object.assign({}, DEFAULT_PRACTICE_TRACKER_STATE, saved.practiceTracker, {
+                    goals: ptGoals,
+                    cards: (saved.practiceTracker.cards && typeof saved.practiceTracker.cards === 'object') ? saved.practiceTracker.cards : {},
+                    customItems: Array.isArray(saved.practiceTracker.customItems) ? saved.practiceTracker.customItems : [],
+                    dailyLogs: (saved.practiceTracker.dailyLogs && typeof saved.practiceTracker.dailyLogs === 'object') ? saved.practiceTracker.dailyLogs : {},
+                    postureChecksByDate: (saved.practiceTracker.postureChecksByDate && typeof saved.practiceTracker.postureChecksByDate === 'object') ? saved.practiceTracker.postureChecksByDate : {},
+                    recentReviews: Array.isArray(saved.practiceTracker.recentReviews) ? saved.practiceTracker.recentReviews.slice(0, 40) : [],
+                    timerRunning: false,
+                    pulseRunning: false
+                });
+            } else {
+                state.practiceTracker = JSON.parse(JSON.stringify(DEFAULT_PRACTICE_TRACKER_STATE));
+            }
         }
     }
 
@@ -45222,11 +47100,17 @@ function bindSolfegeEvents() {
                 playingIdx: -1
             });
         }
+        if (copy.practiceTracker) {
+            copy.practiceTracker = Object.assign({}, copy.practiceTracker, {
+                timerRunning: false,
+                pulseRunning: false
+            });
+        }
         C.store.set(C.STORAGE_KEYS.VIOLA, copy);
     }
 
     // =========================================================================
-    // ARQUITETURA DE ESTAÇÕES & MODO FOCO SEM ROLAGEM (31 FERRAMENTAS / 5 ESTAÇÕES)
+    // ARQUITETURA DE ESTAÇÕES & MODO FOCO SEM ROLAGEM (32 FERRAMENTAS / 5 ESTAÇÕES)
     // =========================================================================
     const VIOLA_STUDIO_CATEGORIES = [
         {
@@ -45245,7 +47129,7 @@ function bindSolfegeEvents() {
             shortLabel: 'Repertório & Tab',
             icon: 'file-music',
             accent: 'amber',
-            desc: 'Ponteios clássicos, introduções de pagode de viola, Folia de Reis, contraponto a 2 violas, editor de tablaturas, leitura rítmica/partitura e caderno de cifras com teleprompter de palco.'
+            desc: 'Ponteios clássicos, introduções de pagode de viola, Folia de Reis, contraponto a 2 violas, editor de tablaturas, leitura rítmica/partitura, caderno de cifras com teleprompter e treinador SM-2 com diário de estudo.'
         },
         {
             id: 'afinacao',
@@ -45455,6 +47339,17 @@ function bindSolfegeEvents() {
             fretboardMode: 'SONG_BOOK',
             defaultShowFretboard: true,
             desc: 'Biblioteca de cifras com setlists, transposição instantânea em Cebolão Mi/Ré e Violão (Canhoto/Destro) e teleprompter OLED calibrado por BPM.'
+        },
+        {
+            id: 'pratica-espacada',
+            categoryId: 'repertorio',
+            title: 'Treinador de Repertório (SM-2) & Diário de Estudo',
+            shortTitle: 'Treinador SM-2 & Diário',
+            badge: 'Fase 30',
+            icon: 'calendar-check',
+            fretboardMode: null,
+            defaultShowFretboard: false,
+            desc: 'Fila inteligente SM-2 unificando Cifras, Ponteios, Pagodes e Técnicas Expressivas, cronômetro por metas diárias, checklist postural Canhoto/Destro e curvas semanais de BPM.'
         },
 
         // 3. AFINAÇÃO & PERCEPÇÃO AUDITIVA (5)
@@ -45767,6 +47662,9 @@ function bindSolfegeEvents() {
                 break;
             case 'reharmonizacao':
                 renderReharmLabSection();
+                break;
+            case 'pratica-espacada':
+                renderPracticeTrackerSection();
                 break;
         }
     }
@@ -46562,6 +48460,11 @@ function bindSolfegeEvents() {
                     <div data-viola-tool-panel="reharmonizacao">
                         <div id="viola-reharm-lab-container" class="space-y-4"></div>
                     </div>
+
+                    <!-- [32] Treinador de Repertório (SM-2) & Diário de Estudo (Fase 30) -->
+                    <div data-viola-tool-panel="pratica-espacada">
+                        <div id="viola-practice-tracker-container" class="space-y-4"></div>
+                    </div>
                 </div>
 
                 <!-- 3. MODAL DE CATÁLOGO RÁPIDO DAS ${VIOLA_STUDIO_TOOLS.length} FERRAMENTAS (Ctrl+K) -->
@@ -46743,6 +48646,7 @@ function bindSolfegeEvents() {
         stopSongbookAudioAndScroll();
         stopHarmonyAnalyzerAudio();
         stopReharmAudio();
+        stopPracticeTrackerAudio();
     }
 
     function bindEvents() {
@@ -47355,6 +49259,30 @@ function bindSolfegeEvents() {
                 toggleReharmPlayback(state.reharmLab && state.reharmLab.isPlaying ? 'stop' : 'ab_seq');
                 return;
             }
+            if (state.activeToolId === 'pratica-espacada') {
+                if (k === ' ') {
+                    e.preventDefault();
+                    if (tag === 'button' && e.target && typeof e.target.blur === 'function') e.target.blur();
+                    ptToggleTimer();
+                    return;
+                }
+                if (k === 'm') {
+                    e.preventDefault();
+                    const stPt = ptEnsureState();
+                    if (stPt.pulseRunning) stopPracticePulse();
+                    else {
+                        const allItems = ptBuildUnifiedItems();
+                        const cur = allItems.find((x) => x.uid === stPt.selectedItemUid);
+                        startPracticePulse(cur ? (cur.card.maxBpm || cur.targetBpm) : 90);
+                    }
+                    renderPracticeTrackerSection();
+                    return;
+                }
+                if (stPtCheckQueueShortcut(k)) {
+                    e.preventDefault();
+                    return;
+                }
+            }
             if (state.activeToolId !== 'improviso-looper') return;
 
             if (k >= '1' && k <= '8') {
@@ -47462,6 +49390,7 @@ function bindSolfegeEvents() {
         renderSongbookSection();
         renderHarmonyAnalyzerSection();
         renderReharmLabSection();
+        renderPracticeTrackerSection();
         renderMetronomeControls();
     }
 

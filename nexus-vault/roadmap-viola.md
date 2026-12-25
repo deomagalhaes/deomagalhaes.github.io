@@ -7,13 +7,13 @@ Este documento registra o backlog de projetos, histórico de implementações e 
 
 ---
 
-## 🎯 Projeto Prioritário Atual: Fase 30 — Treinador de Repertório por Memória, Repetição Espaçada & Diário de Estudo (Practice Tracker)
+## 🎯 Projeto Prioritário Atual: Fase 31 — Gerador de Apostilas, Cartões de Acordes & Método Imprimível (Chord Sheet & Method Builder)
 
 - **Status:** ⏳ Próximo na esteira diária
 - **Objetivos Técnicos:**
-  1. Fila inteligente de estudo com algoritmo de repetição espaçada (SM-2 adaptado à prática instrumental) integrando músicas do Caderno de Cifras (Fase 27), Ponteios Clássicos (Fase 6), Introduções de Pagode (Fase 18) e estudos de Técnicas Expressivas (Fase 22).
-  2. Cronômetro de sessão por meta diária (aquecimento, leitura, repertório e improviso), registro de BPM máximo atingido por trecho com curva de evolução semanal em Canvas/SVG e checklist postural Canhoto/Destro.
-  3. Persistência 100% local (`dm_vault_viola`), badges de consistência e exportação/importação de diário de estudo em `.JSON` e resumo `.TXT`.
+  1. Montador de folhas de estudo e apostilas imprimíveis (PDF / Canvas HD PNG) combinando diagramas SVG de acordes em Cebolão Mi/Ré e Violão (Canhoto/Destro), progressões reharmonizadas (Fase 29), tablaturas curtas (Fase 7) e quadros de escalas duadas/modais.
+  2. Organização por lições/semanas com cabeçalho editorial, nível, dicas biomecânicas e exportação direta a partir do Caderno de Cifras (Fase 27) e da fila SM-2 (Fase 30).
+  3. Persistência 100% local (`dm_vault_viola`), modo impressão limpo (`@media print`) e presets de folha (Referência de Acordes, Rotina de Aquecimento e Repertório de Roda).
 ---
 
 ## 📋 Backlog de Inovações Futuras (Projetos Proativos)
@@ -74,12 +74,33 @@ O agente autônomo selecionará diariamente o próximo projeto prioritário dest
     - Parser textual (progressões livres, ChordPro e cifras empilhadas com importação direta do Caderno de Cifras), detecção automática entre 24 tonalidades, identificação de dominantes secundárias (`V7/X`, `iiø/v`), empréstimo modal (`♭VI`, `♭VII`, `iv`, `II` lídio, `IV7` dórico), diminutos de passagem (`♯I°`, `♯II°`, `♯IV°`) e substituições tritonais (`subV7/X`), sugestões de escalas/duadas em 3ªs e 6ªs, mapa SVG de tensão/resolução e exportação para Looper 4 Pistas e Baixarias.
 27. **[x] Laboratório de Reharmonização Caipira & Substituições Criativas (Smart Reharm) (Fase 29 Concluída):**
     - Geração algorítmica de reharmonizações (*Moda de Raiz*, *Seresta/Choro*, *Modal/Lídio–Mixolídio* e *Sofisticado/II–V/SubV7*), comparador A/B lado a lado com Web Audio API pura, curva dual de tensão A × B, destaque de trítono e baixo cromático no braço SVG (Canhoto/Destro) e exportação direta para Caderno de Cifras (Fase 27), Baixarias (Fase 24) e Looper 4 Pistas (Fase 21).
-28. **[ ] Treinador de Repertório por Memória, Repetição Espaçada & Diário de Estudo (Practice Tracker) (Fase 30):**
-    - Revisão espaçada (SM-2) de cifras, ponteios e exercícios técnicos, metas diárias com cronômetro, evolução de BPM por peça e histórico persistido no LocalStorage.
+28. **[x] Treinador de Repertório por Memória, Repetição Espaçada & Diário de Estudo (Practice Tracker) (Fase 30 Concluída):**
+    - Revisão espaçada (SM-2) unificando Cifras (F27), Ponteios (F6), Pagodes (F18), Técnicas Expressivas (F22) e itens personalizados; cronômetro por 4 blocos diários, checklist postural Canhoto/Destro, curvas SVG semanais e de BPM, heatmap 28 dias, 6 badges e exportação/importação `.JSON` / resumo `.TXT`.
+29. **[ ] Gerador de Apostilas, Cartões de Acordes & Método Imprimível (Chord Sheet & Method Builder) (Fase 31):**
+    - Compositor de folhas imprimíveis (PDF/PNG) com diagramas SVG Canhoto/Destro, progressões, escalas duadas e roteiros de aula integrados ao Caderno de Cifras e à fila SM-2.
 
 ---
 
 ## 📝 Histórico de Implementações Diárias
+
+- **25/12/2026 — Sessão 30** (Fase 30 Concluída):
+  - **Treinador de Repertório por Memória, Repetição Espaçada (SM-2) & Diário de Estudo (`/viola/index.html` + `nexus-vault/js/tab-viola.js`)**:
+    - **Catálogo Unificado em Tempo Real & Itens Customizados (`ptBuildUnifiedItems`, `PRACTICE_SOURCE_META`)**:
+      - Integração direta sem duplicação de dados com **4 fontes canônicas**: **Caderno de Cifras (Fase 27 — dinâmico com músicas do usuário)**, **Ponteios Clássicos (Fase 6 — 10 peças)**, **Introduções de Pagode (Fase 18 — 8 introduções)** e **Técnicas Expressivas (Fase 22 — 8 estudos)**, além de cadastro/remoção de **estudos personalizados**.
+      - Botão **`Abrir no Estúdio →`** abre diretamente a ferramenta de destino já posicionada no item selecionado (Teleprompter da cifra, Ponteio carregado, Pagode selecionado ou Exercício Expressivo ativo), mantendo o cronômetro da sessão ativo em segundo plano.
+    - **Algoritmo SM-2 Instrumental & Fila Inteligente (`ptComputeSM2`, `ptGetStageInfo`, `ptGetFilteredQueue`, `ptApplyReview`)**:
+      - Cálculo adaptativo de repetições (`reps`), intervalo (`1d–365d`), fator de facilidade (`easeFactor` 1.30–3.40), lapsos e estágio (*Novo*, *Aprendendo*, *Consolidando*, *Dominado*).
+      - 4 avaliações rápidas com atalhos **`1–4`** e prévia exata do próximo retorno em cada botão: **Errei (`q=1`)**, **Difícil (`q=3`)**, **Bom (`q=4`)** e **Dominado (`q=5`)**, com registro de **BPM atingido**, recorde pessoal e notas de memória/digitação.
+      - Ordenação priorizando atrasados → vencimento hoje → novos → futuros, com filtros por status (`Todos`, `Fila Hoje`, `Atrasados`, `Novos`, `Dominados`), por fonte e busca textual em tempo real.
+    - **Cronômetro por Meta Diária, Síntese Web Audio API & Checklist Postural Canhoto/Destro (`PRACTICE_TRACKER_BLOCKS`, `PRACTICE_POSTURE_CHECKS`, `ensurePracticeAudioGraph`, `playPracticeChime`, `startPracticePulse`)**:
+      - 4 blocos configuráveis de meta diária (*Aquecimento*, *Leitura & Percepção*, *Repertório SM-2* e *Improviso & Criação*, padrão `10+5+15+10 = 40 min`) com cronômetro em tempo real (`[Espaço]`), adição manual `+5 min` e zerar bloco.
+      - Síntese Web Audio API pura com limiter (`−4 dB`): sino/acorde oitavado na fundamental do instrumento ativo ao atingir meta de bloco, meta diária ou classificação *Dominado*, e **pulso de metrônomo (`[M]`)** no BPM do trecho em estudo.
+      - Checklist ergonômico diário com **5 pontos biomecânicos** adaptados dinamicamente ao modo **Canhoto** e **Destro**.
+    - **Curvas SVG, Heatmap 28 Dias, Badges & Backup (`renderPracticeWeeklyMinutesSVG`, `renderPracticeBpmCurveSVG`, `renderPracticeHeatmapHTML`, `ptBuildTextReport`, `ptImportJsonText`)**:
+      - Gráfico **SVG empilhado de minutos dos últimos 7 dias** vs linha tracejada de meta diária, **curva SVG de evolução de BPM** por peça (com área gradiente e linha de BPM alvo), **heatmap de consistência de 28 dias** e **6 badges automáticos** (*Primeira Revisão*, *Firme na Estrada*, *Rotina de Violeiro*, *Meta Batida*, *Memória de Ouro* e *Mestre do Andamento*).
+      - Persistência sanitizada 100% local em `dm_vault_viola` (`state.practiceTracker`), exportação/importação dedicada **`.JSON`** e relatório **`.TXT`** (download e cópia).
+    - **Integração & Qualidade (`/viola/index.html`)**:
+      - Registrada como recurso **#32** (`pratica-espacada`) na Estação 2 (*Repertório & Tablaturas*, agora com 8 ferramentas; `32` recursos totais no estúdio), botão rápido na Visão Geral (`Treinador SM-2 & Diário`), 4 sub-abas compactas em Modo Foco sem rolagem externa e parada limpa de áudio em `stopAllAudio()`. `nexus-vault/index.html` permaneceu intacto.
 
 - **24/12/2026 — Sessão 29** (Fase 29 Concluída):
   - **Laboratório de Reharmonização Caipira & Substituições Criativas — Smart Reharm (`/viola/index.html` + `nexus-vault/js/tab-viola.js`)**:
