@@ -20,6 +20,7 @@ Adicione novos temas, referências ou reflexões que você queira abordar:
 ---
 
 ## ✅ Pautas Publicadas
+- [x] **A Neurobiologia da Preocupação Crônica e da Ilusão de Proteção Antecipatória: Por Que o Cérebro Acredita Que Sofrer Antes Impede o Pior** (Publicado em 25/12/2026)
 - [x] **A Neurobiologia do Viés de Negatividade e da Assimilação Assimétrica da Ameaça: Por Que Uma Crítica Pesa Mais Que Dez Elogios no Cérebro** (Publicado em 25/12/2026)
 - [x] **A Neurobiologia do Pensamento Dicotômico e da Rigidez Binária: Por Que o Cérebro Sob Estresse Enxerga Tudo Como 8 ou 80** (Publicado em 24/12/2026)
 - [x] **A Neurobiologia da Adaptação Hedônica e da Falácia da Chegada: Por Que Conquistar o Que Você Tanto Queria Perde o Brilho Tão Rápido** (Publicado em 24/12/2026)

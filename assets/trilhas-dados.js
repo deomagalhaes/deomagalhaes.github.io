@@ -398,7 +398,7 @@
             shortDesc: 'Por que a mente entra em loop ruminativo à noite e como o sono REM e o sistema glinfático limpam e reorganizam o cérebro.',
             subtitle: 'Conecte o funcionamento da Rede de Modo Padrão (Default Mode Network), o controle da ansiedade crônica e a neurobiologia profunda do descanso.',
             coverImage: 'assets/imagens/hero-5.jpg',
-            estimatedTime: '49 min de leitura total',
+            estimatedTime: '58 min de leitura total',
             clinicalRationale: 'Ansiedade diurna e insônia noturna formam uma via de mão dupla: uma mente hiperconectada à Rede de Modo Padrão rumina o passado e antecipa catástrofes, impedindo a descida para as ondas lentas do sono; sem sono profundo e sono REM, a amígdala amanhece até 60% mais reativa no dia seguinte. Esta jornada ensina a desengajar o loop ruminativo e restaurar a higiene neurobiológica noturna.',
             steps: [
                 {
@@ -415,6 +415,14 @@
                     title: 'Cérebro em Sobrecarga: Ruminação, Preocupação Antecipatória e Ansiedade Crônica',
                     url: 'artigos/cerebro-em-sobrecarga-ruminacao-ansiedade-cronica.html',
                     summary: 'Por que tentar resolver todos os cenários futuros mentalmente funciona como uma falsa segurança que perpetua a ansiedade.',
+                    bridgeNote: 'Além da sobrecarga antecipatória contínua, a mente ansiosa desenvolve uma crença silenciosa: a de que sofrer por antecedência funciona como escudo contra o choque do imprevisto.'
+                },
+                {
+                    role: 'Proteção Antecipatória',
+                    readTime: '9 min',
+                    title: 'A Neurobiologia da Preocupação Crônica e da Ilusão de Proteção Antecipatória',
+                    url: 'artigos/a-neurobiologia-da-preocupacao-cronica-e-ilusao-de-protecao-antecipatoria.html',
+                    summary: 'Como a preocupação verbal suprime imagens emocionais (Borkovec), cria crenças metacognitivas protetoras (Wells) e consome a energia executiva (Sêneca; Kierkegaard).',
                     bridgeNote: 'Na vertente depressiva, esse mesmo circuito volta-se repetitivamente para perdas, autocrítica e arrependimentos.'
                 },
                 {
@@ -471,6 +479,20 @@
                     desc: 'Examine evidências e desacelere interpretações catastróficas passo a passo.',
                     url: 'recursos/rpd-digital.html',
                     cta: 'Abrir Diário Clínico →'
+                },
+                {
+                    type: 'Escala Psicométrica',
+                    title: 'Escala de Preocupação Crônica e Proteção Antecipatória (EMPC-PA / T-79)',
+                    desc: 'Avalie evitação cognitiva verbal (Borkovec), crenças metacognitivas protetoras (Wells), intolerância à calmaria e bracing.',
+                    url: 'testes/teste-preocupacao-cronica-protecao-antecipatoria.html',
+                    cta: 'Realizar Escala →'
+                },
+                {
+                    type: 'Treino Neurocognitivo',
+                    title: 'Matriz de Desarme da Preocupação e Exposição à Incerteza (Dia 78)',
+                    desc: 'Exercite o adiamento estruturado (Worry Time), desarme falsos escudos antecipatórios e alcance a liberdade na incerteza.',
+                    url: 'jogos/jogo-desarme-preocupacao-exposicao-incerteza.html',
+                    cta: 'Iniciar Prática →'
                 }
             ]
         },

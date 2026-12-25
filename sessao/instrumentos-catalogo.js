@@ -20,6 +20,113 @@
 
 window.SESSAO_CATALOGO_EXTRA = [
     {
+        id: "EMPC_PA",
+        code: "T-79",
+        shortTitle: "EMPC-PA (Preocupação Crônica)",
+        fullTitle: "Escala Multidimensional de Preocupação Crônica, Crenças Metacognitivas e Proteção Antecipatória (EMPC-PA / T-79)",
+        cardDescription: "20 itens (4 dimensões). Crenças metacognitivas protetoras (Wells), evitação cognitiva verbal (Borkovec/BNST), bracing e evitação de contraste (Sweeney & Shepperd; Newman & Llera) e superstição ansiosa (Risen; Sêneca; Kierkegaard).",
+        category: "Regulação & Estresse",
+        icon: "shield-alert",
+        accentColor: "amber",
+        protocolPrefix: "DM-PCP-",
+        instruction: "Leia cada afirmação abaixo e assinale o quanto ela reflete seu padrão diante da <strong>preocupação antecipatória, da incerteza futura e da sensação de que sofrer antes protege</strong>.",
+        options: [
+            { value: 1, label: "Discordo Totalmente", desc: "Não reflete" },
+            { value: 2, label: "Discordo Parcialmente", desc: "Pouco frequente" },
+            { value: 3, label: "Concordo Parcialmente", desc: "Frequente" },
+            { value: 4, label: "Concordo Totalmente", desc: "Reflete muito" }
+        ],
+        subscales: [
+            {
+                id: "crencas_protetoras",
+                label: "Crenças Metacognitivas Protetoras (Adrian Wells / Thomas Borkovec)",
+                desc: "Premissa implícita de que preocupar-se mantém preparado, protege contra surpresas e demonstra cuidado ou responsabilidade.",
+                color: "bg-indigo-600"
+            },
+            {
+                id: "evitacao_verbal",
+                label: "Evitação Cognitiva Verbal e Alerta do BNST (Borkovec / Grupe & Nitschke)",
+                desc: "Fluxo verbal-abstrato ('e se...?') que suprime imagens emocionais vívidas enquanto mantém a vigília autonômica contínua.",
+                color: "bg-rose-600"
+            },
+            {
+                id: "bracing_contraste",
+                label: "Bracing Emocional e Evitação de Contraste (Sweeney & Shepperd / Newman & Llera)",
+                desc: "Antecipação defensiva do fracasso para amortecer decepções e desconforto diante de estados prolongados de calmaria.",
+                color: "bg-amber-600"
+            },
+            {
+                id: "supersticao_descontrole",
+                label: "Superstição Ansiosa e Insegurança Metacognitiva (Risen / Wells Tipo II / Sêneca)",
+                desc: "Condicionamento estriatal que atribui segurança à apreensão prévia somado à angústia de sentir a mente fora de controle.",
+                color: "bg-teal-600"
+            }
+        ],
+        items: [
+            { id: 1, text: "Sinto que, se eu pensar exaustivamente em tudo que pode dar errado, estarei mais protegido(a) caso algo ruim aconteça.", domain: "crencas_protetoras", domainLabel: "Crenças Protetoras", reverse: false },
+            { id: 2, text: "Quando tento soltar uma preocupação sem resolvê-la na hora, sinto culpa ou a impressão de que estou sendo negligente.", domain: "crencas_protetoras", domainLabel: "Crenças Protetoras", reverse: false },
+            { id: 3, text: "Acredito que quem não se preocupa com antecedência acaba sendo pego(a) desprevenido(a) pelas crises da vida.", domain: "crencas_protetoras", domainLabel: "Crenças Protetoras", reverse: false },
+            { id: 4, text: "Preocupar-me com quem eu amo parece uma forma de cuidar deles, mesmo quando não há nada concreto que eu possa fazer no momento.", domain: "crencas_protetoras", domainLabel: "Crenças Protetoras", reverse: false },
+            { id: 5, text: "Costumo confundir repassar cenários ansiosos ('e se...?') com planejamento estratégico produtivo.", domain: "crencas_protetoras", domainLabel: "Crenças Protetoras", reverse: false },
+
+            { id: 6, text: "Minha mente salta rapidamente de um problema hipotético para outro em forma de frases intermináveis ('e se A... então B...').", domain: "evitacao_verbal", domainLabel: "Evitação Verbal", reverse: false },
+            { id: 7, text: "Analisar racionalmente hipóteses ruins parece mais tolerável do que parar e sentir o medo ou a tristeza diretamente no corpo.", domain: "evitacao_verbal", domainLabel: "Evitação Verbal", reverse: false },
+            { id: 8, text: "Mesmo sabendo que não há ação imediata possível à noite ou no fim de semana, não consigo encerrar o ciclo de perguntas ansiosas.", domain: "evitacao_verbal", domainLabel: "Evitação Verbal", reverse: false },
+            { id: 9, text: "Quando resolvo ou descarto uma preocupação antiga, meu cérebro logo elege outra ameaça futura para ocupar o espaço vazio.", domain: "evitacao_verbal", domainLabel: "Evitação Verbal", reverse: false },
+            { id: 10, text: "Esse hábito contínuo de antecipar problemas consome minha energia pré-frontal e me deixa exausto(a) para executar tarefas simples.", domain: "evitacao_verbal", domainLabel: "Evitação Verbal", reverse: false },
+
+            { id: 11, text: "Antes de um resultado importante, prefiro imaginar que vai dar errado para 'amortecer o impacto' se a notícia for ruim.", domain: "bracing_contraste", domainLabel: "Bracing & Contraste", reverse: false },
+            { id: 12, text: "Ficar realmente tranquilo(a) ou esperançoso(a) me deixa desconfortável, pois temo que a queda seja mais dolorosa se algo falhar.", domain: "bracing_contraste", domainLabel: "Bracing & Contraste", reverse: false },
+            { id: 13, text: "Sinto meu corpo mais familiarizado com uma tensão constante em segundo plano do que com estados prolongados de relaxamento.", domain: "bracing_contraste", domainLabel: "Bracing & Contraste", reverse: false },
+            { id: 14, text: "Mesmo quando alguém próximo me garante que está tudo bem, evito celebrar cedo demais por receio de 'estragar' ou atrair decepção.", domain: "bracing_contraste", domainLabel: "Bracing & Contraste", reverse: false },
+            { id: 15, text: "Olhando para trás, percebo que sofri intensamente por antecipação por problemas que acabaram nunca acontecendo.", domain: "bracing_contraste", domainLabel: "Bracing & Contraste", reverse: false },
+
+            { id: 16, text: "Quando algo temido não acontece, uma parte de mim sente que isso só deu certo porque fiquei vigilante e preocupado(a) antes.", domain: "supersticao_descontrole", domainLabel: "Superstição Ansiosa", reverse: false },
+            { id: 17, text: "Sinto medo ou exaustão ao perceber que minha mente não consegue desligar a preocupação mesmo quando decido parar.", domain: "supersticao_descontrole", domainLabel: "Superstição Ansiosa", reverse: false },
+            { id: 18, text: "Evito ou adio conversas, exames ou decisões concretas enquanto fico apenas remoendo hipóteses na cabeça.", domain: "supersticao_descontrole", domainLabel: "Superstição Ansiosa", reverse: false },
+            { id: 19, text: "Acredito que, se eu baixar a guarda e viver o presente sem calcular riscos futuros, algo ruim pode acontecer justamente por descuido meu.", domain: "supersticao_descontrole", domainLabel: "Superstição Ansiosa", reverse: false },
+            { id: 20, text: "Tenho dificuldade de confiar na minha capacidade de lidar com um imprevisto real apenas no momento em que ele surgir.", domain: "supersticao_descontrole", domainLabel: "Superstição Ansiosa", reverse: false }
+        ],
+        cutoffs: [
+            {
+                max: 35,
+                label: "Planejamento Executivo Preservado e Baixa Superstição Ansiosa",
+                badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-300",
+                summary: "Discriminação preservada entre ações operacionais concretas e cenários hipotéticos, com boa tolerância à calmaria e à incerteza."
+            },
+            {
+                max: 52,
+                label: "Preocupação Antecipatória Moderada e Proteção Situacional",
+                badgeClass: "bg-yellow-100 text-yellow-800 border-yellow-300",
+                summary: "Sob incerteza elevada, há tendência ao bracing defensivo e ensaio verbal contínuo como tentativa de amortecer decepções."
+            },
+            {
+                max: 68,
+                label: "Preocupação Crônica Elevada e Crenças Protetoras Ativas",
+                badgeClass: "bg-orange-100 text-orange-800 border-orange-300",
+                summary: "Ilusão de proteção antecipatória ativa: relaxar desperta culpa ou medo de contraste e o BNST permanece em vigília verbal constante."
+            },
+            {
+                max: 80,
+                label: "Aprisionamento por Superstição Ansiosa e Exaustão Pré-Frontal Severa",
+                badgeClass: "bg-red-100 text-red-800 border-red-300",
+                summary: "Vigília contínua tratada como único escudo contra tragédias, drenando o dlPFC. Recomenda-se Terapia Metacognitiva (Wells), TCC, ACT e Terapia do Esquema."
+            }
+        ],
+        references: [
+            "Borkovec, T. D., Alcaine, O. M., &amp; Behar, E. (2004). Avoidance theory of worry and generalized anxiety disorder. Guilford Press.",
+            "Grupe, D. W., &amp; Nitschke, J. B. (2013). Uncertainty and anticipation in anxiety. <em>Nature Reviews Neuroscience</em>, 14(7), 488-501.",
+            "Kierkegaard, S. (2010). <em>O Conceito de Angústia</em>. Vozes.",
+            "Montaigne, M. de. (2010). <em>Os Ensaios</em>. Martins Fontes.",
+            "Newman, M. G., &amp; Llera, S. J. (2011). A contrast avoidance model of worry. <em>Clinical Psychology Review</em>, 31(3), 371-382.",
+            "Risen, J. L. (2016). Acquiescence to superstitious beliefs. <em>Psychological Review</em>, 123(2), 182-207.",
+            "Sêneca, L. A. (2018). <em>Cartas a Lucílio</em>. Fundação Calouste Gulbenkian.",
+            "Sweeney, K., &amp; Shepperd, J. A. (2010). The costs of optimism and the benefits of pessimism. <em>Emotion</em>, 10(5), 750-753.",
+            "Wells, A. (2009). <em>Metacognitive Therapy for Anxiety and Depression</em>. Guilford Press.",
+            "Young, J. E., Klosko, J. S., &amp; Weishaar, M. E. (2008). <em>Terapia do Esquema</em>. Artmed."
+        ]
+    },
+    {
         id: "EMVN_AA",
         code: "T-78",
         shortTitle: "EMVN-AA (Viés de Negatividade)",
