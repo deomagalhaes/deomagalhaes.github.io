@@ -775,7 +775,8 @@
                 <div class="control-group">
                     <label class="control-label" for="articleSelect">Selecione o Artigo ou Fábula:</label>
                     <select id="articleSelect" onchange="loadPresetArticle(this.value)">
-                        <option value="preocupacao-cronica-protecao-antecipatoria" selected>A Neurobiologia da Preocupação Crônica e da Ilusão de Proteção Antecipatória</option>
+                        <option value="hipervigilancia-corporal-ansiedade-saude" selected>A Neurobiologia da Hipervigilância Corporal e da Ansiedade pela Saúde</option>
+                        <option value="preocupacao-cronica-protecao-antecipatoria">A Neurobiologia da Preocupação Crônica e da Ilusão de Proteção Antecipatória</option>
                         <option value="vies-de-negatividade-assimetria-ameaca">A Neurobiologia do Viés de Negatividade e da Assimilação Assimétrica da Ameaça</option>
                         <option value="pensamento-dicotomico-rigidez-binaria">A Neurobiologia do Pensamento Dicotômico e da Rigidez Binária</option>
                         <option value="adaptacao-hedonica-falacia-chegada">A Neurobiologia da Adaptação Hedônica e da Falácia da Chegada</option>
@@ -1136,6 +1137,62 @@
     <script>
         // Banco de Dados Pré-Configurado de Artigos Clínicos
         const PRESETS = {
+    "hipervigilancia-corporal-ansiedade-saude": {
+      "articleSlug": "2026-12-26-hipervigilancia-corporal-ansiedade-saude",
+      "articleTitle": "A Neurobiologia da Hipervigilância Corporal e da Ansiedade pela Saúde",
+      "slides": [
+        {
+          "type": "cover",
+          "badge": "NEUROCIÊNCIA & INTEROCEPÇÃO",
+          "title": "Por que seu cérebro transforma *sinais normais do corpo* em alarmes de doença grave?",
+          "body": "Um batimento fora de hora ou uma fisgada rápida bastam para disparar buscas médicas na madrugada — e o alívio dos exames dura apenas dois dias.\n\nNa neurociência clínica, isso nasce da *hipervigilância corporal*.",
+          "footer": "Deslize para entender como o cérebro amplifica o corpo ➔"
+        },
+        {
+          "type": "concept",
+          "badge": "BARSKY & ÍNSULA ANTERIOR",
+          "title": "Quando a atenção vira *microfone colado na caixa de som*",
+          "body": "Arthur Barsky: A amplificação somatossensorial é a tríade de hiperatenção seletiva ao corpo, foco em ruídos fracos e atribuição imediata a doenças graves.\n\nCraig & Barrett: A *Ínsula Anterior* e o *dACC* elevam o ganho preditivo sobre sensações benignas, gerando adrenalina que confirma o susto.",
+          "footer": "Por que exames normais acalmam por tão pouco tempo ➔"
+        },
+        {
+          "type": "contrast",
+          "badge": "SALKOVSKIS & WARWICK",
+          "title": "Medir o pulso e checar o corpo *alimenta o próprio alarme*",
+          "body": "Checar a pressão, palpar gânglios ou pedir garantias gera alívio rápido (reforço negativo), mas mantém o foco preso na região vigiada.\n\nQuanto mais você verifica para ter *certeza absoluta*, mais sensível o canal visceral se torna.",
+          "footer": "O efeito combustível das buscas na internet ➔"
+        },
+        {
+          "type": "concept",
+          "badge": "STARCEVIC & CIBERCONDRIA",
+          "title": "Buscadores ranqueiam por *impacto*, não por *probabilidade*",
+          "body": "Vladan Starcevic & David Berle: Pesquisar um formigamento simples exibe doenças raras e fatais antes de explicar tensão postural benigna.\n\nA busca por certeza 100% na medicina cria uma espiral contínua de pânico e comparação.",
+          "footer": "O olhar de Canguilhem e Merleau-Ponty ➔"
+        },
+        {
+          "type": "concept",
+          "badge": "CANGUILHEM & MERLEAU-PONTY",
+          "title": "Saúde não é silêncio mecânico; é *tolerar oscilações*",
+          "body": "Georges Canguilhem: Estar saudável é ter margem biológica para oscilar e se recuperar — exigir corpo sem ruído é exigir rigidez de máquina.\n\nMerleau-Ponty: A hipervigilância transforma o *corpo vivido* em um *corpo-objeto* sob interrogatório policial.",
+          "footer": "4 passos clínicos para desarmar a cibercondria ➔"
+        },
+        {
+          "type": "steps",
+          "badge": "RETREINO INTEROCEPTIVO",
+          "title": "4 passos para *devolver o corpo à vida real*",
+          "body": "1. *Dieta de Cibercondria:* Zero autodiagnóstico em buscadores; aguarde 48h–72h para sintomas sem alarme agudo.\n\n2. *Suspenda a Checagem:* Pare de aferir pulso ou apalpar repetidamente.\n\n3. *Atenção ao Exterior (Wells):* Desloque o foco para 5 estímulos concretos do ambiente.",
+          "footer": "Do corpo vigiado ao corpo vivido ➔"
+        },
+        {
+          "type": "cta",
+          "badge": "TESTE PSICOMÉTRICO & ARTIGO",
+          "title": "Cuidar da saúde não é interrogar cada batimento",
+          "body": "Prevenção é fazer exames periódicos com critério; aprisionamento ansioso é exigir certeza segundo a segundo.\n\n📖 Leia o artigo: A Neurobiologia da Hipervigilância Corporal\n\n🧠 Faça a Escala EMASC (T-80) e jogue o Dia 79 no portal.",
+          "footer": "Salve este guia e compartilhe @deomagalhaesneuro"
+        }
+      ],
+      "caption": "Um batimento fora de cadência, uma fisgada rápida no tórax ou um tremor na pálpebra bastam para disparar buscas médicas na madrugada — e, mesmo quando os exames vêm normais, o alívio desaparece em poucos dias?\n\nNa neurociência clínica, esse ciclo resulta da amplificação somatossensorial (Arthur Barsky) combinada ao ganho preditivo exagerado na Ínsula Anterior e no dACC (Bud Craig; Lisa Feldman Barrett). Quando o cérebro passa a escanear o organismo com desconfiança, ruídos fisiológicos normais são lidos como sinais de doença grave — e a descarga de adrenalina produz sintomas físicos reais que retroalimentam o susto.\n\nComo mostraram Salkovskis & Warwick e Starcevic & Berle (cibercondria), medir o pulso, apalpar o corpo e pesquisar sintomas na internet geram alívio momentâneo por reforço negativo, mas perpetuam o pânico porque buscadores destacam diagnósticos raros antes de causas benignas. Na filosofia, Georges Canguilhem ensinou que saúde é capacidade de oscilar (não silêncio mecânico perfeito) e Merleau-Ponty alertou contra reduzir o corpo vivido a um corpo-objeto sob suspeita.\n\nO novo ensaio completo, a Escala Multidimensional de Ansiedade pela Saúde, Amplificação Somática e Cibercondria (EMASC / T-80) e o jogo Dia 79: Matriz de Discriminação Interoceptiva e Desarme da Cibercondria já estão disponíveis em deomagalhaes.com.br (link na bio).\n\nQual sensação física benigna mais costuma sequestrar sua atenção e levar você a buscar garantias na internet?\n\n#neuropsicologia #neurociencias #ansiedadepelasaude #cibercondria #interocepcao #insulaanterior #saudemental #hipocondria #canguilhem #merleauponty #regulacaoemocional #psicologiaclinica #autoconhecimento #tcc #deomagalhaes"
+    },
     "preocupacao-cronica-protecao-antecipatoria": {
       "articleSlug": "2026-12-25-preocupacao-cronica-protecao-antecipatoria",
       "articleTitle": "A Neurobiologia da Preocupação Crônica e da Ilusão de Proteção Antecipatória",
@@ -6191,9 +6248,9 @@
         };
 
         // Estado do Studio
-        let currentPresetKey = "preocupacao-cronica-protecao-antecipatoria";
-        let currentSlides = JSON.parse(JSON.stringify(PRESETS["preocupacao-cronica-protecao-antecipatoria"].slides));
-        let currentCaption = PRESETS["preocupacao-cronica-protecao-antecipatoria"].caption;
+        let currentPresetKey = "hipervigilancia-corporal-ansiedade-saude";
+        let currentSlides = JSON.parse(JSON.stringify(PRESETS["hipervigilancia-corporal-ansiedade-saude"].slides));
+        let currentCaption = PRESETS["hipervigilancia-corporal-ansiedade-saude"].caption;
 
 
 

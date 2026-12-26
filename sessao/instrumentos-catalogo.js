@@ -20,6 +20,111 @@
 
 window.SESSAO_CATALOGO_EXTRA = [
     {
+        id: "EMASC",
+        code: "T-80",
+        shortTitle: "EMASC (Ansiedade pela Saúde)",
+        fullTitle: "Escala Multidimensional de Ansiedade pela Saúde, Amplificação Somática e Cibercondria (EMASC / T-80)",
+        cardDescription: "20 itens (4 dimensões). Amplificação somatossensorial (Barsky; Craig; Barrett), cibercondria digital (Starcevic & Berle), checagem corporal e reasseguramento (Salkovskis & Warwick) e normatividade vital (Canguilhem; Merleau-Ponty).",
+        category: "Regulação & Estresse",
+        icon: "eye",
+        accentColor: "teal",
+        protocolPrefix: "DM-ASC-",
+        instruction: "Leia cada afirmação abaixo e assinale o quanto ela reflete seu padrão diante de <strong>sensações corporais novas, buscas médicas na internet e preocupação com a saúde</strong>.",
+        options: [
+            { value: 1, label: "Discordo Totalmente", desc: "Não reflete" },
+            { value: 2, label: "Discordo Parcialmente", desc: "Pouco frequente" },
+            { value: 3, label: "Concordo Parcialmente", desc: "Frequente" },
+            { value: 4, label: "Concordo Totalmente", desc: "Reflete muito" }
+        ],
+        subscales: [
+            {
+                id: "amplificacao_somatica",
+                label: "Amplificação Somatossensorial e Hiperatenção Corporal (Barsky / Ínsula Anterior)",
+                desc: "Ganho atencional elevado sobre oscilações viscerais benignas e interpretação imediata como ameaça orgânica grave.",
+                color: "bg-indigo-600"
+            },
+            {
+                id: "cibercondria_certeza",
+                label: "Cibercondria e Busca Compulsiva por Certeza (Starcevic & Berle)",
+                desc: "Escalada de ansiedade durante pesquisas médicas digitais movida pelo viés de disponibilidade algorítmica e intolerância à incerteza.",
+                color: "bg-rose-600"
+            },
+            {
+                id: "checagem_reasseguramento",
+                label: "Checagem Corporal e Dependência de Reasseguramento (Salkovskis & Warwick)",
+                desc: "Comportamentos de segurança repetitivos (medir pulso, palpar, pedir garantias) que geram alívio efêmero e mantêm o alarme.",
+                color: "bg-amber-600"
+            },
+            {
+                id: "intolerancia_ruido_basal",
+                label: "Intolerância ao Ruído Fisiológico e Perda do Corpo Vivido (Canguilhem / Merleau-Ponty)",
+                desc: "Exigência de silêncio orgânico absoluto e redução do corpo vivido a objeto sob suspeita clínica permanente.",
+                color: "bg-teal-600"
+            }
+        ],
+        items: [
+            { id: 1, text: "Percebo com muita facilidade pequenas oscilações no meu corpo (batimentos mais fortes, fisgadas leves, espasmos musculares ou tonturas breves) que outras pessoas parecem ignorar.", domain: "amplificacao_somatica", domainLabel: "Amplificação Somática", reverse: false },
+            { id: 2, text: "Quando noto uma sensação física diferente no corpo, meu primeiro pensamento costuma saltar rapidamente para a hipótese de uma doença grave.", domain: "amplificacao_somatica", domainLabel: "Amplificação Somática", reverse: false },
+            { id: 3, text: "Quanto mais foco minha atenção em uma parte do corpo para ver se está tudo bem, mais intensa ou desconfortável a sensação parece ficar.", domain: "amplificacao_somatica", domainLabel: "Amplificação Somática", reverse: false },
+            { id: 4, text: "O susto inicial com um sintoma acelera meu coração ou altera minha respiração, o que acaba reforçando ainda mais o medo de que algo grave esteja acontecendo.", domain: "amplificacao_somatica", domainLabel: "Amplificação Somática", reverse: false },
+            { id: 5, text: "Tenho dificuldade de confiar que uma dor passageira ou formigamento leve seja apenas cansaço, postura ou variação fisiológica benigna.", domain: "amplificacao_somatica", domainLabel: "Amplificação Somática", reverse: false },
+
+            { id: 6, text: "Ao notar qualquer sintoma físico novo, sinto um impulso quase imediato de pesquisar o que pode ser em buscadores ou inteligências artificiais.", domain: "cibercondria_certeza", domainLabel: "Cibercondria", reverse: false },
+            { id: 7, text: "Costumo começar procurando uma explicação simples na internet e termino lendo artigos ou relatos sobre doenças graves e raras.", domain: "cibercondria_certeza", domainLabel: "Cibercondria", reverse: false },
+            { id: 8, text: "Na maioria das vezes, pesquisar sintomas na internet me deixa mais tenso(a) e confuso(a) do que eu estava antes de começar a busca.", domain: "cibercondria_certeza", domainLabel: "Cibercondria", reverse: false },
+            { id: 9, text: "Mesmo depois de ler cinco fontes tranquilizadoras, basta uma frase ambígua ou um caso extremo em um fórum para reativar todo o meu alarme.", domain: "cibercondria_certeza", domainLabel: "Cibercondria", reverse: false },
+            { id: 10, text: "Já perdi horas de trabalho, estudo ou sono tentando fechar uma resposta definitiva online sobre uma sensação física benigna.", domain: "cibercondria_certeza", domainLabel: "Cibercondria", reverse: false },
+
+            { id: 11, text: "Costumo verificar repetidamente o corpo (medir pulso ou pressão, olhar pintas no espelho, palpar o pescoço ou testar força) para confirmar que estou bem.", domain: "checagem_reasseguramento", domainLabel: "Checagem Corporal", reverse: false },
+            { id: 12, text: "Quando um exame médico vem normal ou o médico me tranquiliza, sinto alívio por pouco tempo — logo começo a duvidar se algo passou despercebido.", domain: "checagem_reasseguramento", domainLabel: "Checagem Corporal", reverse: false },
+            { id: 13, text: "Peço com frequência a familiares ou parceiros(as) que olhem um sinal no meu corpo ou confirmem que aquela sensação não parece grave.", domain: "checagem_reasseguramento", domainLabel: "Checagem Corporal", reverse: false },
+            { id: 14, text: "Às vezes evito exercícios físicos, viagens ou ficar sozinho(a) com medo de passar mal sem socorro imediato — ou, inversamente, marco exames repetidos sem nova indicação clínica.", domain: "checagem_reasseguramento", domainLabel: "Checagem Corporal", reverse: false },
+            { id: 15, text: "Se tento ficar um dia inteiro sem checar um sintoma nem pedir garantias a ninguém, minha inquietação sobe rapidamente.", domain: "checagem_reasseguramento", domainLabel: "Checagem Corporal", reverse: false },
+
+            { id: 16, text: "Sinto que só consigo relaxar de verdade se o meu corpo estiver em silêncio absoluto, sem nenhuma dorzinha, cansaço ou oscilação perceptível.", domain: "intolerancia_ruido_basal", domainLabel: "Intolerância ao Ruído", reverse: false },
+            { id: 17, text: "Quando a ansiedade pela saúde aperta, deixo de viver o momento presente e passo a me enxergar apenas como um organismo frágil prestes a falhar.", domain: "intolerancia_ruido_basal", domainLabel: "Intolerância ao Ruído", reverse: false },
+            { id: 18, text: "Acredito que, se eu não vigiar de perto cada sinal físico, posso deixar passar uma doença grave até ser tarde demais.", domain: "intolerancia_ruido_basal", domainLabel: "Intolerância ao Ruído", reverse: false },
+            { id: 19, text: "Ouvir notícias sobre doenças ou descobrir que um conhecido adoeceu costuma fazer meu próprio corpo 'produzir' ou notar sensações parecidas logo depois.", domain: "intolerancia_ruido_basal", domainLabel: "Intolerância ao Ruído", reverse: false },
+            { id: 20, text: "Tenho dificuldade de conviver em paz com a incerteza natural do futuro biológico, mesmo cuidando da prevenção médica de rotina.", domain: "intolerancia_ruido_basal", domainLabel: "Intolerância ao Ruído", reverse: false }
+        ],
+        cutoffs: [
+            {
+                max: 35,
+                label: "Normatividade Corporal Preservada e Baixa Cibercondria",
+                badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-300",
+                summary: "Discriminação preservada entre oscilações fisiológicas benignas e sinais médicos objetivos, sem buscas digitais compulsivas."
+            },
+            {
+                max: 52,
+                label: "Vigilância Somática Moderada e Cibercondria Situacional",
+                badgeClass: "bg-yellow-100 text-yellow-800 border-yellow-300",
+                summary: "Sob estresse ou sensações inéditas, há tendência ao foco interoceptivo elevado e buscas rápidas por garantias online."
+            },
+            {
+                max: 68,
+                label: "Hipervigilância Corporal Elevada e Ciclo Ativo de Checagem",
+                badgeClass: "bg-orange-100 text-orange-800 border-orange-300",
+                summary: "Amplificação somatossensorial ativa na ínsula e dACC, com alívio efêmero pós-exame e reforço negativo por checagem."
+            },
+            {
+                max: 80,
+                label: "Aprisionamento por Amplificação Somática e Cibercondria Severa",
+                badgeClass: "bg-red-100 text-red-800 border-red-300",
+                summary: "Varredura corporal contínua e busca por certeza biológica absoluta drenando o dlPFC. Recomenda-se TCC (Salkovskis & Warwick), Terapia Metacognitiva e ACT."
+            }
+        ],
+        references: [
+            "Barrett, L. F. (2017). The theory of constructed emotion: an active inference account of interoception. <em>Social Cognitive and Affective Neuroscience</em>, 12(1), 1-23.",
+            "Barsky, A. J., Goodson, J. D., Lane, R. S., &amp; Cleary, P. D. (1988). The amplification of somatic symptoms. <em>Psychosomatic Medicine</em>, 50(5), 510-519.",
+            "Canguilhem, G. (2009). <em>O Normal e o Patológico</em>. 6. ed. Forense Universitária.",
+            "Craig, A. D. (2009). How do you feel — now? The anterior insula and human awareness. <em>Nature Reviews Neuroscience</em>, 10(1), 59-70.",
+            "Merleau-Ponty, M. (2011). <em>Fenomenologia da Percepção</em>. 4. ed. WMF Martins Fontes.",
+            "Nietzsche, F. (2012). <em>A Gaia Ciência</em>. Companhia das Letras.",
+            "Salkovskis, P. M., &amp; Warwick, H. M. C. (2001). Making sense of hypochondriasis: a cognitive theory of health anxiety. Wiley.",
+            "Starcevic, V., &amp; Berle, D. (2013). Cyberchondria: towards a better understanding of excessive health-related Internet use. <em>Expert Review of Neurotherapeutics</em>, 13(2), 205-213."
+        ]
+    },
+    {
         id: "EMPC_PA",
         code: "T-79",
         shortTitle: "EMPC-PA (Preocupação Crônica)",

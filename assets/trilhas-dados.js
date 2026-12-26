@@ -221,7 +221,7 @@
             shortDesc: 'Como o cérebro lê sinais viscerais, por que somatizamos quando faltam palavras e a ciência da regulação autonômica.',
             subtitle: 'Uma travessia pela ínsula anterior, marcadores somáticos de Damasio e nervos vagais para reconectar sensação física, palavra e equilíbrio afetivo.',
             coverImage: 'assets/imagens/hero-16.jpg',
-            estimatedTime: '50 min de leitura total',
+            estimatedTime: '59 min de leitura total',
             clinicalRationale: 'Toda emoção começa como uma alteração fisiológica no corpo antes de se tornar um sentimento consciente. Quando bloqueamos a escuta visceral ou não possuímos vocabulário afetivo (alexitimia), o sofrimento não desaparece: ele transborda em tensão muscular, dor crônica e exaustão autonômica. Esta trilha guia você desde a percepção interoceptiva até a nomeação refinada das emoções e a ativação da segurança vagal.',
             steps: [
                 {
@@ -262,6 +262,14 @@
                     title: 'Efeito Nocebo, Dor Psicogênica e as Vias Descendentes de Modulação da Dor',
                     url: 'artigos/efeito-nocebo-dor-psicogenica-vias-descendentes.html',
                     summary: 'Como estados emocionais, hipervigilância e crenças de vulnerabilidade alteram neurotransmissores reais na medula espinhal.',
+                    bridgeNote: 'Quando essa amplificação se volta para sensações físicas benignas sob medo de doença, instala-se o ciclo da cibercondria.'
+                },
+                {
+                    role: 'Cibercondria & Alarme',
+                    readTime: '9 min',
+                    title: 'A Neurobiologia da Hipervigilância Corporal e da Ansiedade pela Saúde',
+                    url: 'artigos/a-neurobiologia-da-hipervigilancia-corporal-e-ansiedade-pela-saude.html',
+                    summary: 'Como a amplificação somatossensorial (Barsky), a ínsula preditiva (Craig; Barrett) e a checagem compulsiva (Salkovskis; Starcevic) transformam ruído fisiológico em alarme.',
                     bridgeNote: 'Para desarmar o alarme somático de forma duradoura, encerramos cultivando o circuito mamífero de cuidado e autocompaixão.'
                 },
                 {
@@ -294,6 +302,20 @@
                     desc: 'Regule o sistema nervoso autônomo em 3 minutos com cadência respiratória guiada.',
                     url: 'recursos/coerencia-cardiaca-vagal.html',
                     cta: 'Iniciar Respiração →'
+                },
+                {
+                    type: 'Escala Psicométrica',
+                    title: 'Escala de Ansiedade pela Saúde e Amplificação Somática (EMASC / T-80)',
+                    desc: 'Avalie amplificação somatossensorial (Barsky), cibercondria (Starcevic), checagem corporal (Salkovskis) e tolerância ao ruído basal.',
+                    url: 'testes/teste-hipervigilancia-corporal-ansiedade-saude.html',
+                    cta: 'Realizar Escala →'
+                },
+                {
+                    type: 'Treino Neurocognitivo',
+                    title: 'Matriz de Discriminação Interoceptiva e Desarme da Cibercondria (Dia 79)',
+                    desc: 'Treine a distinção entre ruído fisiológico normal e sinal objetivo, desarmando a checagem compulsiva.',
+                    url: 'jogos/jogo-discriminacao-interoceptiva-cibercondria.html',
+                    cta: 'Iniciar Prática →'
                 }
             ]
         },
