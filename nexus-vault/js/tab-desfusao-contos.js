@@ -87,6 +87,7 @@
         draft.checks = checks;
         try {
             C.store.set(draftKey, draft);
+            if (typeof C.updateStorageMeter === 'function') C.updateStorageMeter();
             const badge = document.getElementById('df-draft-status-badge');
             if (badge) {
                 let kbStr = '';
@@ -854,6 +855,32 @@
                                 ${topCoreEntry ? `<span class="text-amber-200">Valor Guia Dominante: <strong>${C.esc(topCoreEntry[0])}</strong> (${topCoreEntry[1]}×)</span>` : ''}
                             </div>
                         ` : ''}
+                        ${(() => {
+                            const lastN = desfusaoHistory.slice(0, 12).slice().reverse();
+                            if (lastN.length < 2) return '';
+                            const w = 520, h = 76, padL = 26, padR = 14, padT = 10, padB = 16;
+                            const plotW = w - padL - padR, plotH = h - padT - padB;
+                            const getX = (i) => padL + (i / Math.max(1, lastN.length - 1)) * plotW;
+                            const getY = (v) => padT + plotH - ((Math.max(1, Math.min(10, v)) - 1) / 9) * plotH;
+                            const prePts = lastN.map((it, i) => `${getX(i).toFixed(1)},${getY(Number(it.autonomicLevel) || 5).toFixed(1)}`).join(' ');
+                            const postPts = lastN.map((it, i) => `${getX(i).toFixed(1)},${getY(it.postAutonomicLevel !== undefined ? Number(it.postAutonomicLevel) : (Number(it.autonomicLevel) || 5)).toFixed(1)}`).join(' ');
+                            const y7 = getY(7);
+                            return `
+                                <div class="pt-1.5 border-t border-slate-800/80 space-y-1">
+                                    <div class="flex flex-wrap items-center justify-between text-[10px] text-slate-400">
+                                        <span>Curva Autonômica (Últimos ${lastN.length} Protocolos)</span>
+                                        <span class="flex items-center gap-2"><span class="text-amber-300">━━ Inicial</span> <span class="text-emerald-300">━━ Pós-Regulação</span> <span class="text-rose-400/80">- - Limiar 7/10</span></span>
+                                    </div>
+                                    <svg viewBox="0 0 ${w} ${h}" class="w-full h-16 select-none" role="img" aria-label="Tendência autonômica longitudinal">
+                                        <line x1="${padL}" y1="${y7.toFixed(1)}" x2="${w - padR}" y2="${y7.toFixed(1)}" stroke="#f43f5e" stroke-width="1" stroke-dasharray="3 3" stroke-opacity="0.45"/>
+                                        <text x="4" y="${y7 + 3}" fill="#fb7185" font-family="JetBrains Mono, monospace" font-size="8">7</text>
+                                        <text x="4" y="${getY(1) + 2}" fill="#64748b" font-family="JetBrains Mono, monospace" font-size="8">1</text>
+                                        <polyline points="${prePts}" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-opacity="0.85"/>
+                                        <polyline points="${postPts}" fill="none" stroke="#34d399" stroke-width="2"/>
+                                    </svg>
+                                </div>
+                            `;
+                        })()}
                     `;
                     distAnalyticsEl.querySelectorAll('[data-df-pick-dist]').forEach((btn) => {
                         btn.addEventListener('click', () => {

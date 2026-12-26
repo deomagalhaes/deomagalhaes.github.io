@@ -230,10 +230,11 @@
                 id: 'essential',
                 level: 1,
                 name: raw.nameEssential || 'Nível 1 • Sobrevivência Essencial',
-                desc: 'Moradia, serviços básicos, alimentação essencial e sobrevivência digna.',
+                desc: raw.descEssential || 'Moradia, serviços básicos, alimentação essencial e sobrevivência digna.',
                 cost: numOrDefault(raw.expenseEssential, 2500),
                 inputKey: 'expenseEssential',
                 nameKey: 'nameEssential',
+                descKey: 'descEssential',
                 color: 'emerald',
                 badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
             },
@@ -241,10 +242,11 @@
                 id: 'clinic',
                 level: 2,
                 name: raw.nameClinic || 'Nível 2 • Sustentação do Consultório',
-                desc: 'Custos operacionais fixos do consultório, laudos, plataformas, tributos e anuidade CRP.',
+                desc: raw.descClinic || 'Custos operacionais fixos do consultório, laudos, plataformas, tributos e anuidade CRP.',
                 cost: numOrDefault(raw.expenseClinic, model.costs),
                 inputKey: 'expenseClinic',
                 nameKey: 'nameClinic',
+                descKey: 'descClinic',
                 color: 'cyan',
                 badgeClass: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30'
             },
@@ -252,10 +254,11 @@
                 id: 'family',
                 level: 3,
                 name: raw.nameFamily || 'Nível 3 • Família & Saúde Plena',
-                desc: 'Plano de saúde, farmácia, educação, segurança e suporte familiar.',
+                desc: raw.descFamily || 'Plano de saúde, farmácia, educação, segurança e suporte familiar.',
                 cost: numOrDefault(raw.expenseFamily, 3500),
                 inputKey: 'expenseFamily',
                 nameKey: 'nameFamily',
+                descKey: 'descFamily',
                 color: 'amber',
                 badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30'
             },
@@ -263,10 +266,11 @@
                 id: 'lifestyle',
                 level: 4,
                 name: raw.nameLifestyle || 'Nível 4 • Liberdade & Estilo de Vida',
-                desc: 'Viagens, congressos internacionais, hobbies, bonsai, música e lazer sem culpa.',
+                desc: raw.descLifestyle || 'Viagens, congressos internacionais, hobbies, bonsai, música e lazer sem culpa.',
                 cost: numOrDefault(raw.expenseLifestyle, 2000),
                 inputKey: 'expenseLifestyle',
                 nameKey: 'nameLifestyle',
+                descKey: 'descLifestyle',
                 color: 'purple',
                 badgeClass: 'bg-purple-500/15 text-purple-300 border-purple-500/30'
             }
@@ -277,10 +281,11 @@
                 id: 'custom',
                 level: 5,
                 name: raw.nameCustom || 'Nível 5 • Reserva Estratégica & Projetos',
-                desc: 'Aportes em novos projetos, filantropia, investimentos especiais e expansão patrimonial.',
+                desc: raw.descCustom || 'Aportes em novos projetos, filantropia, investimentos especiais e expansão patrimonial.',
                 cost: Math.max(0, Number(raw.expenseCustom) || 0),
                 inputKey: 'expenseCustom',
                 nameKey: 'nameCustom',
+                descKey: 'descCustom',
                 color: 'rose',
                 badgeClass: 'bg-rose-500/15 text-rose-300 border-rose-500/30'
             });
@@ -383,6 +388,13 @@
             ? Math.max(0, (nextUncoveredTier.remainingCapitalToCover / 12) - model.monthlyContribution)
             : 0;
 
+        // Projeção de renda passiva em 5 anos (60 meses) para linha de referência visual na Cascata
+        let pat5Y = model.initPatrimony;
+        for (let m = 1; m <= 60; m++) {
+            pat5Y = pat5Y * (1 + model.monthlyRate) + model.monthlyContribution;
+        }
+        const fiveYearProjectedPassive = pat5Y * model.monthlyRate;
+
         return {
             tiers: processed,
             totalCost,
@@ -393,6 +405,7 @@
             extraAporteToCoverNextTierIn12m,
             passive,
             swrPassive,
+            fiveYearProjectedPassive,
             globalCoverage,
             globalSwrCoveragePct,
             totalCapitalNeeded
@@ -636,20 +649,25 @@
         const tacticalSessionsBought = netPerSession > 0 ? (tacticalRecoveryMonthlyIncome / netPerSession) : 0;
 
         // Trajetória comparativa de recuperação (mês a mês) para gráfico SVG
+        // Nota: pTac modela o aporte tático descontado com rendimento efetivo ampliado pelo Yield-on-Cost (stressedMonthlyRate / discountDivisor)
         const recoveryHorizon = Math.min(60, Math.max(24, (monthsToRecoverDynamic || 24) + 6));
         const recoverySeries = [];
         let pNorm = basePatrimony;
         let pCrash = stressedPatrimony;
         let pBoost = stressedPatrimony;
         let pMix = portfolioStressedPatrimony;
-        let pTac = stressedPatrimony + tacticalEffectivePatrimonyAdded;
+        let pTacBase = stressedPatrimony;
+        let pTacTranche = tacticalEffectivePatrimonyAdded;
+        const tacticalMonthlyYieldRate = discountDivisor > 0 ? (stressedMonthlyRate / discountDivisor) : stressedMonthlyRate;
         for (let m = 0; m <= recoveryHorizon; m++) {
+            const pTac = pTacBase + pTacTranche;
             recoverySeries.push({ month: m, normal: pNorm, crash: pCrash, boost: pBoost, mix: pMix, tactical: pTac });
             pNorm = pNorm * (1 + baseMonthlyRate) + currentAporte;
             pCrash = pCrash * (1 + stressedMonthlyRate) + currentAporte;
             pBoost = pBoost * (1 + stressedMonthlyRate) + boostedAporte;
             pMix = pMix * (1 + mixMonthlyRate) + effectiveAporte;
-            pTac = pTac * (1 + stressedMonthlyRate) + effectiveAporte;
+            pTacBase = pTacBase * (1 + stressedMonthlyRate) + effectiveAporte;
+            pTacTranche = pTacTranche * (1 + tacticalMonthlyYieldRate);
         }
 
         // Impacto no prazo de Full FIRE (atraso ou aceleração sob aporte anticíclico)
@@ -733,9 +751,15 @@
         };
 
         const stressedAnnualRatePct = (Math.pow(1 + stressedMonthlyRate, 12) - 1) * 100;
+        const baseClinicInput = raw.expenseClinic !== undefined ? Math.max(0, Number(raw.expenseClinic) || 0) : costsClinic;
+        const stressedClinicTierCost = inflationSurprisePct > 0
+            ? baseClinicInput * (1 + inflationSurprisePct / 100)
+            : baseClinicInput;
         const rawStressedCascade = computeExpenseCascade(Object.assign({}, raw, {
             currentPatrimony: stressedPatrimony,
-            realAnnualReturn: stressedAnnualRatePct
+            realAnnualReturn: stressedAnnualRatePct,
+            monthlyCosts: stressedClinicCosts,
+            expenseClinic: stressedClinicTierCost
         }));
         const stressedCascade = buildCascadeWithPassive(rawStressedCascade, stressedMonthlyPassive, stressedPatrimony, stressedMonthlyRate);
 
@@ -1074,11 +1098,12 @@
             const classAporte = cls.recommendedAporte || 0;
             let tickers = (tickerCatalog[cls.key] || DEFAULT_TICKERS[cls.key] || []).slice();
 
-            // Mesclar tickers personalizados apenas quando usando o catálogo padrão do Vault
+            // Mesclar tickers personalizados sem duplicar códigos já presentes no catálogo (customizado tem prioridade)
             if (!customTickers && Array.isArray(baseInputs.userTickers)) {
                 const userCls = baseInputs.userTickers.filter(ut => ut && ut.classKey === cls.key);
                 if (userCls.length > 0) {
-                    tickers = userCls.concat(tickers);
+                    const userCodes = new Set(userCls.map(ut => String(ut.ticker || '').trim().toUpperCase()));
+                    tickers = userCls.concat(tickers.filter(t => !userCodes.has(String(t.ticker || '').trim().toUpperCase())));
                 }
             }
 
@@ -3892,6 +3917,77 @@
             formula: 'Preço_Crise = 0,70 × Preço_Base ⇒ DY_Efetivo > DY_Base',
             passed: Boolean(testCrisis140),
             detail: `Yield médio FIIs: ${normal140.weightedYieldPct.toFixed(2)}% (normal) → ${crisis140.weightedYieldPct.toFixed(2)}% (−30% crise).`
+        });
+
+        // 141. Conservação dos Pesos Percentuais na Cascata de Despesas (Σ tierSharePct ≡ 100%)
+        const casc141 = computeExpenseCascade({
+            expenseEssential: 2500, expenseClinic: 2600, expenseFamily: 3500, expenseLifestyle: 2000,
+            currentPatrimony: 180000, realAnnualReturn: 7.5
+        });
+        const sumShare141 = casc141.tiers.reduce((acc, t) => acc + (t.tierSharePct || 0), 0);
+        const testShare141 = Math.abs(sumShare141 - 100) < 1e-4 && casc141.fiveYearProjectedPassive > casc141.passive;
+        tests.push({
+            name: 'Conservação de Pesos da Cascata (Σ = 100%) & Projeção 5 Anos',
+            formula: 'Σ(Peso_Degrau_i) ≡ 100% ∧ Passivo_5Anos > Passivo_Atual',
+            passed: Boolean(testShare141),
+            detail: `Soma dos pesos: ${sumShare141.toFixed(4)}% | Passivo 5a: R$ ${casc141.fiveYearProjectedPassive.toFixed(2)}/mês.`
+        });
+
+        // 142. Reflexo Inflacionário no Nível Consultório da Cascata Sob Estagflação
+        const stag142 = computeStressTest({
+            stressScenario: 'stagflation', currentPatrimony: 150000, monthlyCosts: 3000, monthlyContribution: 4000
+        });
+        const stagClinicTier142 = stag142.stressedCascade && stag142.stressedCascade.tiers.find(t => t.id === 'clinic');
+        const testStag142 = Boolean(stagClinicTier142 && Math.abs(stagClinicTier142.cost - 3000 * 1.055) < 1e-2);
+        tests.push({
+            name: 'Propagação de Choque Inflacionário (+5,5%) para Cascata Sob Estagflação',
+            formula: 'Nível_Consultório_Estagflação ≡ Custo_Base × 1,055',
+            passed: Boolean(testStag142),
+            detail: `Nível Consultório sob estagflação: R$ ${stagClinicTier142 ? stagClinicTier142.cost.toFixed(2) : 0}/mês.`
+        });
+
+        // 143. Dominância Estrita da Curva Tática (Caixa de Oportunidade c/ YoC Amplificado) sobre Crash Base
+        const tac143 = computeStressTest({
+            stressScenario: 'crash30', currentPatrimony: 200000, monthlyContribution: 3500, realAnnualReturn: 7.5,
+            stressTacticalCash: 30000
+        });
+        const testTac143 = Array.isArray(tac143.recoverySeries) && tac143.recoverySeries.length > 10 &&
+            tac143.recoverySeries.every(pt => pt.tactical > pt.crash);
+        tests.push({
+            name: 'Dominância da Trajetória Tática com Yield-on-Cost Descontado Pós-Choque',
+            formula: '∀m ≥ 0: Patrimônio_Tático(m) > Patrimônio_Crash_Base(m)',
+            passed: Boolean(testTac143),
+            detail: `Curva tática validada em ${tac143.recoverySeries.length} meses com R$ 30.000 alocados no fundo (−30%).`
+        });
+
+        // 144. Comportamento Seguro de Alocação com Orçamento Zero (R$ 0)
+        const zeroAlloc144 = computeAporteAllocation({
+            customAporteValue: 0, monthlyContribution: 0,
+            currentAllocFII: 35000, currentAllocRF: 30000, currentAllocAcoes: 20000, currentAllocGlobal: 15000
+        });
+        const zeroTk144 = computeAporteByTickers(zeroAlloc144.classes, DEFAULT_TICKERS, 2);
+        const testZero144 = zeroTk144.totalSpent === 0 && zeroTk144.totalResidual === 0 &&
+            zeroAlloc144.classes.every(c => c.recommendedAporte === 0 && Math.abs(c.postVal - c.currentVal) < 1e-6);
+        tests.push({
+            name: 'Invariância de Carteira com Orçamento de Aporte Zero (R$ 0,00)',
+            formula: 'Aporte = 0 ⇒ Gasto = 0 ∧ Troco = 0 ∧ Saldo_Pós ≡ Saldo_Atual',
+            passed: Boolean(testZero144),
+            detail: `Gasto: R$ ${zeroTk144.totalSpent.toFixed(2)} | Troco: R$ ${zeroTk144.totalResidual.toFixed(2)} (Zero distorção).`
+        });
+
+        // 145. Consistência de Metas Não-Normalizadas no Alocador (Soma != 100%)
+        const unnorm145 = computeAporteAllocation({
+            customAporteValue: 4000,
+            targetAllocFII: 70, targetAllocRF: 60, targetAllocAcoes: 40, targetAllocGlobal: 30,
+            currentAllocFII: 0, currentAllocRF: 0, currentAllocAcoes: 0, currentAllocGlobal: 0
+        });
+        const sumUnnorm145 = unnorm145.classes.reduce((acc, c) => acc + c.recommendedAporte, 0);
+        const testUnnorm145 = Math.abs(sumUnnorm145 - 4000) < 1e-2 && Math.abs(unnorm145.classes[0].recommendedAporte - 1400) < 1e-2;
+        tests.push({
+            name: 'Normalização Proporcional Automática de Metas do Alocador (Σ Metas ≠ 100%)',
+            formula: 'w_i = Meta_i ÷ Σ(Metas) ⇒ Σ(Aportes) ≡ Aporte_Total',
+            passed: Boolean(testUnnorm145),
+            detail: `Metas 70/60/40/30 normalizadas: FII recebeu R$ ${unnorm145.classes[0].recommendedAporte.toFixed(2)} de R$ 4.000,00.`
         });
 
         const allPassed = tests.every(t => t.passed);

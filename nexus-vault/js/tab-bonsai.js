@@ -4244,6 +4244,9 @@
                                     <option value="Muda">Muda</option>
                                     <option value="Yamadori">Yamadori</option>
                                 </select>
+                                <select id="procedure-bench-filter" class="px-2 py-1.5 rounded-lg bg-[#090d16] border border-slate-700 text-xs text-purple-200 font-mono focus:outline-none focus:border-cyan-500" title="Filtrar por bancada">
+                                    <option value="ALL">Todas Bancadas</option>
+                                </select>
                                 <button type="button" id="btn-export-procedures-txt" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-200 text-xs font-mono transition" title="Exportar plano de procedimentos ideais (.txt)">.TXT</button>
                                 <button type="button" id="btn-export-procedures-csv" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300 text-xs font-mono transition" title="Exportar plano de procedimentos ideais (.csv)">.CSV</button>
                                 <div class="text-xs text-slate-400 font-mono" id="procedure-match-count">0 recomendações</div>
@@ -4282,6 +4285,9 @@
                             <button type="button" data-ph-filter="ALL" class="ph-filter-btn px-3 py-1 rounded-lg text-xs font-mono bg-slate-800 text-slate-300 border border-slate-700">Todos Manejos</button>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
+                            <select id="prune-history-bench" class="min-h-[32px] px-2 py-1 rounded-lg bg-[#0f172a] border border-slate-700 text-xs font-mono text-purple-200 focus:outline-none" title="Filtrar por bancada">
+                                <option value="ALL">Todas Bancadas</option>
+                            </select>
                             <select id="prune-history-period" class="min-h-[32px] px-2 py-1 rounded-lg bg-[#0f172a] border border-slate-700 text-xs font-mono text-amber-300 focus:outline-none" title="Filtrar janela temporal">
                                 <option value="ALL">Todo o Histórico</option>
                                 <option value="30">Últimos 30 dias</option>
@@ -4307,9 +4313,10 @@
                             <option value="Desfolha Seletiva de Verão">Desfolha Seletiva</option>
                             <option value="Poda Fitossanitária de Limpeza">Limpeza Fitossanitária</option>
                         </select>
+                        <input type="date" id="ph-quick-date" class="min-h-[34px] px-2 py-1 rounded-lg bg-[#0f172a] border border-slate-700 text-xs font-mono text-cyan-200" title="Data da poda (padrão: hoje)">
                         <input type="text" id="ph-quick-note" placeholder="Observação (opcional)..." class="flex-1 min-w-[140px] min-h-[34px] px-2.5 py-1 rounded-lg bg-[#0f172a] border border-slate-700 text-xs text-slate-200">
                         <button type="button" id="btn-ph-quick-save" class="min-h-[34px] px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold text-xs transition shrink-0">
-                            Registrar Hoje
+                            Registrar Poda
                         </button>
                     </div>
                     <div id="prune-history-list-body" class="flex-1 overflow-y-auto p-4 space-y-2.5"></div>
@@ -4571,6 +4578,21 @@
                             <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border ${cal.seasonBadgeCls}">${cal.season}</span>
                         </div>
                         <p class="text-xs text-slate-300 mt-2 italic">${cal.climateNotice}</p>
+                        ${isCurrentMonth ? (() => {
+                            const todayMoon = getMoonPhase(nowDate);
+                            const cycPct = Math.min(100, Math.round((todayMoon.moonAge / 29.53) * 100));
+                            return `
+                                <div class="mt-2.5 p-2 rounded-lg bg-[#0f172a] border border-slate-800 space-y-1 text-[10px] font-mono">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-amber-300 font-bold">Hoje: ${todayMoon.phaseName} (${todayMoon.illumination}%)</span>
+                                        <span class="text-cyan-300">Próx.: ${todayMoon.nextPhaseName} em +${todayMoon.daysToNextPhase}d</span>
+                                    </div>
+                                    <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                                        <div class="h-full bg-gradient-to-r from-slate-500 via-emerald-400 to-amber-400" style="width: ${cycPct}%"></div>
+                                    </div>
+                                </div>
+                            `;
+                        })() : ''}
                     </div>
 
                     <div class="mt-3 pt-3 border-t border-slate-800 space-y-2">
@@ -5522,8 +5544,17 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="mt-2.5 pt-2.5 border-t border-slate-800 text-xs text-slate-300">
-                            <strong class="text-amber-300">Fisiologia Vascular:</strong> ${moon.sapDynamic}
+                        <div class="mt-2.5 pt-2.5 border-t border-slate-800 space-y-2 text-xs text-slate-300">
+                            <div><strong class="text-amber-300">Fisiologia Vascular:</strong> ${moon.sapDynamic}</div>
+                            <div class="space-y-1">
+                                <div class="flex items-center justify-between text-[10px] font-mono text-slate-400">
+                                    <span>Ciclo Sinódico (${moon.moonAge}d / 29,5d)</span>
+                                    <span class="text-cyan-300">${Math.round((moon.moonAge / 29.53) * 100)}% do ciclo</span>
+                                </div>
+                                <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                                    <div class="h-full bg-gradient-to-r from-slate-500 via-emerald-400 via-amber-400 to-cyan-400" style="width: ${Math.min(100, Math.round((moon.moonAge / 29.53) * 100))}%"></div>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -5652,12 +5683,24 @@
             stageFilterSel.onchange = () => renderProcedureModal(currentProcedureFilter);
         }
 
+        const benchFilterSel = document.getElementById('procedure-bench-filter');
+        const prevBench = benchFilterSel ? benchFilterSel.value : 'ALL';
+        if (benchFilterSel) {
+            const benches = Array.from(new Set(plants.map(pl => pl.bench).filter(Boolean))).sort();
+            benchFilterSel.innerHTML = '<option value="ALL">Todas Bancadas</option>' +
+                benches.map(b => `<option value="${C.esc(b)}" ${prevBench === b ? 'selected' : ''}>${C.esc(b)}</option>`).join('');
+            benchFilterSel.value = benches.includes(prevBench) ? prevBench : 'ALL';
+            benchFilterSel.onchange = () => renderProcedureModal(currentProcedureFilter);
+        }
+        const activeBenchFilter = benchFilterSel ? benchFilterSel.value : 'ALL';
+
         const activePlantFilter = plantFilterSel ? plantFilterSel.value : 'ALL';
         const filtered = allMatches.filter((m) =>
             m.score >= procedureMinScore &&
             matchesFilterCat(m.procedure.category) &&
             (activePlantFilter === 'ALL' || m.plant.id === activePlantFilter) &&
-            (activeStageFilter === 'ALL' || m.plant.stage === activeStageFilter)
+            (activeStageFilter === 'ALL' || m.plant.stage === activeStageFilter) &&
+            (activeBenchFilter === 'ALL' || m.plant.bench === activeBenchFilter)
         );
 
         const btnExportProcCsv = document.getElementById('btn-export-procedures-csv');
@@ -5938,12 +5981,16 @@
     let currentPruneHistoryFilter = 'PRUNING';
     let currentPruneHistoryQuery = '';
     let currentPruneHistoryPeriodDays = 'ALL';
+    let currentPruneHistoryBench = 'ALL';
 
     function openPruneHistoryModal() {
         const modal = document.getElementById('bonsai-prune-history-modal');
         if (!modal) return;
         currentPruneHistoryFilter = 'PRUNING';
         currentPruneHistoryQuery = '';
+        currentPruneHistoryBench = 'ALL';
+        const benchReset = document.getElementById('prune-history-bench');
+        if (benchReset) benchReset.value = 'ALL';
         const sInp = document.getElementById('prune-history-search');
         if (sInp) sInp.value = '';
         renderPruneHistoryModal('PRUNING');
@@ -6050,6 +6097,9 @@
         const todayISO = C.todayISO();
         const q = String(searchQuery || '').trim().toLowerCase();
         return rows.filter((r) => {
+            if (currentPruneHistoryBench && currentPruneHistoryBench !== 'ALL' && r.bench !== currentPruneHistoryBench) {
+                return false;
+            }
             if (periodDays && r.date && filterMode !== 'READY' && filterMode !== 'RECOVERY') {
                 const diff = daysBetweenISO(r.date, todayISO);
                 if (diff !== null && diff > periodDays) return false;
@@ -6086,9 +6136,28 @@
             const pincCount = allPrunings.filter(r => String(r.type || '').toLowerCase().includes('pinç')).length;
             const desfCount = allPrunings.filter(r => String(r.type || '').toLowerCase().includes('desfolh')).length;
             const drastCount = allPrunings.filter(r => String(r.type || '').toLowerCase().includes('drást') || String(r.type || '').toLowerCase().includes('drast') || String(r.type || '').toLowerCase().includes('estrutur')).length;
+            // Intervalo médio real entre podas em plantas com >= 2 registros
+            const intervalSamples = [];
+            const prunesByPlant = {};
+            allPrunings.forEach((r) => {
+                if (!r.date) return;
+                if (!prunesByPlant[r.plantId]) prunesByPlant[r.plantId] = [];
+                prunesByPlant[r.plantId].push(r.date);
+            });
+            Object.values(prunesByPlant).forEach((dates) => {
+                if (dates.length < 2) return;
+                const sorted = dates.slice().sort();
+                for (let i = 1; i < sorted.length; i++) {
+                    const diff = daysBetweenISO(sorted[i - 1], sorted[i]);
+                    if (diff !== null && diff > 0) intervalSamples.push(diff);
+                }
+            });
+            const avgPruneInterval = intervalSamples.length > 0
+                ? Math.round(intervalSamples.reduce((a, b) => a + b, 0) / intervalSamples.length)
+                : null;
             kpiBar.innerHTML = `
                 <div class="bg-[#090d16] border border-slate-800 rounded-lg px-3 py-1.5">
-                    <span class="text-slate-400">Podas Registradas:</span> <strong class="text-emerald-300">${allPrunings.length}</strong>
+                    <span class="text-slate-400">Podas Registradas:</span> <strong class="text-emerald-300">${allPrunings.length}</strong>${avgPruneInterval !== null ? ` <span class="text-cyan-300 text-[10px]">(Intervalo méd. ${avgPruneInterval}d)</span>` : ''}
                     <div class="text-[10px] text-slate-500 mt-0.5">Pinç: ${pincCount} • Estrut: ${drastCount} • Desf: ${desfCount}</div>
                 </div>
                 <div class="bg-[#090d16] border border-slate-800 rounded-lg px-3 py-1.5">
@@ -6100,6 +6169,23 @@
                     <div class="text-[10px] text-slate-500 mt-0.5">Apta p/ condução &amp; pinçagem</div>
                 </div>
             `;
+        }
+
+        const benchSelPh = document.getElementById('prune-history-bench');
+        if (benchSelPh) {
+            const benches = Array.from(new Set(plants.map(pl => pl.bench).filter(Boolean))).sort();
+            benchSelPh.innerHTML = '<option value="ALL">Todas Bancadas</option>' +
+                benches.map(b => `<option value="${C.esc(b)}" ${currentPruneHistoryBench === b ? 'selected' : ''}>${C.esc(b)}</option>`).join('');
+            benchSelPh.value = benches.includes(currentPruneHistoryBench) ? currentPruneHistoryBench : 'ALL';
+            benchSelPh.onchange = () => {
+                currentPruneHistoryBench = benchSelPh.value || 'ALL';
+                renderPruneHistoryModal(currentPruneHistoryFilter);
+            };
+        }
+
+        const quickDateInp = document.getElementById('ph-quick-date');
+        if (quickDateInp && !quickDateInp.value) {
+            quickDateInp.value = C.todayISO();
         }
 
         const quickPlantSel = document.getElementById('ph-quick-plant');
@@ -6114,24 +6200,28 @@
             btnQuickSave.onclick = () => {
                 const pid = document.getElementById('ph-quick-plant')?.value;
                 const pType = document.getElementById('ph-quick-type')?.value || 'Pinçagem de Refinamento de Copa';
+                const pDate = document.getElementById('ph-quick-date')?.value || C.todayISO();
                 const pNoteInp = document.getElementById('ph-quick-note');
                 const pNote = (pNoteInp?.value || '').trim();
                 const target = plants.find(p => p.id === pid);
                 if (!target) return;
-                const moonNow = getMoonPhase();
-                const seasonNow = getSeasonAndClimate();
-                target.lastPruning = C.todayISO();
+                const targetDateObj = /^\d{4}-\d{2}-\d{2}$/.test(pDate) ? new Date(pDate + 'T12:00:00') : new Date();
+                const moonAtDate = getMoonPhase(targetDateObj);
+                const seasonAtDate = getSeasonAndClimate(targetDateObj);
+                if (!target.lastPruning || pDate > target.lastPruning) {
+                    target.lastPruning = pDate;
+                }
                 if (!Array.isArray(target.logs)) target.logs = [];
                 target.logs.unshift({
-                    date: C.todayISO(),
+                    date: pDate,
                     type: pType,
-                    detail: pNote ? `${pNote} (${moonNow.phaseName} • ${seasonNow.season})` : `Registrado via Histórico Global (${moonNow.phaseName} • ${seasonNow.season}).`
+                    detail: pNote ? `${pNote} (${moonAtDate.phaseName} • ${seasonAtDate.season})` : `Registrado via Histórico Global (${moonAtDate.phaseName} • ${seasonAtDate.season}).`
                 });
                 if (pNoteInp) pNoteInp.value = '';
                 saveData(false);
                 renderAll();
                 renderPruneHistoryModal(currentPruneHistoryFilter);
-                C.toast(`${pType} registrada em ${target.id} (${target.popularName})!`, 'success', 2200);
+                C.toast(`${pType} registrada em ${target.id} (${C.formatDateBR(pDate)})!`, 'success', 2200);
             };
         }
 

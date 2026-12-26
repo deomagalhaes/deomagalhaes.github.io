@@ -1517,6 +1517,37 @@
                             `;
                         }).join('')}
                     </div>
+
+                    <!-- Gráfico SVG de Desvio de Alocação (Atual vs Pós-Aporte em p.p.) -->
+                    <div class="pt-2 border-t border-slate-800/80 space-y-1.5">
+                        <div class="flex items-center justify-between text-[10px] text-slate-400">
+                            <span class="uppercase tracking-wider font-bold text-cyan-300">Desvio vs. Meta Alvo (p.p.) — Correção pelo Aporte</span>
+                            <span>Verde = Pós-Aporte • Cinza = Atual</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                            ${res.classes.map((c) => {
+                                const normTarget = targetSum > 0 ? (c.targetPct / targetSum) * 100 : 25;
+                                const driftBefore = c.currentPct - normTarget;
+                                const driftAfter = c.postPct - normTarget;
+                                const absBefore = Math.min(25, Math.abs(driftBefore));
+                                const absAfter = Math.min(25, Math.abs(driftAfter));
+                                return `
+                                    <div class="bg-[#0f172a] border border-slate-800 rounded-lg px-2.5 py-2 space-y-1">
+                                        <div class="flex items-center justify-between text-[10px]">
+                                            <strong class="text-slate-200">${c.key}</strong>
+                                            <span class="${Math.abs(driftAfter) <= Math.abs(driftBefore) ? 'text-emerald-300' : 'text-amber-300'}">${driftBefore >= 0 ? '+' : ''}${C.formatNum(driftBefore, 1)} → ${driftAfter >= 0 ? '+' : ''}${C.formatNum(driftAfter, 1)} p.p.</span>
+                                        </div>
+                                        <div class="w-full h-1.5 rounded-full bg-slate-900 overflow-hidden flex items-center">
+                                            <div class="h-full bg-slate-600/80" style="width: ${(absBefore / 25) * 100}%"></div>
+                                        </div>
+                                        <div class="w-full h-1.5 rounded-full bg-slate-900 overflow-hidden flex items-center">
+                                            <div class="h-full ${Math.abs(driftAfter) < 1.5 ? 'bg-emerald-400' : 'bg-cyan-400'}" style="width: ${(absAfter / 25) * 100}%"></div>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Tabela de Alocação Atual vs. Meta vs. Recomendação -->
@@ -2200,6 +2231,61 @@
                             `).join('')}
                         </div>
                     </div>
+
+                    <!-- Gráfico SVG Escada de Emancipação vs Renda Passiva (Atual, 5 Anos e Sob Choque) -->
+                    ${(() => {
+                        const tiers = cascade.tiers || [];
+                        if (!tiers.length) return '';
+                        const w = 920, h = 190, padL = 70, padR = 24, padT = 22, padB = 34;
+                        const plotW = w - padL - padR, plotH = h - padT - padB;
+                        const fiveY = cascade.fiveYearProjectedPassive || cascade.passive;
+                        const stressMixPass = (stressRef && stressRef.portfolioIncomeShieldedMonthly) ? stressRef.portfolioIncomeShieldedMonthly : cascade.passive;
+                        const maxY = Math.max(cascade.totalCost * 1.08, cascade.passive * 1.15, fiveY * 1.05, 1000);
+                        const getY = (val) => padT + plotH - (Math.min(maxY, Math.max(0, val)) / maxY) * plotH;
+                        const barW = Math.min(92, (plotW / tiers.length) * 0.68);
+                        const stepW = plotW / tiers.length;
+                        const barsSvg = tiers.map((t, i) => {
+                            const cx = padL + stepW * i + stepW * 0.5;
+                            const bx = cx - barW * 0.5;
+                            const yPrev = getY(t.accumulatedCost - t.cost);
+                            const yTop = getY(t.accumulatedCost);
+                            const segH = Math.max(2, yPrev - yTop);
+                            const yFullTop = getY(t.accumulatedCost);
+                            const fullH = Math.max(2, (padT + plotH) - yFullTop);
+                            const fillBar = t.isFullyCovered ? '#10b981' : (t.coveragePct > 0 ? '#06b6d4' : '#334155');
+                            return `
+                                <rect x="${bx.toFixed(1)}" y="${yFullTop.toFixed(1)}" width="${barW.toFixed(1)}" height="${fullH.toFixed(1)}" rx="4" fill="#1e293b" fill-opacity="0.45"/>
+                                <rect x="${bx.toFixed(1)}" y="${yTop.toFixed(1)}" width="${barW.toFixed(1)}" height="${segH.toFixed(1)}" rx="4" fill="${fillBar}" fill-opacity="0.82"/>
+                                <text x="${cx.toFixed(1)}" y="${Math.max(12, yTop - 5).toFixed(1)}" text-anchor="middle" fill="#cbd5e1" font-family="JetBrains Mono, monospace" font-size="9">${C.formatBRL(t.accumulatedCost)}</text>
+                                <text x="${cx.toFixed(1)}" y="${h - 10}" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="9.5">N${t.level} (${C.formatNum(t.coveragePct, 0)}%)</text>
+                            `;
+                        }).join('');
+                        const yPass = getY(cascade.passive);
+                        const y5Y = getY(fiveY);
+                        const yStress = getY(stressMixPass);
+                        return `
+                            <div class="pt-2 border-t border-slate-800/70">
+                                <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-slate-400 mb-1.5">
+                                    <span>Escada Acumulada de Liberdade vs. Linhas de Renda Passiva</span>
+                                    <div class="flex flex-wrap items-center gap-3">
+                                        <span class="text-emerald-300">━━ Atual (${C.formatBRL(cascade.passive)})</span>
+                                        <span class="text-rose-300">- - Choque Mix RF (${C.formatBRL(stressMixPass)})</span>
+                                        <span class="text-amber-300">- - Projeção 5 Anos (${C.formatBRL(fiveY)})</span>
+                                    </div>
+                                </div>
+                                <div class="w-full overflow-x-auto">
+                                    <svg viewBox="0 0 ${w} ${h}" class="w-full h-auto select-none" role="img" aria-label="Gráfico em escada da Cascata de Despesas">
+                                        <line x1="${padL}" y1="${padT + plotH}" x2="${w - padR}" y2="${padT + plotH}" stroke="#334155" stroke-width="1"/>
+                                        ${barsSvg}
+                                        <line x1="${padL}" y1="${y5Y.toFixed(1)}" x2="${w - padR}" y2="${y5Y.toFixed(1)}" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="5 4"/>
+                                        <line x1="${padL}" y1="${yStress.toFixed(1)}" x2="${w - padR}" y2="${yStress.toFixed(1)}" stroke="#fb7185" stroke-width="1.5" stroke-dasharray="3 3"/>
+                                        <line x1="${padL}" y1="${yPass.toFixed(1)}" x2="${w - padR}" y2="${yPass.toFixed(1)}" stroke="#34d399" stroke-width="2"/>
+                                        <text x="${padL - 6}" y="${yPass + 3}" text-anchor="end" fill="#34d399" font-family="JetBrains Mono, monospace" font-size="9">Hoje</text>
+                                    </svg>
+                                </div>
+                            </div>
+                        `;
+                    })()}
                 </div>
 
                 <!-- Painel de Dicas Práticas & Ações -->
@@ -2303,7 +2389,11 @@
                                 <input type="text" data-custom-exp-desc="${t.customIndex}" value="${C.esc(t.desc)}"
                                     class="w-full bg-[#090d16] border border-slate-800 focus:border-cyan-400 px-3 py-1.5 rounded-lg text-xs text-slate-300 font-sans transition"
                                     placeholder="Descrição da despesa customizada...">
-                            ` : `<p class="text-xs text-slate-400 leading-relaxed">${C.esc(t.desc)}</p>`}
+                            ` : `
+                                <input type="text" data-cascade-desc="${t.descKey || ''}" value="${C.esc(t.desc)}"
+                                    class="w-full bg-[#090d16] border border-slate-800/70 focus:border-cyan-400 px-3 py-1.5 rounded-lg text-xs text-slate-400 focus:text-slate-200 font-sans transition"
+                                    placeholder="Descrição ou detalhe deste degrau...">
+                            `}
 
                             <!-- Barra de Progresso com Percentual e Badge de Status (Base vs Estresse) -->
                             <div class="space-y-1.5">
@@ -2429,6 +2519,16 @@
                 saveInputs();
                 lastModel = computeFinancialModel();
                 renderSubTabCascata(document.getElementById('ind-subtab-container'));
+            });
+        });
+
+        // Inputs de Descrição de cada nível padrão (1-4 / 5)
+        document.querySelectorAll('[data-cascade-desc]').forEach((inp) => {
+            inp.addEventListener('input', (e) => {
+                const key = e.target.getAttribute('data-cascade-desc');
+                if (!key) return;
+                inputs[key] = e.target.value;
+                saveInputs();
             });
         });
 
@@ -2618,6 +2718,11 @@
                 delete inputs.nameClinic;
                 delete inputs.nameFamily;
                 delete inputs.nameLifestyle;
+                delete inputs.descEssential;
+                delete inputs.descClinic;
+                delete inputs.descFamily;
+                delete inputs.descLifestyle;
+                delete inputs.descCustom;
                 saveInputs();
                 lastModel = computeFinancialModel();
                 renderSubTabCascata(document.getElementById('ind-subtab-container'));
@@ -3182,13 +3287,28 @@
                             </div>
                         ` : ''}
                         ${st.resilienceScore !== undefined ? `
-                            <div class="bg-[#090d16] border border-slate-800 rounded-lg p-2.5 space-y-1.5 text-[11px] font-mono">
-                                <div class="flex items-center justify-between">
-                                    <span class="text-slate-400">Score de Resiliência: <strong class="${st.resilienceScore >= 70 ? 'text-emerald-300' : (st.resilienceScore >= 45 ? 'text-amber-300' : 'text-rose-300')}">${st.resilienceScore}/100</strong></span>
-                                    <span class="text-cyan-300">Runway: <strong>${st.runwayMonths >= 600 ? 'Perpétuo' : `${st.runwayMonths}m`}</strong></span>
-                                </div>
-                                <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
-                                    <div class="h-full ${st.resilienceScore >= 70 ? 'bg-emerald-400' : (st.resilienceScore >= 45 ? 'bg-amber-400' : 'bg-rose-500')} transition-all" style="width: ${Math.max(0, Math.min(100, st.resilienceScore))}%"></div>
+                            <div class="bg-[#090d16] border border-slate-800 rounded-lg p-3 space-y-2 text-[11px] font-mono">
+                                <div class="flex items-center justify-between gap-3">
+                                    <svg viewBox="0 0 110 62" class="w-24 h-14 shrink-0" role="img" aria-label="Termômetro de Resiliência">
+                                        <path d="M 12 52 A 42 42 0 0 1 98 52" fill="none" stroke="#1e293b" stroke-width="9" stroke-linecap="round"/>
+                                        <path d="M 12 52 A 42 42 0 0 1 98 52" fill="none" stroke="${st.resilienceScore >= 70 ? '#34d399' : (st.resilienceScore >= 45 ? '#fbbf24' : '#f43f5e')}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${Math.round((Math.max(0, Math.min(100, st.resilienceScore)) / 100) * 132)} 132"/>
+                                        <text x="55" y="48" text-anchor="middle" fill="#f1f5f9" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700">${st.resilienceScore}</text>
+                                        <text x="55" y="59" text-anchor="middle" fill="#64748b" font-family="JetBrains Mono, monospace" font-size="7.5">/100</text>
+                                    </svg>
+                                    <div class="flex-1 space-y-1">
+                                        <div class="flex items-center justify-between">
+                                            <span class="text-slate-400">Resiliência:</span>
+                                            <strong class="${st.resilienceScore >= 70 ? 'text-emerald-300' : (st.resilienceScore >= 45 ? 'text-amber-300' : 'text-rose-300')}">${st.resilienceScore >= 70 ? 'ALTA' : (st.resilienceScore >= 45 ? 'MODERADA' : 'VULNERÁVEL')}</strong>
+                                        </div>
+                                        <div class="flex items-center justify-between">
+                                            <span class="text-slate-400">Runway:</span>
+                                            <strong class="text-cyan-300">${st.runwayMonths >= 600 ? 'Perpétuo' : `${st.runwayMonths} meses`}</strong>
+                                        </div>
+                                        <div class="flex items-center justify-between">
+                                            <span class="text-slate-400">Degraus retidos:</span>
+                                            <strong class="text-emerald-300">${st.portfolioStressedCascade && Array.isArray(st.portfolioStressedCascade.tiers) ? st.portfolioStressedCascade.tiers.filter(t => t.isFullyCovered).length : (st.fullyCoveredTiersStressed || 0)}/${st.totalTiersCount || 4}</strong>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         ` : ''}

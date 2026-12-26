@@ -513,7 +513,8 @@
                     classification: true
                 },
                 rows: [],
-                customDraftText: ''
+                customDraftText: '',
+                customDraftLocked: false
             },
             rciHistory: []
         };
@@ -1685,6 +1686,17 @@
         const repRows = Array.isArray(prot.report.rows) ? prot.report.rows : [];
         const deficitRows = repRows.filter(r => (r.isSymptom ? (r.t !== null && Number(r.t) >= 66) : (r.z !== null && Number(r.z) <= -1.5))).length;
         const strengthRows = repRows.filter(r => !r.isSymptom && r.z !== null && Number(r.z) >= 1.0).length;
+        const skillZs = repRows.filter(r => !r.isSymptom && Number.isFinite(r.z)).map(r => Number(r.z));
+        if (skillZs.length >= 2) {
+            const zScatter = Math.max(...skillZs) - Math.min(...skillZs);
+            if (zScatter >= 2.0) {
+                chips.push({
+                    subtab: 'laudo',
+                    label: `Dispersão Intra-Bateria: ΔZ = ${fmtPlain(zScatter, 2)} DP (Heterogêneo)`,
+                    badge: 'bg-amber-500/15 text-amber-300 border-amber-500/40'
+                });
+            }
+        }
         if (deficitRows > 0) {
             chips.push({
                 subtab: 'laudo',
@@ -2652,7 +2664,9 @@ Criança de 9 anos, 4º ano fundamental, destro. Mãe e professora relatam muita
                 if (prop === 'referralReason') {
                     prot.referralReason = el.value;
                 }
-                prot.report.customDraftText = '';
+                if (!prot.report.customDraftLocked) {
+                    prot.report.customDraftText = '';
+                }
                 saveState();
             });
         };
@@ -5038,6 +5052,7 @@ Criança de 9 anos, 4º ano fundamental, destro. Mãe e professora relatam muita
                     ? prot.report.customDraftText
                     : generateTechnicalNarrativeDraft(prot);
                 prot.report.customDraftText = baseDraft.trimEnd() + '\n' + noteLine;
+                prot.report.customDraftLocked = true;
                 saveState();
                 C.toast('Nota estatística RCI anexada ao rascunho do Laudo ABNT!', 'success');
             });
@@ -6349,6 +6364,11 @@ ${bodyRowsHtml}
                         const sympElevatedCnt = rep.rows.filter(r => r.isSymptom && ((Number.isFinite(r.t) && r.t >= 60) || (Number.isFinite(r.z) && r.z <= -1.0))).length;
                         const zMean = skills.length > 0 ? (skills.reduce((a, r) => a + r.z, 0) / skills.length) : null;
                         const zSpread = skills.length >= 2 ? (Math.max(...skills.map(r => r.z)) - Math.min(...skills.map(r => r.z))) : null;
+                        const zSd = (skills.length >= 2 && zMean !== null)
+                            ? Math.sqrt(skills.reduce((acc, r) => acc + Math.pow(r.z - zMean, 2), 0) / skills.length)
+                            : null;
+                        const topSkillRow = skills.length > 0 ? skills.slice().sort((a, b) => b.z - a.z)[0] : null;
+                        const lowSkillRow = skills.length > 0 ? skills.slice().sort((a, b) => a.z - b.z)[0] : null;
                         const domMap = {};
                         skills.forEach((r) => {
                             const d = r.domain || 'Outros';
@@ -6367,9 +6387,15 @@ ${bodyRowsHtml}
                                 <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-slate-300">Total: <strong class="text-cyan-300">${rep.rows.length}</strong> medida(s)</span>
                                 <span class="px-2.5 py-1 rounded-lg bg-emerald-950/40 border border-emerald-500/30 text-emerald-300">Preservadas / Médias+ (Z ≥ −0,67): <strong>${preservedCnt}</strong></span>
                                 <span class="px-2.5 py-1 rounded-lg bg-amber-950/40 border border-amber-500/30 text-amber-300">Fragilidades Cognitivas (Z &lt; −1,0): <strong>${deficitCnt}</strong></span>
-                                ${zMean !== null ? `<span class="px-2.5 py-1 rounded-lg bg-cyan-950/40 border border-cyan-500/30 text-cyan-200">Z Médio: <strong>${fmtSigned(zMean, 2)}</strong>${zSpread !== null ? ` • Dispersão ΔZ: <strong>${fmtPlain(zSpread, 2)}</strong>` : ''}</span>` : ''}
+                                ${zMean !== null ? `<span class="px-2.5 py-1 rounded-lg bg-cyan-950/40 border border-cyan-500/30 text-cyan-200">Z Médio: <strong>${fmtSigned(zMean, 2)}</strong>${zSpread !== null ? ` • Amplitude ΔZ: <strong>${fmtPlain(zSpread, 2)}</strong>` : ''}${zSd !== null ? ` • DP Perfil: <strong>${fmtPlain(zSd, 2)}</strong>` : ''}</span>` : ''}
                                 ${sympElevatedCnt > 0 ? `<span class="px-2.5 py-1 rounded-lg bg-rose-950/40 border border-rose-500/30 text-rose-300">Escalas Sintomáticas Elevadas: <strong>${sympElevatedCnt}</strong></span>` : ''}
                             </div>
+                            ${(zSpread !== null && zSpread >= 2.0 && topSkillRow && lowSkillRow) ? `
+                                <div class="px-3 py-1.5 rounded-lg bg-amber-950/25 border border-amber-500/30 text-[11px] font-mono text-amber-200 flex flex-wrap items-center justify-between gap-2">
+                                    <span>⚡ <strong>Dissociação Intra-Individual Significativa (ΔZ = ${fmtPlain(zSpread, 2)} DP):</strong> Perfil heterogêneo — interpretar índices globais com cautela clínica.</span>
+                                    <span class="text-slate-300">Pico: <strong class="text-emerald-300">${C.esc(topSkillRow.measure)} (${fmtSigned(topSkillRow.z, 2)})</strong> vs Vale: <strong class="text-rose-300">${C.esc(lowSkillRow.measure)} (${fmtSigned(lowSkillRow.z, 2)})</strong></span>
+                                </div>
+                            ` : ''}
                             ${domChips ? `<div class="flex flex-wrap items-center gap-1.5"><span class="text-[10px] font-mono text-slate-500 uppercase">Média por Domínio:</span>${domChips}</div>` : ''}
                         </div>`;
                     })() + `
@@ -6880,6 +6906,7 @@ ${bodyRowsHtml}
         if (draftArea) {
             draftArea.addEventListener('input', () => {
                 rep.customDraftText = draftArea.value;
+                rep.customDraftLocked = Boolean(draftArea.value.trim());
                 saveState();
             });
         }
@@ -6894,6 +6921,7 @@ ${bodyRowsHtml}
                     }
                 }
                 rep.customDraftText = freshText;
+                rep.customDraftLocked = false;
                 draftArea.value = freshText;
                 saveState();
                 C.toast('Rascunho técnico regenerado a partir de todos os instrumentos preenchidos!', 'success');
