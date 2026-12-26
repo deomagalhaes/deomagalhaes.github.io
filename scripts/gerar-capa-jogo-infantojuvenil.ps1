@@ -1324,6 +1324,124 @@ switch -Wildcard ($Theme) {
         $eyeDark.Dispose()
         $arrowPen.Dispose()
     }
+    "*labirinto-freio*" {
+        # Labirinto do Freio Duplo (Go/No-Go & Stop-Signal Teen): Rotas neurais ciano/menta, pulso em movimento e escudo octogonal de freio duplo ambar/coral
+        $mazeWallPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(140, 148, 210, 189), 4)
+        $mazeGlowPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(55, 10, 147, 150), 14)
+        $goRoutePen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(230, 52, 211, 153), 8)
+        $goRoutePen.StartCap = [System.Drawing.Drawing2D.LineCap]::Round
+        $goRoutePen.EndCap = [System.Drawing.Drawing2D.LineCap]::Round
+        $stopRoutePen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(235, 251, 191, 36), 8)
+        $stopRoutePen.StartCap = [System.Drawing.Drawing2D.LineCap]::Round
+        $stopRoutePen.EndCap = [System.Drawing.Drawing2D.LineCap]::Round
+        $noGoRoutePen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(215, 248, 113, 113), 7)
+        $noGoRoutePen.StartCap = [System.Drawing.Drawing2D.LineCap]::Round
+        $noGoRoutePen.EndCap = [System.Drawing.Drawing2D.LineCap]::Round
+
+        # 1. Moldura externa do labirinto geometrico (x=150..650, y=42..282)
+        $mazeBgBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(210, 2, 22, 34))
+        $g.FillRectangle($mazeBgBrush, 155, 44, 490, 236)
+        $g.DrawRectangle($mazeGlowPen, 155, 44, 490, 236)
+        $g.DrawRectangle($mazeWallPen, 155, 44, 490, 236)
+
+        # Paredes internas simetricas do labirinto
+        $g.DrawLine($mazeWallPen, 225, 44, 225, 128)
+        $g.DrawLine($mazeWallPen, 575, 44, 575, 128)
+        $g.DrawLine($mazeWallPen, 225, 200, 225, 280)
+        $g.DrawLine($mazeWallPen, 575, 200, 575, 280)
+        $g.DrawLine($mazeWallPen, 295, 92, 355, 92)
+        $g.DrawLine($mazeWallPen, 445, 92, 505, 92)
+        $g.DrawLine($mazeWallPen, 295, 232, 355, 232)
+        $g.DrawLine($mazeWallPen, 445, 232, 505, 232)
+
+        # 2. Tres pistas bifurcadas partindo da base central (400, 260) ate o centro (400, 162)
+        # Pista Esquerda (NO-GO bloqueada em vermelho coral)
+        $g.DrawLine($noGoRoutePen, 400, 162, 265, 162)
+        $g.DrawLine($noGoRoutePen, 265, 162, 265, 76)
+        # Pista Direita (GO livre em verde menta luminoso)
+        $g.DrawLine($goRoutePen, 400, 162, 535, 162)
+        $g.DrawLine($goRoutePen, 535, 162, 535, 76)
+        # Tronco Central e Seta Superior (Interceptada pelo Freio Duplo Ambar)
+        $g.DrawLine($goRoutePen, 400, 262, 400, 182)
+        $g.DrawLine($stopRoutePen, 400, 162, 400, 74)
+
+        # Portais finais nas 3 rotas
+        $redGateBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(245, 185, 28, 28))
+        $redGatePen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 254, 202, 202), 3)
+        $g.FillEllipse($redGateBrush, 245, 56, 40, 40)
+        $g.DrawEllipse($redGatePen, 245, 56, 40, 40)
+        # X branco no portal NO-GO
+        $xPen = New-Object System.Drawing.Pen([System.Drawing.Color]::White, 3.5)
+        $xPen.StartCap = [System.Drawing.Drawing2D.LineCap]::Round
+        $xPen.EndCap = [System.Drawing.Drawing2D.LineCap]::Round
+        $g.DrawLine($xPen, 256, 67, 274, 85)
+        $g.DrawLine($xPen, 274, 67, 256, 85)
+
+        # Portal GO Esmeralda a direita
+        $grnGateBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(245, 5, 150, 105))
+        $grnGatePen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 167, 243, 208), 3)
+        $g.FillEllipse($grnGateBrush, 515, 56, 40, 40)
+        $g.DrawEllipse($grnGatePen, 515, 56, 40, 40)
+        # Seta para cima no portal GO
+        $g.DrawLine($xPen, 535, 86, 535, 66)
+        $g.DrawLine($xPen, 526, 75, 535, 66)
+        $g.DrawLine($xPen, 544, 75, 535, 66)
+
+        # 3. Escudo Octogonal Central de FREIO DUPLO (Stop-Signal) em (400, 162)
+        $shieldGlow = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(95, 238, 155, 0))
+        $g.FillEllipse($shieldGlow, 342, 104, 116, 116)
+
+        $cx = 400.0; $cy = 162.0; $rad = 42.0
+        $octPts = New-Object System.Collections.Generic.List[System.Drawing.PointF]
+        for ($i = 0; $i -lt 8; $i++) {
+            $ang = [Math]::PI * (22.5 + $i * 45.0) / 180.0
+            $octPts.Add((New-Object System.Drawing.PointF([float]($cx + $rad * [Math]::Cos($ang)), [float]($cy + $rad * [Math]::Sin($ang)))))
+        }
+        $octFill = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 217, 119, 6))
+        $octRim = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 254, 240, 138), 4)
+        $g.FillPolygon($octFill, $octPts.ToArray())
+        $g.DrawPolygon($octRim, $octPts.ToArray())
+
+        # Duas barras verticais paralelas de PAUSA / FREIO DUPLO dentro do octogono
+        $barBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::White)
+        $g.FillRectangle($barBrush, 384, 142, 11, 40)
+        $g.FillRectangle($barBrush, 405, 142, 11, 40)
+
+        # 4. Onda de Pulso Neural na entrada inferior (400, 242) sendo freada
+        $pulseGlow = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(110, 148, 210, 189))
+        $pulseCore = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 248, 250, 252))
+        $pulseRing = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 52, 211, 153), 3)
+        $g.FillEllipse($pulseGlow, 380, 224, 40, 40)
+        $g.FillEllipse($pulseCore, 390, 234, 20, 20)
+        $g.DrawEllipse($pulseRing, 390, 234, 20, 20)
+
+        # Arcos de Ondas de Desaceleracao Frontal ao redor do Escudo
+        $brakeArcPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(200, 253, 224, 71), 3)
+        $brakeArcPen.DashStyle = [System.Drawing.Drawing2D.DashStyle]::Dash
+        $g.DrawArc($brakeArcPen, 326, 88, 148, 148, 210, 120)
+        $g.DrawArc($brakeArcPen, 326, 88, 148, 148, 30, 120)
+
+        # Limpeza
+        $mazeWallPen.Dispose()
+        $mazeGlowPen.Dispose()
+        $goRoutePen.Dispose()
+        $stopRoutePen.Dispose()
+        $noGoRoutePen.Dispose()
+        $mazeBgBrush.Dispose()
+        $redGateBrush.Dispose()
+        $redGatePen.Dispose()
+        $xPen.Dispose()
+        $grnGateBrush.Dispose()
+        $grnGatePen.Dispose()
+        $shieldGlow.Dispose()
+        $octFill.Dispose()
+        $octRim.Dispose()
+        $barBrush.Dispose()
+        $pulseGlow.Dispose()
+        $pulseCore.Dispose()
+        $pulseRing.Dispose()
+        $brakeArcPen.Dispose()
+    }
     default {
         # Constelação Neurocognitiva Lúdica Padrão
         $orbBrush1 = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(230, 238, 155, 0))
