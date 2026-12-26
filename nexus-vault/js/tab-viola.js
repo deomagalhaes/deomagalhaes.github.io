@@ -6256,6 +6256,58 @@ const DEFAULT_PRACTICE_TRACKER_STATE = {
     pulseRunning: false
 };
 
+// =========================================================================
+// FASE 31: GERADOR DE APOSTILAS, CARTÕES DE ACORDES & MÉTODO IMPRIMÍVEL
+// =========================================================================
+const METHOD_LEVELS = [
+    { id: 'iniciante', label: 'Iniciante' },
+    { id: 'intermediario', label: 'Intermediário' },
+    { id: 'avancado', label: 'Avançado' },
+    { id: 'mestre', label: 'Mestre / Palco' }
+];
+
+const METHOD_PAPER_THEMES = [
+    { id: 'editorial', label: 'Editorial (Cor)', short: 'Editorial' },
+    { id: 'bw', label: 'P&B Fotocópia', short: 'P&B' },
+    { id: 'sepia', label: 'Caderno Sépia', short: 'Sépia' }
+];
+
+const METHOD_BLOCK_TYPES = [
+    { id: 'chord_grid', label: 'Grade de Acordes', short: 'Acordes', icon: '⊞' },
+    { id: 'progression', label: 'Progressão / Reharm', short: 'Progressão', icon: '⇄' },
+    { id: 'scale_box', label: 'Escala / Duadas', short: 'Escala', icon: '▤' },
+    { id: 'tab_excerpt', label: 'Tablatura Curta', short: 'Tablatura', icon: '≡' },
+    { id: 'songsheet', label: 'Cifra & Letra', short: 'Cifra', icon: '♪' },
+    { id: 'biomech_notes', label: 'Lição & Biomecânica', short: 'Notas', icon: '✎' }
+];
+
+const METHOD_PRESET_META = [
+    {
+        id: 'referencia_acordes',
+        title: 'Referência de Acordes',
+        subtitle: 'Cartões SVG + Campo Harmônico + Progressão Clássica',
+        badge: 'Cartões'
+    },
+    {
+        id: 'rotina_aquecimento',
+        title: 'Rotina de Aquecimento',
+        subtitle: 'Lição semanal + Dicas Canhoto/Destro + Duadas + Tablatura',
+        badge: 'Rotina'
+    },
+    {
+        id: 'repertorio_roda',
+        title: 'Repertório de Roda',
+        subtitle: 'Cifra do Caderno + Smart Reharm A×B + Fila SM-2',
+        badge: 'Roda'
+    }
+];
+
+const DEFAULT_METHOD_BUILDER_STATE = {
+    inspectorTab: 'blocks',         // 'blocks' | 'meta' | 'docs'
+    activeDocId: 'mb_doc_default_ref',
+    docs: []                        // populado em mbEnsureState() com 1 apostila pronta
+};
+
 
 const DEFAULT_SOLFEGE_STATE = {
     subTab: 'interval', // 'interval' | 'dictation'
@@ -6648,7 +6700,8 @@ const CAIPIRA_DICTATION_PHRASES = [
         songbook: JSON.parse(JSON.stringify(DEFAULT_SONGBOOK_STATE)),
         harmonyAnalyzer: JSON.parse(JSON.stringify(DEFAULT_HARMONY_ANALYZER_STATE)),
         reharmLab: JSON.parse(JSON.stringify(DEFAULT_REHARM_STATE)),
-        practiceTracker: JSON.parse(JSON.stringify(DEFAULT_PRACTICE_TRACKER_STATE))
+        practiceTracker: JSON.parse(JSON.stringify(DEFAULT_PRACTICE_TRACKER_STATE)),
+        methodBuilder: JSON.parse(JSON.stringify(DEFAULT_METHOD_BUILDER_STATE))
     };
 
     // Estado do Web Audio API e Metrônomo Lookahead
@@ -6930,6 +6983,13 @@ const CAIPIRA_DICTATION_PHRASES = [
         pendingBpmInput: '',
         pendingNoteInput: '',
         liveStatus: 'Selecione um item da fila SM-2, ligue o cronômetro da sessão ou abra o trecho direto no estúdio.'
+    };
+
+    // Fase 31: Variáveis de execução do Gerador de Apostilas, Cartões & Método Imprimível
+    let mbAudioGraph = null;
+    let mbPlayTimers = [];
+    let mbRuntime = {
+        liveStatus: 'Monte sua apostila, importe cifras/reharmonização/SM-2 e exporte em PDF (Impressão A4) ou Canvas HD PNG.'
     };
 
     function ensureAudioContext() {
@@ -42320,6 +42380,2300 @@ function bindSolfegeEvents() {
         }
     }
 
+    // =========================================================================
+    // FASE 31: GERADOR DE APOSTILAS, CARTÕES DE ACORDES & MÉTODO IMPRIMÍVEL
+    // =========================================================================
+    function mbUid(prefix) {
+        return `${prefix || 'mb'}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+    }
+
+    function mbGetThemePalette(themeId) {
+        if (themeId === 'bw') {
+            return {
+                id: 'bw',
+                paperBg: '#ffffff',
+                surface: '#f8fafc',
+                surfaceAlt: '#f1f5f9',
+                border: '#1e293b',
+                borderSoft: '#cbd5e1',
+                ink: '#020617',
+                inkMuted: '#475569',
+                accent: '#0f172a',
+                accentSoft: '#e2e8f0',
+                accentText: '#0f172a',
+                rootDot: '#020617',
+                thirdDot: '#475569',
+                fifthDot: '#94a3b8',
+                sevDot: '#334155',
+                charDot: '#0f172a',
+                mutedX: '#020617',
+                stringStroke: '#334155',
+                fretStroke: '#64748b',
+                nutStroke: '#020617',
+                badgeBg: '#0f172a',
+                badgeText: '#ffffff',
+                reharmInk: '#0f172a',
+                reharmBg: '#f1f5f9'
+            };
+        }
+        if (themeId === 'sepia') {
+            return {
+                id: 'sepia',
+                paperBg: '#fbf6ec',
+                surface: '#f4ebd8',
+                surfaceAlt: '#ede0c6',
+                border: '#9c7848',
+                borderSoft: '#d8c39f',
+                ink: '#2c1e12',
+                inkMuted: '#6d543a',
+                accent: '#92400e',
+                accentSoft: '#efe1c2',
+                accentText: '#78350f',
+                rootDot: '#166534',
+                thirdDot: '#0e7490',
+                fifthDot: '#b45309',
+                sevDot: '#6d28d9',
+                charDot: '#9f1239',
+                mutedX: '#9f1239',
+                stringStroke: '#6d543a',
+                fretStroke: '#a98c66',
+                nutStroke: '#2c1e12',
+                badgeBg: '#78350f',
+                badgeText: '#fbf6ec',
+                reharmInk: '#6d28d9',
+                reharmBg: '#f1e8d6'
+            };
+        }
+        return {
+            id: 'editorial',
+            paperBg: '#ffffff',
+            surface: '#f8fafc',
+            surfaceAlt: '#f1f5f9',
+            border: '#0f172a',
+            borderSoft: '#cbd5e1',
+            ink: '#0f172a',
+            inkMuted: '#475569',
+            accent: '#b45309',
+            accentSoft: '#fef3c7',
+            accentText: '#92400e',
+            rootDot: '#059669',
+            thirdDot: '#0891b2',
+            fifthDot: '#d97706',
+            sevDot: '#7c3aed',
+            charDot: '#e11d48',
+            mutedX: '#e11d48',
+            stringStroke: '#64748b',
+            fretStroke: '#cbd5e1',
+            nutStroke: '#0f172a',
+            badgeBg: '#0f172a',
+            badgeText: '#fef3c7',
+            reharmInk: '#6d28d9',
+            reharmBg: '#f5f3ff'
+        };
+    }
+
+    function mbResolveHandAndPersp(doc) {
+        const mode = (doc && doc.handMode) || 'studio';
+        const isLeftHanded = mode === 'left' ? true : (mode === 'right' ? false : Boolean(state.isLeftHanded));
+        const viewPerspective = state.viewPerspective || 'diagram';
+        return { isLeftHanded, viewPerspective };
+    }
+
+    function mbResolveInstrument(doc) {
+        const id = doc && doc.instrumentId && doc.instrumentId !== 'studio' ? doc.instrumentId : state.instrumentId;
+        return INSTRUMENTS[id] || INSTRUMENTS.viola_cebolao_e;
+    }
+
+    function mbGetLevelLabel(levelId) {
+        const f = METHOD_LEVELS.find((l) => l.id === levelId);
+        return f ? f.label : 'Intermediário';
+    }
+
+    function mbDefaultChordListForInst(inst) {
+        if (inst && inst.id === 'violao_padrao') return 'C Dm Em F G Am B7 E7 A D';
+        if (inst && inst.id === 'viola_cebolao_d') return 'D Em F#m G A Bm C#° A7 G7M D7';
+        if (inst && inst.id === 'viola_rio_abaixo') return 'G Am Bm C D Em D7 G7';
+        return 'E F#m G#m A B7 C#m D#° E7 A7M B7(9)';
+    }
+
+    function mbMakePresetBlocks(presetId, docMeta) {
+        const inst = mbResolveInstrument(docMeta);
+        const keyRoot = inst.id === 'violao_padrao' ? 0 : (inst.id === 'viola_cebolao_d' ? 2 : (inst.id === 'viola_rio_abaixo' ? 7 : 4));
+        const keyLabel = NOTE_NAMES[keyRoot];
+        const firstProj = (state.tabEditor && Array.isArray(state.tabEditor.projects) && state.tabEditor.projects[0]) ? state.tabEditor.projects[0] : null;
+        const firstSong = (state.songbook && Array.isArray(state.songbook.songs) && state.songbook.songs[0]) ? state.songbook.songs[0] : DEFAULT_SONGBOOK_SONGS[0];
+
+        if (presetId === 'rotina_aquecimento') {
+            return [
+                {
+                    id: mbUid('blk'),
+                    type: 'biomech_notes',
+                    title: 'Checklist Postural & Rotina da Semana',
+                    includePosture: true,
+                    body: '1. Cordas soltas com som redondo e relaxado (5 min)\n2. Escala duada lenta mantendo polegares destravados (10 min)\n3. Tablatura curta em 60% → 80% → 100% do BPM (10 min)\n4. Revisão ativa de memória sem cifra (10 min)',
+                    weeklyGoal: 'Meta: 35 min/dia × 5 dias • Foco em limpeza sonora'
+                },
+                {
+                    id: mbUid('blk'),
+                    type: 'scale_box',
+                    title: `Escala Duada em Sextas — Tom ${keyLabel}`,
+                    kind: 'duad',
+                    rootPc: keyRoot,
+                    mode: 'major',
+                    intervalType: '6th',
+                    upperCourse: 0,
+                    lowerCourse: 2,
+                    modalId: 'lydian',
+                    maxFret: 12,
+                    showTip: true
+                },
+                {
+                    id: mbUid('blk'),
+                    type: 'scale_box',
+                    title: `Modo Lídio (Folia & Serra) — Fundamental ${keyLabel}`,
+                    kind: 'modal',
+                    rootPc: keyRoot,
+                    mode: 'major',
+                    intervalType: '6th',
+                    upperCourse: 0,
+                    lowerCourse: 2,
+                    modalId: 'lydian',
+                    maxFret: 12,
+                    showTip: true
+                },
+                {
+                    id: mbUid('blk'),
+                    type: 'tab_excerpt',
+                    title: firstProj ? `Estudo de Tablatura: ${firstProj.title}` : 'Estudo de Tablatura Curta',
+                    projectId: firstProj ? firstProj.id : '',
+                    startMeasure: 1,
+                    endMeasure: 2,
+                    notes: 'Pratique sem acelerar o pulso. Destaque o ataque limpo dos pares.'
+                }
+            ];
+        }
+
+        if (presetId === 'repertorio_roda') {
+            return [
+                {
+                    id: mbUid('blk'),
+                    type: 'songsheet',
+                    title: firstSong ? `Cifra de Roda: ${firstSong.title}` : 'Cifra de Roda',
+                    songId: firstSong ? firstSong.id : '',
+                    transposeSemi: 0,
+                    columns: 2,
+                    showChordsGrid: true
+                },
+                {
+                    id: mbUid('blk'),
+                    type: 'progression',
+                    title: 'Variação Harmônica Sugerida (A → B)',
+                    sourceText: `| ${keyLabel} | ${NOTE_NAMES[(keyRoot + 9) % 12]}m | ${NOTE_NAMES[(keyRoot + 5) % 12]} | ${NOTE_NAMES[(keyRoot + 7) % 12]}7 | ${keyLabel} |`,
+                    styleId: 'seresta',
+                    intensity: 2,
+                    keyOverride: 'auto',
+                    showMiniDiagrams: true
+                },
+                {
+                    id: mbUid('blk'),
+                    type: 'biomech_notes',
+                    title: 'Roteiro de Roda & Revisão SM-2',
+                    includePosture: false,
+                    body: '• Comece em andamento confortável (80% da meta) antes de subir.\n• Observe as notas comuns entre o acorde original e a substituição.\n• Registre o BPM limpo no Treinador SM-2 (Fase 30) ao concluir.',
+                    weeklyGoal: 'Checklist: Intro firme · Refrão de memória · Final cadenciado'
+                }
+            ];
+        }
+
+        // Default: referencia_acordes
+        return [
+            {
+                id: mbUid('blk'),
+                type: 'chord_grid',
+                title: `Cartões de Acordes — ${inst.shortName || inst.name}`,
+                chordsText: mbDefaultChordListForInst(inst),
+                cols: 5,
+                voicingIdx: 0,
+                showNotes: true,
+                showIntervalsLegend: true
+            },
+            {
+                id: mbUid('blk'),
+                type: 'progression',
+                title: 'Cadência Clássica & Opção Sofisticada (Smart Reharm)',
+                sourceText: `| ${keyLabel} | ${NOTE_NAMES[(keyRoot + 9) % 12]}m | ${NOTE_NAMES[(keyRoot + 5) % 12]} | ${NOTE_NAMES[(keyRoot + 7) % 12]}7 | ${keyLabel} |`,
+                styleId: 'raiz',
+                intensity: 2,
+                keyOverride: 'auto',
+                showMiniDiagrams: true
+            },
+            {
+                id: mbUid('blk'),
+                type: 'scale_box',
+                title: `Sextas Tradicionais — ${keyLabel} Maior`,
+                kind: 'duad',
+                rootPc: keyRoot,
+                mode: 'major',
+                intervalType: '6th',
+                upperCourse: 0,
+                lowerCourse: 2,
+                modalId: 'mixolydian',
+                maxFret: 12,
+                showTip: true
+            },
+            {
+                id: mbUid('blk'),
+                type: 'biomech_notes',
+                title: 'Guia Rápido de Estudo & Postura',
+                includePosture: true,
+                body: 'Toque cada acorde em arpejo lento conferindo a ressonância de cada par ou corda. Depois alterne os shapes da progressão ao metrônomo em 60–80 BPM.',
+                weeklyGoal: 'Objetivo da lição: dominar as trocas sem pausa no 1º tempo.'
+            }
+        ];
+    }
+
+    function mbCreateDocObject(presetId, customMeta) {
+        const meta = customMeta || {};
+        const preset = METHOD_PRESET_META.find((p) => p.id === presetId) || METHOD_PRESET_META[0];
+        const base = {
+            id: meta.id || mbUid('mb_doc'),
+            title: meta.title || `Apostila • ${preset.title}`,
+            subtitle: meta.subtitle || preset.subtitle,
+            author: meta.author || 'Deo Magalhães — Viola Studio',
+            lessonLabel: meta.lessonLabel || 'Semana 01 • Lição 01',
+            level: meta.level || 'intermediario',
+            instrumentId: meta.instrumentId || 'studio',
+            handMode: meta.handMode || 'studio',
+            themeId: meta.themeId || 'editorial',
+            format: meta.format || 'a4',
+            keyLabel: meta.keyLabel || (state.instrumentId === 'violao_padrao' ? 'C' : (state.instrumentId === 'viola_cebolao_d' ? 'D' : 'E')),
+            bpmLabel: meta.bpmLabel || '84–96 BPM',
+            footerText: meta.footerText || 'Viola Studio • Material didático gerado localmente (dm_vault_viola)',
+            updatedAt: new Date().toISOString(),
+            blocks: []
+        };
+        base.blocks = Array.isArray(meta.blocks) ? meta.blocks : mbMakePresetBlocks(preset.id, base);
+        return base;
+    }
+
+    function mbEnsureState() {
+        if (!state.methodBuilder || typeof state.methodBuilder !== 'object') {
+            state.methodBuilder = JSON.parse(JSON.stringify(DEFAULT_METHOD_BUILDER_STATE));
+        }
+        const st = state.methodBuilder;
+        if (!Array.isArray(st.docs) || st.docs.length === 0) {
+            const first = mbCreateDocObject('referencia_acordes', { id: 'mb_doc_default_ref' });
+            st.docs = [first];
+            st.activeDocId = first.id;
+        }
+        if (!st.docs.some((d) => d && d.id === st.activeDocId)) {
+            st.activeDocId = st.docs[0].id;
+        }
+        if (!['blocks', 'meta', 'docs'].includes(st.inspectorTab)) st.inspectorTab = 'blocks';
+        return st;
+    }
+
+    function mbGetActiveDoc() {
+        const st = mbEnsureState();
+        return st.docs.find((d) => d && d.id === st.activeDocId) || st.docs[0];
+    }
+
+    function mbMakeEmptyBlock(type, doc) {
+        const inst = mbResolveInstrument(doc);
+        const keyRoot = inst.id === 'violao_padrao' ? 0 : (inst.id === 'viola_cebolao_d' ? 2 : 4);
+        const firstProj = (state.tabEditor && state.tabEditor.projects && state.tabEditor.projects[0]) ? state.tabEditor.projects[0] : null;
+        const firstSong = (state.songbook && state.songbook.songs && state.songbook.songs[0]) ? state.songbook.songs[0] : DEFAULT_SONGBOOK_SONGS[0];
+        if (type === 'chord_grid') {
+            return {
+                id: mbUid('blk'),
+                type: 'chord_grid',
+                title: 'Grade de Acordes',
+                chordsText: mbDefaultChordListForInst(inst),
+                cols: 5,
+                voicingIdx: 0,
+                showNotes: true,
+                showIntervalsLegend: true
+            };
+        }
+        if (type === 'progression') {
+            return {
+                id: mbUid('blk'),
+                type: 'progression',
+                title: 'Progressão & Reharmonização',
+                sourceText: REHARM_PRESETS[0].text,
+                styleId: 'seresta',
+                intensity: 2,
+                keyOverride: 'auto',
+                showMiniDiagrams: true
+            };
+        }
+        if (type === 'scale_box') {
+            return {
+                id: mbUid('blk'),
+                type: 'scale_box',
+                title: `Escala Modal — Lídio em ${NOTE_NAMES[keyRoot]}`,
+                kind: 'modal',
+                rootPc: keyRoot,
+                mode: 'major',
+                intervalType: '6th',
+                upperCourse: 0,
+                lowerCourse: 2,
+                modalId: 'lydian',
+                maxFret: 12,
+                showTip: true
+            };
+        }
+        if (type === 'tab_excerpt') {
+            return {
+                id: mbUid('blk'),
+                type: 'tab_excerpt',
+                title: firstProj ? `Tablatura: ${firstProj.title}` : 'Tablatura Curta',
+                projectId: firstProj ? firstProj.id : '',
+                startMeasure: 1,
+                endMeasure: 2,
+                notes: 'Execute com pulso regular e atenção às pausas.'
+            };
+        }
+        if (type === 'songsheet') {
+            return {
+                id: mbUid('blk'),
+                type: 'songsheet',
+                title: firstSong ? `Cifra: ${firstSong.title}` : 'Folha de Cifra',
+                songId: firstSong ? firstSong.id : '',
+                transposeSemi: 0,
+                columns: 2,
+                showChordsGrid: true
+            };
+        }
+        return {
+            id: mbUid('blk'),
+            type: 'biomech_notes',
+            title: 'Notas da Lição & Biomecânica',
+            includePosture: true,
+            body: 'Anote aqui digitações críticas, dedilhado de mão de ataque e metas da semana.',
+            weeklyGoal: 'Meta: 30 min/dia com qualidade sonora.'
+        };
+    }
+
+    // ---- Helpers Musicais Puros (sem mutar estado de outros módulos) ----
+    function mbComputeCustomDuadSteps(inst, rootPc, mode, intervalType, upperCourse, lowerCourse) {
+        const targetInst = inst || INSTRUMENTS.viola_cebolao_e;
+        const maxC = Math.max(0, targetInst.courses.length - 1);
+        const uIdx = Math.max(0, Math.min(maxC, parseInt(upperCourse, 10) || 0));
+        const lIdx = Math.max(0, Math.min(maxC, parseInt(lowerCourse, 10) || Math.min(2, maxC)));
+        const uBaseMidi = targetInst.courses[uIdx].midi[0];
+        const lBaseMidi = targetInst.courses[lIdx].midi[0];
+        const offsets = mode === 'minor' ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11];
+        const romans = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
+        const cands = [];
+        for (let oct = 2; oct <= 6; oct++) {
+            for (let deg = 0; deg < 7; deg++) {
+                const baseMidi = 12 * oct + ((rootPc % 12) + 12) % 12;
+                if (intervalType === '3rd') {
+                    const lowerMidi = baseMidi + offsets[deg];
+                    const tDeg = deg + 2;
+                    const upperMidi = baseMidi + (tDeg >= 7 ? offsets[tDeg - 7] + 12 : offsets[tDeg]);
+                    const fL = lowerMidi - lBaseMidi;
+                    const fU = upperMidi - uBaseMidi;
+                    if (fL >= 0 && fL <= 14 && fU >= 0 && fU <= 14) {
+                        cands.push({
+                            degIdx: deg, roman: romans[deg],
+                            upperCourse: uIdx, lowerCourse: lIdx,
+                            upperFret: fU, lowerFret: fL,
+                            upperNote: NOTE_NAMES[upperMidi % 12], lowerNote: NOTE_NAMES[lowerMidi % 12],
+                            upperMidi, lowerMidi, sortPitch: lowerMidi
+                        });
+                    }
+                } else {
+                    const upperMidi = baseMidi + offsets[deg];
+                    const tDeg = deg + 2;
+                    const sixthMidi = baseMidi + (tDeg >= 7 ? offsets[tDeg - 7] + 12 : offsets[tDeg]) - 12;
+                    const fU = upperMidi - uBaseMidi;
+                    const fL = sixthMidi - lBaseMidi;
+                    if (fU >= 0 && fU <= 14 && fL >= 0 && fL <= 14) {
+                        cands.push({
+                            degIdx: deg, roman: romans[deg],
+                            upperCourse: uIdx, lowerCourse: lIdx,
+                            upperFret: fU, lowerFret: fL,
+                            upperNote: NOTE_NAMES[upperMidi % 12], lowerNote: NOTE_NAMES[sixthMidi % 12],
+                            upperMidi, lowerMidi: sixthMidi, sortPitch: upperMidi
+                        });
+                    }
+                }
+            }
+        }
+        cands.sort((a, b) => a.sortPitch - b.sortPitch);
+        const rootIdx = cands.findIndex((c) => c.degIdx === 0 && cands.length - cands.indexOf(c) >= 8);
+        const start = rootIdx >= 0 ? rootIdx : 0;
+        return cands.slice(start, start + 8).map((item, i) => Object.assign({}, item, { stepNumber: i + 1 }));
+    }
+
+    function mbComputeModalNeckNotes(inst, rootPc, modalId, maxFret) {
+        const targetInst = inst || INSTRUMENTS.viola_cebolao_e;
+        const mCfg = MODAL_SCALES[modalId] || MODAL_SCALES.lydian;
+        const rPc = ((rootPc % 12) + 12) % 12;
+        const limit = Math.max(5, Math.min(14, parseInt(maxFret, 10) || 12));
+        const charSet = new Set(mCfg.characteristicIntervals || []);
+        const notes = [];
+        targetInst.courses.forEach((course, cIdx) => {
+            for (let f = 0; f <= limit; f++) {
+                const pc = (course.pitchClass + f) % 12;
+                const rel = (pc - rPc + 12) % 12;
+                const idx = mCfg.intervals.indexOf(rel);
+                if (idx >= 0) {
+                    notes.push({
+                        cIdx,
+                        fret: f,
+                        pc,
+                        note: NOTE_NAMES[pc],
+                        degree: mCfg.degreeNames[idx] || String(idx + 1),
+                        isRoot: rel === 0,
+                        isChar: charSet.has(rel),
+                        midi: course.midi[0] + f
+                    });
+                }
+            }
+        });
+        return { modalCfg: mCfg, notes };
+    }
+
+    function mbComputeProgressionComparison(sourceText, styleId, intensity, keyOverride) {
+        const parsed = haParseProgressionInput(sourceText || REHARM_PRESETS[0].text);
+        if (!parsed.chords || parsed.chords.length === 0) return null;
+        const keyCands = haDetectKeyCandidates(parsed.chords);
+        let activeKey = keyCands[0];
+        if (keyOverride && keyOverride !== 'auto') {
+            const parts = String(keyOverride).split('_');
+            const rootPc = parseInt(parts[0], 10);
+            const mode = parts[1] === 'minor' ? 'minor' : 'major';
+            if (!isNaN(rootPc)) {
+                const uf = (mode === 'major' && [5, 10, 3, 8, 1].includes(rootPc)) || (mode === 'minor' && [2, 7, 0, 5, 10].includes(rootPc));
+                const shortName = sbPcToName(rootPc, uf) + (mode === 'minor' ? 'm' : '');
+                activeKey = { id: keyOverride, rootPc, mode, useFlats: uf, shortName, label: `${NOTE_NAMES_PT[rootPc]} ${mode === 'major' ? 'Maior' : 'Menor'} (${shortName})`, pct: 100 };
+            }
+        }
+        const origAnalysis = haAnalyzeChordSequence(parsed.chords, activeKey.rootPc, activeKey.mode, Boolean(activeKey.useFlats));
+        const safeInt = Math.max(1, Math.min(3, parseInt(intensity, 10) || 2));
+        const slots = origAnalysis.items.map((item, idx) => {
+            const nextItem = origAnalysis.items[idx + 1] || null;
+            const isLast = idx === origAnalysis.items.length - 1;
+            const cands = rhBuildSlotCandidates(item, nextItem, activeKey.rootPc, activeKey.mode, Boolean(activeKey.useFlats), styleId || 'seresta', isLast, true);
+            const ranked = cands.slice().map((cand) => {
+                let effScore = cand.baseRank;
+                if (safeInt === 1) {
+                    if (cand.chords.length > 1) effScore -= 28;
+                    if (cand.technique === 'subv7') effScore -= 22;
+                    if (cand.technique === 'extension' || cand.technique === 'inversion') effScore += 18;
+                    if (cand.technique === 'original' && idx % 2 === 0) effScore += 42;
+                } else if (safeInt === 3) {
+                    if (cand.chords.length > 1) effScore += 14;
+                    if (cand.technique === 'subv7' || cand.technique === 'two_five' || cand.technique === 'dim_pass' || cand.technique === 'modal') effScore += 14;
+                    if (cand.technique === 'original') effScore -= 30;
+                }
+                if (cand.signature === item.chord.symbol && safeInt >= 2 && !isLast) effScore -= 18;
+                return Object.assign({}, cand, { effScore });
+            });
+            ranked.sort((a, b) => b.effScore - a.effScore);
+            const chosen = ranked[0] || { chords: [item.chord], technique: 'original', reason: 'Original mantido.' };
+            return {
+                slotIdx: idx,
+                origSymbol: item.chord.symbol,
+                origRoman: item.roman,
+                reharmSymbols: chosen.chords.map((c) => c.symbol),
+                technique: chosen.technique,
+                techMeta: REHARM_TECHNIQUE_META[chosen.technique] || REHARM_TECHNIQUE_META.original,
+                reason: chosen.reason
+            };
+        });
+        const styleMeta = REHARM_STYLES_CATALOG.find((s) => s.id === (styleId || 'seresta')) || REHARM_STYLES_CATALOG[0];
+        return { activeKey, styleMeta, slots };
+    }
+
+    function mbExtractTabLines(project, startM, endM, isLeftHanded, viewPerspective) {
+        if (!project || !Array.isArray(project.steps) || project.steps.length === 0) return null;
+        const inst = INSTRUMENTS[project.instrumentId || state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+        const sM = Math.max(1, parseInt(startM, 10) || 1);
+        const eM = Math.max(sM, parseInt(endM, 10) || sM + 1);
+        const filteredSteps = project.steps.filter((st) => {
+            const m = st.measure || 1;
+            return m >= sM && m <= eM;
+        });
+        const steps = filteredSteps.length > 0 ? filteredSteps : project.steps.slice(0, 12);
+        const subProj = Object.assign({}, project, { steps });
+        const fullAscii = generateTabAscii(subProj, isLeftHanded, viewPerspective);
+        const rawLines = fullAscii.split('\n');
+        const bodyStart = rawLines.findIndex((l) => l.startsWith('[ Compassos'));
+        const bodyLines = bodyStart >= 0 ? rawLines.slice(bodyStart) : rawLines;
+        return {
+            title: project.title || 'Tablatura',
+            author: project.author || '',
+            meta: `${inst.name} · ${project.bpm || 96} BPM · ${project.timeSignature || '2/4'} · ${isLeftHanded ? 'Canhoto' : 'Destro'}`,
+            lines: bodyLines
+        };
+    }
+
+    function mbParseChordsFromText(text) {
+        return String(text || '')
+            .replace(/\|/g, ' ')
+            .split(/[\s,;]+/)
+            .map((t) => t.trim())
+            .filter((t) => Boolean(t && parseStageChordSymbol(t)))
+            .slice(0, 24);
+    }
+
+    // ---- Web Audio API Puro (Prévia de Acordes & Escalas com Limiter -4 dB) ----
+    function ensureMethodBuilderAudioGraph() {
+        const ctx = ensureAudioContext();
+        if (!ctx) return null;
+        if (mbAudioGraph && mbAudioGraph.ctx === ctx) return mbAudioGraph;
+        const limiter = ctx.createDynamicsCompressor();
+        limiter.threshold.setValueAtTime(-4, ctx.currentTime);
+        limiter.knee.setValueAtTime(6, ctx.currentTime);
+        limiter.ratio.setValueAtTime(16, ctx.currentTime);
+        limiter.attack.setValueAtTime(0.002, ctx.currentTime);
+        limiter.release.setValueAtTime(0.12, ctx.currentTime);
+        limiter.connect(ctx.destination);
+        mbAudioGraph = { ctx, limiter };
+        return mbAudioGraph;
+    }
+
+    function stopMethodBuilderAudio() {
+        mbPlayTimers.forEach((id) => clearTimeout(id));
+        mbPlayTimers = [];
+    }
+
+    function mbPluckMidi(midi, delaySec, durSec, gainLevel) {
+        const g = ensureMethodBuilderAudioGraph();
+        if (!g) return;
+        const { ctx, limiter } = g;
+        const t = ctx.currentTime + Math.max(0, delaySec || 0);
+        const freq = midiToFreq(midi);
+        const osc = ctx.createOscillator();
+        const overtone = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const env = ctx.createGain();
+        osc.type = 'triangle';
+        overtone.type = 'sawtooth';
+        osc.frequency.setValueAtTime(freq, t);
+        overtone.frequency.setValueAtTime(freq * 2, t);
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(Math.min(4800, freq * 6.5), t);
+        filter.frequency.exponentialRampToValueAtTime(Math.max(420, freq * 1.9), t + durSec);
+        const overGain = ctx.createGain();
+        overGain.gain.setValueAtTime(0.16, t);
+        env.gain.setValueAtTime(0.0001, t);
+        env.gain.linearRampToValueAtTime(gainLevel || 0.2, t + 0.009);
+        env.gain.exponentialRampToValueAtTime(0.0001, t + durSec);
+        osc.connect(filter);
+        overtone.connect(overGain);
+        overGain.connect(filter);
+        filter.connect(env);
+        env.connect(limiter);
+        osc.start(t);
+        overtone.start(t);
+        osc.stop(t + durSec + 0.04);
+        overtone.stop(t + durSec + 0.04);
+    }
+
+    function playMethodChordAudio(chordSymbol, voicingIdx, inst) {
+        stopMethodBuilderAudio();
+        const targetInst = inst || INSTRUMENTS.viola_cebolao_e;
+        const voicings = resolveStageChordVoicings(chordSymbol, targetInst);
+        if (!voicings.length) return;
+        const shape = voicings[(voicingIdx || 0) % voicings.length];
+        let step = 0;
+        for (let cIdx = targetInst.courses.length - 1; cIdx >= 0; cIdx--) {
+            const f = shape[cIdx];
+            if (f >= 0) {
+                const course = targetInst.courses[cIdx];
+                course.midi.forEach((baseM, sIdx) => {
+                    mbPluckMidi(baseM + f, step * 0.048, 1.35, sIdx === 0 ? 0.16 : 0.09);
+                });
+                step++;
+            }
+        }
+    }
+
+    function playMethodScaleBlockAudio(block, inst) {
+        stopMethodBuilderAudio();
+        const targetInst = inst || INSTRUMENTS.viola_cebolao_e;
+        if (block.kind === 'duad') {
+            const steps = mbComputeCustomDuadSteps(targetInst, block.rootPc, block.mode, block.intervalType, block.upperCourse, block.lowerCourse);
+            steps.forEach((st, i) => {
+                const tid = setTimeout(() => {
+                    mbPluckMidi(st.lowerMidi, 0, 0.72, 0.16);
+                    mbPluckMidi(st.upperMidi, 0.015, 0.72, 0.16);
+                }, i * 320);
+                mbPlayTimers.push(tid);
+            });
+            return;
+        }
+        const mCfg = MODAL_SCALES[block.modalId] || MODAL_SCALES.lydian;
+        const rPc = ((block.rootPc % 12) + 12) % 12;
+        const baseMidi = 48 + rPc;
+        const seq = mCfg.intervals.concat([12]);
+        seq.forEach((semi, i) => {
+            const tid = setTimeout(() => {
+                mbPluckMidi(baseMidi + semi, 0, 0.58, 0.18);
+            }, i * 260);
+            mbPlayTimers.push(tid);
+        });
+    }
+
+    // ---- Importadores Diretos (F27 Caderno, F30 SM-2, F29 Reharm, F7 Tablatura) ----
+    function mbImportFromSongbook() {
+        const st = mbEnsureState();
+        const song = getSongbookActiveSong();
+        if (!song) return null;
+        const semi = getSongbookTranspose(song.id) || 0;
+        const useFlats = sbShouldUseFlats(song.originalKey || 'E', semi);
+        const effKey = sbTransposeChordSymbol(song.originalKey || 'E', semi, useFlats);
+        const parsed = parseChordProSong(song.lyrics || song.body || '', semi, useFlats);
+        const rhythmLabel = song.rhythmTag || song.rhythm || song.timeSignature || '4/4';
+        const doc = mbCreateDocObject('repertorio_roda', {
+            title: `${song.title} (Tom ${effKey})`,
+            subtitle: `${song.artist || 'Caderno de Cifras'} • ${rhythmLabel}`,
+            lessonLabel: 'Folha de Repertório (Fase 27)',
+            keyLabel: effKey,
+            bpmLabel: `${song.bpm || 90} BPM`,
+            blocks: [
+                {
+                    id: mbUid('blk'),
+                    type: 'songsheet',
+                    title: `${song.title} — Cifra Transposta (${effKey})`,
+                    songId: song.id,
+                    transposeSemi: semi,
+                    columns: 2,
+                    showChordsGrid: true
+                },
+                {
+                    id: mbUid('blk'),
+                    type: 'chord_grid',
+                    title: 'Cartões de Acordes da Música',
+                    chordsText: (parsed.uniqueChords || []).join(' '),
+                    cols: 5,
+                    voicingIdx: 0,
+                    showNotes: true,
+                    showIntervalsLegend: true
+                },
+                {
+                    id: mbUid('blk'),
+                    type: 'biomech_notes',
+                    title: 'Anotações de Execução & Roda',
+                    includePosture: false,
+                    body: `Compasso: ${song.timeSignature || '4/4'} · Ritmo: ${rhythmLabel}\nTransposição aplicada: ${semi >= 0 ? '+' + semi : semi} semitons.\n${song.notes ? song.notes + '\n' : ''}Pratique primeiro marcando os baixos no 1º tempo e depois libere o rasqueado.`,
+                    weeklyGoal: `Meta: tocar ${song.title} de memória em ${song.bpm || 90} BPM.`
+                }
+            ]
+        });
+        st.docs.unshift(doc);
+        st.activeDocId = doc.id;
+        st.inspectorTab = 'blocks';
+        saveViolaState();
+        return doc;
+    }
+
+    function mbImportFromSm2Queue() {
+        const st = mbEnsureState();
+        const allItems = ptBuildUnifiedItems();
+        const priority = allItems
+            .filter((it) => it.isOverdue || it.isDueToday || it.isNew)
+            .sort((a, b) => {
+                const rank = (x) => x.isOverdue ? 0 : (x.isDueToday ? 1 : 2);
+                return rank(a) - rank(b) || a.title.localeCompare(b.title, 'pt-BR');
+            })
+            .slice(0, 10);
+        const list = priority.length > 0 ? priority : allItems.slice(0, 8);
+        const todayStr = ptTodayKey();
+        const collectedChords = new Set();
+        const lines = list.map((it, i) => {
+            const sMeta = PRACTICE_SOURCE_META[it.source] || { shortLabel: 'Estudo' };
+            const curBpm = it.card.maxBpm > 0 ? `${it.card.maxBpm}/${it.targetBpm}` : `—/${it.targetBpm}`;
+            const status = it.isOverdue ? 'ATRASADO' : (it.isDueToday ? 'HOJE' : (it.isNew ? 'NOVO' : 'OK'));
+            if (it.source === 'songbook' && state.songbook && Array.isArray(state.songbook.songs)) {
+                const sObj = state.songbook.songs.find((s) => s.id === it.sourceId);
+                if (sObj) {
+                    const semi = getSongbookTranspose(sObj.id) || 0;
+                    const p = parseChordProSong(sObj.lyrics || sObj.body || '', semi, sbShouldUseFlats(sObj.originalKey || 'E', semi));
+                    (p.uniqueChords || []).slice(0, 5).forEach((ch) => collectedChords.add(ch));
+                }
+            }
+            const memo = (it.card.memoryNotes || it.defaultNote || '').replace(/\s+/g, ' ').slice(0, 68);
+            return `${String(i + 1).padStart(2, '0')}. [${status}] ${it.title} (${sMeta.shortLabel} · ${it.keyLabel} · BPM ${curBpm})${memo ? ' — ' + memo : ''}`;
+        });
+        const inst = mbResolveInstrument({ instrumentId: 'studio' });
+        const chordList = collectedChords.size > 0
+            ? Array.from(collectedChords).slice(0, 10).join(' ')
+            : mbDefaultChordListForInst(inst);
+
+        const doc = mbCreateDocObject('rotina_aquecimento', {
+            title: `Plano Semanal de Revisão SM-2 (${todayStr})`,
+            subtitle: `${list.length} peças prioritárias exportadas da Fila de Memória (Fase 30)`,
+            lessonLabel: `Fila SM-2 • ${todayStr}`,
+            keyLabel: 'Misto',
+            bpmLabel: 'Conforme tabela',
+            blocks: [
+                {
+                    id: mbUid('blk'),
+                    type: 'biomech_notes',
+                    title: 'Fila Prioritária de Revisão Ativa (SM-2)',
+                    includePosture: true,
+                    body: lines.join('\n'),
+                    weeklyGoal: 'Avalie cada peça após tocar sem olhar a cifra: [1] Errei · [2] Difícil · [3] Bom · [4] Dominado.'
+                },
+                {
+                    id: mbUid('blk'),
+                    type: 'chord_grid',
+                    title: 'Acordes de Apoio das Cifras na Fila',
+                    chordsText: chordList,
+                    cols: 5,
+                    voicingIdx: 0,
+                    showNotes: true,
+                    showIntervalsLegend: true
+                }
+            ]
+        });
+        st.docs.unshift(doc);
+        st.activeDocId = doc.id;
+        st.inspectorTab = 'blocks';
+        saveViolaState();
+        return doc;
+    }
+
+    function mbImportFromReharm() {
+        const st = mbEnsureState();
+        const rh = state.reharmLab || DEFAULT_REHARM_STATE;
+        const styleId = rh.styleId || 'seresta';
+        const styleMeta = REHARM_STYLES_CATALOG.find((s) => s.id === styleId) || REHARM_STYLES_CATALOG[0];
+        const comp = mbComputeProgressionComparison(rh.sourceText || REHARM_PRESETS[0].text, styleId, rh.intensity || 2, rh.keyOverride || 'auto');
+        const reharmUnique = [];
+        if (comp) {
+            comp.slots.forEach((s) => s.reharmSymbols.forEach((ch) => { if (!reharmUnique.includes(ch)) reharmUnique.push(ch); }));
+        }
+        const doc = mbCreateDocObject('referencia_acordes', {
+            title: `Reharmonização: ${rh.sourceLabel || 'Progressão Caipira'}`,
+            subtitle: `Escola ${styleMeta.name} • Intensidade ${rh.intensity || 2}/3 (Fase 29)`,
+            lessonLabel: 'Laboratório Harmônico (Fase 29)',
+            keyLabel: comp ? comp.activeKey.shortName : 'E',
+            bpmLabel: '80–92 BPM',
+            blocks: [
+                {
+                    id: mbUid('blk'),
+                    type: 'progression',
+                    title: `Comparativo A × B (${styleMeta.short})`,
+                    sourceText: rh.sourceText || REHARM_PRESETS[0].text,
+                    styleId,
+                    intensity: rh.intensity || 2,
+                    keyOverride: rh.keyOverride || 'auto',
+                    showMiniDiagrams: true
+                },
+                {
+                    id: mbUid('blk'),
+                    type: 'chord_grid',
+                    title: 'Shapes da Progressão Reharmonizada (B)',
+                    chordsText: reharmUnique.slice(0, 10).join(' ') || mbDefaultChordListForInst(mbResolveInstrument({ instrumentId: 'studio' })),
+                    cols: 5,
+                    voicingIdx: 0,
+                    showNotes: true,
+                    showIntervalsLegend: true
+                },
+                {
+                    id: mbUid('blk'),
+                    type: 'biomech_notes',
+                    title: 'Notas de Condução de Vozes',
+                    includePosture: false,
+                    body: 'Compare a versão Original (A) com a Reharmonizada (B) ouvindo especialmente os movimentos de ½ tom no baixo e as notas comuns do trítono nos dominantes.',
+                    weeklyGoal: 'Meta: encadear A → B mantendo a melodia cantada estável.'
+                }
+            ]
+        });
+        st.docs.unshift(doc);
+        st.activeDocId = doc.id;
+        st.inspectorTab = 'blocks';
+        saveViolaState();
+        return doc;
+    }
+
+    function mbImportFromTabEditor() {
+        const st = mbEnsureState();
+        const proj = getActiveTabProject();
+        if (!proj) return null;
+        const maxM = Math.max(1, ...(proj.steps || []).map((s) => s.measure || 1));
+        const uniqueChords = [];
+        (proj.steps || []).forEach((s) => {
+            if (s.chord && parseStageChordSymbol(s.chord) && !uniqueChords.includes(s.chord)) uniqueChords.push(s.chord);
+        });
+        const blocks = [
+            {
+                id: mbUid('blk'),
+                type: 'tab_excerpt',
+                title: `Tablatura: ${proj.title}`,
+                projectId: proj.id,
+                startMeasure: 1,
+                endMeasure: Math.min(4, maxM),
+                notes: `Estude os compassos 1 a ${Math.min(4, maxM)} com mão leve e ataque regular.`
+            }
+        ];
+        if (uniqueChords.length > 0) {
+            blocks.push({
+                id: mbUid('blk'),
+                type: 'chord_grid',
+                title: 'Acordes Base da Tablatura',
+                chordsText: uniqueChords.slice(0, 10).join(' '),
+                cols: 5,
+                voicingIdx: 0,
+                showNotes: true,
+                showIntervalsLegend: true
+            });
+        }
+        const doc = mbCreateDocObject('rotina_aquecimento', {
+            title: `Folha de Estudo • ${proj.title}`,
+            subtitle: `${proj.author || 'Editor de Tablaturas'} • ${proj.key || ''}`,
+            lessonLabel: 'Estudo de Tablatura (Fase 7)',
+            instrumentId: proj.instrumentId || 'studio',
+            keyLabel: String(proj.key || 'E').split(' ')[0],
+            bpmLabel: `${proj.bpm || 96} BPM`,
+            blocks
+        });
+        st.docs.unshift(doc);
+        st.activeDocId = doc.id;
+        st.inspectorTab = 'blocks';
+        saveViolaState();
+        return doc;
+    }
+
+    // ---- Renderizadores Vetoriais em Tema Papel (SVG Editorial + B&W + Sépia) ----
+    function mbRoleColor(role, pal) {
+        if (role === 'T') return pal.rootDot;
+        if (role && role.startsWith('3')) return pal.thirdDot;
+        if (role && role.startsWith('7')) return pal.sevDot;
+        return pal.fifthDot;
+    }
+
+    function mbRenderPaperChordCardSVG(chordSymbol, inst, voicingIdx, isLeftHanded, viewPerspective, pal, showNotes) {
+        const parsed = parseStageChordSymbol(chordSymbol);
+        const targetInst = inst || INSTRUMENTS.viola_cebolao_e;
+        const voicings = parsed ? resolveStageChordVoicings(chordSymbol, targetInst) : [];
+        const shape = voicings.length > 0 ? voicings[(voicingIdx || 0) % voicings.length] : targetInst.courses.map(() => -1);
+
+        const numCourses = targetInst.courses.length;
+        const fretted = shape.filter((f) => f > 0);
+        const minF = fretted.length > 0 ? Math.min(...fretted) : 1;
+        const maxF = fretted.length > 0 ? Math.max(...fretted) : 1;
+        const startFret = maxF <= 4 ? 1 : Math.max(1, minF);
+        const numFrets = 4;
+
+        const w = 132;
+        const rowGap = numCourses === 6 ? 11.5 : 13;
+        const topY = 21;
+        const padX = 20;
+        const gridW = w - padX * 2;
+        const botY = topY + (numCourses - 1) * rowGap;
+        const h = Math.round(botY + (showNotes ? 20 : 12));
+        const fretW = gridW / numFrets;
+
+        const nutX = isLeftHanded ? (padX + gridW) : padX;
+        const fretX = (i) => isLeftHanded ? (nutX - i * fretW) : (nutX + i * fretW);
+        const dotX = (absF) => {
+            if (absF === 0) return isLeftHanded ? (nutX + 9.5) : (nutX - 9.5);
+            return isLeftHanded ? (nutX - (absF - startFret + 0.5) * fretW) : (nutX + (absF - startFret + 0.5) * fretW);
+        };
+        const rowY = (cIdx) => {
+            const vRow = viewPerspective === 'diagram' ? cIdx : (numCourses - 1 - cIdx);
+            return topY + vRow * rowGap;
+        };
+
+        let svg = '';
+        // Fundo sutil de casa inicial quando fora da 1ª casa
+        for (let i = 0; i <= numFrets; i++) {
+            const x = fretX(i);
+            const isNut = i === 0 && startFret === 1;
+            svg += `<line x1="${x.toFixed(1)}" y1="${topY}" x2="${x.toFixed(1)}" y2="${botY}" stroke="${isNut ? pal.nutStroke : pal.fretStroke}" stroke-width="${isNut ? 3.2 : 1.05}"/>`;
+        }
+        // Cordas/pares
+        for (let c = 0; c < numCourses; c++) {
+            const y = rowY(c);
+            const thick = 0.8 + (c / Math.max(1, numCourses - 1)) * 1.15;
+            svg += `<line x1="${padX}" y1="${y.toFixed(1)}" x2="${padX + gridW}" y2="${y.toFixed(1)}" stroke="${pal.stringStroke}" stroke-width="${thick.toFixed(2)}"/>`;
+        }
+        // Detecção visual de pestana (mesma casa em ≥3 cordas e nenhuma solta/anterior nessa região)
+        const fretCounts = {};
+        shape.forEach((f) => { if (f >= startFret && f < startFret + numFrets) fretCounts[f] = (fretCounts[f] || 0) + 1; });
+        const barreFret = Object.keys(fretCounts).map(Number).find((f) => f === minF && fretCounts[f] >= 3 && !shape.some((s) => s > 0 && s < f));
+        if (barreFret) {
+            const rows = [];
+            shape.forEach((f, cIdx) => { if (f >= barreFret) rows.push(rowY(cIdx)); });
+            if (rows.length >= 2) {
+                const bx = dotX(barreFret);
+                const minY = Math.min(...rows);
+                const maxY = Math.max(...rows);
+                svg += `<line x1="${bx.toFixed(1)}" y1="${minY.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${maxY.toFixed(1)}" stroke="${pal.accent}" stroke-width="5.5" stroke-linecap="round" opacity="0.22"/>`;
+            }
+        }
+        // Pontos / Soltas / Abafadas
+        const noteLabels = [];
+        shape.forEach((f, cIdx) => {
+            const y = rowY(cIdx);
+            if (f < 0) {
+                const mx = isLeftHanded ? (nutX + 9.5) : (nutX - 9.5);
+                svg += `<text x="${mx.toFixed(1)}" y="${(y + 3.2).toFixed(1)}" text-anchor="middle" fill="${pal.mutedX}" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700">×</text>`;
+            } else if (f === 0) {
+                const ox = dotX(0);
+                const pc = targetInst.courses[cIdx].pitchClass;
+                const role = parsed ? getIntervalRole(pc, parsed) : '';
+                const col = mbRoleColor(role, pal);
+                svg += `<circle cx="${ox.toFixed(1)}" cy="${y.toFixed(1)}" r="3.8" fill="${pal.paperBg}" stroke="${col}" stroke-width="1.8"/>`;
+                noteLabels.push(NOTE_NAMES[pc]);
+            } else if (f >= startFret && f < startFret + numFrets) {
+                const dx = dotX(f);
+                const pc = (targetInst.courses[cIdx].pitchClass + f) % 12;
+                const role = parsed ? getIntervalRole(pc, parsed) : '';
+                const col = mbRoleColor(role, pal);
+                svg += `<circle cx="${dx.toFixed(1)}" cy="${y.toFixed(1)}" r="4.8" fill="${col}" stroke="${pal.paperBg}" stroke-width="1"/>`;
+                if (role === 'T') {
+                    svg += `<text x="${dx.toFixed(1)}" y="${(y + 2.3).toFixed(1)}" text-anchor="middle" fill="${pal.paperBg}" font-family="JetBrains Mono, monospace" font-size="6.4" font-weight="700">T</text>`;
+                }
+                noteLabels.push(NOTE_NAMES[pc]);
+            }
+        });
+
+        const posText = startFret > 1 ? `${startFret}ª casa` : (isLeftHanded ? 'Pestana dir.' : 'Pestana esq.');
+        const posAnchor = isLeftHanded ? 'end' : 'start';
+        const posX = isLeftHanded ? (nutX - 1) : (nutX + 1);
+        const headerSvg = `<text x="${posX.toFixed(1)}" y="12" text-anchor="${posAnchor}" fill="${startFret > 1 ? pal.accent : pal.inkMuted}" font-family="JetBrains Mono, monospace" font-size="8.2" font-weight="700">${posText}</text>`;
+        const uniqueNotes = Array.from(new Set(noteLabels)).slice(0, 5).join('·');
+        const notesSvg = showNotes && uniqueNotes
+            ? `<text x="${(w / 2).toFixed(1)}" y="${h - 5}" text-anchor="middle" fill="${pal.inkMuted}" font-family="JetBrains Mono, monospace" font-size="7.6">${sbEscapeHtml(uniqueNotes)}</text>`
+            : '';
+
+        return `<svg viewBox="0 0 ${w} ${h}" class="w-full h-auto block" role="img" aria-label="Acorde ${sbEscapeHtml(chordSymbol)}">${headerSvg}${svg}${notesSvg}</svg>`;
+    }
+
+    function mbRenderPaperScaleNeckSVG(block, inst, isLeftHanded, viewPerspective, pal) {
+        const targetInst = inst || INSTRUMENTS.viola_cebolao_e;
+        const numCourses = targetInst.courses.length;
+        const maxFret = Math.max(7, Math.min(12, parseInt(block.maxFret, 10) || 12));
+        const w = 680;
+        const padLeft = isLeftHanded ? 22 : 52;
+        const padRight = isLeftHanded ? 52 : 22;
+        const topY = 26;
+        const rowGap = numCourses === 6 ? 19 : 22;
+        const botY = topY + (numCourses - 1) * rowGap;
+        const h = botY + 30;
+        const gridW = w - padLeft - padRight;
+        const fretW = gridW / maxFret;
+        const nutX = isLeftHanded ? (padLeft + gridW) : padLeft;
+
+        const fretX = (f) => isLeftHanded ? (nutX - f * fretW) : (nutX + f * fretW);
+        const dotX = (f) => {
+            if (f === 0) return isLeftHanded ? (nutX + 16) : (nutX - 16);
+            return isLeftHanded ? (nutX - (f - 0.5) * fretW) : (nutX + (f - 0.5) * fretW);
+        };
+        const rowY = (cIdx) => {
+            const vRow = viewPerspective === 'diagram' ? cIdx : (numCourses - 1 - cIdx);
+            return topY + vRow * rowGap;
+        };
+
+        let bgSvg = `<rect x="${padLeft}" y="${topY}" width="${gridW}" height="${botY - topY}" fill="${pal.surface}" rx="2"/>`;
+        // Marcação de casas (3, 5, 7, 9, 12)
+        [3, 5, 7, 9, 12].forEach((mF) => {
+            if (mF > maxFret) return;
+            const mx = dotX(mF);
+            bgSvg += `<circle cx="${mx.toFixed(1)}" cy="${((topY + botY) / 2).toFixed(1)}" r="${mF === 12 ? 4.5 : 3.2}" fill="${pal.borderSoft}" opacity="0.7"/>`;
+        });
+
+        let gridSvg = '';
+        for (let f = 0; f <= maxFret; f++) {
+            const x = fretX(f);
+            gridSvg += `<line x1="${x.toFixed(1)}" y1="${topY}" x2="${x.toFixed(1)}" y2="${botY}" stroke="${f === 0 ? pal.nutStroke : pal.fretStroke}" stroke-width="${f === 0 ? 4 : 1.1}"/>`;
+            if (f > 0) {
+                gridSvg += `<text x="${dotX(f).toFixed(1)}" y="${botY + 18}" text-anchor="middle" fill="${pal.inkMuted}" font-family="JetBrains Mono, monospace" font-size="9">${f}</text>`;
+            }
+        }
+        targetInst.courses.forEach((c, cIdx) => {
+            const y = rowY(cIdx);
+            const thick = 1 + (cIdx / Math.max(1, numCourses - 1)) * 1.6;
+            gridSvg += `<line x1="${padLeft}" y1="${y.toFixed(1)}" x2="${padLeft + gridW}" y2="${y.toFixed(1)}" stroke="${pal.stringStroke}" stroke-width="${thick.toFixed(2)}"/>`;
+            const lblX = isLeftHanded ? (nutX + 34) : (nutX - 34);
+            gridSvg += `<text x="${lblX}" y="${(y + 3.5).toFixed(1)}" text-anchor="middle" fill="${pal.ink}" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700">${sbEscapeHtml(c.note.split('/')[0])}</text>`;
+        });
+
+        let dotsSvg = '';
+        if (block.kind === 'duad') {
+            const steps = mbComputeCustomDuadSteps(targetInst, block.rootPc, block.mode, block.intervalType, block.upperCourse, block.lowerCourse);
+            steps.forEach((st) => {
+                if (st.upperFret > maxFret || st.lowerFret > maxFret) return;
+                const ux = dotX(st.upperFret);
+                const lx = dotX(st.lowerFret);
+                const uy = rowY(st.upperCourse);
+                const ly = rowY(st.lowerCourse);
+                const isRootStep = st.degIdx === 0;
+                const col = isRootStep ? pal.rootDot : pal.thirdDot;
+                dotsSvg += `<line x1="${ux.toFixed(1)}" y1="${uy.toFixed(1)}" x2="${lx.toFixed(1)}" y2="${ly.toFixed(1)}" stroke="${col}" stroke-width="2" opacity="0.45"/>`;
+                [{ x: ux, y: uy }, { x: lx, y: ly }].forEach((pt) => {
+                    dotsSvg += `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="7.6" fill="${col}" stroke="${pal.paperBg}" stroke-width="1.2"/>`;
+                    dotsSvg += `<text x="${pt.x.toFixed(1)}" y="${(pt.y + 3).toFixed(1)}" text-anchor="middle" fill="${pal.paperBg}" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700">${st.stepNumber}</text>`;
+                });
+            });
+        } else {
+            const { notes } = mbComputeModalNeckNotes(targetInst, block.rootPc, block.modalId, maxFret);
+            notes.forEach((nt) => {
+                const x = dotX(nt.fret);
+                const y = rowY(nt.cIdx);
+                const col = nt.isRoot ? pal.rootDot : (nt.isChar ? pal.charDot : pal.thirdDot);
+                const rad = nt.isRoot ? 7.8 : (nt.isChar ? 7.4 : 6.2);
+                dotsSvg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rad}" fill="${col}" stroke="${pal.paperBg}" stroke-width="1"/>`;
+                dotsSvg += `<text x="${x.toFixed(1)}" y="${(y + 2.8).toFixed(1)}" text-anchor="middle" fill="${pal.paperBg}" font-family="JetBrains Mono, monospace" font-size="${nt.degree.length > 1 ? '6.3' : '7.4'}" font-weight="700">${sbEscapeHtml(nt.degree)}</text>`;
+            });
+        }
+
+        const dirLabel = `<text x="${padLeft}" y="14" fill="${pal.inkMuted}" font-family="JetBrains Mono, monospace" font-size="8.6" font-weight="700">${isLeftHanded ? 'ORIENTAÇÃO: CANHOTO (PESTANA À DIREITA ←)' : 'ORIENTAÇÃO: DESTRO (PESTANA À ESQUERDA →)'}</text>`;
+        return `<svg viewBox="0 0 ${w} ${h}" class="w-full h-auto block" role="img" aria-label="Braço ${sbEscapeHtml(block.title)}">${dirLabel}${bgSvg}${gridSvg}${dotsSvg}</svg>`;
+    }
+
+    function mbRenderBlockHTML(block, doc, inst, isLeftHanded, viewPerspective, pal) {
+        const headerHtml = `<div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1.5px solid ${pal.accent};padding-bottom:4px;margin-bottom:10px;">
+            <h3 style="margin:0;font-size:13px;font-weight:800;letter-spacing:0.01em;color:${pal.ink};text-transform:uppercase;">${sbEscapeHtml(block.title || 'Bloco')}</h3>
+            ${block.type === 'scale_box' ? `<button type="button" data-mb-play-scale="${sbEscapeHtml(block.id)}" data-mb-no-print="true" class="px-2 py-0.5 rounded text-[10px] font-mono border border-slate-300 bg-white text-slate-700 hover:bg-amber-50 hover:border-amber-400 transition">▶ Ouvir</button>` : ''}
+        </div>`;
+
+        if (block.type === 'chord_grid') {
+            const chords = mbParseChordsFromText(block.chordsText);
+            const cols = Math.max(3, Math.min(6, parseInt(block.cols, 10) || 5));
+            const cardsHtml = chords.map((ch) => {
+                const svg = mbRenderPaperChordCardSVG(ch, inst, block.voicingIdx || 0, isLeftHanded, viewPerspective, pal, block.showNotes !== false);
+                return `<button type="button" data-mb-play-chord="${sbEscapeHtml(ch)}" data-mb-voicing="${block.voicingIdx || 0}" class="mb-print-card text-left transition hover:ring-2 hover:ring-amber-400" style="background:${pal.surface};border:1px solid ${pal.borderSoft};border-radius:8px;padding:6px 5px 4px;">
+                    <div style="text-align:center;font-size:13px;font-weight:800;color:${pal.ink};font-family:'Plus Jakarta Sans',sans-serif;margin-bottom:2px;">${sbEscapeHtml(ch)}</div>
+                    ${svg}
+                </button>`;
+            }).join('');
+            const legend = block.showIntervalsLegend !== false
+                ? `<div style="margin-top:7px;display:flex;flex-wrap:wrap;gap:10px;font-size:9.5px;color:${pal.inkMuted};font-family:'JetBrains Mono',monospace;">
+                    <span><strong style="color:${pal.rootDot};">● T</strong> Tônica</span>
+                    <span><strong style="color:${pal.thirdDot};">● 3</strong> Terça</span>
+                    <span><strong style="color:${pal.fifthDot};">● 5</strong> Quinta</span>
+                    <span><strong style="color:${pal.sevDot};">● 7</strong> Sétima</span>
+                    <span><strong style="color:${pal.mutedX};">×</strong> Abafada</span>
+                    <span>○ Solta</span>
+                   </div>`
+                : '';
+            return `<section class="mb-print-block" style="margin-bottom:16px;">${headerHtml}
+                <div style="display:grid;grid-template-columns:repeat(${cols},minmax(0,1fr));gap:8px;">${cardsHtml || `<div style="font-size:11px;color:${pal.inkMuted};">Adicione acordes válidos no inspetor à esquerda.</div>`}</div>
+                ${legend}
+            </section>`;
+        }
+
+        if (block.type === 'progression') {
+            const comp = mbComputeProgressionComparison(block.sourceText, block.styleId, block.intensity, block.keyOverride);
+            if (!comp) return `<section class="mb-print-block" style="margin-bottom:16px;">${headerHtml}<div style="font-size:11px;color:${pal.inkMuted};">Progressão vazia ou inválida.</div></section>`;
+            const rows = comp.slots.map((s) => {
+                const miniOrig = block.showMiniDiagrams !== false ? `<div style="width:94px;margin:2px auto 0;">${mbRenderPaperChordCardSVG(s.origSymbol, inst, 0, isLeftHanded, viewPerspective, pal, false)}</div>` : '';
+                const reharmChips = s.reharmSymbols.map((rs) => `<span style="font-weight:800;color:${pal.reharmInk};">${sbEscapeHtml(rs)}</span>`).join(' → ');
+                return `<div class="mb-print-card" style="background:${pal.surface};border:1px solid ${pal.borderSoft};border-radius:8px;padding:7px;">
+                    <div style="display:flex;justify-content:space-between;font-size:9px;font-family:'JetBrains Mono',monospace;color:${pal.inkMuted};margin-bottom:3px;">
+                        <span>Comp. ${s.slotIdx + 1} · ${sbEscapeHtml(s.origRoman)}</span>
+                        <span style="font-weight:700;color:${pal.accentText};">${sbEscapeHtml(s.techMeta.short)}</span>
+                    </div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:12px;">
+                        <span style="color:${pal.inkMuted};">A: <strong style="color:${pal.ink};">${sbEscapeHtml(s.origSymbol)}</strong></span>
+                        <span style="color:${pal.accent};">⇄</span>
+                        <span>B: ${reharmChips}</span>
+                    </div>
+                    ${miniOrig}
+                    <div style="font-size:9px;color:${pal.inkMuted};margin-top:4px;line-height:1.25;">${sbEscapeHtml(s.reason)}</div>
+                </div>`;
+            }).join('');
+            return `<section class="mb-print-block" style="margin-bottom:16px;">${headerHtml}
+                <div style="font-size:10px;font-family:'JetBrains Mono',monospace;color:${pal.inkMuted};margin-bottom:8px;">
+                    Tom detectado: <strong style="color:${pal.ink};">${sbEscapeHtml(comp.activeKey.label)}</strong> · Estilo: <strong style="color:${pal.accentText};">${sbEscapeHtml(comp.styleMeta.name)}</strong> · Intensidade ${parseInt(block.intensity, 10) || 2}/3
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(${Math.min(4, Math.max(2, comp.slots.length))},minmax(0,1fr));gap:8px;">${rows}</div>
+            </section>`;
+        }
+
+        if (block.type === 'scale_box') {
+            const neckSvg = mbRenderPaperScaleNeckSVG(block, inst, isLeftHanded, viewPerspective, pal);
+            let subInfo = '';
+            if (block.kind === 'duad') {
+                const steps = mbComputeCustomDuadSteps(inst, block.rootPc, block.mode, block.intervalType, block.upperCourse, block.lowerCourse);
+                const cells = steps.map((s) => `<span style="background:${pal.surfaceAlt};border:1px solid ${pal.borderSoft};border-radius:4px;padding:2px 5px;font-size:9.5px;font-family:'JetBrains Mono',monospace;color:${pal.ink};"><strong>${s.stepNumber}.</strong> ${s.roman} (${s.lowerFret}/${s.upperFret})</span>`).join(' ');
+                subInfo = `<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px;">${cells}</div>
+                    ${block.showTip !== false ? `<p style="margin:6px 0 0;font-size:10px;color:${pal.inkMuted};line-height:1.35;"><strong>Dica técnica:</strong> Suba e desça os ${steps.length} graus mantendo a pressão leve nos ${block.intervalType === '3rd' ? 'duetos em terças' : 'duetos em sextas'} (pares ${Number(block.upperCourse) + 1} e ${Number(block.lowerCourse) + 1}).</p>` : ''}`;
+            } else {
+                const mCfg = MODAL_SCALES[block.modalId] || MODAL_SCALES.lydian;
+                subInfo = `<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:10px;font-size:9.5px;font-family:'JetBrains Mono',monospace;color:${pal.inkMuted};">
+                    <span><strong style="color:${pal.rootDot};">● 1</strong> Tônica (${NOTE_NAMES[((block.rootPc % 12) + 12) % 12]})</span>
+                    <span><strong style="color:${pal.charDot};">● ${sbEscapeHtml(mCfg.charDegreeLabel)}</strong> Nota característica</span>
+                    <span>Graus: ${sbEscapeHtml(mCfg.degreeNames.join(' – '))}</span>
+                </div>
+                ${block.showTip !== false ? `<p style="margin:6px 0 0;font-size:10px;color:${pal.inkMuted};line-height:1.35;"><strong>Aplicação:</strong> ${sbEscapeHtml(mCfg.techniqueTip || '')}</p>` : ''}`;
+            }
+            return `<section class="mb-print-block" style="margin-bottom:16px;">${headerHtml}
+                <div style="border:1px solid ${pal.borderSoft};border-radius:8px;padding:8px;background:${pal.paperBg};">${neckSvg}</div>
+                ${subInfo}
+            </section>`;
+        }
+
+        if (block.type === 'tab_excerpt') {
+            const projects = (state.tabEditor && Array.isArray(state.tabEditor.projects)) ? state.tabEditor.projects : [];
+            const proj = projects.find((p) => p.id === block.projectId) || projects[0];
+            const ex = mbExtractTabLines(proj, block.startMeasure, block.endMeasure, isLeftHanded, viewPerspective);
+            if (!ex) return `<section class="mb-print-block" style="margin-bottom:16px;">${headerHtml}<div style="font-size:11px;color:${pal.inkMuted};">Nenhum projeto no Editor de Tablaturas.</div></section>`;
+            return `<section class="mb-print-block" style="margin-bottom:16px;">${headerHtml}
+                <div style="font-size:10px;font-family:'JetBrains Mono',monospace;color:${pal.inkMuted};margin-bottom:5px;">${sbEscapeHtml(ex.meta)}</div>
+                <pre style="margin:0;padding:10px 12px;border-radius:8px;background:${pal.surface};border:1px solid ${pal.borderSoft};color:${pal.ink};font-family:'JetBrains Mono',monospace;font-size:9.8px;line-height:1.38;overflow-x:auto;white-space:pre;">${sbEscapeHtml(ex.lines.join('\n'))}</pre>
+                ${block.notes ? `<p style="margin:6px 0 0;font-size:10px;color:${pal.inkMuted};line-height:1.35;">${sbEscapeHtml(block.notes)}</p>` : ''}
+            </section>`;
+        }
+
+        if (block.type === 'songsheet') {
+            const songs = (state.songbook && Array.isArray(state.songbook.songs) && state.songbook.songs.length > 0) ? state.songbook.songs : DEFAULT_SONGBOOK_SONGS;
+            const song = songs.find((s) => s.id === block.songId) || songs[0];
+            const semi = parseInt(block.transposeSemi, 10) || 0;
+            const useFlats = sbShouldUseFlats(song.originalKey || 'E', semi);
+            const effKey = sbTransposeChordSymbol(song.originalKey || 'E', semi, useFlats);
+            const parsed = parseChordProSong(song.lyrics || song.body || '', semi, useFlats);
+            const topGrid = block.showChordsGrid !== false && parsed.uniqueChords.length > 0
+                ? `<div style="display:grid;grid-template-columns:repeat(${Math.min(6, Math.max(4, parsed.uniqueChords.length))},minmax(0,1fr));gap:6px;margin-bottom:10px;">
+                    ${parsed.uniqueChords.slice(0, 6).map((ch) => `<div style="background:${pal.surface};border:1px solid ${pal.borderSoft};border-radius:6px;padding:4px 3px;">
+                        <div style="text-align:center;font-size:11px;font-weight:800;color:${pal.ink};">${sbEscapeHtml(ch)}</div>
+                        ${mbRenderPaperChordCardSVG(ch, inst, 0, isLeftHanded, viewPerspective, pal, false)}
+                    </div>`).join('')}
+                   </div>`
+                : '';
+            const bodyRows = (parsed.rows || []).map((row) => {
+                if (row.type === 'empty') return `<div style="height:6px;"></div>`;
+                if (row.type === 'section') return `<div style="margin:6px 0 3px;font-size:10px;font-weight:800;color:${pal.accentText};text-transform:uppercase;letter-spacing:0.06em;">${sbEscapeHtml(row.text)}</div>`;
+                if (row.type === 'chords_only' || row.type === 'pair') {
+                    const segs = (row.segments || []).map((sg) => `<span style="display:inline-flex;flex-direction:column;vertical-align:bottom;margin-right:2px;min-width:16px;">
+                        <span style="font-size:10px;font-weight:800;color:${pal.accent};font-family:'JetBrains Mono',monospace;line-height:1.15;min-height:11px;">${sbEscapeHtml(sg.chord || '')}</span>
+                        <span style="font-size:11px;color:${pal.ink};line-height:1.25;">${sbEscapeHtml(sg.lyric || '').replace(/ /g, '&nbsp;')}</span>
+                    </span>`).join('');
+                    return `<div style="display:flex;flex-wrap:wrap;align-items:flex-end;margin-bottom:2px;break-inside:avoid;">${segs}</div>`;
+                }
+                return `<div style="font-size:11px;color:${pal.ink};line-height:1.3;">${sbEscapeHtml(row.text || '')}</div>`;
+            }).join('');
+            return `<section class="mb-print-block" style="margin-bottom:16px;">${headerHtml}
+                <div style="font-size:10px;font-family:'JetBrains Mono',monospace;color:${pal.inkMuted};margin-bottom:7px;">
+                    ${sbEscapeHtml(song.artist || '')} · Tom: <strong style="color:${pal.ink};">${sbEscapeHtml(effKey)}</strong> · ${song.bpm || 90} BPM · ${sbEscapeHtml(song.rhythmTag || song.rhythm || song.timeSignature || '4/4')}
+                </div>
+                ${topGrid}
+                <div style="column-count:${parseInt(block.columns, 10) === 1 ? 1 : 2};column-gap:18px;background:${pal.surface};border:1px solid ${pal.borderSoft};border-radius:8px;padding:10px 12px;">
+                    ${bodyRows}
+                </div>
+            </section>`;
+        }
+
+        // biomech_notes
+        const bodyLines = String(block.body || '').split('\n').filter((l) => l !== undefined).map((l) => `<div style="margin-bottom:3px;">${sbEscapeHtml(l) || '&nbsp;'}</div>`).join('');
+        const postureHtml = block.includePosture
+            ? `<div style="margin-top:8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;">
+                ${PRACTICE_POSTURE_CHECKS.map((pc) => `<div style="background:${pal.surfaceAlt};border:1px solid ${pal.borderSoft};border-radius:6px;padding:5px 7px;font-size:9.5px;color:${pal.ink};line-height:1.3;">
+                    <div style="font-weight:800;margin-bottom:2px;">☐ ${sbEscapeHtml(pc.title)}</div>
+                    <div style="color:${pal.inkMuted};">${sbEscapeHtml(isLeftHanded ? pc.left : pc.right)}</div>
+                </div>`).join('')}
+               </div>`
+            : '';
+        return `<section class="mb-print-block" style="margin-bottom:16px;">${headerHtml}
+            <div style="background:${pal.surface};border:1px solid ${pal.borderSoft};border-radius:8px;padding:9px 11px;font-size:10.8px;color:${pal.ink};line-height:1.42;">
+                ${bodyLines}
+                ${block.weeklyGoal ? `<div style="margin-top:8px;padding:6px 8px;border-left:3px solid ${pal.accent};background:${pal.accentSoft};color:${pal.accentText};font-size:10px;font-weight:700;border-radius:0 5px 5px 0;">${sbEscapeHtml(block.weeklyGoal)}</div>` : ''}
+            </div>
+            ${postureHtml}
+        </section>`;
+    }
+
+    function mbRenderPaperSheetHTML(doc) {
+        const pal = mbGetThemePalette(doc.themeId);
+        const inst = mbResolveInstrument(doc);
+        const { isLeftHanded, viewPerspective } = mbResolveHandAndPersp(doc);
+        const maxW = doc.format === 'cards' ? '680px' : '820px';
+
+        const blocksHtml = (doc.blocks || []).map((b) => mbRenderBlockHTML(b, doc, inst, isLeftHanded, viewPerspective, pal)).join('');
+        return `<article id="mb-print-paper" style="background:${pal.paperBg};color:${pal.ink};width:100%;max-width:${maxW};margin:0 auto;padding:28px 30px;border-radius:12px;border:1px solid ${pal.borderSoft};box-shadow:0 20px 50px -15px rgba(0,0,0,0.65);font-family:'Plus Jakarta Sans',system-ui,sans-serif;">
+            <header style="border-bottom:3px solid ${pal.border};padding-bottom:12px;margin-bottom:16px;display:flex;align-items:flex-start;justify-content:space-between;gap:14px;">
+                <div style="min-width:0;">
+                    <div style="display:flex;align-items:center;gap:6px;margin-bottom:5px;flex-wrap:wrap;">
+                        <span style="background:${pal.badgeBg};color:${pal.badgeText};font-size:9px;font-weight:800;font-family:'JetBrains Mono',monospace;padding:2px 7px;border-radius:999px;text-transform:uppercase;letter-spacing:0.06em;">${sbEscapeHtml(doc.lessonLabel || 'Método Viola Studio')}</span>
+                        <span style="border:1px solid ${pal.accent};color:${pal.accentText};background:${pal.accentSoft};font-size:9px;font-weight:700;font-family:'JetBrains Mono',monospace;padding:1px 6px;border-radius:999px;">${sbEscapeHtml(mbGetLevelLabel(doc.level))}</span>
+                        <span style="font-size:9px;font-family:'JetBrains Mono',monospace;color:${pal.inkMuted};">${isLeftHanded ? 'Canhoto' : 'Destro'} · ${viewPerspective === 'diagram' ? 'Diagrama' : 'Músico'}</span>
+                    </div>
+                    <h2 style="margin:0;font-size:22px;font-weight:800;line-height:1.15;color:${pal.ink};letter-spacing:-0.02em;">${sbEscapeHtml(doc.title || 'Apostila Viola Studio')}</h2>
+                    ${doc.subtitle ? `<p style="margin:4px 0 0;font-size:12px;color:${pal.inkMuted};">${sbEscapeHtml(doc.subtitle)}</p>` : ''}
+                </div>
+                <div style="text-align:right;flex-shrink:0;font-family:'JetBrains Mono',monospace;font-size:9.5px;color:${pal.inkMuted};line-height:1.5;border-left:1px solid ${pal.borderSoft};padding-left:12px;">
+                    <div style="font-weight:800;color:${pal.ink};">${sbEscapeHtml(inst.name)}</div>
+                    <div>Tom: <strong style="color:${pal.ink};">${sbEscapeHtml(doc.keyLabel || 'E')}</strong> · ${sbEscapeHtml(doc.bpmLabel || '90 BPM')}</div>
+                    <div>${sbEscapeHtml(doc.author || 'Deo Magalhães')}</div>
+                </div>
+            </header>
+            ${blocksHtml || `<div style="padding:32px;text-align:center;color:${pal.inkMuted};font-size:12px;border:1px dashed ${pal.borderSoft};border-radius:8px;">Nenhum bloco adicionado. Use os botões "+ Acordes", "+ Escala" ou importe do Caderno/SM-2.</div>`}
+            <footer style="margin-top:18px;padding-top:8px;border-top:1px solid ${pal.borderSoft};display:flex;justify-content:space-between;align-items:center;font-size:9px;font-family:'JetBrains Mono',monospace;color:${pal.inkMuted};">
+                <span>${sbEscapeHtml(doc.footerText || 'Viola Studio • Método Imprimível')}</span>
+                <span>${new Date().toLocaleDateString('pt-BR')} · ${(doc.blocks || []).length} bloco(s)</span>
+            </footer>
+        </article>`;
+    }
+
+    // ---- Exportador Canvas 2D HD PNG (1600px largura, altura dinâmica, zero corte) ----
+    function mbWrapTextCanvas(ctx, text, maxWidth) {
+        const words = String(text || '').split(/\s+/);
+        const lines = [];
+        let line = '';
+        words.forEach((word) => {
+            const test = line ? `${line} ${word}` : word;
+            if (ctx.measureText(test).width > maxWidth && line) {
+                lines.push(line);
+                line = word;
+            } else {
+                line = test;
+            }
+        });
+        if (line) lines.push(line);
+        return lines.length ? lines : [''];
+    }
+
+    function mbDrawChordCardCanvas(ctx, chordSymbol, x, y, cardW, cardH, inst, voicingIdx, isLeftHanded, viewPerspective, pal) {
+        ctx.fillStyle = pal.surface;
+        ctx.strokeStyle = pal.borderSoft;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(x, y, cardW, cardH, 10) : ctx.rect(x, y, cardW, cardH);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = pal.ink;
+        ctx.font = 'bold 26px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(chordSymbol, x + cardW / 2, y + 32);
+
+        const parsed = parseStageChordSymbol(chordSymbol);
+        const voicings = parsed ? resolveStageChordVoicings(chordSymbol, inst) : [];
+        const shape = voicings.length > 0 ? voicings[(voicingIdx || 0) % voicings.length] : inst.courses.map(() => -1);
+        const numC = inst.courses.length;
+        const fretted = shape.filter((f) => f > 0);
+        const minF = fretted.length > 0 ? Math.min(...fretted) : 1;
+        const maxF = fretted.length > 0 ? Math.max(...fretted) : 1;
+        const startFret = maxF <= 4 ? 1 : Math.max(1, minF);
+        const numFrets = 4;
+
+        const padX = 30;
+        const gridW = cardW - padX * 2;
+        const topY = y + 60;
+        const rowGap = numC === 6 ? 19 : 23;
+        const botY = topY + (numC - 1) * rowGap;
+        const fretW = gridW / numFrets;
+        const nutX = isLeftHanded ? (x + padX + gridW) : (x + padX);
+        const fX = (i) => isLeftHanded ? (nutX - i * fretW) : (nutX + i * fretW);
+        const dX = (absF) => absF === 0 ? (isLeftHanded ? nutX + 15 : nutX - 15) : (isLeftHanded ? nutX - (absF - startFret + 0.5) * fretW : nutX + (absF - startFret + 0.5) * fretW);
+        const rY = (cIdx) => topY + (viewPerspective === 'diagram' ? cIdx : (numC - 1 - cIdx)) * rowGap;
+
+        ctx.fillStyle = startFret > 1 ? pal.accent : pal.inkMuted;
+        ctx.font = 'bold 14px "JetBrains Mono", monospace';
+        ctx.textAlign = isLeftHanded ? 'right' : 'left';
+        ctx.fillText(startFret > 1 ? `${startFret}ª casa` : (isLeftHanded ? 'Canh.' : 'Dest.'), nutX, topY - 12);
+
+        for (let i = 0; i <= numFrets; i++) {
+            const lx = fX(i);
+            const isNut = i === 0 && startFret === 1;
+            ctx.strokeStyle = isNut ? pal.nutStroke : pal.fretStroke;
+            ctx.lineWidth = isNut ? 6 : 2;
+            ctx.beginPath();
+            ctx.moveTo(lx, topY);
+            ctx.lineTo(lx, botY);
+            ctx.stroke();
+        }
+        for (let c = 0; c < numC; c++) {
+            const ly = rY(c);
+            ctx.strokeStyle = pal.stringStroke;
+            ctx.lineWidth = 1.6 + (c / Math.max(1, numC - 1)) * 2.2;
+            ctx.beginPath();
+            ctx.moveTo(x + padX, ly);
+            ctx.lineTo(x + padX + gridW, ly);
+            ctx.stroke();
+        }
+        shape.forEach((f, cIdx) => {
+            const ly = rY(cIdx);
+            if (f < 0) {
+                ctx.fillStyle = pal.mutedX;
+                ctx.font = 'bold 18px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('×', isLeftHanded ? nutX + 15 : nutX - 15, ly + 6);
+            } else if (f === 0) {
+                const ox = dX(0);
+                const pc = inst.courses[cIdx].pitchClass;
+                const role = parsed ? getIntervalRole(pc, parsed) : '';
+                ctx.fillStyle = pal.paperBg;
+                ctx.strokeStyle = mbRoleColor(role, pal);
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(ox, ly, 7, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+            } else if (f >= startFret && f < startFret + numFrets) {
+                const cx = dX(f);
+                const pc = (inst.courses[cIdx].pitchClass + f) % 12;
+                const role = parsed ? getIntervalRole(pc, parsed) : '';
+                ctx.fillStyle = mbRoleColor(role, pal);
+                ctx.beginPath();
+                ctx.arc(cx, ly, 9, 0, Math.PI * 2);
+                ctx.fill();
+                if (role === 'T') {
+                    ctx.fillStyle = pal.paperBg;
+                    ctx.font = 'bold 11px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('T', cx, ly + 4);
+                }
+            }
+        });
+    }
+
+    function mbDrawScaleBlockCanvas(ctx, block, x, y, width, inst, isLeftHanded, viewPerspective, pal) {
+        const numC = inst.courses.length;
+        const maxFret = Math.max(7, Math.min(12, parseInt(block.maxFret, 10) || 12));
+        const rowGap = numC === 6 ? 32 : 38;
+        const padLeft = isLeftHanded ? 36 : 86;
+        const padRight = isLeftHanded ? 86 : 36;
+        const topY = y + 42;
+        const botY = topY + (numC - 1) * rowGap;
+        const boxH = (botY - y) + 44;
+
+        ctx.fillStyle = pal.surface;
+        ctx.strokeStyle = pal.borderSoft;
+        ctx.lineWidth = 2;
+        ctx.fillRect(x, y, width, boxH);
+        ctx.strokeRect(x, y, width, boxH);
+
+        const gridW = width - padLeft - padRight;
+        const fretW = gridW / maxFret;
+        const nutX = isLeftHanded ? (x + padLeft + gridW) : (x + padLeft);
+        const fX = (f) => isLeftHanded ? (nutX - f * fretW) : (nutX + f * fretW);
+        const dX = (f) => f === 0 ? (isLeftHanded ? nutX + 26 : nutX - 26) : (isLeftHanded ? nutX - (f - 0.5) * fretW : nutX + (f - 0.5) * fretW);
+        const rY = (cIdx) => topY + (viewPerspective === 'diagram' ? cIdx : (numC - 1 - cIdx)) * rowGap;
+
+        ctx.fillStyle = pal.inkMuted;
+        ctx.font = 'bold 16px "JetBrains Mono", monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(isLeftHanded ? 'CANHOTO (Pestana à direita ←)' : 'DESTRO (Pestana à esquerda →)', x + 22, y + 24);
+
+        for (let f = 0; f <= maxFret; f++) {
+            const lx = fX(f);
+            ctx.strokeStyle = f === 0 ? pal.nutStroke : pal.fretStroke;
+            ctx.lineWidth = f === 0 ? 7 : 2;
+            ctx.beginPath();
+            ctx.moveTo(lx, topY);
+            ctx.lineTo(lx, botY);
+            ctx.stroke();
+            if (f > 0) {
+                ctx.fillStyle = pal.inkMuted;
+                ctx.font = 'bold 16px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(String(f), dX(f), botY + 28);
+            }
+        }
+        inst.courses.forEach((c, cIdx) => {
+            const ly = rY(cIdx);
+            ctx.strokeStyle = pal.stringStroke;
+            ctx.lineWidth = 1.8 + (cIdx / Math.max(1, numC - 1)) * 2.6;
+            ctx.beginPath();
+            ctx.moveTo(x + padLeft, ly);
+            ctx.lineTo(x + padLeft + gridW, ly);
+            ctx.stroke();
+            ctx.fillStyle = pal.ink;
+            ctx.font = 'bold 17px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(c.note.split('/')[0], isLeftHanded ? nutX + 54 : nutX - 54, ly + 6);
+        });
+
+        if (block.kind === 'duad') {
+            const steps = mbComputeCustomDuadSteps(inst, block.rootPc, block.mode, block.intervalType, block.upperCourse, block.lowerCourse);
+            steps.forEach((st) => {
+                if (st.upperFret > maxFret || st.lowerFret > maxFret) return;
+                const col = st.degIdx === 0 ? pal.rootDot : pal.thirdDot;
+                ctx.strokeStyle = col;
+                ctx.lineWidth = 3;
+                ctx.globalAlpha = 0.4;
+                ctx.beginPath();
+                ctx.moveTo(dX(st.upperFret), rY(st.upperCourse));
+                ctx.lineTo(dX(st.lowerFret), rY(st.lowerCourse));
+                ctx.stroke();
+                ctx.globalAlpha = 1;
+                [{ x: dX(st.upperFret), y: rY(st.upperCourse) }, { x: dX(st.lowerFret), y: rY(st.lowerCourse) }].forEach((pt) => {
+                    ctx.fillStyle = col;
+                    ctx.beginPath();
+                    ctx.arc(pt.x, pt.y, 13, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = pal.paperBg;
+                    ctx.font = 'bold 15px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(String(st.stepNumber), pt.x, pt.y + 5);
+                });
+            });
+        } else {
+            const { notes } = mbComputeModalNeckNotes(inst, block.rootPc, block.modalId, maxFret);
+            notes.forEach((nt) => {
+                const cx = dX(nt.fret);
+                const cy = rY(nt.cIdx);
+                ctx.fillStyle = nt.isRoot ? pal.rootDot : (nt.isChar ? pal.charDot : pal.thirdDot);
+                ctx.beginPath();
+                ctx.arc(cx, cy, nt.isRoot ? 14 : 12, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = pal.paperBg;
+                ctx.font = 'bold 12px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(nt.degree, cx, cy + 4);
+            });
+        }
+        return boxH;
+    }
+
+    function mbExportSheetPngHD(doc) {
+        const pal = mbGetThemePalette(doc.themeId);
+        const inst = mbResolveInstrument(doc);
+        const { isLeftHanded, viewPerspective } = mbResolveHandAndPersp(doc);
+        const W = 1600;
+        const margin = 72;
+        const innerW = W - margin * 2;
+
+        // Pass 1: mede altura exata com canvas temporário
+        const tmp = document.createElement('canvas');
+        tmp.width = W;
+        tmp.height = 400;
+        const mCtx = tmp.getContext('2d');
+        const measureAndRender = (ctx, draw) => {
+            let y = margin;
+            if (draw) {
+                ctx.fillStyle = pal.paperBg;
+                ctx.fillRect(0, 0, W, ctx.canvas.height);
+                // Borda externa sutil
+                ctx.fillStyle = pal.accent;
+                ctx.fillRect(0, 0, W, 12);
+            }
+            // Header
+            if (draw) {
+                ctx.fillStyle = pal.badgeBg;
+                ctx.fillRect(margin, y, 290, 32);
+                ctx.fillStyle = pal.badgeText;
+                ctx.font = 'bold 16px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText(String(doc.lessonLabel || 'VIOLA STUDIO').slice(0, 26).toUpperCase(), margin + 12, y + 22);
+
+                ctx.fillStyle = pal.inkMuted;
+                ctx.font = 'bold 18px "JetBrains Mono", monospace';
+                ctx.textAlign = 'right';
+                ctx.fillText(`${inst.name} · ${isLeftHanded ? 'CANHOTO' : 'DESTRO'}`, W - margin, y + 24);
+                ctx.fillText(`Tom ${doc.keyLabel || 'E'} · ${doc.bpmLabel || '90 BPM'} · ${mbGetLevelLabel(doc.level)}`, W - margin, y + 52);
+
+                ctx.fillStyle = pal.ink;
+                ctx.font = '800 44px "Plus Jakarta Sans", sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(String(doc.title || 'Apostila Viola Studio').slice(0, 48), margin, y + 90);
+                if (doc.subtitle) {
+                    ctx.fillStyle = pal.inkMuted;
+                    ctx.font = '22px "Plus Jakarta Sans", sans-serif';
+                    ctx.fillText(String(doc.subtitle).slice(0, 78), margin, y + 124);
+                }
+                ctx.fillStyle = pal.border;
+                ctx.fillRect(margin, y + 144, innerW, 5);
+            }
+            y += 182;
+
+            (doc.blocks || []).forEach((block) => {
+                if (draw) {
+                    ctx.fillStyle = pal.ink;
+                    ctx.font = '800 24px "Plus Jakarta Sans", sans-serif';
+                    ctx.textAlign = 'left';
+                    ctx.fillText(String(block.title || 'BLOCO').toUpperCase(), margin, y + 24);
+                    ctx.fillStyle = pal.accent;
+                    ctx.fillRect(margin, y + 34, innerW, 3);
+                }
+                y += 52;
+
+                if (block.type === 'chord_grid') {
+                    const chords = mbParseChordsFromText(block.chordsText);
+                    const cols = Math.max(3, Math.min(6, parseInt(block.cols, 10) || 5));
+                    const gap = 18;
+                    const cardW = (innerW - gap * (cols - 1)) / cols;
+                    const cardH = inst.courses.length === 6 ? 205 : 190;
+                    const rows = Math.max(1, Math.ceil(chords.length / cols));
+                    if (draw) {
+                        chords.forEach((ch, idx) => {
+                            const colI = idx % cols;
+                            const rowI = Math.floor(idx / cols);
+                            mbDrawChordCardCanvas(ctx, ch, margin + colI * (cardW + gap), y + rowI * (cardH + gap), cardW, cardH, inst, block.voicingIdx || 0, isLeftHanded, viewPerspective, pal);
+                        });
+                    }
+                    y += rows * cardH + Math.max(0, rows - 1) * gap + 36;
+                } else if (block.type === 'progression') {
+                    const comp = mbComputeProgressionComparison(block.sourceText, block.styleId, block.intensity, block.keyOverride);
+                    if (comp) {
+                        const cols = Math.min(4, Math.max(2, comp.slots.length));
+                        const gap = 16;
+                        const boxW = (innerW - gap * (cols - 1)) / cols;
+                        const boxH = 114;
+                        const rows = Math.ceil(comp.slots.length / cols);
+                        if (draw) {
+                            ctx.fillStyle = pal.inkMuted;
+                            ctx.font = 'bold 17px "JetBrains Mono", monospace';
+                            ctx.textAlign = 'left';
+                            ctx.fillText(`Tom: ${comp.activeKey.label} · Estilo: ${comp.styleMeta.name}`, margin, y + 18);
+                        }
+                        y += 32;
+                        if (draw) {
+                            comp.slots.forEach((s, i) => {
+                                const bx = margin + (i % cols) * (boxW + gap);
+                                const by = y + Math.floor(i / cols) * (boxH + gap);
+                                ctx.fillStyle = pal.surface;
+                                ctx.strokeStyle = pal.borderSoft;
+                                ctx.lineWidth = 2;
+                                ctx.fillRect(bx, by, boxW, boxH);
+                                ctx.strokeRect(bx, by, boxW, boxH);
+                                ctx.fillStyle = pal.inkMuted;
+                                ctx.font = 'bold 14px "JetBrains Mono", monospace';
+                                ctx.textAlign = 'left';
+                                ctx.fillText(`C.${s.slotIdx + 1} (${s.origRoman}) · ${s.techMeta.short}`, bx + 12, by + 24);
+                                ctx.fillStyle = pal.ink;
+                                ctx.font = '800 22px "Plus Jakarta Sans", sans-serif';
+                                ctx.fillText(`${s.origSymbol}  ⇄  ${s.reharmSymbols.join(' → ')}`, bx + 12, by + 58);
+                                ctx.fillStyle = pal.inkMuted;
+                                ctx.font = '14px "Plus Jakarta Sans", sans-serif';
+                                ctx.fillText(String(s.reason || '').slice(0, 44), bx + 12, by + 88);
+                            });
+                        }
+                        y += rows * boxH + Math.max(0, rows - 1) * gap + 32;
+                    }
+                } else if (block.type === 'scale_box') {
+                    const numC = inst.courses.length;
+                    const rowGap = numC === 6 ? 32 : 38;
+                    const boxH = 42 + (numC - 1) * rowGap + 44;
+                    if (draw) mbDrawScaleBlockCanvas(ctx, block, margin, y, innerW, inst, isLeftHanded, viewPerspective, pal);
+                    y += boxH + 34;
+                } else if (block.type === 'tab_excerpt') {
+                    const projects = (state.tabEditor && Array.isArray(state.tabEditor.projects)) ? state.tabEditor.projects : [];
+                    const proj = projects.find((p) => p.id === block.projectId) || projects[0];
+                    const ex = mbExtractTabLines(proj, block.startMeasure, block.endMeasure, isLeftHanded, viewPerspective);
+                    const lines = ex ? ex.lines : ['(Sem tablatura disponível)'];
+                    const lineH = 26;
+                    const boxH = lines.length * lineH + 38;
+                    if (draw) {
+                        ctx.fillStyle = pal.surface;
+                        ctx.strokeStyle = pal.borderSoft;
+                        ctx.lineWidth = 2;
+                        ctx.fillRect(margin, y, innerW, boxH);
+                        ctx.strokeRect(margin, y, innerW, boxH);
+                        ctx.fillStyle = pal.ink;
+                        ctx.font = '18px "JetBrains Mono", monospace';
+                        ctx.textAlign = 'left';
+                        lines.forEach((ln, li) => ctx.fillText(ln, margin + 20, y + 32 + li * lineH));
+                    }
+                    y += boxH + 32;
+                } else if (block.type === 'songsheet') {
+                    const songs = (state.songbook && Array.isArray(state.songbook.songs) && state.songbook.songs.length > 0) ? state.songbook.songs : DEFAULT_SONGBOOK_SONGS;
+                    const song = songs.find((s) => s.id === block.songId) || songs[0];
+                    const semi = parseInt(block.transposeSemi, 10) || 0;
+                    const parsed = parseChordProSong(song.lyrics || song.body || '', semi, sbShouldUseFlats(song.originalKey || 'E', semi));
+                    const lines = [];
+                    (parsed.rows || []).slice(0, 28).forEach((r) => {
+                        if (r.type === 'section') lines.push({ kind: 'sec', text: `[${r.text}]` });
+                        else if (r.type === 'empty') lines.push({ kind: 'empty', text: '' });
+                        else if (r.segments) {
+                            let cLine = ''; let lLine = '';
+                            r.segments.forEach((sg) => {
+                                const len = Math.max((sg.chord || '').length + 1, (sg.lyric || '').length);
+                                cLine += (sg.chord || '').padEnd(len, ' ');
+                                lLine += (sg.lyric || '').padEnd(len, ' ');
+                            });
+                            if (cLine.trim()) lines.push({ kind: 'chord', text: cLine });
+                            if (lLine.trim()) lines.push({ kind: 'lyric', text: lLine });
+                        }
+                    });
+                    const lineH = 24;
+                    const boxH = lines.length * lineH + 38;
+                    if (draw) {
+                        ctx.fillStyle = pal.surface;
+                        ctx.strokeStyle = pal.borderSoft;
+                        ctx.lineWidth = 2;
+                        ctx.fillRect(margin, y, innerW, boxH);
+                        ctx.strokeRect(margin, y, innerW, boxH);
+                        ctx.textAlign = 'left';
+                        lines.forEach((ln, li) => {
+                            ctx.font = ln.kind === 'chord' || ln.kind === 'sec' ? 'bold 17px "JetBrains Mono", monospace' : '17px "JetBrains Mono", monospace';
+                            ctx.fillStyle = ln.kind === 'chord' ? pal.accent : (ln.kind === 'sec' ? pal.accentText : pal.ink);
+                            ctx.fillText(ln.text.slice(0, 118), margin + 20, y + 32 + li * lineH);
+                        });
+                    }
+                    y += boxH + 32;
+                } else {
+                    ctx.font = '20px "Plus Jakarta Sans", sans-serif';
+                    const rawParas = String(block.body || '').split('\n');
+                    const wrapped = [];
+                    rawParas.forEach((p) => mbWrapTextCanvas(ctx, p, innerW - 44).forEach((wl) => wrapped.push(wl)));
+                    const lineH = 30;
+                    const goalH = block.weeklyGoal ? 48 : 0;
+                    const boxH = wrapped.length * lineH + goalH + 36;
+                    if (draw) {
+                        ctx.fillStyle = pal.surface;
+                        ctx.strokeStyle = pal.borderSoft;
+                        ctx.lineWidth = 2;
+                        ctx.fillRect(margin, y, innerW, boxH);
+                        ctx.strokeRect(margin, y, innerW, boxH);
+                        ctx.fillStyle = pal.ink;
+                        ctx.font = '20px "Plus Jakarta Sans", sans-serif';
+                        ctx.textAlign = 'left';
+                        wrapped.forEach((wl, li) => ctx.fillText(wl, margin + 22, y + 34 + li * lineH));
+                        if (block.weeklyGoal) {
+                            const gy = y + 26 + wrapped.length * lineH;
+                            ctx.fillStyle = pal.accentSoft;
+                            ctx.fillRect(margin + 22, gy, innerW - 44, 38);
+                            ctx.fillStyle = pal.accent;
+                            ctx.fillRect(margin + 22, gy, 6, 38);
+                            ctx.fillStyle = pal.accentText;
+                            ctx.font = 'bold 17px "Plus Jakarta Sans", sans-serif';
+                            ctx.fillText(String(block.weeklyGoal).slice(0, 96), margin + 40, gy + 25);
+                        }
+                    }
+                    y += boxH + 32;
+                }
+            });
+
+            if (draw) {
+                ctx.fillStyle = pal.borderSoft;
+                ctx.fillRect(margin, y, innerW, 2);
+                ctx.fillStyle = pal.inkMuted;
+                ctx.font = '16px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText(String(doc.footerText || 'Viola Studio • Método Imprimível'), margin, y + 28);
+                ctx.textAlign = 'right';
+                ctx.fillText(`${new Date().toLocaleDateString('pt-BR')} · ${(doc.blocks || []).length} bloco(s)`, W - margin, y + 28);
+            }
+            return y + 64;
+        };
+
+        const totalH = Math.max(1000, Math.ceil(measureAndRender(mCtx, false)));
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = totalH;
+        const ctx = canvas.getContext('2d');
+        measureAndRender(ctx, true);
+
+        const slug = String(doc.title || 'apostila').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48) || 'apostila';
+        const dataUrl = canvas.toDataURL('image/png');
+        const a = document.createElement('a');
+        a.href = dataUrl;
+        a.download = `apostila-viola-${slug}.png`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        const approxKb = Math.round((dataUrl.length * 0.75) / 1024);
+        if (window.showToast) window.showToast(`PNG HD exportado (${W}×${totalH}px • ~${approxKb} KB)!`);
+    }
+
+    function mbBuildMarkdownExport(doc) {
+        const inst = mbResolveInstrument(doc);
+        const { isLeftHanded } = mbResolveHandAndPersp(doc);
+        const out = [
+            `# ${doc.title || 'Apostila Viola Studio'}`,
+            doc.subtitle ? `> ${doc.subtitle}` : '',
+            ``,
+            `- **Lição:** ${doc.lessonLabel || '—'}`,
+            `- **Nível:** ${mbGetLevelLabel(doc.level)}`,
+            `- **Instrumento:** ${inst.name}`,
+            `- **Orientação:** ${isLeftHanded ? 'Canhoto' : 'Destro'}`,
+            `- **Tom / BPM:** ${doc.keyLabel || 'E'} · ${doc.bpmLabel || '90 BPM'}`,
+            ``
+        ];
+        (doc.blocks || []).forEach((b) => {
+            out.push(`## ${b.title || b.type}`);
+            if (b.type === 'chord_grid') out.push(`Acordes: \`${mbParseChordsFromText(b.chordsText).join('  ')}\``);
+            else if (b.type === 'progression') {
+                const comp = mbComputeProgressionComparison(b.sourceText, b.styleId, b.intensity, b.keyOverride);
+                if (comp) {
+                    comp.slots.forEach((s) => out.push(`- Comp. ${s.slotIdx + 1} (${s.origRoman}): **${s.origSymbol}** → **${s.reharmSymbols.join(' → ')}** _(${s.techMeta.short}: ${s.reason})_`));
+                }
+            } else if (b.type === 'scale_box') {
+                if (b.kind === 'duad') out.push(`Escala Duada (${b.intervalType === '3rd' ? 'Terças' : 'Sextas'}) — ${NOTE_NAMES[b.rootPc]} ${b.mode === 'minor' ? 'Menor' : 'Maior'}`);
+                else {
+                    const mCfg = MODAL_SCALES[b.modalId] || MODAL_SCALES.lydian;
+                    out.push(`${mCfg.name} em ${NOTE_NAMES[b.rootPc]} — Graus: ${mCfg.degreeNames.join(' ')}`);
+                }
+            } else if (b.type === 'tab_excerpt') {
+                const proj = ((state.tabEditor && state.tabEditor.projects) || []).find((p) => p.id === b.projectId) || ((state.tabEditor && state.tabEditor.projects) || [])[0];
+                const ex = mbExtractTabLines(proj, b.startMeasure, b.endMeasure, isLeftHanded, state.viewPerspective);
+                if (ex) out.push('```text\n' + ex.lines.join('\n') + '\n```');
+            } else if (b.type === 'songsheet') {
+                const songs = (state.songbook && state.songbook.songs) || DEFAULT_SONGBOOK_SONGS;
+                const song = songs.find((s) => s.id === b.songId) || songs[0];
+                out.push('```text\n' + (song ? (song.lyrics || song.body || '') : '') + '\n```');
+            } else {
+                out.push(b.body || '');
+                if (b.weeklyGoal) out.push(`\n**${b.weeklyGoal}**`);
+            }
+            out.push('');
+        });
+        out.push('---', doc.footerText || 'Viola Studio');
+        return out.filter((v) => v !== undefined).join('\n');
+    }
+
+    function mbDownloadFile(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 400);
+    }
+
+    function mbImportDocJsonText(rawText) {
+        const parsed = JSON.parse(rawText);
+        const st = mbEnsureState();
+        const incoming = parsed && parsed.doc && typeof parsed.doc === 'object' ? parsed.doc : (parsed && Array.isArray(parsed.blocks) ? parsed : null);
+        if (!incoming || !Array.isArray(incoming.blocks)) {
+            throw new Error('JSON inválido');
+        }
+        const newDoc = mbCreateDocObject('referencia_acordes', Object.assign({}, incoming, { id: mbUid('mb_doc') }));
+        st.docs.unshift(newDoc);
+        st.activeDocId = newDoc.id;
+        st.inspectorTab = 'blocks';
+        saveViolaState();
+        return newDoc;
+    }
+
+    // ---- Editor de Cada Bloco no Inspetor Esquerdo ----
+    function mbRenderBlockEditorCard(block, idx, total) {
+        const tMeta = METHOD_BLOCK_TYPES.find((t) => t.id === block.type) || METHOD_BLOCK_TYPES[0];
+        const projects = (state.tabEditor && Array.isArray(state.tabEditor.projects)) ? state.tabEditor.projects : [];
+        const songs = (state.songbook && Array.isArray(state.songbook.songs) && state.songbook.songs.length > 0) ? state.songbook.songs : DEFAULT_SONGBOOK_SONGS;
+
+        let fieldsHtml = '';
+        if (block.type === 'chord_grid') {
+            fieldsHtml = `
+                <label class="block text-[10px] font-mono text-slate-400">Acordes (separados por espaço)</label>
+                <textarea data-mb-field="chordsText" data-mb-idx="${idx}" rows="2" class="w-full px-2 py-1.5 rounded bg-[#070b12] border border-slate-700 text-xs font-mono text-amber-200 focus:border-amber-500 focus:outline-none">${sbEscapeHtml(block.chordsText || '')}</textarea>
+                <div class="grid grid-cols-3 gap-1.5">
+                    <div>
+                        <label class="block text-[9px] font-mono text-slate-500">Colunas</label>
+                        <select data-mb-field="cols" data-mb-idx="${idx}" class="w-full h-7 px-1 rounded bg-[#070b12] border border-slate-700 text-[11px] text-slate-200">
+                            ${[3, 4, 5, 6].map((c) => `<option value="${c}" ${Number(block.cols) === c ? 'selected' : ''}>${c} col</option>`).join('')}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[9px] font-mono text-slate-500">Shape</label>
+                        <select data-mb-field="voicingIdx" data-mb-idx="${idx}" class="w-full h-7 px-1 rounded bg-[#070b12] border border-slate-700 text-[11px] text-slate-200">
+                            ${[0, 1, 2].map((v) => `<option value="${v}" ${Number(block.voicingIdx || 0) === v ? 'selected' : ''}>Pos. ${v + 1}</option>`).join('')}
+                        </select>
+                    </div>
+                    <label class="flex items-end gap-1 text-[10px] text-slate-300 pb-1 cursor-pointer">
+                        <input type="checkbox" data-mb-bool="showNotes" data-mb-idx="${idx}" ${block.showNotes !== false ? 'checked' : ''} class="accent-amber-500"> Notas
+                    </label>
+                </div>`;
+        } else if (block.type === 'progression') {
+            fieldsHtml = `
+                <label class="block text-[10px] font-mono text-slate-400">Progressão Original (A)</label>
+                <input type="text" data-mb-field="sourceText" data-mb-idx="${idx}" value="${sbEscapeHtml(block.sourceText || '')}" class="w-full h-8 px-2 rounded bg-[#070b12] border border-slate-700 text-[11px] font-mono text-slate-100">
+                <div class="grid grid-cols-2 gap-1.5">
+                    <select data-mb-field="styleId" data-mb-idx="${idx}" class="h-7 px-1 rounded bg-[#070b12] border border-slate-700 text-[11px] text-slate-200">
+                        ${REHARM_STYLES_CATALOG.map((s) => `<option value="${s.id}" ${block.styleId === s.id ? 'selected' : ''}>${sbEscapeHtml(s.short)}</option>`).join('')}
+                    </select>
+                    <select data-mb-field="intensity" data-mb-idx="${idx}" class="h-7 px-1 rounded bg-[#070b12] border border-slate-700 text-[11px] text-slate-200">
+                        <option value="1" ${Number(block.intensity) === 1 ? 'selected' : ''}>Sutil (1/3)</option>
+                        <option value="2" ${Number(block.intensity || 2) === 2 ? 'selected' : ''}>Médio (2/3)</option>
+                        <option value="3" ${Number(block.intensity) === 3 ? 'selected' : ''}>Ousado (3/3)</option>
+                    </select>
+                </div>
+                <label class="flex items-center gap-1.5 text-[10px] text-slate-300 cursor-pointer">
+                    <input type="checkbox" data-mb-bool="showMiniDiagrams" data-mb-idx="${idx}" ${block.showMiniDiagrams !== false ? 'checked' : ''} class="accent-amber-500"> Exibir mini-diagramas SVG
+                </label>`;
+        } else if (block.type === 'scale_box') {
+            fieldsHtml = `
+                <div class="grid grid-cols-2 gap-1.5">
+                    <select data-mb-field="kind" data-mb-idx="${idx}" class="h-7 px-1 rounded bg-[#070b12] border border-slate-700 text-[11px] text-slate-200">
+                        <option value="duad" ${block.kind === 'duad' ? 'selected' : ''}>Duada (3ª/6ª)</option>
+                        <option value="modal" ${block.kind !== 'duad' ? 'selected' : ''}>Escala Modal</option>
+                    </select>
+                    <select data-mb-field="rootPc" data-mb-idx="${idx}" class="h-7 px-1 rounded bg-[#070b12] border border-slate-700 text-[11px] text-slate-200">
+                        ${NOTE_NAMES.map((n, pc) => `<option value="${pc}" ${Number(block.rootPc) === pc ? 'selected' : ''}>${n} (${NOTE_NAMES_PT[pc]})</option>`).join('')}
+                    </select>
+                </div>
+                ${block.kind === 'duad' ? `
+                <div class="grid grid-cols-3 gap-1.5">
+                    <select data-mb-field="intervalType" data-mb-idx="${idx}" class="h-7 px-1 rounded bg-[#070b12] border border-slate-700 text-[11px] text-slate-200">
+                        <option value="6th" ${block.intervalType !== '3rd' ? 'selected' : ''}>Sextas</option>
+                        <option value="3rd" ${block.intervalType === '3rd' ? 'selected' : ''}>Terças</option>
+                    </select>
+                    <select data-mb-field="mode" data-mb-idx="${idx}" class="h-7 px-1 rounded bg-[#070b12] border border-slate-700 text-[11px] text-slate-200">
+                        <option value="major" ${block.mode !== 'minor' ? 'selected' : ''}>Maior</option>
+                        <option value="minor" ${block.mode === 'minor' ? 'selected' : ''}>Menor</option>
+                    </select>
+                    <select data-mb-field="upperCourse" data-mb-idx="${idx}" class="h-7 px-1 rounded bg-[#070b12] border border-slate-700 text-[11px] text-slate-200">
+                        <option value="0" ${Number(block.upperCourse) === 0 ? 'selected' : ''}>Par 1+3</option>
+                        <option value="1" ${Number(block.upperCourse) === 1 ? 'selected' : ''}>Par 2+4</option>
+                        <option value="2" ${Number(block.upperCourse) === 2 ? 'selected' : ''}>Par 3+4</option>
+                    </select>
+                </div>` : `
+                <select data-mb-field="modalId" data-mb-idx="${idx}" class="w-full h-7 px-1 rounded bg-[#070b12] border border-slate-700 text-[11px] text-slate-200">
+                    ${Object.values(MODAL_SCALES).map((m) => `<option value="${m.id}" ${block.modalId === m.id ? 'selected' : ''}>${sbEscapeHtml(m.name)}</option>`).join('')}
+                </select>`}`;
+        } else if (block.type === 'tab_excerpt') {
+            fieldsHtml = `
+                <select data-mb-field="projectId" data-mb-idx="${idx}" class="w-full h-7 px-1 rounded bg-[#070b12] border border-slate-700 text-[11px] text-slate-200">
+                    ${projects.map((p) => `<option value="${p.id}" ${block.projectId === p.id ? 'selected' : ''}>${sbEscapeHtml(p.title)}</option>`).join('')}
+                </select>
+                <div class="grid grid-cols-2 gap-1.5">
+                    <div>
+                        <label class="block text-[9px] font-mono text-slate-500">Comp. inicial</label>
+                        <input type="number" min="1" max="32" data-mb-field="startMeasure" data-mb-idx="${idx}" value="${block.startMeasure || 1}" class="w-full h-7 px-2 rounded bg-[#070b12] border border-slate-700 text-[11px] text-slate-200">
+                    </div>
+                    <div>
+                        <label class="block text-[9px] font-mono text-slate-500">Comp. final</label>
+                        <input type="number" min="1" max="32" data-mb-field="endMeasure" data-mb-idx="${idx}" value="${block.endMeasure || 2}" class="w-full h-7 px-2 rounded bg-[#070b12] border border-slate-700 text-[11px] text-slate-200">
+                    </div>
+                </div>
+                <input type="text" data-mb-field="notes" data-mb-idx="${idx}" value="${sbEscapeHtml(block.notes || '')}" placeholder="Dica técnica abaixo da tablatura..." class="w-full h-7 px-2 rounded bg-[#070b12] border border-slate-700 text-[11px] text-slate-200">`;
+        } else if (block.type === 'songsheet') {
+            fieldsHtml = `
+                <select data-mb-field="songId" data-mb-idx="${idx}" class="w-full h-7 px-1 rounded bg-[#070b12] border border-slate-700 text-[11px] text-slate-200">
+                    ${songs.map((s) => `<option value="${s.id}" ${block.songId === s.id ? 'selected' : ''}>${sbEscapeHtml(s.title)} (${sbEscapeHtml(s.originalKey || 'E')})</option>`).join('')}
+                </select>
+                <div class="grid grid-cols-3 gap-1.5">
+                    <div>
+                        <label class="block text-[9px] font-mono text-slate-500">Tom (±st)</label>
+                        <input type="number" min="-11" max="11" data-mb-field="transposeSemi" data-mb-idx="${idx}" value="${block.transposeSemi || 0}" class="w-full h-7 px-2 rounded bg-[#070b12] border border-slate-700 text-[11px] text-slate-200">
+                    </div>
+                    <div>
+                        <label class="block text-[9px] font-mono text-slate-500">Colunas</label>
+                        <select data-mb-field="columns" data-mb-idx="${idx}" class="w-full h-7 px-1 rounded bg-[#070b12] border border-slate-700 text-[11px] text-slate-200">
+                            <option value="2" ${Number(block.columns || 2) === 2 ? 'selected' : ''}>2 Col</option>
+                            <option value="1" ${Number(block.columns) === 1 ? 'selected' : ''}>1 Col</option>
+                        </select>
+                    </div>
+                    <label class="flex items-end gap-1 text-[10px] text-slate-300 pb-1 cursor-pointer">
+                        <input type="checkbox" data-mb-bool="showChordsGrid" data-mb-idx="${idx}" ${block.showChordsGrid !== false ? 'checked' : ''} class="accent-amber-500"> Grade
+                    </label>
+                </div>`;
+        } else {
+            fieldsHtml = `
+                <textarea data-mb-field="body" data-mb-idx="${idx}" rows="3" class="w-full px-2 py-1.5 rounded bg-[#070b12] border border-slate-700 text-[11px] text-slate-200 focus:border-amber-500 focus:outline-none">${sbEscapeHtml(block.body || '')}</textarea>
+                <input type="text" data-mb-field="weeklyGoal" data-mb-idx="${idx}" value="${sbEscapeHtml(block.weeklyGoal || '')}" placeholder="Meta semanal destacada..." class="w-full h-7 px-2 rounded bg-[#070b12] border border-slate-700 text-[11px] text-amber-200">
+                <label class="flex items-center gap-1.5 text-[10px] text-slate-300 cursor-pointer">
+                    <input type="checkbox" data-mb-bool="includePosture" data-mb-idx="${idx}" ${block.includePosture ? 'checked' : ''} class="accent-amber-500"> Incluir 5 dicas biomecânicas (Canhoto/Destro)
+                </label>`;
+        }
+
+        return `<div class="rounded-xl bg-[#090d16] border border-slate-800 p-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-1.5">
+                <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">${tMeta.icon} ${tMeta.short}</span>
+                <input type="text" data-mb-field="title" data-mb-idx="${idx}" value="${sbEscapeHtml(block.title || '')}" class="flex-1 min-w-0 h-6 px-1.5 rounded bg-transparent border border-transparent hover:border-slate-700 focus:border-amber-500 text-xs font-semibold text-slate-100 focus:outline-none">
+                <div class="flex items-center gap-0.5 shrink-0">
+                    <button type="button" data-mb-move="-1" data-mb-idx="${idx}" ${idx === 0 ? 'disabled' : ''} class="w-6 h-6 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-30 text-[10px] text-slate-300" title="Subir">▲</button>
+                    <button type="button" data-mb-move="1" data-mb-idx="${idx}" ${idx === total - 1 ? 'disabled' : ''} class="w-6 h-6 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-30 text-[10px] text-slate-300" title="Descer">▼</button>
+                    <button type="button" data-mb-dup="${idx}" class="w-6 h-6 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-cyan-300" title="Duplicar">⧉</button>
+                    <button type="button" data-mb-del="${idx}" class="w-6 h-6 rounded bg-slate-800 hover:bg-rose-900/60 text-[10px] text-rose-300" title="Remover">✕</button>
+                </div>
+            </div>
+            ${fieldsHtml}
+        </div>`;
+    }
+
+    function renderMethodBuilderSection() {
+        const container = document.getElementById('viola-method-builder-container');
+        if (!container) return;
+        const st = mbEnsureState();
+        const doc = mbGetActiveDoc();
+        const inst = mbResolveInstrument(doc);
+
+        const tabCls = (id) => st.inspectorTab === id
+            ? 'flex-1 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-bold text-[11px] font-mono transition'
+            : 'flex-1 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 font-semibold text-[11px] font-mono transition';
+
+        let inspectorBody = '';
+        if (st.inspectorTab === 'blocks') {
+            inspectorBody = `
+                <div class="space-y-1.5">
+                    <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Importar em 1 Clique</div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <button type="button" id="btn-mb-imp-songbook" class="px-2 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-200 text-[11px] font-semibold">♪ Do Caderno (F27)</button>
+                        <button type="button" id="btn-mb-imp-sm2" class="px-2 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-200 text-[11px] font-semibold">↻ Da Fila SM-2 (F30)</button>
+                        <button type="button" id="btn-mb-imp-reharm" class="px-2 py-1.5 rounded-lg bg-fuchsia-500/15 hover:bg-fuchsia-500/25 border border-fuchsia-500/35 text-fuchsia-200 text-[11px] font-semibold">⇄ Do Reharm (F29)</button>
+                        <button type="button" id="btn-mb-imp-tab" class="px-2 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/35 text-cyan-200 text-[11px] font-semibold">≡ Da Tablatura (F7)</button>
+                    </div>
+                </div>
+                <div class="space-y-1.5">
+                    <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Adicionar Bloco</div>
+                    <div class="grid grid-cols-3 gap-1">
+                        ${METHOD_BLOCK_TYPES.map((bt) => `<button type="button" data-mb-add-block="${bt.id}" class="py-1.5 px-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[10px] font-mono font-semibold transition">+ ${bt.short}</button>`).join('')}
+                    </div>
+                </div>
+                <div class="space-y-2">
+                    ${(doc.blocks || []).map((b, i) => mbRenderBlockEditorCard(b, i, doc.blocks.length)).join('')}
+                </div>`;
+        } else if (st.inspectorTab === 'meta') {
+            inspectorBody = `
+                <div class="space-y-2.5 text-xs">
+                    <div>
+                        <label class="block text-[10px] font-mono text-slate-400 mb-1">Título da Apostila</label>
+                        <input type="text" data-mb-meta="title" value="${sbEscapeHtml(doc.title || '')}" class="w-full h-8 px-2.5 rounded-lg bg-[#070b12] border border-slate-700 text-slate-100">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-mono text-slate-400 mb-1">Subtítulo / Tema</label>
+                        <input type="text" data-mb-meta="subtitle" value="${sbEscapeHtml(doc.subtitle || '')}" class="w-full h-8 px-2.5 rounded-lg bg-[#070b12] border border-slate-700 text-slate-100">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] font-mono text-slate-400 mb-1">Lição / Semana</label>
+                            <input type="text" data-mb-meta="lessonLabel" value="${sbEscapeHtml(doc.lessonLabel || '')}" class="w-full h-8 px-2 rounded-lg bg-[#070b12] border border-slate-700 text-slate-100">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-mono text-slate-400 mb-1">Nível</label>
+                            <select data-mb-meta="level" class="w-full h-8 px-2 rounded-lg bg-[#070b12] border border-slate-700 text-slate-100">
+                                ${METHOD_LEVELS.map((l) => `<option value="${l.id}" ${doc.level === l.id ? 'selected' : ''}>${l.label}</option>`).join('')}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] font-mono text-slate-400 mb-1">Instrumento da Folha</label>
+                            <select data-mb-meta="instrumentId" class="w-full h-8 px-2 rounded-lg bg-[#070b12] border border-slate-700 text-slate-100">
+                                <option value="studio" ${doc.instrumentId === 'studio' ? 'selected' : ''}>Seguir Estúdio</option>
+                                ${Object.values(INSTRUMENTS).map((ins) => `<option value="${ins.id}" ${doc.instrumentId === ins.id ? 'selected' : ''}>${sbEscapeHtml(ins.shortName || ins.name)}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-mono text-slate-400 mb-1">Orientação (Mão)</label>
+                            <select data-mb-meta="handMode" class="w-full h-8 px-2 rounded-lg bg-[#070b12] border border-slate-700 text-slate-100">
+                                <option value="studio" ${doc.handMode === 'studio' ? 'selected' : ''}>Seguir Estúdio</option>
+                                <option value="left" ${doc.handMode === 'left' ? 'selected' : ''}>Travado: Canhoto</option>
+                                <option value="right" ${doc.handMode === 'right' ? 'selected' : ''}>Travado: Destro</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] font-mono text-slate-400 mb-1">Tom de Referência</label>
+                            <input type="text" data-mb-meta="keyLabel" value="${sbEscapeHtml(doc.keyLabel || '')}" class="w-full h-8 px-2 rounded-lg bg-[#070b12] border border-slate-700 text-slate-100">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-mono text-slate-400 mb-1">Andamento / BPM</label>
+                            <input type="text" data-mb-meta="bpmLabel" value="${sbEscapeHtml(doc.bpmLabel || '')}" class="w-full h-8 px-2 rounded-lg bg-[#070b12] border border-slate-700 text-slate-100">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] font-mono text-slate-400 mb-1">Tema do Papel</label>
+                            <select data-mb-meta="themeId" class="w-full h-8 px-2 rounded-lg bg-[#070b12] border border-slate-700 text-slate-100">
+                                ${METHOD_PAPER_THEMES.map((th) => `<option value="${th.id}" ${doc.themeId === th.id ? 'selected' : ''}>${th.label}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-mono text-slate-400 mb-1">Formato da Folha</label>
+                            <select data-mb-meta="format" class="w-full h-8 px-2 rounded-lg bg-[#070b12] border border-slate-700 text-slate-100">
+                                <option value="a4" ${doc.format !== 'cards' ? 'selected' : ''}>A4 Retrato</option>
+                                <option value="cards" ${doc.format === 'cards' ? 'selected' : ''}>Cartões Compactos</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-mono text-slate-400 mb-1">Autor / Professor</label>
+                        <input type="text" data-mb-meta="author" value="${sbEscapeHtml(doc.author || '')}" class="w-full h-8 px-2.5 rounded-lg bg-[#070b12] border border-slate-700 text-slate-100">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-mono text-slate-400 mb-1">Rodapé Editorial</label>
+                        <input type="text" data-mb-meta="footerText" value="${sbEscapeHtml(doc.footerText || '')}" class="w-full h-8 px-2.5 rounded-lg bg-[#070b12] border border-slate-700 text-slate-100">
+                    </div>
+                </div>`;
+        } else {
+            inspectorBody = `
+                <div class="space-y-2">
+                    <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Novas Folhas (Presets)</div>
+                    <div class="space-y-1.5">
+                        ${METHOD_PRESET_META.map((p) => `<button type="button" data-mb-new-preset="${p.id}" class="w-full text-left p-2.5 rounded-xl bg-[#090d16] hover:bg-slate-800 border border-slate-800 hover:border-amber-500/40 transition">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-slate-100">${sbEscapeHtml(p.title)}</span>
+                                <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300">${p.badge}</span>
+                            </div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">${sbEscapeHtml(p.subtitle)}</div>
+                        </button>`).join('')}
+                    </div>
+                </div>
+                <div class="space-y-1.5 pt-2 border-t border-slate-800">
+                    <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Apostilas Salvas (${st.docs.length})</div>
+                    <div class="space-y-1.5">
+                        ${st.docs.map((d) => `<div class="p-2 rounded-xl border transition flex items-center justify-between gap-2 ${d.id === doc.id ? 'bg-amber-500/12 border-amber-500/45' : 'bg-[#090d16] border-slate-800'}">
+                            <button type="button" data-mb-select-doc="${d.id}" class="flex-1 min-w-0 text-left">
+                                <div class="text-xs font-bold text-slate-100 truncate">${sbEscapeHtml(d.title || 'Sem título')}</div>
+                                <div class="text-[10px] font-mono text-slate-400">${(d.blocks || []).length} bloco(s) · ${sbEscapeHtml(d.keyLabel || 'E')}</div>
+                            </button>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button type="button" data-mb-dup-doc="${d.id}" class="w-6 h-6 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-cyan-300" title="Duplicar">⧉</button>
+                                ${st.docs.length > 1 ? `<button type="button" data-mb-del-doc="${d.id}" class="w-6 h-6 rounded bg-slate-800 hover:bg-rose-900/60 text-[10px] text-rose-300" title="Excluir">✕</button>` : ''}
+                            </div>
+                        </div>`).join('')}
+                    </div>
+                </div>`;
+        }
+
+        container.innerHTML = `
+            <div data-mb-no-print="true" class="rounded-2xl bg-[#0f172a] border border-slate-800/90 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <span class="px-2 py-0.5 text-[10px] font-mono font-bold rounded bg-amber-500/15 text-amber-300 border border-amber-500/35">Fase 31</span>
+                        <span class="text-xs font-bold text-slate-100 truncate">${sbEscapeHtml(doc.title || 'Apostila Viola Studio')}</span>
+                        <span class="hidden sm:inline text-[10px] font-mono text-slate-400">· ${sbEscapeHtml(inst.shortName || inst.name)}</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Clique em qualquer cartão de acorde na folha para ouvir em Web Audio API puro · Persistência local</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                    <button type="button" id="btn-mb-print" class="h-8 px-3 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition">🖨 Imprimir / PDF</button>
+                    <button type="button" id="btn-mb-export-png" class="h-8 px-3 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-200 font-semibold text-xs transition">🖼 PNG HD</button>
+                    <button type="button" id="btn-mb-export-md" class="h-8 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-mono transition">.MD</button>
+                    <button type="button" id="btn-mb-export-json" class="h-8 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-mono transition">.JSON</button>
+                    <button type="button" id="btn-mb-import-json" class="h-8 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 text-xs font-mono transition">Importar</button>
+                    <input type="file" id="mb-import-json-input" accept=".json,application/json" class="hidden">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 xl:grid-cols-[370px_minmax(0,1fr)] gap-4 items-start">
+                <aside data-mb-no-print="true" class="rounded-2xl bg-[#0f172a] border border-slate-800/90 p-3 flex flex-col gap-3 xl:max-h-[calc(100vh-195px)] xl:overflow-y-auto">
+                    <div class="flex gap-1 bg-[#070b12] p-1 rounded-xl border border-slate-800">
+                        <button type="button" data-mb-tab="blocks" class="${tabCls('blocks')}">Blocos (${(doc.blocks || []).length})</button>
+                        <button type="button" data-mb-tab="meta" class="${tabCls('meta')}">Cabeçalho</button>
+                        <button type="button" data-mb-tab="docs" class="${tabCls('docs')}">Folhas (${st.docs.length})</button>
+                    </div>
+                    ${inspectorBody}
+                </aside>
+
+                <div id="mb-preview-pane" class="rounded-2xl bg-[#0b111e] border border-slate-800/90 p-4 sm:p-5 xl:max-h-[calc(100vh-195px)] xl:overflow-y-auto">
+                    ${mbRenderPaperSheetHTML(doc)}
+                </div>
+            </div>
+        `;
+        bindMethodBuilderEvents();
+    }
+
+    function bindMethodBuilderEvents() {
+        const st = mbEnsureState();
+        const doc = mbGetActiveDoc();
+        const inst = mbResolveInstrument(doc);
+
+        const refreshPreviewOnly = () => {
+            const pane = document.getElementById('mb-preview-pane');
+            if (pane) pane.innerHTML = mbRenderPaperSheetHTML(mbGetActiveDoc());
+            bindMethodPreviewAudio();
+        };
+
+        const bindMethodPreviewAudio = () => {
+            document.querySelectorAll('[data-mb-play-chord]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const ch = btn.getAttribute('data-mb-play-chord');
+                    const vi = parseInt(btn.getAttribute('data-mb-voicing') || '0', 10) || 0;
+                    playMethodChordAudio(ch, vi, mbResolveInstrument(mbGetActiveDoc()));
+                });
+            });
+            document.querySelectorAll('[data-mb-play-scale]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const bId = btn.getAttribute('data-mb-play-scale');
+                    const blk = (mbGetActiveDoc().blocks || []).find((x) => x.id === bId);
+                    if (blk) playMethodScaleBlockAudio(blk, mbResolveInstrument(mbGetActiveDoc()));
+                });
+            });
+        };
+        bindMethodPreviewAudio();
+
+        document.querySelectorAll('[data-mb-tab]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                st.inspectorTab = btn.getAttribute('data-mb-tab');
+                saveViolaState();
+                renderMethodBuilderSection();
+            });
+        });
+
+        const btnPrint = document.getElementById('btn-mb-print');
+        if (btnPrint) btnPrint.addEventListener('click', () => window.print());
+
+        const btnPng = document.getElementById('btn-mb-export-png');
+        if (btnPng) btnPng.addEventListener('click', () => mbExportSheetPngHD(mbGetActiveDoc()));
+
+        const btnMd = document.getElementById('btn-mb-export-md');
+        if (btnMd) btnMd.addEventListener('click', () => {
+            const d = mbGetActiveDoc();
+            mbDownloadFile(`apostila-viola-${ptTodayKey()}.md`, mbBuildMarkdownExport(d), 'text/markdown;charset=utf-8');
+            if (window.showToast) window.showToast('Apostila exportada em Markdown (.md)!');
+        });
+
+        const btnJson = document.getElementById('btn-mb-export-json');
+        if (btnJson) btnJson.addEventListener('click', () => {
+            const payload = { module: 'viola-method-builder', version: '1.0', exportedAt: new Date().toISOString(), doc: mbGetActiveDoc() };
+            mbDownloadFile(`apostila-viola-${ptTodayKey()}.json`, JSON.stringify(payload, null, 2), 'application/json');
+            if (window.showToast) window.showToast('Apostila exportada em .JSON!');
+        });
+
+        const btnImpJson = document.getElementById('btn-mb-import-json');
+        const inpImpJson = document.getElementById('mb-import-json-input');
+        if (btnImpJson && inpImpJson) {
+            btnImpJson.addEventListener('click', () => { inpImpJson.value = ''; inpImpJson.click(); });
+            inpImpJson.addEventListener('change', (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    try {
+                        mbImportDocJsonText(String(ev.target.result || ''));
+                        renderMethodBuilderSection();
+                        if (window.showToast) window.showToast('Apostila importada com sucesso!');
+                    } catch (err) {
+                        if (window.showToast) window.showToast('Arquivo JSON inválido.', 'error');
+                    }
+                };
+                reader.readAsText(file);
+            });
+        }
+
+        // Importadores 1-clique
+        const bindImp = (id, fn, msg) => {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener('click', () => {
+                fn();
+                renderMethodBuilderSection();
+                if (window.showToast) window.showToast(msg);
+            });
+        };
+        bindImp('btn-mb-imp-songbook', mbImportFromSongbook, 'Cifra ativa importada do Caderno (F27)!');
+        bindImp('btn-mb-imp-sm2', mbImportFromSm2Queue, 'Folha de revisão gerada a partir da Fila SM-2 (F30)!');
+        bindImp('btn-mb-imp-reharm', mbImportFromReharm, 'Comparativo A × B importado do Smart Reharm (F29)!');
+        bindImp('btn-mb-imp-tab', mbImportFromTabEditor, 'Trecho importado do Editor de Tablaturas (F7)!');
+
+        // Adicionar / reordenar / duplicar / excluir blocos
+        document.querySelectorAll('[data-mb-add-block]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                doc.blocks.push(mbMakeEmptyBlock(btn.getAttribute('data-mb-add-block'), doc));
+                doc.updatedAt = new Date().toISOString();
+                saveViolaState();
+                renderMethodBuilderSection();
+            });
+        });
+        document.querySelectorAll('[data-mb-move]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const i = parseInt(btn.getAttribute('data-mb-idx'), 10);
+                const d = parseInt(btn.getAttribute('data-mb-move'), 10);
+                const j = i + d;
+                if (j >= 0 && j < doc.blocks.length) {
+                    const tmp = doc.blocks[i];
+                    doc.blocks[i] = doc.blocks[j];
+                    doc.blocks[j] = tmp;
+                    saveViolaState();
+                    renderMethodBuilderSection();
+                }
+            });
+        });
+        document.querySelectorAll('[data-mb-dup]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const i = parseInt(btn.getAttribute('data-mb-dup'), 10);
+                const clone = JSON.parse(JSON.stringify(doc.blocks[i]));
+                clone.id = mbUid('blk');
+                doc.blocks.splice(i + 1, 0, clone);
+                saveViolaState();
+                renderMethodBuilderSection();
+            });
+        });
+        document.querySelectorAll('[data-mb-del]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const i = parseInt(btn.getAttribute('data-mb-del'), 10);
+                doc.blocks.splice(i, 1);
+                saveViolaState();
+                renderMethodBuilderSection();
+            });
+        });
+
+        // Campos de bloco (atualiza prévia sem perder foco em texto)
+        document.querySelectorAll('[data-mb-field]').forEach((el) => {
+            const evName = (el.tagName === 'SELECT') ? 'change' : 'input';
+            el.addEventListener(evName, () => {
+                const i = parseInt(el.getAttribute('data-mb-idx'), 10);
+                const field = el.getAttribute('data-mb-field');
+                if (!doc.blocks[i]) return;
+                doc.blocks[i][field] = ['cols', 'voicingIdx', 'intensity', 'rootPc', 'upperCourse', 'startMeasure', 'endMeasure', 'transposeSemi', 'columns'].includes(field)
+                    ? (parseInt(el.value, 10) || 0)
+                    : el.value;
+                if (field === 'upperCourse') {
+                    doc.blocks[i].lowerCourse = doc.blocks[i].upperCourse === 0 ? 2 : (doc.blocks[i].upperCourse === 1 ? 3 : 3);
+                }
+                doc.updatedAt = new Date().toISOString();
+                saveViolaState();
+                if (field === 'kind') renderMethodBuilderSection();
+                else refreshPreviewOnly();
+            });
+        });
+        document.querySelectorAll('[data-mb-bool]').forEach((el) => {
+            el.addEventListener('change', () => {
+                const i = parseInt(el.getAttribute('data-mb-idx'), 10);
+                const field = el.getAttribute('data-mb-bool');
+                if (!doc.blocks[i]) return;
+                doc.blocks[i][field] = Boolean(el.checked);
+                saveViolaState();
+                refreshPreviewOnly();
+            });
+        });
+
+        // Metadados do cabeçalho
+        document.querySelectorAll('[data-mb-meta]').forEach((el) => {
+            const evName = el.tagName === 'SELECT' ? 'change' : 'input';
+            el.addEventListener(evName, () => {
+                const field = el.getAttribute('data-mb-meta');
+                doc[field] = el.value;
+                doc.updatedAt = new Date().toISOString();
+                saveViolaState();
+                refreshPreviewOnly();
+            });
+        });
+
+        // Presets e biblioteca de folhas
+        document.querySelectorAll('[data-mb-new-preset]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const pId = btn.getAttribute('data-mb-new-preset');
+                const newDoc = mbCreateDocObject(pId);
+                st.docs.unshift(newDoc);
+                st.activeDocId = newDoc.id;
+                st.inspectorTab = 'blocks';
+                saveViolaState();
+                renderMethodBuilderSection();
+                if (window.showToast) window.showToast(`Nova apostila criada: ${newDoc.title}`);
+            });
+        });
+        document.querySelectorAll('[data-mb-select-doc]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                st.activeDocId = btn.getAttribute('data-mb-select-doc');
+                saveViolaState();
+                renderMethodBuilderSection();
+            });
+        });
+        document.querySelectorAll('[data-mb-dup-doc]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const src = st.docs.find((d) => d.id === btn.getAttribute('data-mb-dup-doc'));
+                if (!src) return;
+                const copy = JSON.parse(JSON.stringify(src));
+                copy.id = mbUid('mb_doc');
+                copy.title = `${copy.title} (Cópia)`;
+                copy.blocks = (copy.blocks || []).map((b) => Object.assign({}, b, { id: mbUid('blk') }));
+                st.docs.unshift(copy);
+                st.activeDocId = copy.id;
+                saveViolaState();
+                renderMethodBuilderSection();
+            });
+        });
+        document.querySelectorAll('[data-mb-del-doc]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                if (st.docs.length <= 1) return;
+                const targetId = btn.getAttribute('data-mb-del-doc');
+                st.docs = st.docs.filter((d) => d.id !== targetId);
+                if (st.activeDocId === targetId) st.activeDocId = st.docs[0].id;
+                saveViolaState();
+                renderMethodBuilderSection();
+            });
+        });
+    }
+
     let tunerOsc = null;
     let tunerGain = null;
     let activeTunerCourse = null;
@@ -46913,6 +49267,15 @@ function bindSolfegeEvents() {
             } else {
                 state.practiceTracker = JSON.parse(JSON.stringify(DEFAULT_PRACTICE_TRACKER_STATE));
             }
+
+            if (saved.methodBuilder && typeof saved.methodBuilder === 'object') {
+                const mbDocs = Array.isArray(saved.methodBuilder.docs) ? saved.methodBuilder.docs.filter((d) => d && typeof d === 'object' && Array.isArray(d.blocks)) : [];
+                state.methodBuilder = Object.assign({}, DEFAULT_METHOD_BUILDER_STATE, saved.methodBuilder, {
+                    docs: mbDocs
+                });
+            } else {
+                state.methodBuilder = JSON.parse(JSON.stringify(DEFAULT_METHOD_BUILDER_STATE));
+            }
         }
     }
 
@@ -47106,11 +49469,16 @@ function bindSolfegeEvents() {
                 pulseRunning: false
             });
         }
+        if (copy.methodBuilder && Array.isArray(copy.methodBuilder.docs)) {
+            copy.methodBuilder = Object.assign({}, copy.methodBuilder, {
+                docs: copy.methodBuilder.docs.slice(0, 30)
+            });
+        }
         C.store.set(C.STORAGE_KEYS.VIOLA, copy);
     }
 
     // =========================================================================
-    // ARQUITETURA DE ESTAÇÕES & MODO FOCO SEM ROLAGEM (32 FERRAMENTAS / 5 ESTAÇÕES)
+    // ARQUITETURA DE ESTAÇÕES & MODO FOCO SEM ROLAGEM (33 FERRAMENTAS / 5 ESTAÇÕES)
     // =========================================================================
     const VIOLA_STUDIO_CATEGORIES = [
         {
@@ -47129,7 +49497,7 @@ function bindSolfegeEvents() {
             shortLabel: 'Repertório & Tab',
             icon: 'file-music',
             accent: 'amber',
-            desc: 'Ponteios clássicos, introduções de pagode de viola, Folia de Reis, contraponto a 2 violas, editor de tablaturas, leitura rítmica/partitura, caderno de cifras com teleprompter e treinador SM-2 com diário de estudo.'
+            desc: 'Ponteios clássicos, introduções de pagode de viola, Folia de Reis, contraponto a 2 violas, editor de tablaturas, leitura rítmica/partitura, caderno de cifras com teleprompter, treinador SM-2 e gerador de apostilas imprimíveis.'
         },
         {
             id: 'afinacao',
@@ -47350,6 +49718,17 @@ function bindSolfegeEvents() {
             fretboardMode: null,
             defaultShowFretboard: false,
             desc: 'Fila inteligente SM-2 unificando Cifras, Ponteios, Pagodes e Técnicas Expressivas, cronômetro por metas diárias, checklist postural Canhoto/Destro e curvas semanais de BPM.'
+        },
+        {
+            id: 'apostilas-metodo',
+            categoryId: 'repertorio',
+            title: 'Gerador de Apostilas, Cartões de Acordes & Método Imprimível',
+            shortTitle: 'Apostilas & Método',
+            badge: 'Fase 31',
+            icon: 'printer',
+            fretboardMode: null,
+            defaultShowFretboard: false,
+            desc: 'Montador editorial A4 (PDF/PNG HD/Markdown) com diagramas SVG Canhoto/Destro, progressões reharmonizadas, escalas duadas/modais, tablaturas curtas e importação do Caderno e da fila SM-2.'
         },
 
         // 3. AFINAÇÃO & PERCEPÇÃO AUDITIVA (5)
@@ -47665,6 +50044,9 @@ function bindSolfegeEvents() {
                 break;
             case 'pratica-espacada':
                 renderPracticeTrackerSection();
+                break;
+            case 'apostilas-metodo':
+                renderMethodBuilderSection();
                 break;
         }
     }
@@ -48465,6 +50847,11 @@ function bindSolfegeEvents() {
                     <div data-viola-tool-panel="pratica-espacada">
                         <div id="viola-practice-tracker-container" class="space-y-4"></div>
                     </div>
+
+                    <!-- [33] Gerador de Apostilas, Cartões de Acordes & Método Imprimível (Fase 31) -->
+                    <div data-viola-tool-panel="apostilas-metodo">
+                        <div id="viola-method-builder-container" class="space-y-3"></div>
+                    </div>
                 </div>
 
                 <!-- 3. MODAL DE CATÁLOGO RÁPIDO DAS ${VIOLA_STUDIO_TOOLS.length} FERRAMENTAS (Ctrl+K) -->
@@ -48647,6 +51034,7 @@ function bindSolfegeEvents() {
         stopHarmonyAnalyzerAudio();
         stopReharmAudio();
         stopPracticeTrackerAudio();
+        stopMethodBuilderAudio();
     }
 
     function bindEvents() {
@@ -49391,6 +51779,7 @@ function bindSolfegeEvents() {
         renderHarmonyAnalyzerSection();
         renderReharmLabSection();
         renderPracticeTrackerSection();
+        renderMethodBuilderSection();
         renderMetronomeControls();
     }
 

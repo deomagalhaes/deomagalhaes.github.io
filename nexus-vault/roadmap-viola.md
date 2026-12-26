@@ -7,13 +7,13 @@ Este documento registra o backlog de projetos, histórico de implementações e 
 
 ---
 
-## 🎯 Projeto Prioritário Atual: Fase 31 — Gerador de Apostilas, Cartões de Acordes & Método Imprimível (Chord Sheet & Method Builder)
+## 🎯 Projeto Prioritário Atual: Fase 32 — Estúdio de Gravação Offline, Mixer Master & Exportação `.WAV` (Stem Renderer)
 
 - **Status:** ⏳ Próximo na esteira diária
 - **Objetivos Técnicos:**
-  1. Montador de folhas de estudo e apostilas imprimíveis (PDF / Canvas HD PNG) combinando diagramas SVG de acordes em Cebolão Mi/Ré e Violão (Canhoto/Destro), progressões reharmonizadas (Fase 29), tablaturas curtas (Fase 7) e quadros de escalas duadas/modais.
-  2. Organização por lições/semanas com cabeçalho editorial, nível, dicas biomecânicas e exportação direta a partir do Caderno de Cifras (Fase 27) e da fila SM-2 (Fase 30).
-  3. Persistência 100% local (`dm_vault_viola`), modo impressão limpo (`@media print`) e presets de folha (Referência de Acordes, Rotina de Aquecimento e Repertório de Roda).
+  1. Renderizador `OfflineAudioContext` puro (sem dependências externas) para exportar ciclos do Looper 4 Pistas (Fase 21), Progressões/Reharmonização (Fase 29), Baixarias (Fase 24) e Arpejos P-I-M-A (Fase 25) em áudio `.WAV` PCM 16-bit estéreo (44.1 kHz) ou stems separados.
+  2. Mixer Master compacto com ganho, pan estéreo, reverb de sala acústica (convolução sintética *impulse response*), EQ de 3 bandas e compressor/limiter (`−1 dBTP`) com medidor RMS/Pico.
+  3. Persistência 100% local (`dm_vault_viola`) de presets de mixagem, compatível com Canhoto/Destro e integrado às 5 Estações de Trabalho.
 ---
 
 ## 📋 Backlog de Inovações Futuras (Projetos Proativos)
@@ -76,12 +76,31 @@ O agente autônomo selecionará diariamente o próximo projeto prioritário dest
     - Geração algorítmica de reharmonizações (*Moda de Raiz*, *Seresta/Choro*, *Modal/Lídio–Mixolídio* e *Sofisticado/II–V/SubV7*), comparador A/B lado a lado com Web Audio API pura, curva dual de tensão A × B, destaque de trítono e baixo cromático no braço SVG (Canhoto/Destro) e exportação direta para Caderno de Cifras (Fase 27), Baixarias (Fase 24) e Looper 4 Pistas (Fase 21).
 28. **[x] Treinador de Repertório por Memória, Repetição Espaçada & Diário de Estudo (Practice Tracker) (Fase 30 Concluída):**
     - Revisão espaçada (SM-2) unificando Cifras (F27), Ponteios (F6), Pagodes (F18), Técnicas Expressivas (F22) e itens personalizados; cronômetro por 4 blocos diários, checklist postural Canhoto/Destro, curvas SVG semanais e de BPM, heatmap 28 dias, 6 badges e exportação/importação `.JSON` / resumo `.TXT`.
-29. **[ ] Gerador de Apostilas, Cartões de Acordes & Método Imprimível (Chord Sheet & Method Builder) (Fase 31):**
-    - Compositor de folhas imprimíveis (PDF/PNG) com diagramas SVG Canhoto/Destro, progressões, escalas duadas e roteiros de aula integrados ao Caderno de Cifras e à fila SM-2.
+29. **[x] Gerador de Apostilas, Cartões de Acordes & Método Imprimível (Chord Sheet & Method Builder) (Fase 31 Concluída):**
+    - Compositor editorial A4 modular com 6 tipos de blocos, 3 temas de papel (*Editorial*, *P&B Fotocópia* e *Sépia*), diagramas SVG e Canvas 2D HD PNG espelhados nativamente para Canhoto/Destro, áudio Web Audio API por clique, impressão limpa (`@media print`), exportação `.MD`/`.JSON` e importadores em 1 clique do Caderno (F27), Fila SM-2 (F30), Smart Reharm (F29) e Tablaturas (F7).
+30. **[ ] Estúdio de Gravação Offline, Mixer Master & Exportação `.WAV` (Stem Renderer) (Fase 32):**
+    - Renderização `OfflineAudioContext` para exportação estéreo PCM 16-bit (`.WAV`) e stems de progressões, baixarias, arpejos e loops, com EQ/reverb convolutivo sintético e limiter master.
 
 ---
 
 ## 📝 Histórico de Implementações Diárias
+
+- **26/12/2026 — Sessão 31** (Fase 31 Concluída):
+  - **Gerador de Apostilas, Cartões de Acordes & Método Imprimível — Chord Sheet & Method Builder (`/viola/index.html` + `nexus-vault/js/tab-viola.js`)**:
+    - **Montador Editorial Modular em 6 Tipos de Blocos (`METHOD_BLOCK_TYPES`, `METHOD_PRESET_META`, `mbMakePresetBlocks`, `mbMakeEmptyBlock`, `mbRenderBlockEditorCard`)**:
+      - Composição livre de apostilas/lições com reordenação (`▲`/`▼`), duplicação e remoção entre **Grade de Acordes SVG**, **Progressão / Reharmonização A × B** (reutilizando `haParseProgressionInput`, `haAnalyzeChordSequence` e `rhBuildSlotCandidates` sem mutar `state.reharmLab`), **Escala Duada (3ªs/6ªs) / Escala Modal**, **Tablatura Curta (Fase 7)**, **Folha de Cifra & Letra (Fase 27)** e **Notas da Lição & Biomecânica** (injetando `PRACTICE_POSTURE_CHECKS` adaptadas a **Canhoto** / **Destro**).
+      - 3 presets prontos em 1 clique: **Referência de Acordes**, **Rotina de Aquecimento** e **Repertório de Roda**, além de biblioteca local com múltiplas apostilas (criar, duplicar, renomear, excluir).
+    - **Importação Direta das Ferramentas Irmãs (`mbImportFromSongbook`, `mbImportFromSm2Queue`, `mbImportFromReharm`, `mbImportFromTabEditor`)**:
+      - Pontes em 1 clique puxando a música ativa do **Caderno de Cifras (Fase 27)** (`lyrics` e `rhythmTag` transpostos), a **Fila Prioritária SM-2 (Fase 30)** com coleta automática de cartões de acordes das cifras pendentes, o comparativo **A × B do Smart Reharm (Fase 29)** e compassos do **Editor de Tablaturas (Fase 7)**.
+    - **Renderização Vetorial Papel Claro, Temas & Orientação Canhoto/Destro (`mbGetThemePalette`, `mbRenderPaperChordCardSVG`, `mbRenderPaperScaleNeckSVG`, `mbRenderPaperSheetHTML`)**:
+      - 3 temas de impressão (*Editorial Cor*, *P&B Fotocópia* e *Caderno Sépia*), formatos *A4 Retrato* e *Cartões Compactos*, espelhamento nativo de pestana, cordas e marcadores de escala para **Canhoto** e **Destro** (ou travamento por folha) e perspectiva *Diagrama* / *Músico*, mais detecção visual de pestana.
+      - Prévia sonora em **Web Audio API pura** com limiter (`−4 dB`) ao clicar em qualquer cartão de acorde ou no botão **`▶ Ouvir`** das escalas (`playMethodChordAudio`, `playMethodScaleBlockAudio`).
+    - **Exportação Multiformato: PDF (`@media print`), Canvas 2D HD PNG (`1600px`), Markdown & JSON (`mbExportSheetPngHD`, `mbBuildMarkdownExport`, `mbImportDocJsonText`)**:
+      - Regras `@media print` em `/viola/index.html` isolando exclusivamente `#mb-print-paper` em página A4 limpa sem chrome escuro e com `break-inside: avoid` em blocos e cartões.
+      - Exportador **Canvas 2D HD PNG** (`1600px` de largura, altura dinâmica medida em 2 passos para zero corte) desenhando cabeçalho, diagramas de acordes espelhados, progressões, escalas, tablaturas e notas diretamente em bitmap pronto para compartilhamento.
+    - **Integração, Persistência & Validação E2E (`/viola/index.html`)**:
+      - Registrada como recurso **#33** (`apostilas-metodo`) na Estação 2 (*Repertório & Tablaturas*, agora com 9 ferramentas; `33` recursos totais no estúdio), botão rápido na Visão Geral (`Apostilas & Método`), persistência sanitizada (`loadViolaState`/`saveViolaState`) em `dm_vault_viola` e parada limpa em `stopAllAudio()`.
+      - **Validação E2E em Chrome Headless (perfil limpo, zero erros JS):** `toolsCount = 33`, `bodyOverflowY = hidden`, `hasNaNOrUndef = false`, espelhamento `Canhoto ↔ Destro` (`nutMirrorOk = true`), os 4 importadores em 1 clique validados (corrigindo referência `song.lyrics`/`song.rhythmTag` na ponte com o Caderno de Cifras), 3 presets, troca de temas `Editorial`/`Sépia`/`P&B` e geração PNG HD confirmada (`445 KB` data URL). `nexus-vault/index.html` permaneceu intacto.
 
 - **25/12/2026 — Sessão 30** (Fase 30 Concluída):
   - **Treinador de Repertório por Memória, Repetição Espaçada (SM-2) & Diário de Estudo (`/viola/index.html` + `nexus-vault/js/tab-viola.js`)**:
