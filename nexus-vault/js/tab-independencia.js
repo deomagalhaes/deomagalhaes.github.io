@@ -1722,6 +1722,20 @@
                                 </div>
                             `).join('')}
                         </div>
+                        ${tickerData.residualSweepPlan && Array.isArray(tickerData.residualSweepPlan.picks) && tickerData.residualSweepPlan.picks.length > 0 ? `
+                            <div class="bg-cyan-950/25 border border-cyan-500/35 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] font-mono">
+                                <div class="space-y-1">
+                                    <div class="text-cyan-300 font-bold">⚡ Aproveitamento Cross-Class do Troco Consolidado (${C.formatBRL(tickerData.totalResidual)})</div>
+                                    <div class="text-slate-300 flex flex-wrap gap-2">
+                                        ${tickerData.residualSweepPlan.picks.map((sp) => `<span class="px-2 py-0.5 rounded bg-[#090d16] border border-cyan-500/30">[${C.esc(sp.classKey)}] <strong class="text-emerald-300">+${sp.shares} ${C.esc(sp.ticker)}</strong> (${C.formatBRL(sp.totalSpent)})</span>`).join('')}
+                                    </div>
+                                </div>
+                                <div class="text-right shrink-0">
+                                    <div class="text-emerald-300 font-bold">+${C.formatBRL(tickerData.residualSweepPlan.extraMonthlyDiv)}/mês extra</div>
+                                    <div class="text-slate-400">Caixa final: ${C.formatBRL(tickerData.residualSweepPlan.remainingAfterSweep)}</div>
+                                </div>
+                            </div>
+                        ` : ''}
                     </div>
 
                     <!-- Configuração Rápida das Metas e Saldos Atuais -->
@@ -2185,6 +2199,7 @@
                                     ${C.formatNum(cascade.globalCoverage, 1)}%
                                 </div>
                                 ${cascade.globalSwrCoveragePct !== undefined ? `<div class="text-[10px] font-mono text-purple-300 mt-0.5">SWR Conservador: <strong>${C.formatNum(cascade.globalSwrCoveragePct, 1)}%</strong> (${C.formatBRL(cascade.swrPassive || 0)}/mês)</div>` : ''}
+                                ${cascade.coveredSessionsPerMonth !== undefined ? `<div class="text-[10px] font-mono text-emerald-300 mt-0.5">Sessões Substituídas: <strong>${C.formatNum(cascade.coveredSessionsPerMonth, 1)} sess./mês</strong> • Score ${C.formatNum(cascade.freedomScorePct || 0, 0)}%</div>` : ''}
                                 ${cascade.tiers.length > 0 ? `<div class="text-[10px] font-mono text-slate-400 mt-1">100% Cascata: <strong class="text-amber-300">${formatMonthYearFromOffset(cascade.tiers[cascade.tiers.length - 1].monthsToCoverTier)}</strong></div>` : ''}
                             </div>
                         </div>
@@ -2305,6 +2320,9 @@
                     <div class="flex flex-wrap items-center gap-2">
                         <button type="button" id="btn-sync-clinic-tier" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/30 transition" title="Sincronizar Nível 2 com os Custos do Consultório do Simulador">
                             Sincronizar Nível 2 c/ Consultório
+                        </button>
+                        <button type="button" id="btn-cascade-ipca-adjust" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 transition" title="Simular reajuste inflacionário anual (+4,5% IPCA) em todos os degraus">
+                            +4,5% IPCA Anual
                         </button>
                         <button type="button" id="btn-add-custom-expense" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-slate-950 font-bold flex items-center gap-1.5 transition">
                             <i data-lucide="plus-circle" class="w-4 h-4"></i>
@@ -2678,6 +2696,30 @@
                 lastModel = computeFinancialModel();
                 renderSubTabCascata(document.getElementById('ind-subtab-container'));
                 C.toast(`Nível 2 sincronizado com Custos do Consultório (${C.formatBRL(inputs.expenseClinic)}).`, 'success', 2000);
+            });
+        }
+
+        // Botão Reajuste Inflacionário Anual (+4,5% IPCA) em todos os degraus da Cascata
+        const btnIpcaAdjust = document.getElementById('btn-cascade-ipca-adjust');
+        if (btnIpcaAdjust) {
+            btnIpcaAdjust.addEventListener('click', () => {
+                const factor = 1.045;
+                ['expenseEssential', 'expenseClinic', 'expenseFamily', 'expenseLifestyle', 'expenseCustom'].forEach((k) => {
+                    if (inputs[k] !== undefined && Number(inputs[k]) > 0) {
+                        inputs[k] = Math.round(Number(inputs[k]) * factor);
+                    }
+                });
+                if (Array.isArray(inputs.customExpenses)) {
+                    inputs.customExpenses.forEach((ce) => {
+                        if (ce && Number(ce.cost) > 0) {
+                            ce.cost = Math.round(Number(ce.cost) * factor);
+                        }
+                    });
+                }
+                saveInputs();
+                lastModel = computeFinancialModel();
+                renderSubTabCascata(document.getElementById('ind-subtab-container'));
+                C.toast('Degraus reajustados pelo IPCA projetado (+4,5%). Use "Restaurar Padrão" se desejar reverter.', 'info', 2500);
             });
         }
 
@@ -3160,6 +3202,9 @@
                     <div class="pt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
                         <span class="text-slate-400">Quer testar quantas cotas extras o seu aporte compra com este desconto?</span>
                         <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" id="btn-export-stress-csv" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300 font-bold transition">
+                                Exportar Matriz (.CSV)
+                            </button>
                             <button type="button" id="btn-stress-to-cascata" class="px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/35 text-cyan-200 font-bold transition">
                                 Ver Impacto na Cascata →
                             </button>
@@ -3193,10 +3238,10 @@
                             ${C.formatBRL(st.stressedMonthlyPassive)}/mês
                         </div>
                         <div class="text-[11px] font-mono text-slate-400">
-                            Diferença: −${C.formatBRL(Math.max(0, st.baseMonthlyPassive - st.stressedMonthlyPassive))}/mês
+                            Fluxo Hold (Sem Venda): <strong class="text-emerald-300">${C.formatBRL(st.portfolioCashflowOnlyMonthly !== undefined ? st.portfolioCashflowOnlyMonthly : st.stressedMonthlyPassive)}/mês</strong>
                         </div>
                         <div class="text-[10px] font-mono text-slate-500 pt-1 border-t border-slate-800">
-                            Base: ${C.formatBRL(st.baseMonthlyPassive)}/mês
+                            Base: ${C.formatBRL(st.baseMonthlyPassive)}/mês • Retenção Hold: ${C.formatNum(st.portfolioCashflowRetentionPct !== undefined ? st.portfolioCashflowRetentionPct : 100, 0)}%
                         </div>
                     </div>
 
@@ -3561,6 +3606,30 @@
                 renderSubTabEstresse(document.getElementById('ind-subtab-container'));
             });
         });
+
+        const btnStressExport = document.getElementById('btn-export-stress-csv');
+        if (btnStressExport) {
+            btnStressExport.addEventListener('click', () => {
+                const stNow = computeStressTest();
+                const rows = (stNow.scenariosMatrix || []).map((r) => [
+                    r.label,
+                    r.dropPct.toFixed(1),
+                    (r.portfolioWeightedDropPct !== undefined ? r.portfolioWeightedDropPct : r.dropPct).toFixed(1),
+                    r.stressedPatrimony.toFixed(2),
+                    r.stressedMonthlyPassive.toFixed(2),
+                    (r.portfolioIncomeShieldedMonthly !== undefined ? r.portfolioIncomeShieldedMonthly : r.stressedMonthlyPassive).toFixed(2),
+                    r.stressedClinicCoveragePct.toFixed(1),
+                    r.monthsToRecoverDynamic !== null ? r.monthsToRecoverDynamic : '—',
+                    r.monthsToRecoverWithBoost !== null ? r.monthsToRecoverWithBoost : '—'
+                ]);
+                C.exportCSV(`estresse-carteira-${C.todayISO()}.csv`, [
+                    'Cenário', 'Queda Uniforme (%)', 'Queda Mix Real (%)', 'Patrimônio Choque (R$)',
+                    'Renda Choque (R$)', 'Renda Mix RF Blindado (R$)', 'Cobertura Clínica (%)',
+                    'Recuperação Base (m)', 'Recuperação +20% (m)'
+                ], rows);
+                C.toast('Matriz comparativa de estresse exportada em CSV.', 'success');
+            });
+        }
 
         const btnStressToAlloc = document.getElementById('btn-stress-to-alocador');
         if (btnStressToAlloc) {

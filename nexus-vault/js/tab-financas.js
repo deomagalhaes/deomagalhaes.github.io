@@ -384,6 +384,12 @@
         const totalCapitalNeeded = monthlyRate > 0 ? (totalCost / monthlyRate) : 0;
         const coveredTiersCount = processed.filter(t => t.isFullyCovered).length;
         const nextUncoveredTier = processed.find(t => !t.isFullyCovered) || null;
+        const nextTierProgressPct = nextUncoveredTier ? nextUncoveredTier.coveragePct : 100;
+        const coveredSessionsPerMonth = netPerSession > 0 ? (passive / netPerSession) : 0;
+        const freedomScorePct = processed.length > 0
+            ? (processed.reduce((acc, t) => acc + t.coveragePct, 0) / processed.length)
+            : 0;
+        const cascadeIpca45Cost = totalCost * 1.045;
         const extraAporteToCoverNextTierIn12m = nextUncoveredTier && nextUncoveredTier.remainingCapitalToCover > 0
             ? Math.max(0, (nextUncoveredTier.remainingCapitalToCover / 12) - model.monthlyContribution)
             : 0;
@@ -402,6 +408,10 @@
             totalSwrCapitalNeeded: swrPct > 0 ? ((totalCost * 12) / (swrPct / 100)) : 0,
             coveredTiersCount,
             nextUncoveredTier,
+            nextTierProgressPct,
+            coveredSessionsPerMonth,
+            freedomScorePct,
+            cascadeIpca45Cost,
             extraAporteToCoverNextTierIn12m,
             passive,
             swrPassive,
@@ -594,6 +604,7 @@
             Global: divShockRatio * 0.5
         };
         let portfolioIncomeShieldedMonthly = 0;
+        let portfolioCashflowOnlyMonthly = 0;
         const classBreakdown = [
             { key: 'FII', name: 'FIIs', baseVal: allocFII, dropPct: classDrops.FII * 100, divShockRatio: classDivShockRatios.FII },
             { key: 'RF', name: 'Renda Fixa IPCA+', baseVal: allocRF, dropPct: classDrops.RF * 100, divShockRatio: classDivShockRatios.RF },
@@ -604,18 +615,27 @@
             const weightPct = totalAllocBase > 0 ? (c.baseVal / totalAllocBase) * 100 : 25;
             const classIncomeBase = (basePatrimony * (weightPct / 100)) * baseMonthlyRate;
             const classIncomeStressed = classIncomeBase * (1 - c.dropPct / 100) * (1 - c.divShockRatio);
+            const classCashflowOnly = classIncomeBase * (1 - c.divShockRatio);
             portfolioIncomeShieldedMonthly += classIncomeStressed;
+            portfolioCashflowOnlyMonthly += classCashflowOnly;
             return Object.assign({}, c, {
                 stressedVal,
                 lossVal: c.baseVal - stressedVal,
                 weightPct,
-                classIncomeStressed
+                classIncomeStressed,
+                classCashflowOnly
             });
         });
         if (totalAllocBase <= 0) {
             portfolioIncomeShieldedMonthly = stressedMonthlyPassive;
+            portfolioCashflowOnlyMonthly = baseMonthlyPassive * (1 - divShockRatio);
         }
         portfolioIncomeShieldedMonthly = Math.max(portfolioIncomeShieldedMonthly, portfolioStressedMonthlyPassive);
+        const cashflowOnlyPassiveMonthly = baseMonthlyPassive * (1 - divShockRatio);
+        portfolioCashflowOnlyMonthly = Math.max(portfolioCashflowOnlyMonthly, portfolioIncomeShieldedMonthly);
+        const cashflowOnlyRetentionPct = baseMonthlyPassive > 0 ? Math.min(100, (cashflowOnlyPassiveMonthly / baseMonthlyPassive) * 100) : 100;
+        const portfolioCashflowRetentionPct = baseMonthlyPassive > 0 ? Math.min(100, (portfolioCashflowOnlyMonthly / baseMonthlyPassive) * 100) : 100;
+        const cashflowOnlyClinicCoveragePct = stressedClinicCosts > 0 ? (cashflowOnlyPassiveMonthly / stressedClinicCosts) * 100 : 0;
         const mixMonthlyRate = portfolioStressedPatrimony > 0
             ? Math.max(stressedMonthlyRate, portfolioIncomeShieldedMonthly / portfolioStressedPatrimony)
             : stressedMonthlyRate;
@@ -900,6 +920,11 @@
             portfolioStressedPatrimony,
             portfolioStressedMonthlyPassive,
             portfolioIncomeShieldedMonthly,
+            cashflowOnlyPassiveMonthly,
+            cashflowOnlyRetentionPct,
+            cashflowOnlyClinicCoveragePct,
+            portfolioCashflowOnlyMonthly,
+            portfolioCashflowRetentionPct,
             portfolioIncomeRetainedPct,
             portfolioClinicCoveragePct,
             portfolioShieldedClinicCoveragePct,
@@ -1229,10 +1254,10 @@
             }
 
             if (allocationMode === 'knapsack_yield' && classRemaining > 0 && tickerAlloc.length > 1) {
-                // Otimização Knapsack 1-para-1: troca 1 cota de menor retorno/preço por outra que reduza troco e eleve dividendos
+                // Otimização Knapsack 1-para-K: troca 1 cota de menor eficiência por K cotas de outro ativo que reduzam troco e elevem dividendos
                 let improved = true;
                 let guard = 0;
-                while (improved && guard < 12) {
+                while (improved && guard < 16) {
                     improved = false;
                     guard++;
                     let bestSwap = null;
@@ -1245,31 +1270,38 @@
                             if (i === j) continue;
                             const buy = tickerAlloc[j];
                             if (buy.price <= 0 || buy.price > avail + 1e-6) continue;
-                            const newResidual = avail - buy.price;
-                            const divDelta = (buy.price * ((Number(buy.yield) || 0) / 100)) - (sell.price * ((Number(sell.yield) || 0) / 100));
-                            const residualGain = classRemaining - newResidual;
-                            if (residualGain > 0.5 && divDelta >= -0.5) {
-                                const sc = residualGain * 1.2 + divDelta * 10;
-                                if (sc > bestScore) {
-                                    bestScore = sc;
-                                    bestSwap = { sell, buy };
+                            const maxK = Math.max(1, Math.min(25, Math.floor((avail + 1e-6) / buy.price)));
+                            const tryKs = maxK > 1 ? [1, maxK] : [1];
+                            for (let kIdx = 0; kIdx < tryKs.length; kIdx++) {
+                                const kQty = tryKs[kIdx];
+                                const spentK = kQty * buy.price;
+                                if (spentK > avail + 1e-6) continue;
+                                const newResidual = avail - spentK;
+                                const divDelta = (spentK * ((Number(buy.yield) || 0) / 100)) - (sell.price * ((Number(sell.yield) || 0) / 100));
+                                const residualGain = classRemaining - newResidual;
+                                if (residualGain > 0.5 && divDelta >= -0.5) {
+                                    const sc = residualGain * 1.2 + divDelta * 10;
+                                    if (sc > bestScore) {
+                                        bestScore = sc;
+                                        bestSwap = { sell, buy, kQty };
+                                    }
                                 }
                             }
                         }
                     }
                     if (bestSwap) {
-                        const { sell, buy } = bestSwap;
+                        const { sell, buy, kQty } = bestSwap;
                         sell.shares -= 1;
                         sell.totalSpent -= sell.price;
                         const subDiv = sell.price * ((Number(sell.yield) || 0) / 100);
                         sell.estimatedMonthlyDiv = Math.max(0, sell.estimatedMonthlyDiv - subDiv / 12);
 
-                        buy.shares += 1;
-                        buy.totalSpent += buy.price;
-                        const addDiv = buy.price * ((Number(buy.yield) || 0) / 100);
+                        buy.shares += kQty;
+                        buy.totalSpent += kQty * buy.price;
+                        const addDiv = (kQty * buy.price) * ((Number(buy.yield) || 0) / 100);
                         buy.estimatedMonthlyDiv += addDiv / 12;
 
-                        classSpent = classSpent - sell.price + buy.price;
+                        classSpent = classSpent - sell.price + (kQty * buy.price);
                         classAnnualDiv = Math.max(0, classAnnualDiv - subDiv + addDiv);
                         classRemaining = Math.max(0, classAporte - classSpent);
                         improved = true;
@@ -1321,6 +1353,60 @@
             }
         } catch (_) {}
 
+        // Otimizador Cross-Class do Troco Consolidado (aproveitamento de sobras combinadas)
+        let sweepCash = totalResidualAll;
+        const sweepItemsMap = {};
+        if (sweepCash > 0 && result.length > 0) {
+            const sweepPool = [];
+            result.forEach((r) => {
+                if (r.allPaused || !Array.isArray(r.tickers)) return;
+                r.tickers.forEach((t) => {
+                    if (t.price > 0) {
+                        sweepPool.push({
+                            classKey: r.classKey,
+                            ticker: t.ticker,
+                            price: t.price,
+                            yield: Number(t.yield) || 0
+                        });
+                    }
+                });
+            });
+            let sweepGuard = 0;
+            while (sweepCash > 0 && sweepGuard < 30) {
+                sweepGuard++;
+                const cand = sweepPool
+                    .filter((item) => item.price <= sweepCash + 1e-6)
+                    .sort((a, b) => {
+                        const yDiff = b.yield - a.yield;
+                        if (Math.abs(yDiff) > 0.25) return yDiff;
+                        return a.price - b.price;
+                    })[0];
+                if (!cand) break;
+                sweepCash = Math.max(0, sweepCash - cand.price);
+                if (!sweepItemsMap[cand.ticker]) {
+                    sweepItemsMap[cand.ticker] = {
+                        classKey: cand.classKey,
+                        ticker: cand.ticker,
+                        price: cand.price,
+                        yield: cand.yield,
+                        shares: 0,
+                        totalSpent: 0
+                    };
+                }
+                sweepItemsMap[cand.ticker].shares += 1;
+                sweepItemsMap[cand.ticker].totalSpent += cand.price;
+            }
+        }
+        const sweepPicks = Object.values(sweepItemsMap);
+        const sweepSpent = sweepPicks.reduce((acc, it) => acc + it.totalSpent, 0);
+        const sweepAnnualDiv = sweepPicks.reduce((acc, it) => acc + it.totalSpent * (it.yield / 100), 0);
+        const residualSweepPlan = {
+            picks: sweepPicks,
+            totalSpent: sweepSpent,
+            remainingAfterSweep: Math.max(0, totalResidualAll - sweepSpent),
+            extraMonthlyDiv: sweepAnnualDiv / 12
+        };
+
         // Gera minuta formatada de boleta para Home Broker
         const totalAporte = classesArr.reduce((acc, c) => acc + (c.recommendedAporte || 0), 0);
         let summaryOrderText = `📋 BOLETA DE APORTE CONSOLIDADA — NEXUS VAULT${crisisDiscountPct > 0 ? ` (SIMULAÇÃO −${crisisDiscountPct}% CRISE)` : ''}\n`;
@@ -1345,6 +1431,13 @@
         });
         summaryOrderText += `--------------------------------------------------------\n`;
         summaryOrderText += `Troco Residual Consolidado (Reserva de Oportunidade / CDI): R$ ${totalResidualAll.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}\n`;
+        if (residualSweepPlan.picks.length > 0) {
+            summaryOrderText += `⚡ Aproveitamento Opcional do Troco Consolidado (+R$ ${residualSweepPlan.extraMonthlyDiv.toFixed(2)}/mês):\n`;
+            residualSweepPlan.picks.forEach((sp) => {
+                summaryOrderText += `  • [${sp.classKey}] ${sp.ticker}: +${sp.shares} cota(s) @ ~R$ ${sp.price.toFixed(2)} = R$ ${sp.totalSpent.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}\n`;
+            });
+            summaryOrderText += `  • Troco Final em Caixa: R$ ${residualSweepPlan.remainingAfterSweep.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}\n`;
+        }
 
         const portfolioUtilizationPct = (totalSpentAll + totalResidualAll) > 0
             ? Math.min(100, (totalSpentAll / (totalSpentAll + totalResidualAll)) * 100)
@@ -1354,6 +1447,7 @@
             byClass: result,
             totalSpent: totalSpentAll,
             totalResidual: totalResidualAll,
+            residualSweepPlan,
             portfolioUtilizationPct,
             estimatedAnnualDividendAdded,
             estimatedMonthlyDividendAdded,
@@ -3988,6 +4082,88 @@
             formula: 'w_i = Meta_i ÷ Σ(Metas) ⇒ Σ(Aportes) ≡ Aporte_Total',
             passed: Boolean(testUnnorm145),
             detail: `Metas 70/60/40/30 normalizadas: FII recebeu R$ ${unnorm145.classes[0].recommendedAporte.toFixed(2)} de R$ 4.000,00.`
+        });
+
+        // 146. Desacoplamento Fluxo Hold (Sem Venda) vs Marcação a Mercado no Crash −30%
+        const cf146 = computeStressTest({
+            stressScenario: 'crash30',
+            currentPatrimony: 200000,
+            realAnnualReturn: 7.5,
+            monthlyCosts: 2600,
+            currentAllocFII: 70000, currentAllocRF: 60000, currentAllocAcoes: 40000, currentAllocGlobal: 30000
+        });
+        const testCf146 = cf146.cashflowOnlyPassiveMonthly > cf146.stressedMonthlyPassive &&
+            cf146.portfolioCashflowOnlyMonthly >= cf146.portfolioIncomeShieldedMonthly &&
+            Math.abs(cf146.cashflowOnlyRetentionPct - 85) < 1e-2;
+        tests.push({
+            name: 'Resiliência de Fluxo Hold (Sem Venda) vs Marcação a Mercado (−30% Crash)',
+            formula: 'Fluxo_Hold = Passivo_Base × (1 − Choque_Div%) ≥ Passivo_MtM',
+            passed: Boolean(testCf146),
+            detail: `Fluxo Hold: R$ ${cf146.cashflowOnlyPassiveMonthly.toFixed(2)}/mês (${cf146.cashflowOnlyRetentionPct.toFixed(0)}% retido) | Mix Hold: R$ ${cf146.portfolioCashflowOnlyMonthly.toFixed(2)}/mês.`
+        });
+
+        // 147. Otimizador Knapsack 1-para-K (Troca 1 cota cara por K cotas menores mantendo orçamento)
+        const knapCat147 = {
+            FII: [
+                { ticker: 'CARO11', name: 'Ativo Caro', price: 320, yield: 6.0, type: 'Tijolo' },
+                { ticker: 'BARATO11', name: 'Ativo Fracionado', price: 10, yield: 11.0, type: 'Papel' }
+            ]
+        };
+        const knapRes147 = computeAporteByTickers([{ key: 'FII', name: 'FIIs', recommendedAporte: 635 }], knapCat147, 2, { allocationMode: 'knapsack_yield' });
+        const fii147 = knapRes147.byClass[0];
+        const testKnap147 = fii147 && Math.abs((fii147.classSpent + fii147.residual) - 635) < 1e-4 && fii147.residual <= 10;
+        tests.push({
+            name: 'Otimizador Knapsack 1-para-K com Conservação Exata de Orçamento',
+            formula: 'Gasto_Classe + Troco ≡ Orçamento_Classe ∧ Troco ≤ min(Preço_i)',
+            passed: Boolean(testKnap147),
+            detail: `Orçamento R$ 635 -> Gasto: R$ ${fii147 ? fii147.classSpent.toFixed(2) : 0} | Troco: R$ ${fii147 ? fii147.residual.toFixed(2) : 0}.`
+        });
+
+        // 148. Aproveitamento Cross-Class do Troco Consolidado (Residual Sweep)
+        const sweepRes148 = computeAporteByTickers([
+            { key: 'RF', name: 'RF', recommendedAporte: 125 },
+            { key: 'FII', name: 'FIIs', recommendedAporte: 15 }
+        ], {
+            RF: [{ ticker: 'SELIC29', name: 'Selic', price: 100, yield: 10.5, type: 'Pós' }],
+            FII: [{ ticker: 'MXRF11', name: 'Maxi Renda', price: 10, yield: 12.0, type: 'Híbrido' }]
+        }, 1);
+        const swPlan148 = sweepRes148.residualSweepPlan;
+        const testSweep148 = swPlan148 && swPlan148.totalSpent <= sweepRes148.totalResidual + 1e-6 &&
+            swPlan148.picks.some(p => p.ticker === 'MXRF11' && p.shares >= 3);
+        tests.push({
+            name: 'Varredura Cross-Class do Troco Consolidado (Residual Sweep)',
+            formula: 'Σ(Sweep_i × Preço_i) ≤ Troco_Consolidado',
+            passed: Boolean(testSweep148),
+            detail: `Troco R$ ${sweepRes148.totalResidual.toFixed(2)} -> Reaproveitado R$ ${swPlan148 ? swPlan148.totalSpent.toFixed(2) : 0} em cotas inteiras.`
+        });
+
+        // 149. Sessões Substituídas & Score de Liberdade na Cascata de Despesas
+        const casc149 = computeExpenseCascade({
+            weeklySessions: 16, weeksPerMonth: 4.2, avgTicket: 250, monthlyCosts: 2600,
+            expenseEssential: 2500, expenseClinic: 2600, expenseFamily: 3500, expenseLifestyle: 2000,
+            currentPatrimony: 450000, realAnnualReturn: 7.5
+        });
+        const testCasc149 = casc149.coveredSessionsPerMonth > 0 && casc149.freedomScorePct > 0 && casc149.freedomScorePct <= 100 &&
+            casc149.nextTierProgressPct >= 0 && casc149.nextTierProgressPct <= 100;
+        tests.push({
+            name: 'Métricas Clínicas da Cascata (Sessões Substituídas & Score de Liberdade)',
+            formula: 'Sessões_Livres = Passivo ÷ Sessão_Líquida ∧ Score ∈ [0, 100]',
+            passed: Boolean(testCasc149),
+            detail: `Substitui ${casc149.coveredSessionsPerMonth.toFixed(2)} sessões/mês | Score de Liberdade: ${casc149.freedomScorePct.toFixed(1)}%.`
+        });
+
+        // 150. Blindagem da Cascata com Taxa Real Nula (0% a.a.)
+        const cascZero150 = computeExpenseCascade({
+            expenseEssential: 2000, expenseClinic: 2000, expenseFamily: 2000, expenseLifestyle: 2000,
+            currentPatrimony: 100000, realAnnualReturn: 0, monthlyContribution: 2000
+        });
+        const testZero150 = cascZero150.passive === 0 && cascZero150.globalCoverage === 0 &&
+            cascZero150.tiers.every(t => Number.isFinite(t.coveragePct) && Number.isFinite(t.capitalNeeded));
+        tests.push({
+            name: 'Blindagem da Cascata sob Juro Real Zero (0% a.a.) sem NaN/Infinity',
+            formula: 'r_m = 0 ⇒ Passivo = 0 ∧ Cobertura = 0% ∧ Valores ∈ ℝ',
+            passed: Boolean(testZero150),
+            detail: `Cobertura: ${cascZero150.globalCoverage}% | Todos os ${cascZero150.tiers.length} degraus finitos e íntegros.`
         });
 
         const allPassed = tests.every(t => t.passed);

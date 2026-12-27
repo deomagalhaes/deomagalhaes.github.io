@@ -5597,6 +5597,40 @@ ${bodyRowsHtml}
     }
 
     /**
+     * Gera Síntese Devolutiva Acessível (Pais / Paciente) sem jargão excessivo
+     */
+    function composeFriendlyDevolutiva(prot) {
+        const C = global.VaultCore;
+        const rows = (prot && prot.report && Array.isArray(prot.report.rows)) ? prot.report.rows : [];
+        const age = calcChronologicalAge(prot.birthDate, prot.evalDate);
+        const strengths = rows.filter(r => !r.isSymptom && Number.isFinite(r.z) && r.z >= 0.34);
+        const preserved = rows.filter(r => !r.isSymptom && Number.isFinite(r.z) && r.z > -0.67 && r.z < 0.34);
+        const supports = rows.filter(r => (!r.isSymptom && Number.isFinite(r.z) && r.z <= -1.0) || (r.isSymptom && ((Number.isFinite(r.t) && r.t >= 60) || (Number.isFinite(r.z) && r.z <= -1.0))));
+        const lines = [
+            `RESUMO DE DEVOLUTIVA CLÍNICA — PROTOCOLO ${prot.code}`,
+            `Data: ${C.formatDateBR(prot.evalDate)}${age ? ` • Idade: ${age.formatted}` : ''}`,
+            '',
+            '1. PONTOS FORTES E RECURSOS PRESERVADOS:',
+            strengths.length > 0
+                ? strengths.map(r => `• ${r.measure} (${r.instrument}): desempenho destacado (${r.classification}, Pc ${r.pct}).`).join('\n')
+                : (preserved.length > 0
+                    ? `• Habilidades avaliadas dentro da faixa esperada para a idade em ${preserved.length} medida(s).`
+                    : '• Preencha e sincronize os instrumentos para listar os recursos preservados.'),
+            '',
+            '2. ÁREAS QUE DEMANDAM SUPORTE E ESTRATÉGIAS:',
+            supports.length > 0
+                ? supports.map(r => `• ${r.measure} (${r.instrument}): faixa ${r.classification} (Pc ${r.pct}) — recomenda-se apoio estruturado e adaptações graduais.`).join('\n')
+                : '• Não foram observadas fragilidades psicométricas acentuadas nos índices sincronizados até o momento.',
+            '',
+            '3. ORIENTAÇÃO PRÁTICA INICIAL:',
+            (prot.clinicalData && prot.clinicalData.recommendations && prot.clinicalData.recommendations.trim())
+                ? prot.clinicalData.recommendations.trim()
+                : '• Manter rotina previsível, reforço positivo para esforços graduais e acompanhamento multiprofissional conforme indicação clínica.'
+        ];
+        return lines.join('\n');
+    }
+
+    /**
      * Gerador Automático de Rascunho Técnico-Clínico em Português Acadêmico
      */
     function generateTechnicalNarrativeDraft(prot) {
@@ -6189,7 +6223,7 @@ ${bodyRowsHtml}
         const rep = prot.report;
         const age = calcChronologicalAge(prot.birthDate, prot.evalDate);
 
-        if (!rep.customDraftText) {
+        if (!rep.customDraftLocked || !rep.customDraftText) {
             rep.customDraftText = generateTechnicalNarrativeDraft(prot);
         }
 
@@ -6517,10 +6551,13 @@ ${bodyRowsHtml}
                 <div class="bg-[#0f172a] border border-[#1e293b] rounded-2xl p-4 sm:p-6 space-y-4 no-print">
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div>
-                            <h3 class="text-sm sm:text-base font-bold text-slate-100">Gerador Automático de Rascunho Técnico-Clínico para o Laudo</h3>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h3 class="text-sm sm:text-base font-bold text-slate-100">Gerador Automático de Rascunho Técnico-Clínico para o Laudo</h3>
+                                <span id="psy-draft-lock-badge" class="px-2 py-0.5 rounded text-[10px] font-mono border ${rep.customDraftLocked ? 'bg-amber-500/15 text-amber-300 border-amber-500/35' : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'}">${rep.customDraftLocked ? 'Edição Manual Protegida' : 'Auto-sincronizado'}</span>
+                            </div>
                             <p class="text-xs text-slate-400">Texto acadêmico-clínico em português com notação psicométrica completa entre parênteses, editável livremente.</p>
                         </div>
-                        <div class="flex items-center gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
                             <button type="button" id="btn-regen-draft"
                                 class="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 font-semibold text-xs flex items-center gap-1.5">
                                 <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
@@ -6530,6 +6567,11 @@ ${bodyRowsHtml}
                                 class="min-h-[38px] px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold text-xs flex items-center gap-1.5">
                                 <i data-lucide="copy" class="w-3.5 h-3.5"></i>
                                 <span>Copiar Texto Clínico</span>
+                            </button>
+                            <button type="button" id="btn-copy-devolutiva"
+                                class="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/35 text-cyan-200 font-semibold text-xs flex items-center gap-1.5" title="Gerar e copiar resumo acessível para reunião de devolutiva com pais/paciente">
+                                <i data-lucide="message-square-heart" class="w-3.5 h-3.5"></i>
+                                <span>Copiar Devolutiva</span>
                             </button>
                             <button type="button" id="btn-export-laudo-md"
                                 class="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-500/35 text-amber-200 font-semibold text-xs flex items-center gap-1.5">
@@ -6907,6 +6949,11 @@ ${bodyRowsHtml}
             draftArea.addEventListener('input', () => {
                 rep.customDraftText = draftArea.value;
                 rep.customDraftLocked = Boolean(draftArea.value.trim());
+                const lockBadge = document.getElementById('psy-draft-lock-badge');
+                if (lockBadge) {
+                    lockBadge.textContent = rep.customDraftLocked ? 'Edição Manual Protegida' : 'Auto-sincronizado';
+                    lockBadge.className = `px-2 py-0.5 rounded text-[10px] font-mono border ${rep.customDraftLocked ? 'bg-amber-500/15 text-amber-300 border-amber-500/35' : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'}`;
+                }
                 saveState();
             });
         }
@@ -6923,8 +6970,34 @@ ${bodyRowsHtml}
                 rep.customDraftText = freshText;
                 rep.customDraftLocked = false;
                 draftArea.value = freshText;
+                const lockBadge = document.getElementById('psy-draft-lock-badge');
+                if (lockBadge) {
+                    lockBadge.textContent = 'Auto-sincronizado';
+                    lockBadge.className = 'px-2 py-0.5 rounded text-[10px] font-mono border bg-emerald-500/15 text-emerald-300 border-emerald-500/35';
+                }
                 saveState();
                 C.toast('Rascunho técnico regenerado a partir de todos os instrumentos preenchidos!', 'success');
+            });
+        }
+
+        const btnCopyDevolutiva = document.getElementById('btn-copy-devolutiva');
+        if (btnCopyDevolutiva) {
+            btnCopyDevolutiva.addEventListener('click', async () => {
+                const devText = composeFriendlyDevolutiva(prot);
+                try {
+                    await navigator.clipboard.writeText(devText);
+                    C.toast('Resumo de devolutiva (Pais/Paciente) copiado!', 'success');
+                } catch (_) {
+                    const ta = document.createElement('textarea');
+                    ta.value = devText;
+                    ta.style.position = 'fixed';
+                    ta.style.left = '-9999px';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(ta);
+                    C.toast('Resumo de devolutiva copiado!', 'success');
+                }
             });
         }
 

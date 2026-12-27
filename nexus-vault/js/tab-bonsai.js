@@ -2309,9 +2309,22 @@
             const fertDiffAtTarget = m.nextFertIso ? daysBetweenISO(targetISO, m.nextFertIso) : m.fertDiff;
             const repotDiffAtTarget = m.nextRepotIso ? daysBetweenISO(targetISO, m.nextRepotIso) : m.repotDiff;
             const isRepotOverdueAtTarget = repotDiffAtTarget !== null && repotDiffAtTarget < 0;
-            const rawDaysSinceRepot = plant.lastRepot ? daysBetweenISO(plant.lastRepot, targetISO) : null;
+            const repotLogs = (plant.logs || [])
+                .filter((lg) => {
+                    const low = String((lg && lg.type) || '').toLowerCase();
+                    if (!lg || !lg.date || lg.date > targetISO) return false;
+                    return low.includes('transplante') || low.includes('troca de vaso') || low.includes('poda de raí');
+                })
+                .map(lg => lg.date)
+                .sort();
+            const candRepotDates = [plant.lastRepot || '', repotLogs.length ? repotLogs[repotLogs.length - 1] : '']
+                .filter(d => d && d <= targetISO)
+                .sort();
+            const effectiveRepotDate = candRepotDates.length > 0 ? candRepotDates[candRepotDates.length - 1] : '';
+            const rawDaysSinceRepot = effectiveRepotDate ? daysBetweenISO(effectiveRepotDate, targetISO) : null;
             const daysSinceLastRepot = (rawDaysSinceRepot !== null && rawDaysSinceRepot >= 0) ? rawDaysSinceRepot : null;
             const isRecentlyRepotted = daysSinceLastRepot !== null && daysSinceLastRepot < 45;
+            const isRecentRepot60 = daysSinceLastRepot !== null && daysSinceLastRepot < 60;
             const wiringDiffAtTarget = plant.wiringDueDate ? daysBetweenISO(targetISO, plant.wiringDueDate) : m.wiringDiff;
 
             PROCEDURES_CATALOG.forEach((proc) => {
@@ -2438,6 +2451,11 @@
                         score += 12;
                         historyDelta += 12;
                     }
+                }
+                const hasDoubleShockRisk = Boolean(isLastPruneDrastic && daysSinceLastPrune < 90 && isRecentRepot60);
+                if (hasDoubleShockRisk && (proc.category === 'PODA_DRASTICA' || proc.category === 'DESFOLHA' || proc.category === 'TRANSPLANTE' || proc.id === 'ARAMACAO_ESTRUTURAL')) {
+                    score -= 50;
+                    historyDelta -= 50;
                 }
 
                 // Especificidades botânicas finas da flora brasileira e espécies clássicas
@@ -2777,11 +2795,19 @@
                         ? ` • [Transição Lunar em ${moon.daysToNextPhase}d → ${moon.nextPhaseName}]`
                         : '';
 
-                    // Alerta Astrobotânico de Sangria Vascular e Proteção Cambial
+                    // Alerta Astrobotânico de Sangria Vascular, Queimadura Solar e Duplo Estresse
                     let sapBleedWarning = null;
                     const isLactescentOrHighVascular = popName.includes('ficus') || popName.includes('figueira') || popName.includes('acer') || popName.includes('serissa') || popName.includes('amora') || popName.includes('primavera');
                     if (isLactescentOrHighVascular && (moon.phaseGroup === 'CHEIA' || moon.phaseGroup === 'CRESCENTE') && (proc.category === 'PODA_DRASTICA' || proc.category === 'DESFOLHA' || proc.category === 'ESTRUTURA')) {
                         sapBleedWarning = `Alerta Fitotécnico de Sangria: Espécie com pressão vascular elevada sob turgor de ${moon.phaseName}. Selar cortes imediatamente com pasta cicatrizante cúprica para impedir dessecação cambial retrógrada.`;
+                    }
+                    let sunburnWarning = null;
+                    if (proc.category === 'DESFOLHA' && seasonInfo.season === 'Verão') {
+                        sunburnWarning = 'Proteção UV Pós-Desfolha: manter sob sombrite 50% por 10–14 dias até a abertura das gemas internas para evitar escaldadura da casca.';
+                    }
+                    let physiologicalLockWarning = null;
+                    if (hasDoubleShockRisk) {
+                        physiologicalLockWarning = `Trava de Duplo Choque: poda drástica há ${daysSinceLastPrune}d + transplante recente (${daysSinceLastRepot}d). Priorizar apenas hidratação e recuperação foliar.`;
                     }
 
                     const isTripleConfluence = moonDelta >= 20 && seasonDelta >= 20 && speciesDelta >= 15;
@@ -2803,6 +2829,8 @@
                         moon,
                         seasonInfo,
                         sapBleedWarning,
+                        sunburnWarning,
+                        physiologicalLockWarning,
                         whyNow: `${moon.phaseName} (${moon.illumination}% iluminada • ${moon.phaseGroup}) + ${seasonInfo.season}: ${proc.biologicalNote}${pruneContext}${repotContext}${moonShiftNote}`
                     });
                 }
@@ -4719,6 +4747,28 @@
                             ` : ''}
                         </div>
                     </div>
+                    ${(() => {
+                        let mineralCnt = 0;
+                        let organicCnt = 0;
+                        plants.forEach((pl) => {
+                            const sub = String(pl.substrate || '').toLowerCase();
+                            if (sub.includes('caqueira') || sub.includes('pedrisco') || sub.includes('púmice') || sub.includes('akadama') || sub.includes('perlita')) mineralCnt++;
+                            else organicCnt++;
+                        });
+                        const regaGuide = cal.season === 'Verão'
+                            ? 'Rega intensa (1–2×/dia em substrato mineral drenante; checar vasos rasos/lajes à tarde).'
+                            : (cal.season === 'Inverno'
+                                ? 'Rega moderada pela manhã (checar umidade a 2 cm; evitar encharcamento noturno frio).'
+                                : (cal.season === 'Primavera'
+                                    ? 'Rega regular diária acompanhando brotação ativa e secagem rápida de superfície.'
+                                    : 'Rega equilibrada matinal; reduzir gradualmente em caducas conforme queda foliar.'));
+                        return `
+                            <div class="mt-2.5 pt-2 border-t border-slate-800/70 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-400">
+                                <span><strong class="text-cyan-300">Regime Hídrico (${cal.season}):</strong> ${regaGuide}</span>
+                                <span class="text-slate-300">Substratos: <strong class="text-emerald-300">${mineralCnt} drenante(s)</strong> • <strong class="text-amber-300">${organicCnt} misto/orgânico(s)</strong></span>
+                            </div>
+                        `;
+                    })()}
                 </div>
             </div>
 
@@ -5862,6 +5912,18 @@
                                         <span>${C.esc(rec.sapBleedWarning)}</span>
                                     </div>
                                 ` : ''}
+                                ${rec.sunburnWarning ? `
+                                    <div class="mt-2 p-2.5 rounded-lg bg-amber-950/40 border border-amber-500/40 text-xs text-amber-200 flex items-start gap-2">
+                                        <i data-lucide="sun" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
+                                        <span>${C.esc(rec.sunburnWarning)}</span>
+                                    </div>
+                                ` : ''}
+                                ${rec.physiologicalLockWarning ? `
+                                    <div class="mt-2 p-2.5 rounded-lg bg-rose-950/50 border border-rose-500/50 text-xs text-rose-200 flex items-start gap-2">
+                                        <i data-lucide="shield-alert" class="w-4 h-4 text-rose-400 shrink-0 mt-0.5"></i>
+                                        <span>${C.esc(rec.physiologicalLockWarning)}</span>
+                                    </div>
+                                ` : ''}
                             </div>
 
                             <div class="pt-2 border-t border-slate-800/80">
@@ -6155,6 +6217,16 @@
             const avgPruneInterval = intervalSamples.length > 0
                 ? Math.round(intervalSamples.reduce((a, b) => a + b, 0) / intervalSamples.length)
                 : null;
+            const spCounts = {};
+            allPrunings.forEach((r) => {
+                const sp = String(r.popularName || '').split('(')[0].trim();
+                if (sp) spCounts[sp] = (spCounts[sp] || 0) + 1;
+            });
+            const topSpChips = Object.entries(spCounts)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 4)
+                .map(([sp, cnt]) => `<button type="button" data-ph-species-chip="${C.esc(sp)}" class="px-1.5 py-0.2 rounded bg-slate-900 hover:border-cyan-500/40 border border-slate-700 text-[10px] text-cyan-200 transition">${C.esc(sp)} (${cnt})</button>`)
+                .join(' ');
             kpiBar.innerHTML = `
                 <div class="bg-[#090d16] border border-slate-800 rounded-lg px-3 py-1.5">
                     <span class="text-slate-400">Podas Registradas:</span> <strong class="text-emerald-300">${allPrunings.length}</strong>${avgPruneInterval !== null ? ` <span class="text-cyan-300 text-[10px]">(Intervalo méd. ${avgPruneInterval}d)</span>` : ''}
@@ -6166,9 +6238,18 @@
                 </div>
                 <div class="bg-[#090d16] border border-slate-800 rounded-lg px-3 py-1.5">
                     <span class="text-slate-400">Prontas p/ Refino (&ge;60d):</span> <strong class="text-cyan-300">${readyCount} planta(s)</strong>
-                    <div class="text-[10px] text-slate-500 mt-0.5">Apta p/ condução &amp; pinçagem</div>
+                    <div class="text-[10px] text-slate-500 mt-0.5">${topSpChips ? `Top: ${topSpChips}` : 'Apta p/ condução &amp; pinçagem'}</div>
                 </div>
             `;
+            kpiBar.querySelectorAll('[data-ph-species-chip]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const sp = btn.getAttribute('data-ph-species-chip') || '';
+                    currentPruneHistoryQuery = sp;
+                    const sInp = document.getElementById('prune-history-search');
+                    if (sInp) sInp.value = sp;
+                    renderPruneHistoryModal(currentPruneHistoryFilter);
+                });
+            });
         }
 
         const benchSelPh = document.getElementById('prune-history-bench');

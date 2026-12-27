@@ -852,7 +852,10 @@
                         ${(regSuccessPct !== null || topCoreEntry) ? `
                             <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-800/80 text-[10px] font-mono">
                                 ${regSuccessPct !== null ? `<span class="text-emerald-300">Desaceleração Autonômica Efetiva: <strong>${regSuccessPct}%</strong> (${regReducedCount}/${regSamplesAll.length} sessões com queda)</span>` : '<span></span>'}
-                                ${topCoreEntry ? `<span class="text-amber-200">Valor Guia Dominante: <strong>${C.esc(topCoreEntry[0])}</strong> (${topCoreEntry[1]}×)</span>` : ''}
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    ${topCoreEntry ? `<span class="text-amber-200">Valor Guia Dominante: <strong>${C.esc(topCoreEntry[0])}</strong> (${topCoreEntry[1]}×)</span>` : ''}
+                                    <button type="button" id="btn-df-copy-analytics" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-200 transition" title="Copiar resumo estatístico de regulação e distorções">Copiar Síntese</button>
+                                </div>
                             </div>
                         ` : ''}
                         ${(() => {
@@ -900,6 +903,23 @@
                             renderDesfusaoHistory(document.getElementById('df-history-search')?.value || '', domName);
                         });
                     });
+                    const btnCopyAnalytics = document.getElementById('btn-df-copy-analytics');
+                    if (btnCopyAnalytics) {
+                        btnCopyAnalytics.addEventListener('click', async () => {
+                            const avgPre = (desfusaoHistory.reduce((acc, i) => acc + (Number(i.autonomicLevel) || 5), 0) / totalCount).toFixed(1);
+                            const sumAdvAll = desfusaoHistory.reduce((acc, i) => acc + (Number(i.netAdvantage) || 0), 0);
+                            const summary = [
+                                `📊 ANÁLISE LONGITUDINAL DE DESFUSÃO & REGULAÇÃO (${totalCount} protocolos)`,
+                                `• Ativação Inicial Média: ${avgPre}/10`,
+                                regSuccessPct !== null ? `• Taxa de Desaceleração Efetiva: ${regSuccessPct}% (${regReducedCount}/${regSamplesAll.length})` : null,
+                                `• Saldo Estratégico Médio: ${(sumAdvAll / totalCount) >= 0 ? '+' : ''}${(sumAdvAll / totalCount).toFixed(1)} pts`,
+                                topCoreEntry ? `• Valor Guia Dominante: ${topCoreEntry[0]} (${topCoreEntry[1]}×)` : null,
+                                topEntries.length > 0 ? `• Distorções Recorrentes: ${topEntries.map(([k, v]) => `${k} (${v}×)`).join(', ')}` : null
+                            ].filter(Boolean).join('\n');
+                            const ok = await copyPlainTextOfflineSafe(summary);
+                            C.toast(ok ? 'Resumo analítico longitudinal copiado!' : 'Falha ao copiar resumo.', ok ? 'success' : 'error');
+                        });
+                    }
                 }
             }
         }
@@ -1693,13 +1713,13 @@
             updateDesfusaoLiveMetrics();
         }
 
-        const draftInputs = ['df-trigger-category', 'df-core-value', 'df-strict-fact', 'df-emotional-reading', 'df-impulsive-text', 'df-strategic-text', 'df-do-action', 'df-dont-action'];
+        const draftInputs = ['df-trigger-category', 'df-core-value', 'df-strict-fact', 'df-emotional-reading', 'df-impulsive-text', 'df-strategic-text', 'df-do-action', 'df-dont-action', 'df-history-filter', 'df-history-distortion-filter', 'df-history-search'];
         draftInputs.forEach((id) => {
             const el = document.getElementById(id);
             if (el) {
                 el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => {
                     saveDesfusaoDraft();
-                    updateDesfusaoLiveMetrics();
+                    if (!id.startsWith('df-history-')) updateDesfusaoLiveMetrics();
                 });
             }
         });
@@ -1741,13 +1761,21 @@
                 }
             });
             document.addEventListener('keydown', (ev) => {
+                const panel = document.getElementById('tab-panel-desfusao');
+                if (!panel || panel.classList.contains('hidden')) return;
                 if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 's') {
-                    const panel = document.getElementById('tab-panel-desfusao');
-                    if (panel && !panel.classList.contains('hidden')) {
+                    ev.preventDefault();
+                    saveDesfusaoDraft();
+                    C.toast('Rascunho de desfusão salvo no LocalStorage.', 'success', 1500);
+                } else if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter') {
+                    const formEl = document.getElementById('desfusao-form');
+                    if (formEl && typeof formEl.requestSubmit === 'function') {
                         ev.preventDefault();
-                        saveDesfusaoDraft();
-                        C.toast('Rascunho de desfusão salvo no LocalStorage.', 'success', 1500);
+                        formEl.requestSubmit();
                     }
+                } else if (ev.altKey && ev.key.toLowerCase() === 'r') {
+                    ev.preventDefault();
+                    document.getElementById('btn-df-sigh-timer')?.click();
                 }
             });
         }
