@@ -7,13 +7,13 @@ Este documento registra o backlog de projetos, histórico de implementações e 
 
 ---
 
-## 🎯 Projeto Prioritário Atual: Fase 32 — Estúdio de Gravação Offline, Mixer Master & Exportação `.WAV` (Stem Renderer)
+## 🎯 Projeto Prioritário Atual: Fase 33 — Sequenciador Multi-Cenas & Arranjador Completo de Modas (Song Arranger)
 
 - **Status:** ⏳ Próximo na esteira diária
 - **Objetivos Técnicos:**
-  1. Renderizador `OfflineAudioContext` puro (sem dependências externas) para exportar ciclos do Looper 4 Pistas (Fase 21), Progressões/Reharmonização (Fase 29), Baixarias (Fase 24) e Arpejos P-I-M-A (Fase 25) em áudio `.WAV` PCM 16-bit estéreo (44.1 kHz) ou stems separados.
-  2. Mixer Master compacto com ganho, pan estéreo, reverb de sala acústica (convolução sintética *impulse response*), EQ de 3 bandas e compressor/limiter (`−1 dBTP`) com medidor RMS/Pico.
-  3. Persistência 100% local (`dm_vault_viola`) de presets de mixagem, compatível com Canhoto/Destro e integrado às 5 Estações de Trabalho.
+  1. Linha do tempo multi-seções (*Intro*, *Estrofe A*, *Refrão B*, *Ponte/Solo*, *Final*) encadeando ciclos das fases anteriores (**Baixarias F24**, **Arpejos F25**, **Rasqueados F23**, **Smart Reharm F29** e **Looper 4P F21**) com transições suaves, contagem e barra de repetição (*1ª/2ª vez*).
+  2. Prévia contínua em **Web Audio API pura** com acompanhamento sincronizado no braço SVG (**Canhoto/Destro**) e ponte direta para exportação `.WAV`/`.ZIP` no **Estúdio Offline (Fase 32)** e folha de cifra no **Caderno (Fase 27)**.
+  3. Persistência 100% local (`dm_vault_viola`) de arranjos completos, integrado às 5 Estações de Trabalho em Modo Foco sem rolagem externa.
 ---
 
 ## 📋 Backlog de Inovações Futuras (Projetos Proativos)
@@ -78,12 +78,30 @@ O agente autônomo selecionará diariamente o próximo projeto prioritário dest
     - Revisão espaçada (SM-2) unificando Cifras (F27), Ponteios (F6), Pagodes (F18), Técnicas Expressivas (F22) e itens personalizados; cronômetro por 4 blocos diários, checklist postural Canhoto/Destro, curvas SVG semanais e de BPM, heatmap 28 dias, 6 badges e exportação/importação `.JSON` / resumo `.TXT`.
 29. **[x] Gerador de Apostilas, Cartões de Acordes & Método Imprimível (Chord Sheet & Method Builder) (Fase 31 Concluída):**
     - Compositor editorial A4 modular com 6 tipos de blocos, 3 temas de papel (*Editorial*, *P&B Fotocópia* e *Sépia*), diagramas SVG e Canvas 2D HD PNG espelhados nativamente para Canhoto/Destro, áudio Web Audio API por clique, impressão limpa (`@media print`), exportação `.MD`/`.JSON` e importadores em 1 clique do Caderno (F27), Fila SM-2 (F30), Smart Reharm (F29) e Tablaturas (F7).
-30. **[ ] Estúdio de Gravação Offline, Mixer Master & Exportação `.WAV` (Stem Renderer) (Fase 32):**
-    - Renderização `OfflineAudioContext` para exportação estéreo PCM 16-bit (`.WAV`) e stems de progressões, baixarias, arpejos e loops, com EQ/reverb convolutivo sintético e limiter master.
+30. **[x] Estúdio de Gravação Offline, Mixer Master & Exportação `.WAV` (Stem Renderer) (Fase 32 Concluída):**
+    - Renderização `OfflineAudioContext` em 2 estágios (stems dry em cache + barramento master rápido) para exportação estéreo PCM 16/24-bit (`44.1`/`48 kHz`) `.WAV` e pacote `.ZIP` (CRC32 STORE puro) de Looper 4P, Smart Reharm, Baixarias e Arpejos P-I-M-A, com EQ 3 bandas, reverb convolutivo IR (4 salas), compressor, limiter `−1.0 dBTP`, Waveform/VU Canvas 2D e presets locais.
+31. **[ ] Sequenciador Multi-Cenas & Arranjador Completo de Modas (Song Arranger) (Fase 33):**
+    - Encadeamento de seções (*Intro*, *A*, *B*, *Ponte*, *Final*) integrando Baixarias, Arpejos, Rasqueados, Smart Reharm e Looper 4P com exportação direta para o Estúdio Offline `.WAV` (Fase 32) e Caderno de Cifras (Fase 27).
 
 ---
 
 ## 📝 Histórico de Implementações Diárias
+
+- **27/12/2026 — Sessão 32** (Fase 32 Concluída):
+  - **Estúdio de Gravação Offline, Mixer Master & Exportação `.WAV` — Stem Renderer (`/viola/index.html` + `nexus-vault/js/tab-viola.js`)**:
+    - **Motor `OfflineAudioContext` em 2 Estágios (`wavRenderRawStemsIfNeeded`, `wavRunMasterGraph`, `wavRenderMasterMix`)**:
+      - Estágio 1 sintetiza cada stem *dry* em cache isolado por assinatura de origem (`sourceSig`), respeitando o instrumento e afinação ativa (`state.instrumentId`), número de ciclos (`1×–4×`), taxa de amostragem (`44.1`/`48 kHz`) e cauda de reverberação (`0.8–3.0 s`), sem mutar o estado de reprodução ao vivo das ferramentas de origem.
+      - Estágio 2 aplica em `< 60 ms` o barramento Master sobre os stems em cache: Ganho, Pan estéreo (`L↔R` com espelhamento automático para **Canhoto/Destro**), Mute/Solo, **Reverb de Sala Acústica** por convolução sintética (`wavBuildRoomIRChannels` com PRNG determinístico em 4 ambientes: *Estúdio Seco*, *Sala de Madeira*, *Igreja / Capela* e *Salão Caipira* + pré-delay), **EQ de 3 Bandas** (`lowshelf`, `peaking` com Q ajustável, `highshelf`), **Compressor**, **Mono Check** e **Limiter `−1.0 dBTP`** (estágio suave Web Audio + teto *brickwall* `tanh` em amostra).
+      - **4 Origens Integradas ao Vivo:** **Looper 4 Pistas (Fase 21 — até 7 stems: Violão, Viola, Caixa/Tampo + P1–P4)**, **Smart Reharm (Fase 29 — Original A, Reharm B ou A→B + Baixo Guia + Clique)**, **Baixarias & Contraponto (Fase 24 — Bordão, Cantadeira +8ª, Apoio Harmônico + Clique)** e **Arpejos P-I-M-A (Fase 25 — Polegar `p`, Dedos `i-m-a` com realce de melodia oculta + Clique)**.
+    - **Codificação `.WAV` PCM & Empacotador `.ZIP` Zero-Dependências (`wavEncodeAudioBufferToBytes`, `wavCrc32`, `wavBuildZipBlob`, `wavExportMasterFile`, `wavExportSingleStem`, `wavExportStemsZip`)**:
+      - Exportação **RIFF/WAVE PCM 16-bit ou 24-bit estéreo** (`44.1 kHz` / `48 kHz`), individual por stem (*Dry* pré-master ou *Wet* pós-master), Master completa e pacote **`.ZIP` STORE + CRC32** contendo `00_mix-master.wav`, todos os stems ativos e `relatorio-mix.txt`.
+    - **Medição Real, Waveform, VU Estéreo & Curva EQ (`wavEstimateTruePeakDbtp`, `wavAnalyzeBuffer`, `wavDrawWaveformCanvas`, `wavDrawVuMetersCanvas`, `wavRenderEqCurveSVG`)**:
+      - Estimador de **True Peak (`dBTP`)** com sobreamostragem cúbica Catmull-Rom 4× nos trechos altos, **RMS geral e L/R**, **Crest Factor**, **Correlação L/R** e contagem de amostras clipadas.
+      - **Waveform Estéreo Canvas 2D** clicável para *scrubbing*/audição (`[Espaço]`), linhas de referência `−1 dBTP`, **VU Meters duplos L/R Canvas 2D** a 60 FPS com *peak hold* e **curva SVG exata da EQ de 3 bandas** via função de transferência biquad.
+    - **Presets Locais, Integração às 5 Estações & Qualidade (`/viola/index.html`)**:
+      - 5 presets de fábrica (*Estúdio Natural*, *Moda de Raiz*, *Brilho Cebolão*, *Folia & Capela* e *Master Loudness*) + CRUD completo de presets do usuário persistidos em `dm_vault_viola` (`state.wavStudio`, sanitizado em `loadViolaState`/`saveViolaState`), sem salvar buffers binários no `localStorage`.
+      - Registrada como recurso **#34** (`estudio-gravacao`) na **Estação 5 (*Lutheria, Acústica & Palco*, agora com 5 ferramentas; `34` recursos totais)**, botão rápido na Visão Geral (`Estúdio Offline & .WAV`), atalhos diretos **`→ .WAV`** nas ferramentas de origem (F21, F24, F25 e F29) e parada limpa em `stopAllAudio()`.
+      - **Validação E2E em Chrome Headless (perfil limpo, zero erros JS):** `toolsCount = 34`, `lutheriaCount = 5`, `bodyOverflowY = hidden`, `hasNaNOrUndef = false`, espelhamento `Canhoto ↔ Destro` (`R35` ↔ `L35`), renderização real `OfflineAudioContext` aprovada nas 4 origens (`looper`: `−4.0 dBTP` / `11.8s`, `reharm`: `−2.0 dBTP` / `8.4s`, `baixaria`: `−6.7 dBTP` / `6.8s`, `arpejo`: `−6.2 dBTP` / `7.9s`, `0` clips em todas), curva EQ SVG ativa, persistência de presets confirmada e 4 atalhos `→ .WAV` verificados. `nexus-vault/index.html` permaneceu intacto.
 
 - **26/12/2026 — Sessão 31** (Fase 31 Concluída):
   - **Gerador de Apostilas, Cartões de Acordes & Método Imprimível — Chord Sheet & Method Builder (`/viola/index.html` + `nexus-vault/js/tab-viola.js`)**:
