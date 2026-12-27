@@ -823,7 +823,7 @@
             shortDesc: 'Do viés de negatividade, catastrofização e pensamento dicotômico à autoilusão, hiper-racionalização e liberdade metacognitiva.',
             subtitle: 'Entenda como a mente cria armadilhas sofisticadas para evitar erro e incerteza — e como observar seus pensamentos sem ficar aprisionado por eles.',
             coverImage: 'assets/imagens/hero-8.jpg',
-            estimatedTime: '76 min de leitura total',
+            estimatedTime: '85 min de leitura total',
             clinicalRationale: 'Quanto maior a inteligência analítica, mais convincentes tendem a ser as armadilhas cognitivas que usamos para escapar da vulnerabilidade. Esta trilha mapeia nove mecanismos de aprisionamento mental: parte do viés evolutivo de negatividade e da simulação catastrófica de ameaças, expõe a rigidez binária do pensamento tudo-ou-nada sob estresse, revela o tunelamento executivo gerado pela mentalidade de escassez, avança para a paralisia decisória movida pelo arrependimento antecipado, revela como a dissonância cognitiva e a hiper-racionalização mascaram a dor corporal, analisa a autópsia social após conversas e culmina na desfusão cognitiva e na metacognição.',
             steps: [
                 {
@@ -888,7 +888,15 @@
                     title: 'A Neurobiologia da Ruminação Pós-Evento e da Autópsia Social',
                     url: 'artigos/a-neurobiologia-da-ruminacao-pos-evento-e-autopsia-social.html',
                     summary: 'Por que o cérebro reencena conversas e pequenos deslizes em loop buscando falhas imaginárias e como encerrar o tribunal interno.',
-                    bridgeNote: 'A saída definitiva desses loops não é debater infinitamente cada pensamento, mas mudar a relação com ele por meio da desfusão.'
+                    bridgeNote: 'Quando esses pensamentos intrusivos passam a ser combatidos à força ou confundidos com risco moral real, dispara-se o controle mental irônico.'
+                },
+                {
+                    role: 'Controle Irônico & TAF',
+                    readTime: '9 min',
+                    title: 'A Neurobiologia da Fusão Pensamento-Ação e do Controle Mental Irônico',
+                    url: 'artigos/a-neurobiologia-da-fusao-pensamento-acao-e-controle-mental-ironico.html',
+                    summary: 'Por que tentar suprimir pensamentos intrusivos ativa o rebote no dACC (Wegner), a fusão pensamento-ação (Shafran & Rachman), o circuito CSTC (Saxena & Rauch; Foa) e Epicteto, Nietzsche e Espinosa.',
+                    bridgeNote: 'A saída definitiva tanto dos loops ruminais quanto da guerra contra pensamentos intrusivos é mudar a relação com eles por meio da desfusão.'
                 },
                 {
                     role: 'Liberdade Metacognitiva',
@@ -961,6 +969,20 @@
                     title: 'Matriz de Calibração Atencional e Viés de Negatividade (Dia 77)',
                     desc: 'Treine ancoragens positivas de 15 segundos, evite iscas da crítica isolada e alcance a proporção cortical.',
                     url: 'jogos/jogo-calibracao-atencional-vies-negatividade.html',
+                    cta: 'Iniciar Prática →'
+                },
+                {
+                    type: 'Escala Psicométrica',
+                    title: 'Escala de Fusão Pensamento-Ação e Supressão Irônica (EMFPA-SI / T-81)',
+                    desc: 'Avalie TAF moral e probabilística (Shafran & Rachman), supressão irônica (Wegner), responsabilidade inflada (OCCWG) e neutralização CSTC.',
+                    url: 'testes/teste-fusao-pensamento-acao-controle-ironico.html',
+                    cta: 'Realizar Escala →'
+                },
+                {
+                    type: 'Treino Neurocognitivo',
+                    title: 'Matriz de Desarme Irônico e Desfusão Pensamento-Ação (Dia 80)',
+                    desc: 'Treine a distinção entre impressão involuntária e escolha moral, suspenda a neutralização e recupere a reserva pré-frontal.',
+                    url: 'jogos/jogo-neutralizacao-ironica-fusao-pensamento.html',
                     cta: 'Iniciar Prática →'
                 }
             ]

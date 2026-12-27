@@ -20,6 +20,112 @@
 
 window.SESSAO_CATALOGO_EXTRA = [
     {
+        id: "EMFPA_SI",
+        code: "T-81",
+        shortTitle: "EMFPA-SI (Fusão Pensamento-Ação)",
+        fullTitle: "Escala Multidimensional de Fusão Pensamento-Ação, Supressão Irônica e Neutralização Mental (EMFPA-SI / T-81)",
+        cardDescription: "20 itens (4 dimensões). Fusão Pensamento-Ação moral e probabilística (Shafran & Rachman), processos irônicos e efeito rebote (Wegner), responsabilidade inflada (Salkovskis; OCCWG) e neutralização no circuito CSTC (Saxena & Rauch; Foa; Epicteto).",
+        category: "Regulação & Estresse",
+        icon: "brain-circuit",
+        accentColor: "indigo",
+        protocolPrefix: "DM-FPA-",
+        instruction: "Leia cada afirmação abaixo e assinale o quanto ela reflete sua reação diante de <strong>pensamentos intrusivos indesejados, tentativas de supressão mental e impulsos de neutralização</strong>.",
+        options: [
+            { value: 1, label: "Discordo Totalmente", desc: "Não reflete" },
+            { value: 2, label: "Discordo Parcialmente", desc: "Pouco frequente" },
+            { value: 3, label: "Concordo Parcialmente", desc: "Frequente" },
+            { value: 4, label: "Concordo Totalmente", desc: "Reflete muito" }
+        ],
+        subscales: [
+            {
+                id: "taf_moral",
+                label: "Fusão Pensamento-Ação Moral (Shafran & Rachman)",
+                desc: "Equivalência ética ilusória entre o surgimento involuntário de uma ideia inaceitável e a prática ou desejo real do ato.",
+                color: "bg-indigo-600"
+            },
+            {
+                id: "taf_probabilistica",
+                label: "Fusão Pensamento-Ação Probabilística e Responsabilidade Inflada (Rachman / Salkovskis / OCCWG)",
+                desc: "Crença de que imaginar uma tragédia aumenta sua chance objetiva e impõe obrigação de prevenir mentalmente o evento.",
+                color: "bg-rose-600"
+            },
+            {
+                id: "supressao_ironica",
+                label: "Supressão Irônica e Efeito Rebote (Daniel Wegner / dlPFC–dACC)",
+                desc: "Esforço ativo de censura interna que mantém o monitor do dACC rastreando o pensamento proibido e amplifica seu retorno.",
+                color: "bg-amber-600"
+            },
+            {
+                id: "neutralizacao_cstc",
+                label: "Neutralização Compulsiva e Luta Contra Impressões (CSTC / Foa / Epicteto)",
+                desc: "Rituais mentais de cancelamento e checagem de caráter que geram alívio efêmero por reforço negativo e travam a habituação.",
+                color: "bg-teal-600"
+            }
+        ],
+        items: [
+            { id: 1, text: "Quando me passa pela cabeça um pensamento inaceitável, agressivo ou imoral, sinto culpa quase tão pesada quanto se eu tivesse feito algo errado na vida real.", domain: "taf_moral", domainLabel: "TAF Moral", reverse: false },
+            { id: 2, text: "Acredito que uma pessoa verdadeiramente boa ou íntegra não deveria ter imagens mentais chocantes, blasfemas ou hostis passando pela mente.", domain: "taf_moral", domainLabel: "TAF Moral", reverse: false },
+            { id: 3, text: "Se surge na minha cabeça um impulso absurdo envolvendo alguém que eu amo, começo a duvidar do meu próprio caráter e temer que isso revele um desejo oculto.", domain: "taf_moral", domainLabel: "TAF Moral", reverse: false },
+            { id: 4, text: "Ter um pensamento ofensivo ou cruel em silêncio me parece moralmente parecido com pronunciar ou executar aquela ofensa.", domain: "taf_moral", domainLabel: "TAF Moral", reverse: false },
+            { id: 5, text: "Sinto necessidade de analisar e julgar meus próprios pensamentos automáticos como se minha consciência estivesse diante de um tribunal moral permanente.", domain: "taf_moral", domainLabel: "TAF Moral", reverse: false },
+
+            { id: 6, text: "Se me pego imaginando um acidente, doença ou perda envolvendo quem eu amo, sinto medo de que o próprio pensamento aumente a chance de aquilo acontecer.", domain: "taf_probabilistica", domainLabel: "TAF Probabilística", reverse: false },
+            { id: 7, text: "Tenho a sensação de que, se algo ruim acontecer depois de eu ter pensado nisso sem 'corrigir' o pensamento, terei parte da responsabilidade pelo ocorrido.", domain: "taf_probabilistica", domainLabel: "TAF Probabilística", reverse: false },
+            { id: 8, text: "Quando uma imagem catastrófica surge sem motivo, interpreto isso como um possível presságio ou aviso intuitivo que não posso simplesmente ignorar.", domain: "taf_probabilistica", domainLabel: "TAF Probabilística", reverse: false },
+            { id: 9, text: "Sinto que preciso manter controle estrito sobre o que passa pela minha cabeça para proteger a mim mesmo(a) e às pessoas próximas de infortúnios.", domain: "taf_probabilistica", domainLabel: "TAF Probabilística", reverse: false },
+            { id: 10, text: "Evito dizer certas palavras em voz alta, passar por determinados lugares ou tocar objetos ligados a uma imagem temida com receio de 'atrair' o evento.", domain: "taf_probabilistica", domainLabel: "TAF Probabilística", reverse: false },
+
+            { id: 11, text: "Quando aparece um pensamento incômodo, tento imediatamente empurrá-lo para fora da mente ou me distrair à força para não pensar mais nele.", domain: "supressao_ironica", domainLabel: "Supressão Irônica", reverse: false },
+            { id: 12, text: "Percebo claramente que, quanto mais esforço faço para proibir um pensamento específico, mais rápido e persistente ele volta à consciência.", domain: "supressao_ironica", domainLabel: "Supressão Irônica", reverse: false },
+            { id: 13, text: "Em dias de cansaço, insônia ou sobrecarga no trabalho, os pensamentos que eu tento manter trancados retornam com força muito maior.", domain: "supressao_ironica", domainLabel: "Supressão Irônica", reverse: false },
+            { id: 14, text: "Costumo testar a mim mesmo(a) verificando mentalmente se aquele pensamento ainda está lá ou se já 'sumiu de vez' — e essa checagem o traz de volta.", domain: "supressao_ironica", domainLabel: "Supressão Irônica", reverse: false },
+            { id: 15, text: "Sinto exaustão mental depois de passar horas tentando manter a cabeça 'limpa' e livre de qualquer imagem ou dúvida perturbadora.", domain: "supressao_ironica", domainLabel: "Supressão Irônica", reverse: false },
+
+            { id: 16, text: "Após um pensamento ruim, sinto forte urgência de substituí-lo por um pensamento 'bom', repetir uma frase mental protetora ou bater na madeira para cancelar o efeito.", domain: "neutralizacao_cstc", domainLabel: "Neutralização CSTC", reverse: false },
+            { id: 17, text: "Fico revisando mentalmente lembranças ou intenções para me provar com 100% de certeza de que não desejei nem causei mal a ninguém.", domain: "neutralizacao_cstc", domainLabel: "Neutralização CSTC", reverse: false },
+            { id: 18, text: "Se eu não fizer algum gesto mental ou físico de reparação logo após a ideia intrusiva, minha ansiedade continua subindo até parecer insuportável.", domain: "neutralizacao_cstc", domainLabel: "Neutralização CSTC", reverse: false },
+            { id: 19, text: "Tenho dificuldade de simplesmente deixar um pensamento estranho passar pela consciência como um ruído neutro sem responder, debater ou pedir desculpas internas por ele.", domain: "neutralizacao_cstc", domainLabel: "Neutralização CSTC", reverse: false },
+            { id: 20, text: "Já interrompi conversas, tarefas ou momentos de lazer porque um pensamento intrusivo exigiu que eu parasse tudo para 'resolver' ou neutralizar a angústia na hora.", domain: "neutralizacao_cstc", domainLabel: "Neutralização CSTC", reverse: false }
+        ],
+        cutoffs: [
+            {
+                max: 35,
+                label: "Discriminação Cognitiva Preservada e Baixa Fusão Pensamento-Ação",
+                badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-300",
+                summary: "Diferenciação preservada entre impressões mentais automáticas e escolhas morais ou probabilidades reais, sem ciclos de supressão."
+            },
+            {
+                max: 52,
+                label: "Fusão Pensamento-Ação Moderada e Supressão Situacional",
+                badgeClass: "bg-yellow-100 text-yellow-800 border-yellow-300",
+                summary: "Sob cansaço ou estresse, pensamentos absurdos disparam culpa ou esforço de afastamento, gerando leve efeito rebote no dACC."
+            },
+            {
+                max: 68,
+                label: "Efeito Rebote Ativo, Hiper-Responsabilidade Mental e Neutralização Frequente",
+                badgeClass: "bg-orange-100 text-orange-800 border-orange-300",
+                summary: "Luta interna ativa contra intrusões, com rituais de cancelamento e checagem que reforçam o falso alarme no circuito CSTC."
+            },
+            {
+                max: 80,
+                label: "Aprisionamento por Fusão Pensamento-Ação e Controle Irônico Severo",
+                badgeClass: "bg-red-100 text-red-800 border-red-300",
+                summary: "Vigilância moral incessante e neutralização exaustiva drenando o dlPFC. Recomenda-se TCC com Exposição e Prevenção de Resposta (ERP) e ACT."
+            }
+        ],
+        references: [
+            "Epicteto. (2012). <em>O Encheirídion de Epicteto</em>. Editora UFS.",
+            "Espinosa, B. de. (2009). <em>Ética</em>. Autêntica.",
+            "Foa, E. B., &amp; Kozak, M. J. (1986). Emotional processing of fear: exposure to corrective information. <em>Psychological Bulletin</em>, 99(1), 20-35.",
+            "Maia, T. V., Cooney, R. E., &amp; Peterson, B. S. (2008). The neural bases of obsessive-compulsive disorder. <em>Development and Psychopathology</em>, 20(4), 1251-1283.",
+            "Nietzsche, F. (2004). <em>Aurora</em>. Companhia das Letras.",
+            "Salkovskis, P. M. (1985). Obsessional-compulsive problems: a cognitive-behavioural analysis. <em>Behaviour Research and Therapy</em>, 23(5), 571-583.",
+            "Saxena, S., &amp; Rauch, S. L. (2000). Functional neuroimaging and the neuroanatomy of obsessive-compulsive disorder. <em>Psychiatric Clinics of North America</em>, 23(3), 563-586.",
+            "Shafran, R., Thordarson, D. S., &amp; Rachman, S. (1996). Thought-action fusion in obsessive compulsive disorder. <em>Journal of Anxiety Disorders</em>, 10(5), 379-391.",
+            "Wegner, D. M. (1994). Ironic processes of mental control. <em>Psychological Review</em>, 101(1), 34-52."
+        ]
+    },
+    {
         id: "EMASC",
         code: "T-80",
         shortTitle: "EMASC (Ansiedade pela Saúde)",

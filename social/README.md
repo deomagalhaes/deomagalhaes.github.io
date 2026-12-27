@@ -24,6 +24,7 @@ Acesse a aplicação visual interativa diretamente no navegador:
 
 | Data | Artigo / Tema Base | Arquivo | Status |
 |---|---|---|---|
+| **27/12/2026** | **A Neurobiologia da Fusão Pensamento-Ação e do Controle Mental Irônico** | [social/2026-12-27-fusao-pensamento-acao-controle-ironico.md](2026-12-27-fusao-pensamento-acao-controle-ironico.md) | ✅ Pronto para postar |
 | **26/12/2026** | **A Neurobiologia da Hipervigilância Corporal e da Ansiedade pela Saúde** | [social/2026-12-26-hipervigilancia-corporal-ansiedade-saude.md](2026-12-26-hipervigilancia-corporal-ansiedade-saude.md) | ✅ Pronto para postar |
 | **25/12/2026** | **A Neurobiologia da Preocupação Crônica e da Ilusão de Proteção Antecipatória** | [social/2026-12-25-preocupacao-cronica-protecao-antecipatoria.md](2026-12-25-preocupacao-cronica-protecao-antecipatoria.md) | ✅ Pronto para postar |
 | **25/12/2026** | **A Neurobiologia do Viés de Negatividade e da Assimilação Assimétrica da Ameaça** | [social/2026-12-25-vies-de-negatividade-assimetria-ameaca.md](2026-12-25-vies-de-negatividade-assimetria-ameaca.md) | ✅ Pronto para postar |
