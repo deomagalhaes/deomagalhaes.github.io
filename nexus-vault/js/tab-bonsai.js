@@ -2414,11 +2414,17 @@
                     })
                     .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
                 const lastPruningLogDate = pruningLogs.length > 0 ? pruningLogs[0].date : '';
-                const lastPruningLogType = pruningLogs.length > 0 ? String(pruningLogs[0].type || '').toLowerCase() : '';
                 const candPruneDates = [plant.lastPruning || '', lastPruningLogDate || ''].filter(d => d && d <= targetISO).sort();
                 const effectivePruneDate = candPruneDates.length > 0 ? candPruneDates.pop() : null;
-                const isLastPruneDrastic = Boolean(lastPruningLogDate && lastPruningLogDate === effectivePruneDate &&
-                    (lastPruningLogType.includes('drástica') || lastPruningLogType.includes('drastica') || lastPruningLogType.includes('rebaixamento') || lastPruningLogType.includes('estrutural')));
+                const isDrasticType = (tp) => {
+                    const lowT = String(tp || '').toLowerCase();
+                    return lowT.includes('drástica') || lowT.includes('drastica') || lowT.includes('rebaixamento') || lowT.includes('estrutural');
+                };
+                const drasticPruningLog = pruningLogs.find(lg => isDrasticType(lg.type));
+                const daysSinceLastDrastic = (drasticPruningLog && drasticPruningLog.date)
+                    ? Math.max(0, daysBetweenISO(drasticPruningLog.date, targetISO) || 0)
+                    : 999;
+                const isLastPruneDrastic = daysSinceLastDrastic < 90;
                 const rawPruneDiff = effectivePruneDate ? daysBetweenISO(effectivePruneDate, targetISO) : null;
                 const daysSinceLastPrune = rawPruneDiff !== null ? Math.max(0, rawPruneDiff) : 999;
 
@@ -2427,15 +2433,15 @@
                         // Evita poda, pinçagem severa ou desfolha repetida em menos de 30 dias para preservar reservas de amido
                         score -= 35;
                         historyDelta -= 35;
-                    } else if (isLastPruneDrastic && daysSinceLastPrune < 60 && (proc.category === 'PODA_DRASTICA' || proc.category === 'DESFOLHA')) {
+                    } else if (daysSinceLastDrastic < 60 && (proc.category === 'PODA_DRASTICA' || proc.category === 'DESFOLHA')) {
                         // Proteção pós-poda drástica (<60d): consolidar brotação antes de nova intervenção radical
                         score -= 40;
                         historyDelta -= 40;
-                    } else if (isLastPruneDrastic && daysSinceLastPrune < 60 && proc.id === 'ARAMACAO_ESTRUTURAL') {
+                    } else if (daysSinceLastDrastic < 60 && proc.id === 'ARAMACAO_ESTRUTURAL') {
                         // Proteção cambial pós-poda drástica (<60d): evitar torção estrutural antes de consolidar calo cicatricial
                         score -= 25;
                         historyDelta -= 25;
-                    } else if (daysSinceLastPrune > 60 && (plant.stage === 'Bonsai' || plant.stage === 'Pré-bonsai' || (plant.stage === 'Yamadori' && (daysSinceLastRepot === null || daysSinceLastRepot > 180)))) {
+                    } else if (daysSinceLastPrune > 60 && daysSinceLastDrastic >= 60 && (plant.stage === 'Bonsai' || plant.stage === 'Pré-bonsai' || (plant.stage === 'Yamadori' && (daysSinceLastRepot === null || daysSinceLastRepot > 180)))) {
                         // Árvore vigorosa sem manejo recente se beneficia de refinamento apical e contenção
                         score += 18;
                         historyDelta += 18;
@@ -2452,7 +2458,7 @@
                         historyDelta += 12;
                     }
                 }
-                const hasDoubleShockRisk = Boolean(isLastPruneDrastic && daysSinceLastPrune < 90 && isRecentRepot60);
+                const hasDoubleShockRisk = Boolean(isLastPruneDrastic && daysSinceLastDrastic < 90 && isRecentRepot60);
                 if (hasDoubleShockRisk && (proc.category === 'PODA_DRASTICA' || proc.category === 'DESFOLHA' || proc.category === 'TRANSPLANTE' || proc.id === 'ARAMACAO_ESTRUTURAL')) {
                     score -= 50;
                     historyDelta -= 50;
@@ -2782,11 +2788,32 @@
                     potDelta += 8;
                 }
 
+                // 7. Sinergia com Agenda Fitotécnica da Planta (Intervenção Agendada próxima da data-alvo)
+                let scheduleDelta = 0;
+                let scheduledMatchNote = '';
+                if (plant.nextInterventionDate && /^\d{4}-\d{2}-\d{2}$/.test(plant.nextInterventionDate)) {
+                    const schedDiff = daysBetweenISO(targetISO, plant.nextInterventionDate);
+                    const schedTypeLow = String(plant.nextInterventionType || '').toLowerCase();
+                    const matchesSchedule = (
+                        (proc.category === 'NUTRICAO' && schedTypeLow.includes('adub')) ||
+                        ((proc.category === 'TRANSPLANTE' || proc.category === 'RAIZES') && (schedTypeLow.includes('transpl') || schedTypeLow.includes('raiz'))) ||
+                        (proc.category === 'DESFOLHA' && schedTypeLow.includes('desfolh')) ||
+                        (proc.category === 'PINCAGEM' && (schedTypeLow.includes('pinç') || schedTypeLow.includes('pinc'))) ||
+                        ((proc.category === 'PODA_RAMIFICACAO' || proc.category === 'PODA_DRASTICA') && (schedTypeLow.includes('poda') || schedTypeLow.includes('brot') || schedTypeLow.includes('ladro') || schedTypeLow.includes('ladrõ'))) ||
+                        ((proc.category === 'ESTRUTURA' || proc.category === 'MADEIRA_MORTA') && (schedTypeLow.includes('aram') || schedTypeLow.includes('jin') || schedTypeLow.includes('shari')))
+                    );
+                    if (matchesSchedule && schedDiff !== null && schedDiff <= 5) {
+                        scheduleDelta = 12;
+                        score += scheduleDelta;
+                        scheduledMatchNote = ` • [Agendado p/ ${C.formatDateBR(plant.nextInterventionDate)}]`;
+                    }
+                }
+
                 const finalScore = Math.max(15, Math.min(98, score));
 
                 if (finalScore >= 70) {
                     let pruneContext = daysSinceLastPrune < 999
-                        ? ` • Última poda há ${daysSinceLastPrune}d${isLastPruneDrastic && daysSinceLastPrune < 60 ? ' (Pós-Poda Drástica <60d: consolidando brotação)' : ''}.`
+                        ? ` • Última poda há ${daysSinceLastPrune}d${daysSinceLastDrastic < 60 ? ` (Pós-Poda Drástica há ${daysSinceLastDrastic}d <60d)` : ''}.`
                         : ' • Sem podas recentes na copa.';
                     let repotContext = isRepotOverdueAtTarget
                         ? ' • [Transplante Atrasado: Janela Ideal]'
@@ -2807,7 +2834,7 @@
                     }
                     let physiologicalLockWarning = null;
                     if (hasDoubleShockRisk) {
-                        physiologicalLockWarning = `Trava de Duplo Choque: poda drástica há ${daysSinceLastPrune}d + transplante recente (${daysSinceLastRepot}d). Priorizar apenas hidratação e recuperação foliar.`;
+                        physiologicalLockWarning = `Trava de Duplo Choque: poda drástica há ${daysSinceLastDrastic}d + transplante recente (${daysSinceLastRepot}d). Priorizar apenas hidratação e recuperação foliar.`;
                     }
 
                     const isTripleConfluence = moonDelta >= 20 && seasonDelta >= 20 && speciesDelta >= 15;
@@ -2821,7 +2848,8 @@
                             stage: stageDelta,
                             species: speciesDelta,
                             history: historyDelta,
-                            pot: potDelta
+                            pot: potDelta,
+                            schedule: scheduleDelta
                         },
                         procedure: proc,
                         plant,
@@ -2831,7 +2859,7 @@
                         sapBleedWarning,
                         sunburnWarning,
                         physiologicalLockWarning,
-                        whyNow: `${moon.phaseName} (${moon.illumination}% iluminada • ${moon.phaseGroup}) + ${seasonInfo.season}: ${proc.biologicalNote}${pruneContext}${repotContext}${moonShiftNote}`
+                        whyNow: `${moon.phaseName} (${moon.illumination}% iluminada • ${moon.phaseGroup}) + ${seasonInfo.season}: ${proc.biologicalNote}${pruneContext}${repotContext}${scheduledMatchNote}${moonShiftNote}`
                     });
                 }
             });
@@ -4316,6 +4344,13 @@
                             <select id="prune-history-bench" class="min-h-[32px] px-2 py-1 rounded-lg bg-[#0f172a] border border-slate-700 text-xs font-mono text-purple-200 focus:outline-none" title="Filtrar por bancada">
                                 <option value="ALL">Todas Bancadas</option>
                             </select>
+                            <select id="prune-history-moon" class="min-h-[32px] px-2 py-1 rounded-lg bg-[#0f172a] border border-slate-700 text-xs font-mono text-cyan-200 focus:outline-none" title="Filtrar por fase lunar na data do manejo">
+                                <option value="ALL">Todas Luas</option>
+                                <option value="NOVA">🌑 Lua Nova</option>
+                                <option value="CRESCENTE">🌓 Lua Crescente</option>
+                                <option value="CHEIA">🌕 Lua Cheia</option>
+                                <option value="MINGUANTE">🌗 Lua Minguante</option>
+                            </select>
                             <select id="prune-history-period" class="min-h-[32px] px-2 py-1 rounded-lg bg-[#0f172a] border border-slate-700 text-xs font-mono text-amber-300 focus:outline-none" title="Filtrar janela temporal">
                                 <option value="ALL">Todo o Histórico</option>
                                 <option value="30">Últimos 30 dias</option>
@@ -4772,6 +4807,33 @@
                 </div>
             </div>
 
+            <!-- Resumo Anual de Manejos & Agendamentos (12 Meses) -->
+            <div class="mt-3 pt-2.5 border-t border-slate-800/80 space-y-1.5">
+                <div class="flex items-center justify-between text-[10px] font-mono text-slate-400">
+                    <span class="uppercase tracking-wider text-cyan-300 font-semibold">Pulso Fitotécnico Anual (${selectedCalendarYear})</span>
+                    <span>Clique no mês para inspecionar</span>
+                </div>
+                <div class="grid grid-cols-6 sm:grid-cols-12 gap-1 text-[10px] font-mono">
+                    ${SEASONAL_CALENDAR_SH.map((cm) => {
+                        const mPfx = `${selectedCalendarYear}-${String(cm.monthIndex + 1).padStart(2, '0')}`;
+                        let evCnt = 0;
+                        let schCnt = 0;
+                        plants.forEach((pl) => {
+                            if (pl.nextInterventionDate && pl.nextInterventionDate.startsWith(mPfx)) schCnt++;
+                            (pl.logs || []).forEach((lg) => {
+                                if (lg && lg.date && lg.date.startsWith(mPfx)) evCnt++;
+                            });
+                        });
+                        const isCurM = cm.monthIndex === selectedCalendarMonth;
+                        const hasAct = evCnt > 0 || schCnt > 0;
+                        return `<button type="button" data-cal-jump-month="${cm.monthIndex}" title="${cm.name}/${selectedCalendarYear}: ${evCnt} registro(s) • ${schCnt} agendado(s)" class="px-1.5 py-1 rounded border text-center transition ${isCurM ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200 font-bold' : (hasAct ? 'bg-emerald-950/35 border-emerald-500/35 text-emerald-200 hover:border-cyan-400' : 'bg-[#090d16] border-slate-800 text-slate-500 hover:text-slate-300')}">
+                            <div>${cm.name.slice(0, 3)}</div>
+                            <div class="text-[9px] ${schCnt > 0 ? 'text-amber-300' : 'text-slate-400'}">${evCnt}${schCnt > 0 ? `+${schCnt}` : ''}</div>
+                        </button>`;
+                    }).join('')}
+                </div>
+            </div>
+
             <!-- Próximas Intervenções Agendadas no Acervo -->
             ${upcomingInterventions.length > 0 ? `
                 <div class="mt-3 pt-3 border-t border-slate-800/80 space-y-2">
@@ -4913,6 +4975,18 @@
             btn.addEventListener('click', () => {
                 const iso = btn.getAttribute('data-open-lunar-iso');
                 openProcedureModal(iso);
+            });
+        });
+
+        container.querySelectorAll('[data-cal-jump-month]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const mIdx = parseInt(btn.getAttribute('data-cal-jump-month'), 10);
+                if (!Number.isFinite(mIdx)) return;
+                selectedCalendarMonth = mIdx;
+                const mSel = document.getElementById('seasonal-month-select');
+                if (mSel) mSel.value = String(mIdx);
+                updateMonthChipsUI();
+                renderSeasonalPanel();
             });
         });
 
@@ -5904,6 +5978,7 @@
                                         <span class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-300">Estágio: ${rec.scoreBreakdown.stage >= 0 ? '+' : ''}${rec.scoreBreakdown.stage}</span>
                                         ${rec.scoreBreakdown.history !== 0 ? `<span class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-purple-300">Histórico: ${rec.scoreBreakdown.history >= 0 ? '+' : ''}${rec.scoreBreakdown.history}</span>` : ''}
                                         ${rec.scoreBreakdown.pot ? `<span class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-amber-200">Vaso/Substrato: ${rec.scoreBreakdown.pot >= 0 ? '+' : ''}${rec.scoreBreakdown.pot}</span>` : ''}
+                                        ${rec.scoreBreakdown.schedule ? `<span class="px-1.5 py-0.5 rounded bg-slate-900 border border-cyan-500/40 text-cyan-200">Agenda: +${rec.scoreBreakdown.schedule}</span>` : ''}
                                     </div>
                                 ` : ''}
                                 ${rec.sapBleedWarning ? `
@@ -6044,6 +6119,7 @@
     let currentPruneHistoryQuery = '';
     let currentPruneHistoryPeriodDays = 'ALL';
     let currentPruneHistoryBench = 'ALL';
+    let currentPruneHistoryMoon = 'ALL';
 
     function openPruneHistoryModal() {
         const modal = document.getElementById('bonsai-prune-history-modal');
@@ -6051,8 +6127,11 @@
         currentPruneHistoryFilter = 'PRUNING';
         currentPruneHistoryQuery = '';
         currentPruneHistoryBench = 'ALL';
+        currentPruneHistoryMoon = 'ALL';
         const benchReset = document.getElementById('prune-history-bench');
         if (benchReset) benchReset.value = 'ALL';
+        const moonReset = document.getElementById('prune-history-moon');
+        if (moonReset) moonReset.value = 'ALL';
         const sInp = document.getElementById('prune-history-search');
         if (sInp) sInp.value = '';
         renderPruneHistoryModal('PRUNING');
@@ -6085,21 +6164,27 @@
                     .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
                 const effDate = [p.lastPruning || '', (pLogs[0] && pLogs[0].date) || ''].filter(Boolean).sort().pop() || '';
                 const latestType = (pLogs[0] && pLogs[0].type) || '';
-                const latestLow = String(latestType).toLowerCase();
-                const isDrastic = Boolean(pLogs[0] && pLogs[0].date === effDate &&
-                    (latestLow.includes('drástica') || latestLow.includes('drastica') || latestLow.includes('rebaixamento') || latestLow.includes('estrutural')));
+                const isDrasticFn = (tp) => {
+                    const lowT = String(tp || '').toLowerCase();
+                    return lowT.includes('drástica') || lowT.includes('drastica') || lowT.includes('rebaixamento') || lowT.includes('estrutural');
+                };
+                const drasticLog = pLogs.find(lg => isDrasticFn(lg.type));
+                const drasticRawDiff = (drasticLog && drasticLog.date) ? C.daysDiffFromToday(drasticLog.date) : null;
+                const drasticDaysAgo = (drasticRawDiff !== null && drasticRawDiff <= 0) ? Math.abs(drasticRawDiff) : 999;
+                const isDrastic = drasticDaysAgo < 60;
                 const shieldDays = isDrastic ? 60 : 30;
-                const rawDiff = effDate ? C.daysDiffFromToday(effDate) : null;
+                const activeRefDate = isDrastic ? drasticLog.date : effDate;
+                const rawDiff = activeRefDate ? C.daysDiffFromToday(activeRefDate) : null;
                 const daysAgo = (rawDiff !== null && rawDiff <= 0) ? Math.abs(rawDiff) : null;
                 if (daysAgo !== null && daysAgo < shieldDays) {
-                    const readyDateISO = C.addDaysISO(effDate, shieldDays);
+                    const readyDateISO = C.addDaysISO(activeRefDate, shieldDays);
                     const readyMoon = getMoonPhase(new Date(readyDateISO + 'T12:00:00'));
                     rows.push({
-                        date: effDate,
+                        date: activeRefDate,
                         plantId: p.id,
                         popularName: p.popularName,
                         bench: p.bench,
-                        type: latestType || 'Poda recente',
+                        type: (isDrastic ? drasticLog.type : latestType) || 'Poda recente',
                         detail: `Em recuperação fisiológica (${daysAgo}d de ${shieldDays}d${isDrastic ? ' • Pós-Drástica' : ''} — liberada em ${C.formatDateBR(readyDateISO)} • ${readyMoon.phaseName}).`,
                         daysAgo,
                         shieldDays,
@@ -6161,6 +6246,10 @@
         return rows.filter((r) => {
             if (currentPruneHistoryBench && currentPruneHistoryBench !== 'ALL' && r.bench !== currentPruneHistoryBench) {
                 return false;
+            }
+            if (currentPruneHistoryMoon && currentPruneHistoryMoon !== 'ALL' && r.date && /^\d{4}-\d{2}-\d{2}$/.test(r.date)) {
+                const gm = getMoonPhase(new Date(r.date + 'T12:00:00'));
+                if (gm.phaseGroup !== currentPruneHistoryMoon) return false;
             }
             if (periodDays && r.date && filterMode !== 'READY' && filterMode !== 'RECOVERY') {
                 const diff = daysBetweenISO(r.date, todayISO);
@@ -6264,6 +6353,15 @@
             };
         }
 
+        const moonSelPh = document.getElementById('prune-history-moon');
+        if (moonSelPh) {
+            moonSelPh.value = currentPruneHistoryMoon || 'ALL';
+            moonSelPh.onchange = () => {
+                currentPruneHistoryMoon = moonSelPh.value || 'ALL';
+                renderPruneHistoryModal(currentPruneHistoryFilter);
+            };
+        }
+
         const quickDateInp = document.getElementById('ph-quick-date');
         if (quickDateInp && !quickDateInp.value) {
             quickDateInp.value = C.todayISO();
@@ -6360,6 +6458,7 @@
                     <button type="button" data-ph-edit-plant="${C.esc(r.plantId)}" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 text-[11px] font-mono">
                         Abrir Ficha
                     </button>
+                    ${typeof r.logIndex === 'number' ? `<button type="button" data-ph-edit-log="${C.esc(r.plantId)}::${r.logIndex}" title="Editar nota deste manejo" class="px-2 py-1 rounded bg-slate-800 hover:bg-cyan-950/60 border border-slate-700 text-amber-300 text-[11px] font-mono">✎</button>` : ''}
                     ${typeof r.logIndex === 'number' ? `<button type="button" data-ph-del-log="${C.esc(r.plantId)}::${r.logIndex}" title="Remover este registro de manejo" class="px-2 py-1 rounded bg-rose-950/40 hover:bg-rose-900/60 border border-rose-500/30 text-rose-300 text-[11px] font-mono">×</button>` : ''}
                 </div>
             </div>
@@ -6371,6 +6470,25 @@
                 const pid = btn.getAttribute('data-ph-quick-prune');
                 applyProcedureToPlant(pid, 'Pinçagem de Refinamento de Copa', 'PINCAGEM');
                 renderPruneHistoryModal(currentPruneHistoryFilter);
+            });
+        });
+
+        body.querySelectorAll('[data-ph-edit-log]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const raw = btn.getAttribute('data-ph-edit-log') || '';
+                const parts = raw.split('::');
+                const pid = parts[0];
+                const lIdx = parseInt(parts[1], 10);
+                const pl = plants.find(x => x.id === pid);
+                if (!pl || !Array.isArray(pl.logs) || !pl.logs[lIdx]) return;
+                const item = pl.logs[lIdx];
+                const nextDetail = window.prompt(`Editar observação de "${item.type}" (${C.formatDateBR(item.date)}):`, item.detail || '');
+                if (nextDetail === null) return;
+                item.detail = nextDetail.trim();
+                saveData(false);
+                renderAll();
+                renderPruneHistoryModal(currentPruneHistoryFilter);
+                C.toast(`Observação de ${pid} atualizada.`, 'success', 1800);
             });
         });
 

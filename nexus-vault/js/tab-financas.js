@@ -106,6 +106,7 @@
         let crossFullNetMonth = (netRevenue > 0 && currentPassiveMonthly >= netRevenue) ? 0 : null;
         let crossFatMonth = (netRevenue > 0 && currentPassiveMonthly >= netRevenue * fatMult) ? 0 : null;
         let crossTotalCascadeMonth = (monthlyCascadeTotal > 0 && currentPassiveMonthly >= monthlyCascadeTotal) ? 0 : null;
+        const clinicTierMismatch = base.expenseClinic !== undefined && Math.abs(numOr(base.expenseClinic, costs) - costs) >= 1;
 
         const yearlySeries = [{
             year: 0,
@@ -161,6 +162,39 @@
             }
         }
 
+        // Análise de Sensibilidade em 3 Regimes de Taxa Real (Conservador −2% / Base / Otimista +2%)
+        const simRegime = (rateAnnual) => {
+            const rAnn = Math.max(0.5, Math.min(40, rateAnnual));
+            const rM = Math.pow(1 + rAnn / 100, 1 / 12) - 1;
+            const curPass = initPatrimony * rM;
+            let pReg = initPatrimony;
+            let cHalf = (netRevenue > 0 && curPass >= netRevenue * 0.5) ? 0 : null;
+            let cFull = (netRevenue > 0 && curPass >= netRevenue) ? 0 : null;
+            let patHorizon = initPatrimony;
+            for (let m = 1; m <= maxScanMonths; m++) {
+                pReg = pReg * (1 + rM) + aporte;
+                const passNow = pReg * rM;
+                if (cHalf === null && netRevenue > 0 && passNow >= netRevenue * 0.5) cHalf = m;
+                if (cFull === null && netRevenue > 0 && passNow >= netRevenue) cFull = m;
+                if (m === horizonYears * 12) patHorizon = pReg;
+                if (m >= horizonYears * 12 && cHalf !== null && cFull !== null) break;
+            }
+            return {
+                annualRatePct: rAnn,
+                monthlyRate: rM,
+                currentPassiveMonthly: curPass,
+                crossHalfNetMonth: cHalf,
+                crossFullNetMonth: cFull,
+                patrimonyAtHorizon: patHorizon
+            };
+        };
+
+        const sensitivityRegimes = {
+            conservative: Object.assign({ key: 'conservative', label: 'Conservador (−2,0 p.p.)' }, simRegime(annualRatePct - 2.0)),
+            base: Object.assign({ key: 'base', label: 'Base Real' }, simRegime(annualRatePct)),
+            optimistic: Object.assign({ key: 'optimistic', label: 'Otimista (+2,0 p.p.)' }, simRegime(annualRatePct + 2.0))
+        };
+
         return {
             initPatrimony,
             monthlyContribution: aporte,
@@ -176,6 +210,7 @@
             netMarginPct,
             breakEvenSessionsPerMonth,
             costs,
+            clinicTierMismatch,
             annualEssential,
             annualCosts,
             annualNet,
@@ -207,6 +242,7 @@
             crossFullNetMonth,
             crossFatMonth,
             crossTotalCascadeMonth,
+            sensitivityRegimes,
             yearlySeries
         };
     }
@@ -613,7 +649,9 @@
         ].map((c) => {
             const stressedVal = Math.max(0, c.baseVal * (1 - c.dropPct / 100));
             const weightPct = totalAllocBase > 0 ? (c.baseVal / totalAllocBase) * 100 : 25;
-            const classIncomeBase = (basePatrimony * (weightPct / 100)) * baseMonthlyRate;
+            const scaledBaseVal = basePatrimony * (weightPct / 100);
+            const scaledStressedVal = Math.max(0, scaledBaseVal * (1 - c.dropPct / 100));
+            const classIncomeBase = scaledBaseVal * baseMonthlyRate;
             const classIncomeStressed = classIncomeBase * (1 - c.dropPct / 100) * (1 - c.divShockRatio);
             const classCashflowOnly = classIncomeBase * (1 - c.divShockRatio);
             portfolioIncomeShieldedMonthly += classIncomeStressed;
@@ -621,11 +659,15 @@
             return Object.assign({}, c, {
                 stressedVal,
                 lossVal: c.baseVal - stressedVal,
+                scaledBaseVal,
+                scaledStressedVal,
+                scaledLossVal: scaledBaseVal - scaledStressedVal,
                 weightPct,
                 classIncomeStressed,
                 classCashflowOnly
             });
         });
+        const allocationMismatchBRL = basePatrimony - totalAllocBase;
         if (totalAllocBase <= 0) {
             portfolioIncomeShieldedMonthly = stressedMonthlyPassive;
             portfolioCashflowOnlyMonthly = baseMonthlyPassive * (1 - divShockRatio);
@@ -669,7 +711,7 @@
         const tacticalSessionsBought = netPerSession > 0 ? (tacticalRecoveryMonthlyIncome / netPerSession) : 0;
 
         // Trajetória comparativa de recuperação (mês a mês) para gráfico SVG
-        // Nota: pTac modela o aporte tático descontado com rendimento efetivo ampliado pelo Yield-on-Cost (stressedMonthlyRate / discountDivisor)
+        // Nota: pTac modela o aporte tático descontado; pRev modela reversão gradual de múltiplos em 24m (recuperação de cotações em U)
         const recoveryHorizon = Math.min(60, Math.max(24, (monthsToRecoverDynamic || 24) + 6));
         const recoverySeries = [];
         let pNorm = basePatrimony;
@@ -678,16 +720,28 @@
         let pMix = portfolioStressedPatrimony;
         let pTacBase = stressedPatrimony;
         let pTacTranche = tacticalEffectivePatrimonyAdded;
+        const revDropRatio = Math.min(0.65, dropPatrimonyPct / 100);
+        const revWindowMonths = 24;
+        let revUnits = basePatrimony;
+        let monthsToRecoverMeanReversion = lostCapital <= 0 ? 0 : null;
         const tacticalMonthlyYieldRate = discountDivisor > 0 ? (stressedMonthlyRate / discountDivisor) : stressedMonthlyRate;
         for (let m = 0; m <= recoveryHorizon; m++) {
             const pTac = pTacBase + pTacTranche;
-            recoverySeries.push({ month: m, normal: pNorm, crash: pCrash, boost: pBoost, mix: pMix, tactical: pTac });
+            const priceIdxNow = Math.max(0.25, (1 - revDropRatio) + revDropRatio * Math.min(1, m / revWindowMonths));
+            const pRev = revUnits * priceIdxNow;
+            if (monthsToRecoverMeanReversion === null && pRev >= basePatrimony) {
+                monthsToRecoverMeanReversion = m;
+            }
+            recoverySeries.push({ month: m, normal: pNorm, crash: pCrash, boost: pBoost, mix: pMix, tactical: pTac, reversion: pRev });
             pNorm = pNorm * (1 + baseMonthlyRate) + currentAporte;
             pCrash = pCrash * (1 + stressedMonthlyRate) + currentAporte;
             pBoost = pBoost * (1 + stressedMonthlyRate) + boostedAporte;
             pMix = pMix * (1 + mixMonthlyRate) + effectiveAporte;
             pTacBase = pTacBase * (1 + stressedMonthlyRate) + effectiveAporte;
             pTacTranche = pTacTranche * (1 + tacticalMonthlyYieldRate);
+            const nextPriceIdx = Math.max(0.25, (1 - revDropRatio) + revDropRatio * Math.min(1, (m + 1) / revWindowMonths));
+            const revYield = (revUnits * priceIdxNow) * stressedMonthlyRate;
+            revUnits = revUnits + (revYield + effectiveAporte) / nextPriceIdx;
         }
 
         // Impacto no prazo de Full FIRE (atraso ou aceleração sob aporte anticíclico)
@@ -963,6 +1017,8 @@
             portfolioMonthsSavedByShield,
             monthsToRecoverWithBoost,
             monthsSavedByBoost,
+            monthsToRecoverMeanReversion,
+            allocationMismatchBRL,
             stressedFullFireMonth,
             crossoverDelayMonths,
             portfolioStressedFullFireMonth,
@@ -1117,6 +1173,7 @@
         const rawExcluded = options.excludedTickers || (!customTickers ? baseInputs.excludedTickers : null);
         const excludedSet = new Set(Array.isArray(rawExcluded) ? rawExcluded.map(x => String(x || '').trim().toUpperCase()) : []);
         const allocationMode = String(options.allocationMode || (!customTickers && baseInputs.allocationMode) || 'equal');
+        const bazinTargetYieldPct = Math.max(1, Math.min(20, numOr(options.bazinMinYield !== undefined ? options.bazinMinYield : baseInputs.bazinMinYield, 6.0)));
         const tickerOverrides = (!customTickers && (options.tickerOverrides || baseInputs.tickerOverrides)) || options.tickerOverrides || {};
 
         classesArr.forEach((cls) => {
@@ -1158,7 +1215,15 @@
                 const effPrice = applyDiscount ? Math.max(0.01, Math.round(basePrice * discountFactor * 100) / 100) : basePrice;
                 const baseYield = (ov && ov.yield !== undefined && Number(ov.yield) >= 0) ? Number(ov.yield) : (Number(t.yield) || 0);
                 const effYield = applyDiscount && baseYield > 0 ? Math.round((baseYield / discountFactor) * 10) / 10 : baseYield;
-                return { t, basePrice, effPrice, baseYield, effYield, hasOverride: Boolean(ov) };
+                const annualDpa = basePrice * (baseYield / 100);
+                const isDividendClass = cls.key === 'FII' || cls.key === 'Acoes';
+                const bazinCeilingPrice = isDividendClass && bazinTargetYieldPct > 0 && annualDpa > 0
+                    ? Math.round((annualDpa / (bazinTargetYieldPct / 100)) * 100) / 100
+                    : null;
+                const bazinMarginPct = bazinCeilingPrice && effPrice > 0
+                    ? Math.round(((bazinCeilingPrice - effPrice) / bazinCeilingPrice) * 1000) / 10
+                    : null;
+                return { t, basePrice, effPrice, baseYield, effYield, hasOverride: Boolean(ov), bazinCeilingPrice, bazinMarginPct };
             });
 
             let budgets = enrichedTickers.map(() => (enrichedTickers.length > 0 ? classAporte / enrichedTickers.length : 0));
@@ -1167,6 +1232,18 @@
                 const sumW = weights.reduce((a, b) => a + b, 0);
                 if (sumW > 0) {
                     budgets = weights.map(w => (w / sumW) * classAporte);
+                }
+            } else if (allocationMode === 'bazin_value' && enrichedTickers.length > 1) {
+                const bazinWeights = enrichedTickers.map(item => {
+                    const yScore = Math.max(1, item.effYield);
+                    const marginBoost = item.bazinMarginPct !== null
+                        ? Math.max(0.35, 1 + Math.max(-40, Math.min(80, item.bazinMarginPct)) / 100)
+                        : 1;
+                    return yScore * marginBoost;
+                });
+                const sumBW = bazinWeights.reduce((a, b) => a + b, 0);
+                if (sumBW > 0) {
+                    budgets = bazinWeights.map(w => (w / sumBW) * classAporte);
                 }
             } else if (allocationMode === 'min_residual' && enrichedTickers.length > 1) {
                 const invWeights = enrichedTickers.map(item => (item.effPrice > 0 ? 1 / Math.sqrt(item.effPrice) : 1));
@@ -1215,6 +1292,8 @@
                     shares,
                     totalSpent,
                     budget,
+                    bazinCeilingPrice: item.bazinCeilingPrice,
+                    bazinMarginPct: item.bazinMarginPct,
                     estimatedMonthlyDiv: annualDiv / 12,
                     dividendPaybackMonths: item.effYield > 0 ? (1200 / item.effYield) : null
                 };
@@ -1454,6 +1533,7 @@
             estimatedSessionsBought,
             estimatedEffectiveHoursBought,
             weightedYieldPct,
+            bazinTargetYieldPct,
             crisisDiscountPct,
             summaryOrderText
         };
@@ -4164,6 +4244,81 @@
             formula: 'r_m = 0 ⇒ Passivo = 0 ∧ Cobertura = 0% ∧ Valores ∈ ℝ',
             passed: Boolean(testZero150),
             detail: `Cobertura: ${cascZero150.globalCoverage}% | Todos os ${cascZero150.tiers.length} degraus finitos e íntegros.`
+        });
+
+        // 151. Preço-Teto Bazin (DY Mínimo 6%) & Modo de Alocação por Margem de Segurança
+        const bazinCat151 = {
+            Acoes: [
+                { ticker: 'DIV12', name: 'Dividendos 12%', price: 100, yield: 12.0, type: 'Energia' },
+                { ticker: 'LOW4', name: 'Dividendos 4%', price: 100, yield: 4.0, type: 'Tech' }
+            ]
+        };
+        const bazinRes151 = computeAporteByTickers([{ key: 'Acoes', name: 'Ações', recommendedAporte: 2000 }], bazinCat151, 2, {
+            allocationMode: 'bazin_value',
+            bazinMinYield: 6.0
+        });
+        const div12 = bazinRes151.byClass[0].tickers.find(t => t.ticker === 'DIV12');
+        const low4 = bazinRes151.byClass[0].tickers.find(t => t.ticker === 'LOW4');
+        const testBazin151 = div12 && low4 &&
+            Math.abs(div12.bazinCeilingPrice - 200) < 1e-2 &&
+            Math.abs(div12.bazinMarginPct - 50) < 0.2 &&
+            Math.abs(low4.bazinCeilingPrice - 66.67) < 0.05 &&
+            div12.totalSpent > low4.totalSpent;
+        tests.push({
+            name: 'Preço-Teto Bazin (DPA ÷ DY_Alvo) & Alocação por Margem de Segurança',
+            formula: 'Teto = DPA ÷ DY_Alvo ∧ Aporte_Descontado > Aporte_Ágio',
+            passed: Boolean(testBazin151),
+            detail: `DIV12 Teto R$ ${div12 ? div12.bazinCeilingPrice.toFixed(2) : 0} (+${div12 ? div12.bazinMarginPct : 0}% margem) recebeu R$ ${div12 ? div12.totalSpent.toFixed(2) : 0} vs R$ ${low4 ? low4.totalSpent.toFixed(2) : 0} de LOW4.`
+        });
+
+        // 152. Reconciliação Exata de Decomposição por Macroclasse com Descasamento de Saldo
+        const stRec152 = computeStressTest({
+            stressScenario: 'crash30',
+            currentPatrimony: 200000,
+            currentAllocFII: 35000, currentAllocRF: 30000, currentAllocAcoes: 20000, currentAllocGlobal: 15000
+        });
+        const sumScaledStressed152 = stRec152.classBreakdown.reduce((acc, c) => acc + c.scaledStressedVal, 0);
+        const testRec152 = Math.abs(sumScaledStressed152 - stRec152.portfolioStressedPatrimony) < 1e-2 &&
+            Math.abs(stRec152.allocationMismatchBRL - 100000) < 1e-2;
+        tests.push({
+            name: 'Reconciliação da Decomposição por Macroclasse sob Divergência de Saldo',
+            formula: 'Σ(Patrimônio_Escalado_Sob_Choque_i) ≡ Patrimônio_Mix_Sob_Choque',
+            passed: Boolean(testRec152),
+            detail: `Soma escalada R$ ${sumScaledStressed152.toFixed(2)} ≡ Mix R$ ${stRec152.portfolioStressedPatrimony.toFixed(2)} (Δ saldo: R$ ${stRec152.allocationMismatchBRL.toFixed(0)}).`
+        });
+
+        // 153. Trajetória de Reversão Gradual de Múltiplos Pós-Choque (−30%)
+        const revSt153 = computeStressTest({
+            stressScenario: 'crash30',
+            currentPatrimony: 150000,
+            realAnnualReturn: 7.5,
+            monthlyContribution: 3000
+        });
+        const testRev153 = revSt153.recoverySeries.every(pt => pt.reversion >= pt.crash - 1e-2) &&
+            (revSt153.monthsToRecoverMeanReversion === null || revSt153.monthsToRecoverDynamic === null || revSt153.monthsToRecoverMeanReversion <= revSt153.monthsToRecoverDynamic);
+        tests.push({
+            name: 'Dominância da Reversão Gradual de Cotações (24m) vs Estagnação Pós-Crash',
+            formula: '∀m ≥ 0: Reversão(m) ≥ Crash(m) ∧ T_Reversão ≤ T_Estagnação',
+            passed: Boolean(testRev153),
+            detail: `Reversão em ~${revSt153.monthsToRecoverMeanReversion}m vs Estagnação em ~${revSt153.monthsToRecoverDynamic}m.`
+        });
+
+        // 154. Monotonicidade da Sensibilidade de Taxa Real em 3 Regimes (−2% / Base / +2%)
+        const sens154 = computeFinancialModel({
+            currentPatrimony: 100000,
+            monthlyContribution: 3500,
+            realAnnualReturn: 7.5,
+            horizonYears: 15
+        });
+        const reg154 = sens154.sensitivityRegimes;
+        const testSens154 = reg154 &&
+            reg154.conservative.patrimonyAtHorizon < reg154.base.patrimonyAtHorizon &&
+            reg154.base.patrimonyAtHorizon < reg154.optimistic.patrimonyAtHorizon;
+        tests.push({
+            name: 'Monotonicidade da Sensibilidade de Taxa Real (Conservador < Base < Otimista)',
+            formula: 'Pat_15a(r−2%) < Pat_15a(r) < Pat_15a(r+2%)',
+            passed: Boolean(testSens154),
+            detail: `15a: Conservador R$ ${Math.round(reg154.conservative.patrimonyAtHorizon).toLocaleString('pt-BR')} < Base R$ ${Math.round(reg154.base.patrimonyAtHorizon).toLocaleString('pt-BR')} < Otimista R$ ${Math.round(reg154.optimistic.patrimonyAtHorizon).toLocaleString('pt-BR')}.`
         });
 
         const allPassed = tests.every(t => t.passed);

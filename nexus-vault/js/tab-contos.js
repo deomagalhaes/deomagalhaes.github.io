@@ -4,7 +4,7 @@
  * 100% Client-Side • Zero-Backend • LGPD Compliant • Leitor Âmbar Offline Low-Blue-Light
  *
  * Módulos Integrados:
- *   • Banco Expandido de 500 Metáforas Terapêuticas Comportamentais & Regulação Autonômica
+ *   • Banco Expandido de 515 Metáforas Terapêuticas Comportamentais & Regulação Autonômica
  *   • 20 Cenários Poéticos de Biomas Brasileiros e Céu Noturno
  *   • Motor Modular Instantâneo de Geração Offline em 4 Atos Fluidos (Adaptado por Faixa Etária & Tom Narrativo) + Metáforas Pessoais Salvas
  *   • Sintetizador Acústico Web Audio API Pré-Sono (Ruído Marrom, Chuva Mansa, Ondas, Grilos) com Sleep Timer
@@ -3516,6 +3516,111 @@
             defaultQuestion: 'Como é gostoso fechar os olhos sabendo que você é amado e protegido exatamente como é?',
             challengeAct: 'olhou para a porta com aquela pergunta silenciosa de quem só precisa sentir que está tudo bem.',
             breathCue: 'recebeu um beijo sereno na testa, afundou no travesseiro macio e adormeceu completamente em paz.'
+        },
+        quarto_autonomia_ninho: {
+            label: '501. O Passarinho no Galho Vizinho (Dormir no Próprio Quarto com Segurança)',
+            defaultMetaphor: 'Quando o filhote aprende a dormir no galhinho ao lado do ninho grande, a mãe e o pai continuam respirando sob o mesmo céu e ouvindo qualquer pio — o espaço entre os quartos é cheio de cuidado.',
+            defaultQuestion: 'Qual bichinho de pelúcia ou detalhe do seu quarto faz você sentir nosso abraço bem pertinho?',
+            challengeAct: 'levantou da própria cama segurando o travesseiro porque o corredor parecia grande demais sozinho.',
+            breathCue: 'sentiu o lençol quentinho envolver os ombros como um ninho seguro e descansou sem pressa.'
+        },
+        pesadelo_pintor_sonhos: {
+            label: '502. O Pintor de Nuvens Boas (Reconstrução Pós-Pesadelo)',
+            defaultMetaphor: 'Um sonho assustador é igual a um rabisco de giz na lousa: basta passar o pano macio da respiração calma para desenhar estrelas, cachoeiras mansas e amigos gentis por cima.',
+            defaultQuestion: 'Que final bonito e tranquilo a sua imaginação quer pintar para os sonhos de hoje?',
+            challengeAct: 'acordou com o coração batendo rápido depois de um sonho confuso e teve receio de fechar os olhos de novo.',
+            breathCue: 'trocou a imagem antiga por uma paisagem bem clara e calma e devolveu a cabeça ao travesseiro.'
+        },
+        impulso_fala_semente: {
+            label: '503. A Semente Guardada na Boca de Algodão (Impulsividade na Fala & Esperar a Vez)',
+            defaultMetaphor: 'Uma ideia animada na ponta da língua é como uma sementinha saltitante: quando a gente guarda ela um pouquinho na mão em concha até chegar a nossa vez, ela brota inteira e todo mundo ouve.',
+            defaultQuestion: 'Como você consegue guardar uma ideia legal na mãozinha por alguns segundos antes de falar?',
+            challengeAct: 'falou por cima da conversa três vezes porque teve medo de esquecer a história genial que pensou.',
+            breathCue: 'fechou os lábios suavemente num sorriso tranquilo, soltou os ombros e deixou os pensamentos descansarem.'
+        },
+        rigidez_bambu_vento: {
+            label: '504. O Bambu Que Se Curva Sem Quebrar (Flexibilidade Ante Mudanças de Plano)',
+            defaultMetaphor: 'O galho duro demais sofre quando o vento muda de direção; já o bambu verde dança devagar com a brisa e continua firme na terra, descobrindo caminhos novos mesmo quando o plano muda.',
+            defaultQuestion: 'Qual plano diferente acabou trazendo uma surpresa boa quando algo não saiu como você esperava?',
+            challengeAct: 'chorou bastante quando a chuva cancelou o passeio ao ar livre bem na hora de sair de casa.',
+            breathCue: 'balançou o corpo devagarinho como bambu na brisa morna até o peito ficar macio e solto.'
+        },
+        sobrecarga_concha_mar: {
+            label: '505. A Conchinha Que Filtra o Barulho (Sobrecarga Auditiva & Ambientes Cheios)',
+            defaultMetaphor: 'Quando muitas vozes e músicas tocam juntas como ondas agitadas, o ouvido cansado só precisa encostar numa conchinha silenciosa de calma para ouvir de novo apenas o som manso do próprio coração.',
+            defaultQuestion: 'Qual cantinho silencioso ajuda seus ouvidos a descansarem depois de um lugar muito barulhento?',
+            challengeAct: 'tapou as orelhas no meio da festa porque as risadas, palmas e caixas de som ficaram altas demais.',
+            breathCue: 'ouviu o silêncio gostoso do quarto noturno entrando devagar pelos ouvidos e relaxou a testa inteira.'
+        },
+        leitura_rio_pedrinhas: {
+            label: '506. As Pedrinhas da Travessia (Medo de Errar na Leitura em Voz Alta)',
+            defaultMetaphor: 'Ler em voz alta não é uma corrida de foguete — é atravessar um riacho pisando de pedrinha em pedrinha, no próprio tempo, sabendo que tropeçar numa sílaba faz parte de aprender o caminho.',
+            defaultQuestion: 'Qual palavra difícil você conseguiu ler com calma hoje sem apressar o seu ritmo?',
+            challengeAct: 'travou na frente do livro aberto e fechou a página com medo de gaguejar diante da turma.',
+            breathCue: 'acompanhou a respiração lenta sílaba por sílaba e deixou o cansaço dos olhos derreter no escuro.'
+        },
+        luto_estrela_jardim: {
+            label: '507. O Jardim das Lembranças Vivas (Luto Suave & Saudade de Quem Partiu)',
+            defaultMetaphor: 'Quando alguém ou um bichinho muito querido vira lembrança, o amor que vivemos juntos não desaparece no vento: ele vira raiz escondida no jardim do coração, brotando em carinho toda vez que lembramos.',
+            defaultQuestion: 'Qual lembrança boa aquece o seu coração quando bate uma saudade quietinha?',
+            challengeAct: 'sentiu uma lágrima silenciosa rolar antes de dormir ao lembrar de quem não estava mais ali.',
+            breathCue: 'acariciou o peito devagarinho guardando o amor com ternura e adormeceu sob um abraço protegido.'
+        },
+        consulta_escudo_coragem: {
+            label: '508. O Escudo do Cavaleiro Gentil (Medo de Médico, Vacina ou Exame)',
+            defaultMetaphor: 'Cuidar da saúde às vezes traz uma picadinha rápida como gota de orvalho gelado, mas respirar fundo e apertar a mão de quem amamos transforma o susto num escudo de força que protege o corpo inteiro.',
+            defaultQuestion: 'Quem segurou ou vai segurar a sua mão bem firme na hora de cuidar da saúde?',
+            challengeAct: 'encolheu o braço com medo antes mesmo de entrar no consultório iluminado.',
+            breathCue: 'soltou um sopro comprido imaginando apagar dez velinhas brilhantes e relaxou os braços soltos na cama.'
+        },
+        hiperfoco_trem_estacao: {
+            label: '509. O Trem Que Entra na Estação do Jantar (Desligar Hiperfoco sem Choque)',
+            defaultMetaphor: 'Um cérebro curioso ama viajar num trem rápido de jogos e descobertas — por isso parar de repente dá um tranco. Ir freando aos poucos até a estação quentinha do jantar e do sono deixa a viagem completa e gostosa.',
+            defaultQuestion: 'O que você gosta de estacionar bem guardado hoje sabendo que amanhã o trem continua?',
+            challengeAct: 'ficou irritado quando precisou guardar os blocos e desligar a atividade no meio da fase favorita.',
+            breathCue: 'ouviu o apito suave da estação do sono diminuindo o ritmo das rodas até parar em paz.'
+        },
+        reparacao_ponte_arcoiris: {
+            label: '510. A Ponte Que Se Conserta Depois da Tempestade (Vergonha Pós-Crise & Reparação)',
+            defaultMetaphor: 'Mesmo quando uma tempestade balança a ponte entre quem se ama, errar não quebra o amor: pedir desculpas com calma e dar um abraço sincero coloca tábuas ainda mais fortes no caminho.',
+            defaultQuestion: 'Como é aliviador saber que depois de qualquer tempestade a gente sempre reconstrói a calma juntos?',
+            challengeAct: 'escondeu o rosto debaixo do cobertor com vergonha depois de ter gritado mais cedo.',
+            breathCue: 'recebeu perdão sereno no abraço de boa-noite e sentiu o coração levinho outra vez.'
+        },
+        viagem_mochila_calma: {
+            label: '511. A Mochila Que Já Sabe o Caminho (Ansiedade Antes de Viagem ou Passeio)',
+            defaultMetaphor: 'Quando a cabeça fica animada ou preocupada com o passeio de amanhã, as perninhas querem correr antes da hora; mas dormir bem é o combustível secreto que faz o dia seguinte brilhar.',
+            defaultQuestion: 'O que você mais está com vontade de descobrir amanhã depois de uma noite inteira de descanso?',
+            challengeAct: 'perguntou cinco vezes seguidas se já tinha amanhecido para fazer o passeio combinado.',
+            breathCue: 'fechou o zíper imaginário das preocupações e deixou o sono carregar as energias para a manhã.'
+        },
+        banho_nuvem_morna: {
+            label: '512. A Cachoeira de Nuvem Morna (Resistência ao Banho & Transição Sensorial)',
+            defaultMetaphor: 'A água quentinha do chuveiro é como uma chuva mansa de nuvem morna que leva embora a poeira e o cansaço das brincadeiras, deixando a pele macia e pronta para o pijama cheiroso.',
+            defaultQuestion: 'Qual parte do banho ou do pijama quentinho deixa o corpo mais relaxado antes da história?',
+            challengeAct: 'adiou a hora de entrar no banho porque não queria interromper a brincadeira do chão.',
+            breathCue: 'sentiu o cheirinho limpo do lençol fresco e afundou os pés relaxados sob a coberta.'
+        },
+        comparacao_flores_jardim: {
+            label: '513. Cada Flor Abre no Próprio Relógio (Comparação com Irmãos & Colegas)',
+            defaultMetaphor: 'Num jardim bonito, o girassol não compete com a orquídea nem a violeta tenta imitar o ipê: cada planta tem seu tempo exato de brotar e uma cor única que ninguém mais sabe fazer.',
+            defaultQuestion: 'Qual jeitinho só seu torna você especial e diferente de todo mundo?',
+            challengeAct: 'ficou tristonho achando que o amigo ou o irmão fazia tudo mais rápido e mais bonito.',
+            breathCue: 'acolheu o próprio ritmo com carinho e descansou como semente segura na terra macia.'
+        },
+        trovao_tambor_nuvem: {
+            label: '514. O Tambor das Nuvens Distantes (Medo de Trovões, Relâmpagos & Ventania)',
+            defaultMetaphor: 'O trovão lá fora é apenas o som grave das nuvens carregando água fresca para matar a sede das árvores — aqui dentro de casa as paredes firmes e o teto protegido guardam você em segurança total.',
+            defaultQuestion: 'Como a chuva lá fora deixa nossa caminha ainda mais gostosa e quentinha aqui dentro?',
+            challengeAct: 'deu um pulo na cama cobrindo a cabeça quando um relâmpago clareou a janela.',
+            breathCue: 'acompanhou o som distante da chuva como música de ninar e soltou os ombros no colchão.'
+        },
+        cinestesica_ancora_tartaruga: {
+            label: '515. A Tartaruga Que Recolhe os Passos (Desaceleração Somática Cinestésica)',
+            defaultMetaphor: 'Quem tem muita energia nos braços e pernas pode brincar de tartaruga sábia à noite: primeiro encolhe devagarinho os ombros, aperta os dedos por três segundos e depois derrete todo o corpo como manteiga ao sol.',
+            defaultQuestion: 'Qual parte do seu corpinho ficou mais pesadinha e molinha agora depois de derreter?',
+            challengeAct: 'deu cambalhotas no colchão mesmo já estando escuro porque o corpo não sabia como parar.',
+            breathCue: 'apertou os pés e soltou bem devagar três vezes até todo o corpo pousar quietinho no travesseiro.'
         }
     };
 
@@ -4705,8 +4810,11 @@
     function syncAmberOfflineStatusBadge() {
         const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
         const badge = document.getElementById('amber-offline-badge');
+        const libCnt = Array.isArray(savedStories) ? savedStories.length : 0;
         if (badge) {
-            badge.textContent = isOffline ? 'Modo Offline Ativo' : 'Offline Ready • Local';
+            badge.textContent = isOffline
+                ? `Offline Ativo • ${libCnt} salvo(s)`
+                : `Offline Ready • ${libCnt} salvo(s)`;
             badge.className = isOffline
                 ? 'hidden sm:inline-block px-1.5 py-0.5 rounded text-[10px] font-mono bg-amber-500/20 border border-amber-500/40 text-amber-200'
                 : 'hidden sm:inline-block px-1.5 py-0.5 rounded text-[10px] font-mono bg-amber-950/60 border border-amber-800/40 text-emerald-300';
@@ -4888,7 +4996,15 @@
             const savedPos = parseInt(amberReadingPositions[scrollKey], 10);
             if (resumeHintEl) resumeHintEl.classList.remove('hidden');
             setTimeout(() => {
-                overlay.scrollTo({ top: savedPos, behavior: 'smooth' });
+                try {
+                    if (typeof overlay.scrollTo === 'function') {
+                        overlay.scrollTo({ top: savedPos, behavior: 'smooth' });
+                    } else {
+                        overlay.scrollTop = savedPos;
+                    }
+                } catch (_) {
+                    overlay.scrollTop = savedPos;
+                }
                 setTimeout(updateScrollIndicators, 220);
             }, 120);
         } else {
@@ -5001,6 +5117,9 @@
             } else if (e.key === 'r' || e.key === 'R') {
                 e.preventDefault();
                 document.getElementById('btn-amber-finish-night')?.click();
+            } else if (e.key === 's' || e.key === 'S') {
+                e.preventDefault();
+                document.getElementById('btn-amber-star')?.click();
             } else if (e.key === 'ArrowDown' || e.key.toLowerCase() === 'j') {
                 e.preventDefault();
                 stopAutoScroll();
@@ -5895,19 +6014,44 @@
     <button type="button" onclick="document.body.style.background='#0c0402';document.body.style.color='#fca5a5';">Melatonina</button>
     <button type="button" onclick="document.body.style.background='#07120c';document.body.style.color='#a7f3d0';">Sálvia</button>
     <button type="button" onclick="document.body.style.background='${pal.bg}';document.body.style.color='${pal.text}';">Âmbar</button>
+    <button type="button" id="btn-breathe-standalone" onclick="toggleStandaloneBreathe()">Calma 4-6</button>
   </div>
+  <div id="breathe-box" style="display:none;background:${pal.boxBg};border:1px solid ${pal.boxBorder};border-radius:10px;padding:10px 14px;margin-bottom:14px;font-family:monospace;font-size:12px;color:${pal.title};"></div>
   <h1>${C.esc(target.title)}</h1>
   <div class="meta">${C.esc(target.scenario || 'Conto Noturno')} • ${C.esc(target.source || 'Offline')} • Low-Blue-Light</div>
   ${pars}
   ${target.question ? `<div class="question"><strong>Sussurro Final de Boa-Noite:</strong><p><em>"${C.esc(target.question)}"</em></p></div>` : ''}
 </main>
 <script>
-window.addEventListener('scroll', function() {
-  var h = document.documentElement.scrollHeight - window.innerHeight;
-  var pct = h > 0 ? Math.min(100, Math.max(0, (window.scrollY / h) * 100)) : 0;
-  var pb = document.getElementById('pb');
-  if (pb) pb.style.width = pct + '%';
-});
+(function(){
+  var posKey = 'amber_offline_${safeSlug}';
+  try {
+    var savedY = parseInt(localStorage.getItem(posKey) || '0', 10);
+    if (savedY > 40) setTimeout(function(){ window.scrollTo(0, savedY); }, 80);
+  } catch(_) {}
+  window.addEventListener('scroll', function() {
+    var h = document.documentElement.scrollHeight - window.innerHeight;
+    var pct = h > 0 ? Math.min(100, Math.max(0, (window.scrollY / h) * 100)) : 0;
+    var pb = document.getElementById('pb');
+    if (pb) pb.style.width = pct + '%';
+    try { localStorage.setItem(posKey, String(pct >= 96 ? 0 : Math.round(window.scrollY))); } catch(_) {}
+  });
+  var bTimer = null, bSec = 0;
+  window.toggleStandaloneBreathe = function() {
+    var box = document.getElementById('breathe-box');
+    if (!box) return;
+    if (bTimer) { clearInterval(bTimer); bTimer = null; box.style.display = 'none'; return; }
+    box.style.display = 'block';
+    bSec = 0;
+    var tick = function() {
+      var ph = bSec % 10;
+      box.textContent = ph < 4 ? ('Inspire devagar pelo nariz... (' + (4 - ph) + 's)') : ('Sopre suave como folhinha... (' + (10 - ph) + 's)');
+      bSec++;
+    };
+    tick();
+    bTimer = setInterval(tick, 1000);
+  };
+})();
 </script>
 </body>
 </html>`;

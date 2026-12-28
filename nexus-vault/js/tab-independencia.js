@@ -66,6 +66,8 @@
         tickerOverrides: {},
         tickersPerClass: 2,
         allocationMode: 'equal',
+        bazinMinYield: 6.0,
+        aporteHistory: [],
         simulateCrisisPrices: false,
         crisisDiscountPct: 30,
 
@@ -943,6 +945,7 @@
                         </div>
                         <div class="text-[11px] font-mono text-slate-400 mt-1 flex flex-wrap items-center gap-2">
                             <span>Patrimônio vs Meta Full FIRE (SWR ${C.formatNum(m.swr, 1)}%): <strong class="text-cyan-300">${C.formatNum(firePatPct, 1)}%</strong> (${C.formatBRL(m.initPatrimony)} / ${C.formatBRL(m.targetFullFire)})</span>
+                            ${m.clinicTierMismatch ? `<button type="button" data-ind-jump-subtab="cascata" class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-200 border border-amber-500/35" title="O Nível 2 da Cascata difere dos Custos do Consultório deste Simulador">⚠ Nível 2 ≠ Custos</button>` : ''}
                             ${m.crossTotalCascadeMonth !== undefined ? `<span class="px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-200 border border-purple-500/25" title="Previsão para 100% da Cascata de Vida">100% Cascata: ${formatMonthYearFromOffset(m.crossTotalCascadeMonth)}</span>` : ''}
                             <button type="button" data-ind-jump-subtab="cascata" class="px-1.5 py-0.5 rounded bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/25 transition" title="Abrir Cascata Editável (${cascadeSnap.tiers.length} níveis)">Cascata (${cascadeSnap.coveredTiersCount !== undefined ? `${cascadeSnap.coveredTiersCount}/${cascadeSnap.tiers.length}` : `${cascadeSnap.tiers.length}N`}): ${C.formatNum(cascadeSnap.globalCoverage, 1)}%${cascadeSnap.globalSwrCoveragePct !== undefined ? ` • SWR ${C.formatNum(cascadeSnap.globalSwrCoveragePct, 1)}%` : ''}</button>
                             <button type="button" data-ind-jump-subtab="estresse" class="px-1.5 py-0.5 rounded bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/25 transition" title="Abrir Matriz de Estresse">Sob Estresse (${C.esc(stressSnap.scenarioKey)}): ${C.formatBRL(stressSnap.portfolioIncomeShieldedMonthly !== undefined ? stressSnap.portfolioIncomeShieldedMonthly : (stressSnap.portfolioStressedMonthlyPassive !== undefined ? stressSnap.portfolioStressedMonthlyPassive : stressSnap.stressedMonthlyPassive))}/mês${stressSnap.stressedClinicalFreedomPct !== undefined ? ` (${C.formatNum(stressSnap.stressedClinicalFreedomPct, 0)}% clínica)` : ''}</button>
@@ -981,32 +984,37 @@
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                ${[
-                    { name: inputs.nameEssential || '1. Sobrevivência Essencial', cost: numOrDef(inputs.expenseEssential, 2500), color: 'from-emerald-500 to-emerald-400' },
-                    { name: inputs.nameClinic || '2. Custos do Consultório', cost: numOrDef(inputs.expenseClinic !== undefined ? inputs.expenseClinic : inputs.monthlyCosts, 2600), color: 'from-cyan-500 to-cyan-400' },
-                    { name: inputs.nameFamily || '3. Família, Saúde & Educação', cost: numOrDef(inputs.expenseFamily, 3500), color: 'from-amber-500 to-amber-400' },
-                    { name: inputs.nameLifestyle || '4. Plenitude FIRE / Lazer', cost: numOrDef(inputs.expenseLifestyle, 2000), color: 'from-purple-500 to-purple-400' }
-                ].map((cat) => {
-                    const pct = cat.cost <= 0 ? 100 : Math.min(100, (m.currentPassiveMonthly / cat.cost) * 100);
-                    const isDone = pct >= 100;
+                ${(cascadeSnap.tiers || []).map((t, idx) => {
+                    const gradList = [
+                        'from-emerald-500 to-emerald-400',
+                        'from-cyan-500 to-cyan-400',
+                        'from-amber-500 to-amber-400',
+                        'from-purple-500 to-purple-400',
+                        'from-rose-500 to-rose-400',
+                        'from-indigo-500 to-indigo-400'
+                    ];
+                    const grad = gradList[idx % gradList.length];
+                    const pct = Math.max(0, Math.min(100, t.coveragePct || 0));
+                    const isDone = Boolean(t.isFullyCovered);
                     return `
-                        <div class="bg-[#090d16] border border-slate-800 rounded-xl p-3 flex flex-col justify-between space-y-2.5">
+                        <div class="bg-[#090d16] border ${isDone ? 'border-emerald-500/35' : 'border-slate-800'} rounded-xl p-3 flex flex-col justify-between space-y-2.5">
                             <div>
                                 <div class="flex items-center justify-between text-xs font-mono gap-1">
-                                    <span class="font-bold text-slate-200 truncate">${C.esc(cat.name)}</span>
+                                    <span class="font-bold text-slate-200 truncate" title="${C.esc(t.name)}">${C.esc(t.name)}</span>
                                     <span class="px-1.5 py-0.5 rounded text-[10px] border shrink-0 ${isDone ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' : 'bg-slate-800 text-slate-400 border-slate-700'}">
                                         ${isDone ? '✓ CONQUISTADO' : `${C.formatNum(pct, 1)}%`}
                                     </span>
                                 </div>
-                                <div class="text-xs font-mono text-slate-400 mt-1">Custo: ${C.formatBRL(cat.cost)}/mês</div>
+                                <div class="text-xs font-mono text-slate-400 mt-1">Degrau: ${C.formatBRL(t.cost)} • Acum.: ${C.formatBRL(t.accumulatedCost)}</div>
                             </div>
 
                             <div class="space-y-1">
                                 <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
-                                    <div class="h-full bg-gradient-to-r ${cat.color} transition-all duration-300" style="width: ${pct}%"></div>
+                                    <div class="h-full bg-gradient-to-r ${grad} transition-all duration-300" style="width: ${pct}%"></div>
                                 </div>
-                                <div class="text-[10px] font-mono text-slate-500 text-right">
-                                    ${isDone ? '100% coberto pelo patrimônio' : `Faltam ${C.formatBRL(Math.max(0, cat.cost - m.currentPassiveMonthly))}/mês`}
+                                <div class="text-[10px] font-mono text-slate-500 flex items-center justify-between gap-1">
+                                    <span>${t.swrCoveragePct !== undefined ? `SWR: ${C.formatNum(t.swrCoveragePct, 0)}%` : ''}</span>
+                                    <span>${isDone ? '100% blindado em cascata' : `Falta ${C.formatBRL(t.remainingMonthlyPassiveToCover || 0)}/m (${formatMonthYearFromOffset(t.monthsToCoverTier)})`}</span>
                                 </div>
                             </div>
                         </div>
@@ -1090,6 +1098,33 @@
                     <div class="text-xs font-mono font-bold text-purple-200 mt-1">${formatMonthYearFromOffset(m.crossFatMonth)}</div>
                 </div>
             </div>
+
+            ${m.sensitivityRegimes ? `
+                <!-- Análise de Sensibilidade em 3 Regimes de Taxa Real -->
+                <div class="bg-[#0f172a] border border-slate-800 rounded-xl p-3 space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+                        <span class="text-slate-300 font-bold uppercase tracking-wider">Sensibilidade à Taxa Real de Retorno (Horizonte ${m.horizonYears}a)</span>
+                        <span class="text-slate-500">−2,0 p.p. vs Base vs +2,0 p.p.</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs font-mono">
+                        ${[m.sensitivityRegimes.conservative, m.sensitivityRegimes.base, m.sensitivityRegimes.optimistic].map((rg) => {
+                            const accent = rg.key === 'conservative'
+                                ? 'border-amber-500/30 text-amber-300'
+                                : (rg.key === 'optimistic' ? 'border-emerald-500/30 text-emerald-300' : 'border-cyan-500/40 text-cyan-300');
+                            return `
+                                <div class="bg-[#090d16] border ${accent.split(' ')[0]} rounded-lg p-2.5 space-y-1">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-[10px] text-slate-400">${C.esc(rg.label)}</span>
+                                        <strong class="${accent.split(' ')[1]}">${C.formatNum(rg.annualRatePct, 1)}% a.a.</strong>
+                                    </div>
+                                    <div class="text-xs font-bold text-slate-100">${C.formatBRL(rg.patrimonyAtHorizon)} <span class="text-[10px] font-normal text-slate-400">em ${m.horizonYears}a</span></div>
+                                    <div class="text-[10px] text-slate-400">Full FIRE: <strong class="text-slate-200">${formatMonthYearFromOffset(rg.crossFullNetMonth)}</strong></div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            ` : ''}
         `;
     }
 
@@ -1605,9 +1640,16 @@
                                     <select id="ind-alloc-mode" class="bg-transparent text-emerald-300 font-bold focus:outline-none">
                                         <option value="equal" ${(inputs.allocationMode || 'equal') === 'equal' ? 'selected' : ''}>Peso Igual</option>
                                         <option value="yield_weighted" ${inputs.allocationMode === 'yield_weighted' ? 'selected' : ''}>Priorizar Yield</option>
+                                        <option value="bazin_value" ${inputs.allocationMode === 'bazin_value' ? 'selected' : ''}>Preço-Teto Bazin</option>
                                         <option value="min_residual" ${inputs.allocationMode === 'min_residual' ? 'selected' : ''}>Mínimo Troco</option>
                                         <option value="balanced_hybrid" ${inputs.allocationMode === 'balanced_hybrid' ? 'selected' : ''}>Híbrido (Yield + Cotas)</option>
                                         <option value="knapsack_yield" ${inputs.allocationMode === 'knapsack_yield' ? 'selected' : ''}>Otimizador Knapsack (Troco Zero)</option>
+                                    </select>
+                                </label>
+                                <label class="inline-flex items-center gap-1.5 text-[11px] font-mono text-slate-300 bg-slate-900 border border-slate-800 rounded px-2 py-1" title="Dividend Yield mínimo exigido no Preço-Teto de Décio Bazin">
+                                    <span>DY Bazin:</span>
+                                    <select id="ind-bazin-min-yield" class="bg-transparent text-amber-300 font-bold focus:outline-none">
+                                        ${[4, 6, 7, 8, 9, 10].map((v) => `<option value="${v}" ${Math.abs((Number(inputs.bazinMinYield) || 6) - v) < 0.2 ? 'selected' : ''}>${v}%</option>`).join('')}
                                     </select>
                                 </label>
                                 <label class="inline-flex items-center gap-1.5 text-[11px] font-mono text-slate-300 bg-slate-900 border border-slate-800 rounded px-2 py-1">
@@ -1697,6 +1739,7 @@
                                                             <strong class="font-mono text-slate-100 text-sm">${C.esc(t.ticker)}</strong>
                                                             <span class="px-1.5 py-0.2 rounded text-[10px] bg-slate-800 text-slate-300 font-mono">${C.esc(t.type)}</span>
                                                             ${t.yield > 0 ? `<span class="text-[10px] font-mono text-emerald-400">${C.formatNum(t.yield, 1)}% a.a.</span>` : ''}
+                                                            ${t.bazinCeilingPrice ? `<span class="px-1.5 py-0.2 rounded text-[9px] font-mono border ${t.bazinMarginPct >= 0 ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' : 'bg-amber-500/15 text-amber-300 border-amber-500/30'}" title="Preço-Teto Bazin (DY mín. ${C.formatNum(tickerData.bazinTargetYieldPct || 6, 0)}%): ${C.formatBRL(t.bazinCeilingPrice)}">Teto ${C.formatBRL(t.bazinCeilingPrice)} (${t.bazinMarginPct >= 0 ? '+' : ''}${C.formatNum(t.bazinMarginPct, 0)}%)</span>` : ''}
                                                             ${t.hasOverride ? `<span class="px-1 rounded text-[9px] font-mono bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">editado</span>` : ''}
                                                             <button type="button" data-override-ticker="${C.esc(t.ticker)}" data-override-price="${t.basePrice || t.price}" data-override-yield="${t.baseYield !== undefined ? t.baseYield : t.yield}" title="Ajustar cotação / yield de referência de ${C.esc(t.ticker)}" class="px-1.5 py-0.2 rounded text-[10px] font-mono bg-slate-900 hover:bg-cyan-950/60 border border-slate-700 text-slate-400 hover:text-cyan-300 transition">✎</button>
                                                             <button type="button" data-toggle-pause-ticker="${C.esc(t.ticker)}" title="Pausar este ativo nesta compra sem removê-lo do catálogo" class="px-1.5 py-0.2 rounded text-[10px] font-mono bg-slate-900 hover:bg-amber-950/60 border border-slate-700 text-slate-400 hover:text-amber-300 transition">⏸</button>
@@ -1867,6 +1910,26 @@
                                         </div>
                                     </div>
                                 `).join('')}
+                            </div>
+                        ` : ''}
+
+                        ${Array.isArray(inputs.aporteHistory) && inputs.aporteHistory.length > 0 ? `
+                            <div class="pt-3 border-t border-slate-800/80 space-y-2">
+                                <div class="flex items-center justify-between text-xs font-mono">
+                                    <span class="text-emerald-300 font-bold uppercase tracking-wider">Histórico Recente de Aportes Efetivados (${inputs.aporteHistory.length})</span>
+                                    <button type="button" id="btn-clear-aporte-history" class="text-[10px] text-slate-400 hover:text-rose-300 underline">Limpar histórico</button>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-[11px] font-mono">
+                                    ${inputs.aporteHistory.slice(0, 6).map((ah) => `
+                                        <div class="bg-[#090d16] border border-slate-800 rounded-lg px-3 py-2 space-y-0.5">
+                                            <div class="flex items-center justify-between">
+                                                <span class="text-cyan-300 font-bold">${C.formatDateBR(ah.date)}</span>
+                                                <strong class="text-emerald-300">+${C.formatBRL(ah.amount)}</strong>
+                                            </div>
+                                            <div class="text-[10px] text-slate-400 truncate">Patrimônio: ${C.formatBRL(ah.newPatrimony)} • +${C.formatBRL(ah.estMonthlyDiv || 0)}/mês</div>
+                                        </div>
+                                    `).join('')}
+                                </div>
                             </div>
                         ` : ''}
                     </div>
@@ -2969,7 +3032,7 @@
         const padB = 30;
         const plotW = svgW - padL - padR;
         const plotH = svgH - padT - padB;
-        const maxVal = Math.max(...series.map(p => Math.max(p.normal, p.boost, p.crash, p.mix !== undefined ? p.mix : p.crash, p.tactical !== undefined ? p.tactical : p.crash)), st.basePatrimony * 1.1, 1000);
+        const maxVal = Math.max(...series.map(p => Math.max(p.normal, p.boost, p.crash, p.mix !== undefined ? p.mix : p.crash, p.tactical !== undefined ? p.tactical : p.crash, p.reversion !== undefined ? p.reversion : p.crash)), st.basePatrimony * 1.1, 1000);
         const minVal = Math.min(...series.map(p => Math.min(p.crash, p.mix !== undefined ? p.mix : p.crash))) * 0.9;
         const span = Math.max(100, maxVal - minVal);
         const maxM = series[series.length - 1].month || 1;
@@ -2981,6 +3044,8 @@
         const ptsBoost = series.map(p => `${getX(p.month).toFixed(1)},${getY(p.boost).toFixed(1)}`).join(' ');
         const hasMix = series.some(p => p.mix !== undefined);
         const ptsMix = hasMix ? series.map(p => `${getX(p.month).toFixed(1)},${getY(p.mix !== undefined ? p.mix : p.crash).toFixed(1)}`).join(' ') : '';
+        const hasRev = series.some(p => p.reversion !== undefined);
+        const ptsRev = hasRev ? series.map(p => `${getX(p.month).toFixed(1)},${getY(p.reversion !== undefined ? p.reversion : p.crash).toFixed(1)}`).join(' ') : '';
         const hasTactical = (st.tacticalCashAmount || 0) > 0 && series.some(p => p.tactical !== undefined);
         const ptsTac = hasTactical ? series.map(p => `${getX(p.month).toFixed(1)},${getY(p.tactical).toFixed(1)}`).join(' ') : '';
         const yBase = getY(st.basePatrimony);
@@ -3034,6 +3099,7 @@
                 <polyline points="${ptsNorm}" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="5 4"/>
                 <polyline points="${ptsCrash}" fill="none" stroke="#f43f5e" stroke-width="2.5"/>
                 ${hasMix ? `<polyline points="${ptsMix}" fill="none" stroke="#22d3ee" stroke-width="2.2" stroke-dasharray="6 3"/>` : ''}
+                ${hasRev ? `<polyline points="${ptsRev}" fill="none" stroke="#c084fc" stroke-width="2" stroke-dasharray="3 3"/>` : ''}
                 ${hasTactical ? `<polyline points="${ptsTac}" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-dasharray="4 3"/>` : ''}
                 <polyline points="${ptsBoost}" fill="none" stroke="#10b981" stroke-width="2.5"/>
                 ${recPinSvg}
@@ -3270,8 +3336,9 @@
                             ${st.crossoverDelayMonths !== null ? ` • Full FIRE: <strong class="text-amber-300">${st.crossoverDelayMonths >= 0 ? `+${st.crossoverDelayMonths}m` : `${st.crossoverDelayMonths}m`}</strong>` : ''}
                             ${st.portfolioCrossoverDelayMonths !== null && st.portfolioCrossoverDelayMonths !== undefined ? ` <span class="text-cyan-300">(Mix RF: ${st.portfolioCrossoverDelayMonths >= 0 ? `+${st.portfolioCrossoverDelayMonths}m` : `${st.portfolioCrossoverDelayMonths}m`})</span>` : ''}
                         </div>
-                        <div class="text-[10px] font-mono text-slate-500 pt-1 border-t border-slate-800 flex items-center justify-between">
+                        <div class="text-[10px] font-mono text-slate-500 pt-1 border-t border-slate-800 flex items-center justify-between gap-1 flex-wrap">
                             <span>Aporte: ${C.formatBRL(st.effectiveAporte)}/mês</span>
+                            ${st.monthsToRecoverMeanReversion !== null && st.monthsToRecoverMeanReversion !== undefined ? `<span class="text-purple-300" title="Recuperação com normalização gradual das cotações em 24 meses">Rev. 24m: ~${st.monthsToRecoverMeanReversion}m</span>` : ''}
                             ${st.monthsToRecoverWithBoost !== null ? `<span class="text-emerald-400 font-semibold">+20%: ~${st.monthsToRecoverWithBoost}m</span>` : ''}
                         </div>
                     </div>
@@ -3366,6 +3433,7 @@
                                 <span class="text-slate-400">--- Sem Choque</span>
                                 <span class="text-rose-400">━━ Choque Base</span>
                                 <span class="text-cyan-300">- - Escudo RF (Mix)</span>
+                                <span class="text-purple-300">- - Reversão 24m</span>
                                 ${st.tacticalCashAmount > 0 ? `<span class="text-amber-300">- - Caixa Tático</span>` : ''}
                                 <span class="text-emerald-400">━━ Choque +20% Anticíclico</span>
                             </div>
@@ -3399,8 +3467,8 @@
                                         <div class="h-full bg-rose-500/70" style="width: ${100 - retainedPct}%"></div>
                                     </div>
                                     <div class="flex items-center justify-between text-[10px] text-slate-400">
-                                        <span>Retido: ${C.formatBRL(cb.stressedVal)}</span>
-                                        <span class="text-rose-300/80">−${C.formatBRL(cb.lossVal || 0)}</span>
+                                        <span>Retido: ${C.formatBRL(cb.scaledStressedVal !== undefined ? cb.scaledStressedVal : cb.stressedVal)}</span>
+                                        <span class="text-rose-300/80">−${C.formatBRL(cb.scaledLossVal !== undefined ? cb.scaledLossVal : (cb.lossVal || 0))}</span>
                                     </div>
                                 </div>
                             `;
@@ -3677,7 +3745,7 @@
                 if (!pt) return;
                 stressTip.innerHTML = `
                     <span><strong class="text-cyan-300">Mês +${pt.month}</strong> • Sem Choque: <strong class="text-slate-200">${C.formatBRL(pt.normal)}</strong></span>
-                    <span>Choque Base: <strong class="text-rose-300">${C.formatBRL(pt.crash)}</strong> • Mix RF: <strong class="text-cyan-300">${C.formatBRL(pt.mix !== undefined ? pt.mix : pt.crash)}</strong>${st.tacticalCashAmount > 0 && pt.tactical !== undefined ? ` • Tático: <strong class="text-amber-300">${C.formatBRL(pt.tactical)}</strong>` : ''} • +20%: <strong class="text-emerald-300">${C.formatBRL(pt.boost)}</strong></span>
+                    <span>Choque Base: <strong class="text-rose-300">${C.formatBRL(pt.crash)}</strong> • Mix RF: <strong class="text-cyan-300">${C.formatBRL(pt.mix !== undefined ? pt.mix : pt.crash)}</strong>${pt.reversion !== undefined ? ` • Rev. 24m: <strong class="text-purple-300">${C.formatBRL(pt.reversion)}</strong>` : ''}${st.tacticalCashAmount > 0 && pt.tactical !== undefined ? ` • Tático: <strong class="text-amber-300">${C.formatBRL(pt.tactical)}</strong>` : ''} • +20%: <strong class="text-emerald-300">${C.formatBRL(pt.boost)}</strong></span>
                 `;
                 stressWrap.querySelectorAll('[data-stress-vline]').forEach((ln) => {
                     ln.setAttribute('stroke-opacity', ln.getAttribute('data-stress-vline') === String(idx) ? '0.65' : '0');
@@ -5164,6 +5232,25 @@
             });
         }
 
+        const bazinSel = document.getElementById('ind-bazin-min-yield');
+        if (bazinSel) {
+            bazinSel.addEventListener('change', (e) => {
+                inputs.bazinMinYield = Math.max(1, Math.min(20, Number(e.target.value) || 6.0));
+                saveInputs();
+                refreshAlocadorResults();
+            });
+        }
+
+        const btnClearAporteHist = document.getElementById('btn-clear-aporte-history');
+        if (btnClearAporteHist) {
+            btnClearAporteHist.addEventListener('click', () => {
+                inputs.aporteHistory = [];
+                saveInputs();
+                refreshAlocadorResults();
+                C.toast('Histórico de aportes limpo.', 'info', 1600);
+            });
+        }
+
         const btnResetOv = document.getElementById('btn-reset-ticker-overrides');
         if (btnResetOv) {
             btnResetOv.addEventListener('click', () => {
@@ -5423,6 +5510,17 @@
                     }
                 });
                 inputs.currentPatrimony = Math.round(((Number(inputs.currentAllocFII) || 0) + (Number(inputs.currentAllocRF) || 0) + (Number(inputs.currentAllocAcoes) || 0) + (Number(inputs.currentAllocGlobal) || 0)) * 100) / 100;
+                if (added > 0) {
+                    const tkSnap = computeAporteByTickers(res.classes);
+                    if (!Array.isArray(inputs.aporteHistory)) inputs.aporteHistory = [];
+                    inputs.aporteHistory.unshift({
+                        date: C.todayISO(),
+                        amount: Math.round(added * 100) / 100,
+                        newPatrimony: inputs.currentPatrimony,
+                        estMonthlyDiv: tkSnap ? Math.round((tkSnap.estimatedMonthlyDividendAdded || 0) * 100) / 100 : 0
+                    });
+                    inputs.aporteHistory = inputs.aporteHistory.slice(0, 24);
+                }
                 saveInputs();
                 renderSubTabContent();
                 C.toast(`Aporte de ${C.formatBRL(added)} efetivado nos saldos! Patrimônio atualizado para ${C.formatBRL(inputs.currentPatrimony)}.`, 'success', 3500);

@@ -1073,6 +1073,20 @@
         const errosAuto = eLeit + eCont;
         const errosExec = eEsc + eAlt;
 
+        // Índice Speed-Accuracy (Velocidade vs. Precisão) em processos controlados
+        let speedAccuracyStyle = 'Equilibrado';
+        if (tEsc !== null || tAlt !== null) {
+            const zExecSpeed = [escolha.z, alternancia.z].filter(v => v !== null && v !== undefined);
+            const meanExecSpeedZ = zExecSpeed.length > 0 ? (zExecSpeed.reduce((a, b) => a + b, 0) / zExecSpeed.length) : 0;
+            if (meanExecSpeedZ >= -0.5 && errosExec >= 4) {
+                speedAccuracyStyle = 'Impulsivo (Rápido c/ Erros)';
+            } else if (meanExecSpeedZ <= -1.35 && errosExec <= 1) {
+                speedAccuracyStyle = 'Cauteloso / Lentificado';
+            } else if (meanExecSpeedZ <= -1.35 && errosExec >= 4) {
+                speedAccuracyStyle = 'Sobrecarga Mista (Tempo + Erros)';
+            }
+        }
+
         // Análise automática de dissociação entre Processos Automáticos e Controlados
         let profileSummary = 'Preencha os tempos e parâmetros normativos (M/DP ou Percentil) para análise automática de dissociação executiva.';
         const autoZs = [leitura.z, contagem.z].filter((v) => v !== null && v !== undefined);
@@ -1095,7 +1109,7 @@
 
         return {
             leitura, contagem, escolha, alternancia, inibicao, flexibilidade,
-            tInib, tFlex, tPureShift, errosAuto, errosExec, profileSummary
+            tInib, tFlex, tPureShift, errosAuto, errosExec, speedAccuracyStyle, profileSummary
         };
     }
 
@@ -1517,14 +1531,18 @@
         }
         const yrs = age.years + age.months / 12;
         const srsBand = yrs < 4.5 ? 'SRS-2 Pré-Escolar' : (yrs <= 18.9 ? 'SRS-2 Escolar' : 'SRS-2 Adulto');
-        const wasiOk = yrs >= 6 && yrs <= 89 ? 'WASI 6–89a' : 'Fora WASI';
-        const bpaBand = yrs < 6 ? 'BPA-2 <6a' : (yrs < 12 ? 'BPA-2 6–11a' : (yrs < 18 ? 'BPA-2 12–17a' : 'BPA-2 Adulto'));
-        const ravltBand = yrs < 7 ? 'RAVLT <7a' : (yrs < 16 ? 'RAVLT 7–15a' : 'RAVLT Adulto');
+        const wasiInRange = yrs >= 6 && yrs <= 89;
+        const wasiOk = wasiInRange ? 'WASI 6–89a' : '⚠ Fora WASI (<6a ou >89a)';
+        const fdtInRange = yrs >= 6 && yrs <= 92;
+        const ravltInRange = yrs >= 7 && yrs <= 89;
+        const bpaBand = yrs < 6 ? '⚠ BPA-2 <6a (Fora)' : (yrs < 12 ? 'BPA-2 6–11a' : (yrs < 18 ? 'BPA-2 12–17a' : 'BPA-2 Adulto'));
+        const ravltBand = yrs < 7 ? '⚠ RAVLT <7a (Fora)' : (yrs < 16 ? 'RAVLT 7–15a' : 'RAVLT Adulto');
+        const anyOutOfRange = !wasiInRange || !fdtInRange || !ravltInRange || yrs < 6;
         box.innerHTML = `
             <span class="truncate">${global.VaultCore.esc(age.formatted)}</span>
             <div class="flex items-center gap-1 shrink-0">
                 <span class="px-2 py-0.5 rounded bg-slate-900/90 border border-cyan-500/30 text-[10px] text-cyan-300">${age.totalMonths} meses</span>
-                <span class="hidden xl:inline-block px-2 py-0.5 rounded bg-emerald-950/60 border border-emerald-500/30 text-[10px] text-emerald-300" title="Faixas normativas sugeridas: ${srsBand} • ${wasiOk} • ${bpaBand} • ${ravltBand}">${srsBand} • ${wasiOk} • ${bpaBand}</span>
+                <span class="hidden xl:inline-block px-2 py-0.5 rounded border text-[10px] ${anyOutOfRange ? 'bg-amber-950/60 border-amber-500/40 text-amber-300' : 'bg-emerald-950/60 border-emerald-500/30 text-emerald-300'}" title="Faixas normativas sugeridas: ${srsBand} • ${wasiOk} • ${bpaBand} • ${ravltBand}">${srsBand} • ${wasiOk} • ${bpaBand}</span>
             </div>
         `;
     }
@@ -3633,6 +3651,7 @@ Criança de 9 anos, 4º ano fundamental, destro. Mãe e professora relatam muita
                     <span>Flexibilidade Líquida: <strong class="text-amber-300">${res.tFlex !== null ? fmtPlain(res.tFlex, 1) + 's' : '—'}</strong></span>
                     <span>Custo Puro de Alternância (Alt. − Esc.): <strong class="text-cyan-300">${res.tPureShift !== null ? fmtPlain(res.tPureShift, 1) + 's' : '—'}</strong></span>
                     <span>Erros Automáticos: <strong>${res.errosAuto}</strong> | Erros Executivos: <strong class="${res.errosExec >= 5 ? 'text-rose-300' : 'text-emerald-300'}">${res.errosExec}</strong></span>
+                    <span>Estilo Speed-Accuracy: <strong class="${res.speedAccuracyStyle && res.speedAccuracyStyle.includes('Impulsivo') ? 'text-rose-300' : (res.speedAccuracyStyle && res.speedAccuracyStyle.includes('Sobrecarga') ? 'text-amber-300' : 'text-cyan-300')}">${C.esc(res.speedAccuracyStyle || 'Equilibrado')}</strong></span>
                 </div>
                 <p class="text-slate-200 leading-relaxed pt-1 border-t border-slate-800/80">${C.esc(res.profileSummary)}</p>
             `;
@@ -7151,7 +7170,12 @@ ${bodyRowsHtml}
             calcConfidenceInterval,
             classifyCognitiveZ,
             classifySymptomT,
-            calcChronologicalAge
+            calcChronologicalAge,
+            computeWasiAll,
+            computeFdtAll,
+            computeSrs2All,
+            computeBpa2All,
+            computeRavltAll
         }
     };
 })(window);

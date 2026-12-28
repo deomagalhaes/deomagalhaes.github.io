@@ -65,7 +65,7 @@
         if (!C || !C.store) return;
         const draftKey = (C.STORAGE_KEYS && C.STORAGE_KEYS.DESFUSAO_DRAFT) || 'dm_vault_desfusao_draft';
         const draft = {};
-        const draftInputs = ['df-trigger-category', 'df-core-value', 'df-strict-fact', 'df-emotional-reading', 'df-impulsive-text', 'df-strategic-text', 'df-do-action', 'df-dont-action', 'df-history-filter', 'df-history-distortion-filter', 'df-history-search'];
+        const draftInputs = ['df-trigger-category', 'df-core-value', 'df-act-technique', 'df-strict-fact', 'df-emotional-reading', 'df-impulsive-text', 'df-strategic-text', 'df-do-action', 'df-dont-action', 'df-history-filter', 'df-history-distortion-filter', 'df-history-search'];
         draftInputs.forEach((k) => {
             const inp = document.getElementById(k);
             if (inp) draft[k] = inp.value;
@@ -213,8 +213,8 @@
                                 </div>
                             </div>
 
-                            <!-- Domínio do Gatilho & Valor Guia ACT -->
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                            <!-- Domínio do Gatilho, Valor Guia ACT & Técnica de Desfusão -->
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                                 <div>
                                     <label for="df-trigger-category" class="block text-[11px] font-mono text-slate-400 mb-1">Domínio do Gatilho</label>
                                     <select id="df-trigger-category" class="w-full min-h-[38px] px-2.5 py-1.5 rounded-lg bg-[#090d16] border border-slate-700 text-slate-200 focus:border-cyan-500">
@@ -226,13 +226,24 @@
                                     </select>
                                 </div>
                                 <div>
-                                    <label for="df-core-value" class="block text-[11px] font-mono text-slate-400 mb-1">Valor Guia ACT / Virtude Estoica</label>
+                                    <label for="df-core-value" class="block text-[11px] font-mono text-slate-400 mb-1">Valor Guia ACT / Virtude</label>
                                     <select id="df-core-value" class="w-full min-h-[38px] px-2.5 py-1.5 rounded-lg bg-[#090d16] border border-slate-700 text-emerald-300 focus:border-emerald-500">
                                         <option value="Serenidade & Presença">Serenidade &amp; Presença</option>
                                         <option value="Proteção do Ambiente Familiar">Proteção do Ambiente Familiar</option>
                                         <option value="Integridade & Rigor Técnico">Integridade &amp; Rigor Técnico</option>
                                         <option value="Sobriedade & Silêncio Deliberado">Sobriedade &amp; Silêncio Deliberado</option>
                                         <option value="Autonomia & Longo Prazo">Autonomia &amp; Longo Prazo</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="df-act-technique" class="block text-[11px] font-mono text-slate-400 mb-1">Técnica de Desfusão ACT</label>
+                                    <select id="df-act-technique" class="w-full min-h-[38px] px-2.5 py-1.5 rounded-lg bg-[#090d16] border border-slate-700 text-cyan-300 focus:border-cyan-500">
+                                        <option value="Rotulagem Verbal ACT">Rotulagem Verbal ("Estou notando...")</option>
+                                        <option value="Eu-Contexto (Céu & Nuvens)">Eu-Contexto (Céu &amp; Nuvens)</option>
+                                        <option value="Folhas no Riacho">Folhas no Riacho</option>
+                                        <option value="Rádio Mental / Obrigado Mente">Rádio Mental / Obrigado, Mente</option>
+                                        <option value="Perspectiva Temporal 6m/5a">Perspectiva Temporal (6m / 5a)</option>
+                                        <option value="Silêncio Deliberado Estoico">Silêncio Deliberado Estoico</option>
                                     </select>
                                 </div>
                             </div>
@@ -623,22 +634,23 @@
             const hasDont = Boolean((document.getElementById('df-dont-action')?.value || '').trim());
             const distCount = document.querySelectorAll('#df-distortions-chips input:checked').length;
             const clarityPct = Math.round(((hasFact ? 30 : 0) + (hasEmo ? 25 : 0) + (hasDo ? 20 : 0) + (hasDont ? 15 : 0) + (distCount > 0 ? 10 : 0)));
+            const fusionRiskIndex = Math.max(0, Math.min(100, Math.round((autoLv * 5) + (distCount * 6) + ((loss + esc) * 1.2) - (Math.max(0, autoLv - postLv) * 4))));
             const btnSighEl = document.getElementById('btn-df-sigh-timer');
             const btn90sEl = document.getElementById('btn-df-90s-timer');
             if (btnSighEl) btnSighEl.classList.toggle('ring-2', autoLv >= 7 && postLv >= 7);
             if (btn90sEl) btn90sEl.classList.toggle('ring-2', autoLv >= 7 && postLv >= 7);
             if (postLv >= 7) {
                 readinessEl.className = 'rounded-lg px-3 py-2 text-[11px] font-mono border bg-rose-950/35 border-rose-500/40 text-rose-200';
-                readinessEl.textContent = `⚠ Ativação pós-pausa elevada (${postLv}/10) • Moratória 24h recomendada (${checksOk}/4 proteção • Clareza ${clarityPct}%).`;
+                readinessEl.textContent = `⚠ Risco Fusão ${fusionRiskIndex}/100 • Ativação pós-pausa elevada (${postLv}/10) • Moratória 24h recomendada (${checksOk}/4 proteção • Clareza ${clarityPct}%).`;
             } else if (checksOk < 4) {
                 readinessEl.className = 'rounded-lg px-3 py-2 text-[11px] font-mono border bg-amber-950/35 border-amber-500/40 text-amber-200';
-                readinessEl.textContent = `⚠ Proteção Familiar parcial (${checksOk}/4 critérios) • Clareza ${clarityPct}% • Revise impacto ambiental.`;
+                readinessEl.textContent = `⚠ Risco Fusão ${fusionRiskIndex}/100 • Proteção Familiar parcial (${checksOk}/4 critérios) • Clareza ${clarityPct}% • Revise impacto ambiental.`;
             } else if (netAdvantage <= 0) {
                 readinessEl.className = 'rounded-lg px-3 py-2 text-[11px] font-mono border bg-amber-950/30 border-amber-500/35 text-amber-200';
-                readinessEl.textContent = `⚖ Saldo estratégico neutro/negativo (${netAdvantage} pts) • Clareza ${clarityPct}% • Avalie necessidade da ação.`;
+                readinessEl.textContent = `⚖ Risco Fusão ${fusionRiskIndex}/100 • Saldo estratégico neutro/negativo (${netAdvantage} pts) • Clareza ${clarityPct}% • Avalie necessidade da ação.`;
             } else {
                 readinessEl.className = 'rounded-lg px-3 py-2 text-[11px] font-mono border bg-emerald-950/30 border-emerald-500/35 text-emerald-300';
-                readinessEl.textContent = `✓ Prontidão Executiva: Regulação ${postLv}/10 • Blindagem 4/4 • Vantagem +${netAdvantage} pts • Clareza ${clarityPct}%.`;
+                readinessEl.textContent = `✓ Prontidão Executiva: Risco Fusão ${fusionRiskIndex}/100 • Regulação ${postLv}/10 • Blindagem 4/4 • Vantagem +${netAdvantage} pts • Clareza ${clarityPct}%.`;
             }
         }
     }
@@ -986,6 +998,7 @@
                         <span class="text-cyan-400">${C.formatDateBR(item.date)} ${C.esc(item.time || '')}</span>
                         ${item.triggerCategory ? `<span class="px-2 py-0.5 rounded bg-cyan-500/10 border border-cyan-500/25 text-cyan-300">${C.esc(item.triggerCategory)}</span>` : ''}
                         ${item.coreValue ? `<span class="px-2 py-0.5 rounded bg-purple-500/10 border border-purple-500/25 text-purple-300">${C.esc(item.coreValue)}</span>` : ''}
+                        ${item.actTechnique ? `<span class="px-2 py-0.5 rounded bg-indigo-500/10 border border-indigo-500/25 text-indigo-300">${C.esc(item.actTechnique)}</span>` : ''}
                         <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300">Ativação: ${item.autonomicLevel}/10${item.postAutonomicLevel !== undefined && item.postAutonomicLevel !== item.autonomicLevel ? ` → ${item.postAutonomicLevel}/10` : ''}</span>
                         <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300">Proteção: ${item.checksPassed}/4</span>
                         <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300">Saldo: ${advLabel}</span>
@@ -1050,6 +1063,7 @@
 
                 setVal('df-trigger-category', target.triggerCategory || 'Relacional');
                 setVal('df-core-value', target.coreValue || 'Serenidade & Presença');
+                setVal('df-act-technique', target.actTechnique || 'Rotulagem Verbal ACT');
                 setVal('df-strict-fact', target.strictFact || '');
                 setVal('df-emotional-reading', target.emotionalReading || '');
                 setVal('df-impulsive-text', target.impulsiveReaction ?? target.impulsiveNotes ?? '');
@@ -1518,6 +1532,8 @@
                 if (!current.startsWith('Estou notando o pensamento de que')) {
                     emoArea.value = `Estou notando o pensamento de que "${current}"... mas pensamentos são eventos cognitivos transitórios, não ordens motoras.`;
                 }
+                const techEl = document.getElementById('df-act-technique');
+                if (techEl) techEl.value = 'Rotulagem Verbal ACT';
                 saveDesfusaoDraft();
                 C.toast('Desfusão ACT (Rótulo Mental) aplicada.', 'info');
             });
@@ -1530,6 +1546,8 @@
                 let current = emoArea.value.trim();
                 if (!current) current = 'preciso reagir a esta afronta ou urgência';
                 emoArea.value = `Percebo que a mente está gerando o pensamento de "${current}". Sou o céu imenso que acolhe tudo; este pensamento é só uma nuvem cinza passageira que não define minha essência nem minha ação.`;
+                const techEl = document.getElementById('df-act-technique');
+                if (techEl) techEl.value = 'Eu-Contexto (Céu & Nuvens)';
                 saveDesfusaoDraft();
                 C.toast('Metáfora do Céu & Nuvens (Eu-Contexto) aplicada.', 'info');
             });
@@ -1542,6 +1560,8 @@
                 let current = emoArea.value.trim();
                 if (!current) current = 'preciso controlar o que estão pensando';
                 emoArea.value = `Coloco o pensamento "${current}" em uma folha pousada sobre a água do riacho. Apenas observo a folha navegar rio abaixo ao ritmo da respiração calma, sem me apegar nem tentar empurrá-la.`;
+                const techEl = document.getElementById('df-act-technique');
+                if (techEl) techEl.value = 'Folhas no Riacho';
                 saveDesfusaoDraft();
                 C.toast('Metáfora de Folhas no Riacho (Desfusão) aplicada.', 'info');
             });
@@ -1585,6 +1605,7 @@
                 moratoriumUntilMs: autoLv >= 7 ? nowMs + 86400000 : null,
                 triggerCategory: document.getElementById('df-trigger-category')?.value || 'Relacional',
                 coreValue: document.getElementById('df-core-value')?.value || 'Serenidade & Presença',
+                actTechnique: document.getElementById('df-act-technique')?.value || 'Rotulagem Verbal ACT',
                 strictFact: document.getElementById('df-strict-fact').value.trim(),
                 emotionalReading: document.getElementById('df-emotional-reading').value.trim(),
                 distortions,
@@ -1681,7 +1702,7 @@
         function restoreDesfusaoDraft() {
             const savedDraft = C.store.get(DRAFT_KEY, null);
             if (!savedDraft || typeof savedDraft !== 'object') return;
-            const draftInputs = ['df-trigger-category', 'df-core-value', 'df-strict-fact', 'df-emotional-reading', 'df-impulsive-text', 'df-strategic-text', 'df-do-action', 'df-dont-action', 'df-history-filter', 'df-history-distortion-filter', 'df-history-search'];
+            const draftInputs = ['df-trigger-category', 'df-core-value', 'df-act-technique', 'df-strict-fact', 'df-emotional-reading', 'df-impulsive-text', 'df-strategic-text', 'df-do-action', 'df-dont-action', 'df-history-filter', 'df-history-distortion-filter', 'df-history-search'];
             draftInputs.forEach((k) => {
                 if (savedDraft[k] !== undefined && savedDraft[k] !== '') {
                     const el = document.getElementById(k);
@@ -1713,7 +1734,7 @@
             updateDesfusaoLiveMetrics();
         }
 
-        const draftInputs = ['df-trigger-category', 'df-core-value', 'df-strict-fact', 'df-emotional-reading', 'df-impulsive-text', 'df-strategic-text', 'df-do-action', 'df-dont-action', 'df-history-filter', 'df-history-distortion-filter', 'df-history-search'];
+        const draftInputs = ['df-trigger-category', 'df-core-value', 'df-act-technique', 'df-strict-fact', 'df-emotional-reading', 'df-impulsive-text', 'df-strategic-text', 'df-do-action', 'df-dont-action', 'df-history-filter', 'df-history-distortion-filter', 'df-history-search'];
         draftInputs.forEach((id) => {
             const el = document.getElementById(id);
             if (el) {
@@ -1809,9 +1830,9 @@
         }
 
         document.getElementById('btn-df-export-csv').addEventListener('click', () => {
-            const headers = ['Data', 'Hora', 'Domínio', 'Valor Guia', 'Ativação Pré (1-10)', 'Ativação Pós (1-10)', 'Proteção (0-4)', 'Saldo Estratégico', 'Desfecho 24h', 'Distorções', 'Fato Estrito', 'Leitura Reativa', 'Farei (24h)', 'Não Farei (24h)', 'Aprendizado Pós-24h'];
+            const headers = ['Data', 'Hora', 'Domínio', 'Valor Guia', 'Técnica ACT', 'Ativação Pré (1-10)', 'Ativação Pós (1-10)', 'Proteção (0-4)', 'Saldo Estratégico', 'Desfecho 24h', 'Distorções', 'Fato Estrito', 'Leitura Reativa', 'Farei (24h)', 'Não Farei (24h)', 'Aprendizado Pós-24h'];
             const rows = desfusaoHistory.map((r) => [
-                r.date, r.time, r.triggerCategory || 'Relacional', r.coreValue || '—',
+                r.date, r.time, r.triggerCategory || 'Relacional', r.coreValue || '—', r.actTechnique || 'Rotulagem Verbal ACT',
                 r.autonomicLevel, r.postAutonomicLevel !== undefined ? r.postAutonomicLevel : r.autonomicLevel,
                 r.checksPassed, r.netAdvantage, r.outcomeStatus || 'Pendente',
                 (r.distortions || []).join('; '),
