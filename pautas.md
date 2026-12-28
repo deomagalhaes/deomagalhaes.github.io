@@ -20,6 +20,7 @@ Adicione novos temas, referências ou reflexões que você queira abordar:
 ---
 
 ## ✅ Pautas Publicadas
+- [x] **A Neurobiologia da Busca Compulsiva por Reasseguramento e da Dependência de Certeza Externa: Por Que Pedir Confirmação Alivia Por Segundos e Multiplica a Dúvida** (Publicado em 28/12/2026)
 - [x] **A Neurobiologia da Despersonalização e Desrealização Defensiva: Por Que o Cérebro Desliga a Sensação de Realidade Sob Pânico e Sobrecarga** (Publicado em 28/12/2026)
 - [x] **A Neurobiologia da Fusão Pensamento-Ação e do Controle Mental Irônico: Por Que Tentar Suprimir Pensamentos Intrusivos os Torna Mais Fortes** (Publicado em 27/12/2026)
 - [x] **A Neurobiologia da Hipervigilância Corporal e da Ansiedade pela Saúde: Como o Cérebro Transforma Sinais Fisiológicos Normais em Alarmes de Doença** (Publicado em 26/12/2026)

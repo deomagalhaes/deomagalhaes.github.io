@@ -20,6 +20,113 @@
 
 window.SESSAO_CATALOGO_EXTRA = [
     {
+        id: "EMBC_RE",
+        code: "T-83",
+        shortTitle: "EMBC-RE (Reasseguramento & Certeza)",
+        fullTitle: "Escala Multidimensional de Busca por Reasseguramento, Desconfiança Metacognitiva e Dependência de Certeza (EMBC-RE / T-83)",
+        cardDescription: "20 itens (4 dimensões). Urgência de alívio negativo e BNST/ínsula (Salkovskis; Grupe & Nitschke), erosão da metaconfiança por checagem (van den Hout & Kindt; Rachman), desgaste relacional (Joiner) e terceirização epistêmica (Parrish & Radomsky; Wittgenstein).",
+        category: "Regulação & Estresse",
+        icon: "shield-check",
+        accentColor: "teal",
+        protocolPrefix: "DM-REA-",
+        instruction: "Leia cada afirmação abaixo e assinale o quanto ela reflete seu comportamento recente diante de <strong>dúvidas angustiantes, pedidos repetidos de confirmação e necessidade de garantias externas</strong>.",
+        options: [
+            { value: 1, label: "Discordo Totalmente", desc: "Não reflete" },
+            { value: 2, label: "Discordo Parcialmente", desc: "Pouco frequente" },
+            { value: 3, label: "Concordo Parcialmente", desc: "Frequente" },
+            { value: 4, label: "Concordo Totalmente", desc: "Reflete muito" }
+        ],
+        subscales: [
+            {
+                id: "alivio_negativo_urgencia",
+                label: "Urgência de Alívio Negativo e Intolerância à Dúvida (Salkovskis / Grupe & Nitschke)",
+                desc: "Impulso imediato de desligar o desconforto da incerteza via confirmações rápidas, consolidado por reforço negativo.",
+                color: "bg-indigo-600"
+            },
+            {
+                id: "erosao_metaconfianca",
+                label: "Erosão da Autoconfiança Mnêmica e Verificação Repetitiva (van den Hout & Kindt / Rachman)",
+                desc: "Esvaziamento perceptivo e perda de confiança na própria memória provocados pela repetição da mesma pergunta ou checagem.",
+                color: "bg-sky-600"
+            },
+            {
+                id: "reasseguramento_relacional",
+                label: "Reasseguramento Interpessoal e Desgaste Vincular (Joiner et al. / Kobori & Salkovskis)",
+                desc: "Uso reiterado de perguntas afetivas ('você ainda gosta de mim?') que gera desqualificação da resposta e exaustão do outro.",
+                color: "bg-amber-600"
+            },
+            {
+                id: "dependencia_garantia_externa",
+                label: "Terceirização da Agência Epistêmica e Fuga da Incerteza (Parrish & Radomsky / Wittgenstein / Kierkegaard)",
+                desc: "Evitação de decidir sozinho(a) sem aval múltiplo e crença de que é preciso obter garantia absoluta antes de agir.",
+                color: "bg-rose-600"
+            }
+        ],
+        items: [
+            { id: 1, text: "Quando uma dúvida angustiante surge, sinto uma urgência quase física de perguntar a alguém ou checar algo imediatamente para aliviar a tensão no peito.", domain: "alivio_negativo_urgencia", domainLabel: "Alívio Negativo", reverse: false },
+            { id: 2, text: "Mesmo quando recebo uma resposta tranquilizadora, o alívio dura poucos minutos ou horas e logo a mesma dúvida volta pedindo nova confirmação.", domain: "alivio_negativo_urgencia", domainLabel: "Alívio Negativo", reverse: false },
+            { id: 3, text: "Não consigo descansar ou voltar a me concentrar enquanto alguém não me disser explicitamente 'está tudo bem' ou 'não há motivo para se preocupar'.", domain: "alivio_negativo_urgencia", domainLabel: "Alívio Negativo", reverse: false },
+            { id: 4, text: "Quando tento resistir ao impulso de pedir confirmação, meu nível de irritabilidade ou ansiedade sobe tanto que acabo cedendo só para 'desligar' o desconforto.", domain: "alivio_negativo_urgencia", domainLabel: "Alívio Negativo", reverse: false },
+            { id: 5, text: "Tenho o hábito de pesquisar na internet, reler mensagens antigas ou consultar várias pessoas sobre a mesma questão até encontrar uma frase que me acalme momentaneamente.", domain: "alivio_negativo_urgencia", domainLabel: "Alívio Negativo", reverse: false },
+
+            { id: 6, text: "Depois de conferir ou perguntar várias vezes a mesma coisa, sinto que as palavras perdem o peso e fico ainda mais inseguro(a) do que na primeira vez.", domain: "erosao_metaconfianca", domainLabel: "Erosão Metaconfiança", reverse: false },
+            { id: 7, text: "Costumo reformular a mesma pergunta de jeitos ligeiramente diferentes ('mas você tem certeza absoluta?', 'não falou isso só para me acalmar?') porque a resposta anterior parece insuficiente.", domain: "erosao_metaconfianca", domainLabel: "Erosão Metaconfiança", reverse: false },
+            { id: 8, text: "Desconfio da minha própria memória ou observação ('será que eu vi direito mesmo?', 'será que interpretei o tom errado?') e peço que outra pessoa ateste o que acabei de presenciar.", domain: "erosao_metaconfianca", domainLabel: "Erosão Metaconfiança", reverse: false },
+            { id: 9, text: "Mesmo quando já recebi um 'sim' ou uma explicação lógica, fico procurando pequenas contradições na resposta do outro e acabo pedindo esclarecimentos extras.", domain: "erosao_metaconfianca", domainLabel: "Erosão Metaconfiança", reverse: false },
+            { id: 10, text: "Tenho a sensação frustrante de que, se não obtiver uma garantia 100% blindada, minha mente não consegue arquivar o assunto como resolvido.", domain: "erosao_metaconfianca", domainLabel: "Erosão Metaconfiança", reverse: false },
+
+            { id: 11, text: "Pergunto com frequência ao(à) parceiro(a), familiares ou amigos se estão chateados comigo, se fiz algo errado ou se ainda gostam de mim, mesmo sem motivo objetivo.", domain: "reasseguramento_relacional", domainLabel: "Desgaste Relacional", reverse: false },
+            { id: 12, text: "Quando alguém me tranquiliza sobre nosso vínculo, costumo duvidar da sinceridade ('só falou isso por educação ou para evitar briga') e volto a testar o afeto pouco depois.", domain: "reasseguramento_relacional", domainLabel: "Desgaste Relacional", reverse: false },
+            { id: 13, text: "Noto que pessoas queridas às vezes ficam impacientes, cansadas ou irritadas por eu pedir tantas confirmações repetidas sobre o mesmo tema.", domain: "reasseguramento_relacional", domainLabel: "Desgaste Relacional", reverse: false },
+            { id: 14, text: "Se percebo qualquer tom mais seco na voz do outro ou demora na resposta de uma mensagem, sinto impulso imediato de pedir explicação para assegurar que não fui rejeitado(a).", domain: "reasseguramento_relacional", domainLabel: "Desgaste Relacional", reverse: false },
+            { id: 15, text: "Quando alguém se recusa a repetir uma garantia pela enésima vez, interpreto isso como sinal de que a catástrofe ou o abandono é real.", domain: "reasseguramento_relacional", domainLabel: "Desgaste Relacional", reverse: false },
+
+            { id: 16, text: "Evito tomar decisões simples do dia a dia (trabalho, compras, conversas difíceis) antes de ouvir duas ou três pessoas confirmarem que minha escolha não vai gerar problema.", domain: "dependencia_garantia_externa", domainLabel: "Dependência Externa", reverse: false },
+            { id: 17, text: "Sinto que, se eu perguntar a alguém antes de agir, divido a responsabilidade caso algo dê errado — e isso me faz temer decidir sozinho(a).", domain: "dependencia_garantia_externa", domainLabel: "Dependência Externa", reverse: false },
+            { id: 18, text: "Acredito no fundo que existe uma maneira de obter garantia total antes de agir, e fico paralisado(a) quando percebo que terei de assumir o risco da incerteza.", domain: "dependencia_garantia_externa", domainLabel: "Dependência Externa", reverse: false },
+            { id: 19, text: "A necessidade incessante de pedir confirmação ou aprovação externa tem gerado exaustão emocional severa em mim ou conflitos frequentes nos meus relacionamentos.", domain: "dependencia_garantia_externa", domainLabel: "Dependência Externa", reverse: false, critical: true },
+            { id: 20, text: "Tenho dificuldade de encerrar uma dúvida mesmo diante de evidências suficientes, porque sempre imagino uma pergunta adicional que ainda não fiz.", domain: "dependencia_garantia_externa", domainLabel: "Dependência Externa", reverse: false }
+        ],
+        cutoffs: [
+            {
+                max: 35,
+                label: "Autonomia Epistêmica Preservada e Tolerância Funcional à Dúvida",
+                badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-300",
+                summary: "Uso equilibrado de informações externas sem dependência de reasseguramento repetido ou erosão da confiança na própria memória."
+            },
+            {
+                max: 52,
+                label: "Busca Situacional de Confirmação e Oscilação de Certeza",
+                badgeClass: "bg-yellow-100 text-yellow-800 border-yellow-300",
+                summary: "Sob pressão afetiva ou decisões ambíguas, ocorre tendência a buscar uma segunda ou terceira confirmação para alívio rápido da dúvida."
+            },
+            {
+                max: 68,
+                label: "Ciclo Ativo de Reasseguramento Compulsivo e Erosão da Autoconfiança",
+                badgeClass: "bg-orange-100 text-orange-800 border-orange-300",
+                summary: "O pedido repetido de garantia tornou-se regulador central da ansiedade (reforço negativo), desgastando a metaconfiança e tensionando vínculos."
+            },
+            {
+                max: 80,
+                label: "Dependência Severa de Certeza Externa e Exaustão Relacional",
+                badgeClass: "bg-red-100 text-red-800 border-red-300",
+                summary: "Padrão intenso de busca por confirmação, desconfiança mnêmica e desgaste interpessoal. Recomenda-se TCC com prevenção de respostas de segurança (EPR) e avaliação clínica."
+            }
+        ],
+        references: [
+            "Epicteto. (2021). <em>O Manual de Epicteto (Enchiridion)</em>. Edipro.",
+            "Grupe, D. W., &amp; Nitschke, J. B. (2013). Uncertainty and anticipation in anxiety: an integrated neurobiological and psychological perspective. <em>Nature Reviews Neuroscience</em>, 14(7), 488-501.",
+            "Joiner, T. E. Jr., Metalsky, G. I., Katz, J., &amp; Beach, S. R. H. (1999). Depression and excessive reassurance-seeking. <em>Psychological Inquiry</em>, 10(4), 269-278.",
+            "Kierkegaard, S. (2010). <em>O Conceito de Angústia</em>. Vozes.",
+            "Kobori, O., &amp; Salkovskis, P. M. (2013). Patterns of reassurance seeking and reassurance-related behaviours in OCD and anxiety disorders. <em>Behavioural and Cognitive Psychotherapy</em>, 41(1), 1-23.",
+            "Parrish, C. L., &amp; Radomsky, A. S. (2010). Why do people seek reassurance and check repeatedly? <em>Journal of Anxiety Disorders</em>, 24(2), 211-222.",
+            "Rachman, S. (2002). A cognitive theory of compulsive checking. <em>Behaviour Research and Therapy</em>, 40(6), 625-639.",
+            "Salkovskis, P. M. (1985). Obsessional-compulsive problems: a cognitive-behavioural analysis. <em>Behaviour Research and Therapy</em>, 23(5), 571-583.",
+            "van den Hout, M., &amp; Kindt, M. (2003). Repeated checking causes memory distrust. <em>Behaviour Research and Therapy</em>, 41(3), 301-316.",
+            "Wittgenstein, L. (2012). <em>Da Certeza</em>. Edições 70."
+        ]
+    },
+    {
         id: "EMDD_MM",
         code: "T-82",
         shortTitle: "EMDD-MM (Despersonalização & DPDR)",

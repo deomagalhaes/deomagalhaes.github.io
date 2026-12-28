@@ -823,7 +823,7 @@
             shortDesc: 'Do viés de negatividade, catastrofização e pensamento dicotômico à autoilusão, hiper-racionalização e liberdade metacognitiva.',
             subtitle: 'Entenda como a mente cria armadilhas sofisticadas para evitar erro e incerteza — e como observar seus pensamentos sem ficar aprisionado por eles.',
             coverImage: 'assets/imagens/hero-8.jpg',
-            estimatedTime: '85 min de leitura total',
+            estimatedTime: '94 min de leitura total',
             clinicalRationale: 'Quanto maior a inteligência analítica, mais convincentes tendem a ser as armadilhas cognitivas que usamos para escapar da vulnerabilidade. Esta trilha mapeia nove mecanismos de aprisionamento mental: parte do viés evolutivo de negatividade e da simulação catastrófica de ameaças, expõe a rigidez binária do pensamento tudo-ou-nada sob estresse, revela o tunelamento executivo gerado pela mentalidade de escassez, avança para a paralisia decisória movida pelo arrependimento antecipado, revela como a dissonância cognitiva e a hiper-racionalização mascaram a dor corporal, analisa a autópsia social após conversas e culmina na desfusão cognitiva e na metacognição.',
             steps: [
                 {
@@ -896,7 +896,15 @@
                     title: 'A Neurobiologia da Fusão Pensamento-Ação e do Controle Mental Irônico',
                     url: 'artigos/a-neurobiologia-da-fusao-pensamento-acao-e-controle-mental-ironico.html',
                     summary: 'Por que tentar suprimir pensamentos intrusivos ativa o rebote no dACC (Wegner), a fusão pensamento-ação (Shafran & Rachman), o circuito CSTC (Saxena & Rauch; Foa) e Epicteto, Nietzsche e Espinosa.',
-                    bridgeNote: 'A saída definitiva tanto dos loops ruminais quanto da guerra contra pensamentos intrusivos é mudar a relação com eles por meio da desfusão.'
+                    bridgeNote: 'Quando a dúvida gerada por esses pensamentos ou pelo medo do erro busca alívio imediato fora de si, instala-se o ciclo compulsivo do reasseguramento.'
+                },
+                {
+                    role: 'Dependência de Certeza',
+                    readTime: '9 min',
+                    title: 'A Neurobiologia da Busca Compulsiva por Reasseguramento e da Dependência de Certeza Externa',
+                    url: 'artigos/a-neurobiologia-da-busca-compulsiva-por-reasseguramento.html',
+                    summary: 'Por que pedir confirmação alivia por segundos (Salkovskis; Skinner), corrói a metaconfiança mnêmica (van den Hout & Kindt; Rachman), desgasta vínculos (Joiner) e o diálogo com Wittgenstein, Kierkegaard e Epicteto.',
+                    bridgeNote: 'A saída definitiva tanto dos loops ruminais quanto da dependência de garantias externas é mudar a relação com a incerteza por meio da desfusão.'
                 },
                 {
                     role: 'Liberdade Metacognitiva',
@@ -904,7 +912,7 @@
                     title: 'A Neurobiologia da Desfusão Cognitiva e da Metacognição',
                     url: 'artigos/a-neurobiologia-da-desfusao-cognitiva-e-metacognicao.html',
                     summary: 'Como ativar o observador pré-frontal para diferenciar um evento mental passageiro da realidade objetiva e retomar a flexibilidade.',
-                    bridgeNote: 'Avalie seu grau de desfusão e paralisia decisória e treine a calibração metacognitiva nos instrumentos abaixo.'
+                    bridgeNote: 'Avalie seu grau de desfusão, busca por reasseguramento e paralisia decisória e treine a calibração metacognitiva nos instrumentos abaixo.'
                 }
             ],
             ecosystem: [
@@ -983,6 +991,20 @@
                     title: 'Matriz de Desarme Irônico e Desfusão Pensamento-Ação (Dia 80)',
                     desc: 'Treine a distinção entre impressão involuntária e escolha moral, suspenda a neutralização e recupere a reserva pré-frontal.',
                     url: 'jogos/jogo-neutralizacao-ironica-fusao-pensamento.html',
+                    cta: 'Iniciar Prática →'
+                },
+                {
+                    type: 'Escala Psicométrica',
+                    title: 'Escala de Busca por Reasseguramento e Dependência de Certeza (EMBC-RE / T-83)',
+                    desc: 'Avalie alívio negativo (Salkovskis), erosão da metaconfiança (van den Hout & Kindt), desgaste vincular (Joiner) e terceirização epistêmica.',
+                    url: 'testes/teste-busca-compulsiva-reasseguramento.html',
+                    cta: 'Realizar Escala →'
+                },
+                {
+                    type: 'Treino Neurocognitivo',
+                    title: 'Matriz de Autonomia Epistêmica e Desarme do Reasseguramento (Dia 82)',
+                    desc: 'Treine o atraso deliberado diante da dúvida, proteja a metaconfiança mnêmica e alcance a soberania na incerteza.',
+                    url: 'jogos/jogo-autonomia-epistemica-reasseguramento.html',
                     cta: 'Iniciar Prática →'
                 }
             ]
