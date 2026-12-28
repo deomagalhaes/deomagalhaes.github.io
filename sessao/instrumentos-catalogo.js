@@ -20,6 +20,113 @@
 
 window.SESSAO_CATALOGO_EXTRA = [
     {
+        id: "EMDD_MM",
+        code: "T-82",
+        shortTitle: "EMDD-MM (Despersonalização & DPDR)",
+        fullTitle: "Escala Multidimensional de Despersonalização, Desrealização e Monitoramento Metacognitivo (EMDD-MM / T-82)",
+        cardDescription: "20 itens (4 dimensões). Desconexão corticolímbica vlPFC–ínsula (Sierra & Berrios; Medford), desrealização e interocepção preditiva (Simeon & Abugel; Seth), embotamento afetivo (Damasio) e checagem catastrófica (Hunter & David).",
+        category: "Regulação & Estresse",
+        icon: "layers",
+        accentColor: "teal",
+        protocolPrefix: "DM-DPD-",
+        instruction: "Leia cada afirmação abaixo e assinale o quanto ela reflete sua experiência recente diante de <strong>sensações de estranhamento corporal, irrealidade ambiental, embotamento afetivo e automonitoramento</strong>.",
+        options: [
+            { value: 1, label: "Discordo Totalmente", desc: "Não reflete" },
+            { value: 2, label: "Discordo Parcialmente", desc: "Pouco frequente" },
+            { value: 3, label: "Concordo Parcialmente", desc: "Frequente" },
+            { value: 4, label: "Concordo Totalmente", desc: "Reflete muito" }
+        ],
+        subscales: [
+            {
+                id: "estranhamento_corporal",
+                label: "Estranhamento Corporal e Automatismo do Self (Sierra & Berrios / Merleau-Ponty)",
+                desc: "Impressão de observar o próprio corpo à distância ou de operar no piloto automático, com juízo de realidade preservado.",
+                color: "bg-indigo-600"
+            },
+            {
+                id: "desrealizacao_perceptiva",
+                label: "Desrealização e Véu Perceptivo Ambiental (Simeon & Abugel / Anil Seth)",
+                desc: "Sensação de parede de vidro, cenário bidimensional ou perda da familiaridade afetiva diante de lugares e pessoas conhecidas.",
+                color: "bg-sky-600"
+            },
+            {
+                id: "embotamento_insulo_limbico",
+                label: "Embotamento Afetivo Corticolímbico (vlPFC–Ínsula Anterior / Damasio)",
+                desc: "Hiper-inibição pré-frontal sobre amígdala e ínsula que amortece tanto o pânico quanto a ressonância de alegria e afeto.",
+                color: "bg-amber-600"
+            },
+            {
+                id: "monitoramento_catastrofico",
+                label: "Interpretação Catastrófica e Automonitoramento Hipervigilante (Hunter, Phillips & David)",
+                desc: "Medo de perda da sanidade ou dano permanente somado à checagem incessante ('ainda estou estranho?') que trava o disjuntor.",
+                color: "bg-rose-600"
+            }
+        ],
+        items: [
+            { id: 1, text: "Tenho a impressão estranha de estar me observando de fora do próprio corpo ou de assistir às minhas próprias ações como um espectador distante.", domain: "estranhamento_corporal", domainLabel: "Estranhamento Corporal", reverse: false },
+            { id: 2, text: "Quando olho minhas mãos ou meu rosto no espelho, sei perfeitamente que são meus, mas sinto uma estranheza desconectada, como se pertencessem a um estranho.", domain: "estranhamento_corporal", domainLabel: "Estranhamento Corporal", reverse: false },
+            { id: 3, text: "Ao falar ou caminhar, às vezes parece que minha voz sai sozinha ou que meu corpo se move como um robô no piloto automático, sem minha presença viva dentro dele.", domain: "estranhamento_corporal", domainLabel: "Estranhamento Corporal", reverse: false },
+            { id: 4, text: "Sinto partes do meu corpo como se estivessem sem peso, dormentes, 'de algodão' ou sem densidade física real quando estou muito tenso(a) ou exausto(a).", domain: "estranhamento_corporal", domainLabel: "Estranhamento Corporal", reverse: false },
+            { id: 5, text: "Minhas lembranças recentes parecem distantes ou como cenas que aconteceram com outra pessoa, e não exatamente comigo.", domain: "estranhamento_corporal", domainLabel: "Estranhamento Corporal", reverse: false },
+
+            { id: 6, text: "Tenho a sensação de estar separado(a) do ambiente por uma parede de vidro invisível, uma névoa ou um véu que amortece a nitidez viva do mundo.", domain: "desrealizacao_perceptiva", domainLabel: "Desrealização Ambiental", reverse: false },
+            { id: 7, text: "Lugares muito familiares (minha casa, a rua do trabalho) às vezes parecem estranhos, artificiais ou como um cenário de filme bidimensional, embora eu os reconheça perfeitamente.", domain: "desrealizacao_perceptiva", domainLabel: "Desrealização Ambiental", reverse: false },
+            { id: 8, text: "Sob iluminação artificial forte (supermercados, shoppings, telas) ou ruído excessivo, sinto o ambiente ficar 'onírico' ou irreal como se eu estivesse em um sonho acordado.", domain: "desrealizacao_perceptiva", domainLabel: "Desrealização Ambiental", reverse: false },
+            { id: 9, text: "Pessoas próximas que eu amo e conheço há anos podem me parecer momentaneamente distantes ou 'estranhas', como se faltasse a sensação afetiva de familiaridade.", domain: "desrealizacao_perceptiva", domainLabel: "Desrealização Ambiental", reverse: false },
+            { id: 10, text: "A passagem do tempo parece distorcida ou desconectada — horas passam como se eu não tivesse estado plenamente presente nelas.", domain: "desrealizacao_perceptiva", domainLabel: "Desrealização Ambiental", reverse: false },
+
+            { id: 11, text: "Mesmo diante de momentos muito bons ou de pessoas queridas, sinto dificuldade de experimentar alegria, carinho ou entusiasmo no corpo de forma plena.", domain: "embotamento_insulo_limbico", domainLabel: "Embotamento Límbico", reverse: false },
+            { id: 12, text: "Em situações que deveriam gerar emoção forte ou lágrimas, sinto um bloqueio interno automático, como se um disjuntor tivesse desligado minha reação afetiva.", domain: "embotamento_insulo_limbico", domainLabel: "Embotamento Límbico", reverse: false },
+            { id: 13, text: "Sinto minha cabeça 'cheia de algodão', pesada ou anestesiada emocionalmente depois de períodos de estresse intenso, pânico ou insônia.", domain: "embotamento_insulo_limbico", domainLabel: "Embotamento Límbico", reverse: false },
+            { id: 14, text: "Sei racionalmente o que deveria estar sentindo em uma conversa ou conquista, mas por dentro parece haver um silêncio frio ou vazio sensorial.", domain: "embotamento_insulo_limbico", domainLabel: "Embotamento Límbico", reverse: false },
+            { id: 15, text: "Tenho dificuldade de perceber sinais internos sutis do corpo (fome, sede, relaxamento ou alívio) até que estejam extremos.", domain: "embotamento_insulo_limbico", domainLabel: "Embotamento Límbico", reverse: false },
+
+            { id: 16, text: "Quando sinto esse estranhamento, entro em pânico temendo estar perdendo a sanidade, tendo um dano neurológico grave ou nunca mais voltar ao normal.", domain: "monitoramento_catastrofico", domainLabel: "Monitoramento Catastrófico", reverse: false, critical: true },
+            { id: 17, text: "Fico testando a minha própria percepção a todo instante ('ainda estou estranho?', 'as coisas já parecem reais agora?', 'minha voz soou normal?').", domain: "monitoramento_catastrofico", domainLabel: "Monitoramento Catastrófico", reverse: false },
+            { id: 18, text: "Evito lugares movimentados, luzes fortes, conversas longas ou ficar sozinho(a) com medo de disparar ou perceber a sensação de irrealidade.", domain: "monitoramento_catastrofico", domainLabel: "Monitoramento Catastrófico", reverse: false },
+            { id: 19, text: "Costumo me beliscar, olhar fixamente no espelho ou pesquisar sintomas obsessivamente na internet para tentar 'provar' que ainda estou aqui ou encontrar uma saída rápida.", domain: "monitoramento_catastrofico", domainLabel: "Monitoramento Catastrófico", reverse: false },
+            { id: 20, text: "Sinto que tentar analisar 'como funciona minha consciência' me deixa preso(a) em um labirinto mental exaustivo que piora a sensação de desconexão.", domain: "monitoramento_catastrofico", domainLabel: "Monitoramento Catastrófico", reverse: false }
+        ],
+        cutoffs: [
+            {
+                max: 35,
+                label: "Presença Encarnada Preservada e Baixa Desconexão Corticolímbica",
+                badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-300",
+                summary: "Integração preservada entre interocepção na ínsula anterior e percepção do ambiente, sem episódios significativos de estranhamento ou checagem."
+            },
+            {
+                max: 52,
+                label: "Episódios Transitórios de Desconexão e Vigilância Situacional",
+                badgeClass: "bg-yellow-100 text-yellow-800 border-yellow-300",
+                summary: "Sob estresse agudo ou fadiga, o vlPFC aciona brevemente o freio corticolímbico gerando estranhamento leve ou checagens ocasionais."
+            },
+            {
+                max: 68,
+                label: "Ciclo Ativo de Despersonalização/Desrealização e Automonitoramento",
+                badgeClass: "bg-orange-100 text-orange-800 border-orange-300",
+                summary: "Disjuntor corticolímbico frequentemente ativo e sustentado por interpretação assustada do sintoma e vigilância introspectiva contínua."
+            },
+            {
+                max: 80,
+                label: "Desconexão Corticolímbica Persistente e Hipervigilância Metacognitiva Severa",
+                badgeClass: "bg-red-100 text-red-800 border-red-300",
+                summary: "Quadro intenso de estranhamento corporal, desrealização e embotamento afetivo mantido por alarme catastrófico. Recomenda-se TCC para DPDR, aterramento e avaliação clínica."
+            }
+        ],
+        references: [
+            "Critchley, H. D., &amp; Garfinkel, S. N. (2017). Interoception and emotion. <em>Current Opinion in Psychology</em>, 17, 7-14.",
+            "Damasio, A. (2012). <em>O Erro de Descartes: Emoção, Razão e o Cérebro Humano</em>. Companhia das Letras.",
+            "Espinosa, B. de. (2009). <em>Ética</em>. Autêntica.",
+            "Hunter, E. C. M., Phillips, M. L., Chalder, T., Sierra, M., &amp; David, A. S. (2003). Depersonalisation disorder: a cognitive-behavioural conceptualisation. <em>Behaviour Research and Therapy</em>, 41(12), 1451-1467.",
+            "Hunter, E. C. M., Salkovskis, P. M., &amp; David, A. S. (2014). Attributions, appraisals and attention for symptoms in depersonalisation disorder. <em>Behaviour Research and Therapy</em>, 53, 20-29.",
+            "Merleau-Ponty, M. (2018). <em>Fenomenologia da Percepção</em>. Martins Fontes.",
+            "Sartre, J.-P. (1997). <em>O Ser e o Nada</em>. Vozes.",
+            "Seth, A. K. (2013). Interoceptive inference, emotion, and the embodied self. <em>Trends in Cognitive Sciences</em>, 17(11), 565-573.",
+            "Sierra, M., &amp; Berrios, G. E. (1998). Depersonalization: neurobiological perspectives. <em>Biological Psychiatry</em>, 44(9), 898-908.",
+            "Simeon, D., &amp; Abugel, J. (2006). <em>Feeling Unreal: Depersonalization Disorder and the Loss of the Self</em>. Oxford University Press."
+        ]
+    },
+    {
         id: "EMFPA_SI",
         code: "T-81",
         shortTitle: "EMFPA-SI (Fusão Pensamento-Ação)",

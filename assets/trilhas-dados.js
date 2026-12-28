@@ -1101,7 +1101,7 @@
             shortDesc: 'Da janela de tolerância e sensibilização central à adicção à adrenalina, congelamento mascarado, anestesia afetiva e auto-sabotagem.',
             subtitle: 'Uma cartografia do sistema nervoso autônomo quando o organismo esquece como sair do modo de guerra e passa a estranhar a própria paz.',
             coverImage: 'assets/imagens/hero-6.jpg',
-            estimatedTime: '57 min de leitura total',
+            estimatedTime: '66 min de leitura total',
             clinicalRationale: 'Muitas pessoas oscilam entre viver aceleradas em estado de emergência e colapsar em apatia silenciosa — sem perceber que ambos os polos pertencem à mesma desregulação autonômica. Esta trilha começa apresentando o mapa da Janela de Tolerância, investiga a falha do filtro talâmico na hipervigilância e a dependência de adrenalina, revela o congelamento funcional por trás da alta produtividade, analisa a anestesia afetiva e encerra explicando por que o cérebro traumatizado teme a serenidade.',
             steps: [
                 {
@@ -1142,7 +1142,15 @@
                     title: 'A Neurobiologia da Esquiva Experiencial e da Anestesia Afetiva',
                     url: 'artigos/a-neurobiologia-da-esquiva-experiencial-e-anestesia-afetiva.html',
                     summary: 'Por que lutar contra emoções desagradáveis amplifica o sofrimento crônico e embota também a capacidade de sentir alegria.',
-                    bridgeNote: 'No desfecho da trilha, compreendemos por que, mesmo quando a vida finalmente se estabiliza, o cérebro pode sabotar a própria paz.'
+                    bridgeNote: 'Sob pânico intenso ou exaustão sem escapatória, essa anestesia pode se aprofundar em um disjuntor corticolímbico completo: a despersonalização e desrealização.'
+                },
+                {
+                    role: 'Disjuntor Corticolímbico',
+                    readTime: '9 min',
+                    title: 'A Neurobiologia da Despersonalização e Desrealização Defensiva',
+                    url: 'artigos/a-neurobiologia-da-despersonalizacao-e-desrealizacao-defensiva.html',
+                    summary: 'Como o freio do vlPFC sobre amígdala e ínsula (Sierra & Berrios) amortece a sensação de realidade sem perder a lucidez e como o aterramento dissolve o ciclo.',
+                    bridgeNote: 'Mesmo quando a sobrecarga diminui e a vida finalmente se estabiliza, o cérebro moldado no alerta pode ainda estranhar e sabotar a própria paz.'
                 },
                 {
                     role: 'Reeducação da Segurança',
@@ -1196,6 +1204,20 @@
                     desc: 'Exercite decisões de autorregulação em cenários de sobrecarga simpática e dorsal.',
                     url: 'jogos/jogo-regulacao-autonomica.html',
                     cta: 'Iniciar Treino →'
+                },
+                {
+                    type: 'Escala Psicométrica',
+                    title: 'Escala de Despersonalização, Desrealização e Monitoramento (EMDD-MM / T-82)',
+                    desc: 'Avalie estranhamento corporal (Sierra & Berrios), desrealização (Seth), embotamento corticolímbico e checagem catastrófica (Hunter & David).',
+                    url: 'testes/teste-despersonalizacao-desrealizacao-defensiva.html',
+                    cta: 'Realizar Escala →'
+                },
+                {
+                    type: 'Treino Neurocognitivo',
+                    title: 'Matriz de Aterramento Sensorial e Desarme da Despersonalização (Dia 81)',
+                    desc: 'Treine a saída do véu dissociativo, aposente checagens introspectivas e reative a presença exteroceptiva concreta.',
+                    url: 'jogos/jogo-aterramento-sensorial-despersonalizacao.html',
+                    cta: 'Iniciar Prática →'
                 }
             ]
         },
@@ -1207,7 +1229,7 @@
             shortDesc: 'Da dor do status relativo e fenômeno do impostor ao cinismo defensivo, devaneio compensatório, nostalgia e tolerância ao silêncio.',
             subtitle: 'Uma investigação sobre como o cérebro fabrica ilusões de insuficiência ou fugas temporais — e como reconquistar enraizamento no presente.',
             coverImage: 'assets/imagens/hero-9.jpg',
-            estimatedTime: '57 min de leitura total',
+            estimatedTime: '66 min de leitura total',
             clinicalRationale: 'Quando o valor próprio depende de rankings externos e o presente parece árido ou ameaçador, o cérebro recorre a defesas identitárias e temporais: compara-se compulsivamente, desconfia das próprias conquistas, blinda-se no cinismo ou refugia-se na fantasia e no passado idealizado. Esta trilha desmonta cada uma dessas fugas até devolver ao leitor a capacidade contemplativa de habitar o silêncio e a realidade imperfeita.',
             steps: [
                 {
