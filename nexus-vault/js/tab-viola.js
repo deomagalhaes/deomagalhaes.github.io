@@ -6315,7 +6315,8 @@ const WAV_STUDIO_SOURCES = [
     { id: 'looper', label: 'Looper 4 Pistas', short: 'Looper 4P', phase: 'Fase 21', toolId: 'improviso-looper', icon: 'disc-3', accent: 'amber' },
     { id: 'reharm', label: 'Reharmonização', short: 'Smart Reharm', phase: 'Fase 29', toolId: 'reharmonizacao', icon: 'sparkles', accent: 'fuchsia' },
     { id: 'baixaria', label: 'Baixarias', short: 'Baixarias', phase: 'Fase 24', toolId: 'baixarias-contraponto', icon: 'git-branch', accent: 'cyan' },
-    { id: 'arpejo', label: 'Arpejos P-I-M-A', short: 'Arpejos', phase: 'Fase 25', toolId: 'arpejos-pima', icon: 'feather', accent: 'emerald' }
+    { id: 'arpejo', label: 'Arpejos P-I-M-A', short: 'Arpejos', phase: 'Fase 25', toolId: 'arpejos-pima', icon: 'feather', accent: 'emerald' },
+    { id: 'arranjador', label: 'Arranjador Multi-Cenas', short: 'Arranjador F33', phase: 'Fase 33', toolId: 'arranjador-modas', icon: 'list-music', accent: 'rose' }
 ];
 
 const WAV_REVERB_ROOMS = [
@@ -6419,6 +6420,14 @@ const WAV_STEM_DEFS_BY_SOURCE = {
         { id: 'thumb_p', label: 'Polegar (p) Bordão', role: 'p', color: '#10b981', defaultGain: 0.92, defaultPan: -0.18, defaultSend: 0.50 },
         { id: 'fingers_ima', label: 'Dedos (i-m-a) Primas', role: 'i-m-a', color: '#f59e0b', defaultGain: 0.90, defaultPan: 0.18, defaultSend: 0.92 },
         { id: 'pulse_click', label: 'Pulso / Clique', role: 'Guia', color: '#94a3b8', defaultGain: 0.32, defaultPan: 0.0, defaultSend: 0.0 }
+    ],
+    arranjador: [
+        { id: 'arr_rasqueado', label: 'Rasqueado & Levada', role: 'F23', color: '#f59e0b', defaultGain: 0.84, defaultPan: -0.25, defaultSend: 0.72 },
+        { id: 'arr_arpejo', label: 'Arpejo P-I-M-A', role: 'F25', color: '#10b981', defaultGain: 0.86, defaultPan: 0.25, defaultSend: 0.88 },
+        { id: 'arr_baixaria', label: 'Baixarias & Bordão', role: 'F24', color: '#06b6d4', defaultGain: 0.92, defaultPan: -0.14, defaultSend: 0.45 },
+        { id: 'arr_looper', label: 'Looper 4P Overlay', role: 'F21', color: '#a855f7', defaultGain: 0.82, defaultPan: 0.18, defaultSend: 0.82 },
+        { id: 'arr_perc_trans', label: 'Transições & Tampo', role: 'FX', color: '#f43f5e', defaultGain: 0.78, defaultPan: 0.0, defaultSend: 0.35 },
+        { id: 'pulse_click', label: 'Pulso / Clique', role: 'Guia', color: '#94a3b8', defaultGain: 0.32, defaultPan: 0.0, defaultSend: 0.0 }
     ]
 };
 
@@ -6452,6 +6461,253 @@ const DEFAULT_WAV_STUDIO_STATE = {
     monoCheck: false,
     stemSettings: {},           // { [sourceId]: { [stemId]: { gain, pan, muted, solo, send } } }
     userPresets: []             // presets personalizados salvos localmente
+};
+
+// =========================================================================
+// FASE 33: SEQUENCIADOR MULTI-CENAS & ARRANJADOR COMPLETO DE MODAS
+// =========================================================================
+const ARRANGER_SECTION_TYPES = {
+    intro: { id: 'intro', label: 'Introdução', short: 'Intro', color: '#f59e0b', bg: 'rgba(245,158,11,0.16)', border: 'rgba(245,158,11,0.45)', text: '#fcd34d' },
+    verse: { id: 'verse', label: 'Estrofe A', short: 'Estrofe', color: '#10b981', bg: 'rgba(16,185,129,0.16)', border: 'rgba(16,185,129,0.45)', text: '#6ee7b7' },
+    chorus: { id: 'chorus', label: 'Refrão B', short: 'Refrão', color: '#06b6d4', bg: 'rgba(6,182,212,0.16)', border: 'rgba(6,182,212,0.45)', text: '#67e8f9' },
+    bridge: { id: 'bridge', label: 'Ponte / Solo', short: 'Ponte', color: '#d946ef', bg: 'rgba(217,70,239,0.16)', border: 'rgba(217,70,239,0.45)', text: '#f0abfc' },
+    outro: { id: 'outro', label: 'Final / Coda', short: 'Final', color: '#f43f5e', bg: 'rgba(244,63,94,0.16)', border: 'rgba(244,63,94,0.45)', text: '#fda4af' }
+};
+
+const ARRANGER_TRANSITIONS = [
+    { id: 'cut', label: 'Corte Seco', short: 'Corte', desc: 'Entra direto no 1º tempo da próxima cena.' },
+    { id: 'fill_tap', label: 'Repique & Tampo', short: 'Tampo', desc: 'Chamada percussiva no tampo no último pulso.' },
+    { id: 'bass_walk', label: 'Caminhada de Baixo', short: 'Baixo→', desc: 'Aproximação cromática no bordão rumo à tônica seguinte.' },
+    { id: 'swell', label: 'Ponteio Aberto (Swell)', short: 'Swell', desc: 'Acorde arpejado aberto preparando a mudança de seção.' }
+];
+
+const ARRANGER_PRESETS = [
+    {
+        id: 'moda_estradao_e',
+        title: 'Moda do Estradão em Mi',
+        artist: 'Arranjo Didático • Cururu / Raiz',
+        rhythmTag: 'Cururu',
+        bpm: 92,
+        defaultTimeSig: '2/4',
+        notes: 'Estrutura clássica de moda paulista: introdução arpejada, estrofe com volta 1ª/2ª vez, refrão reharmonizado em Raiz, solo com baixaria cromática e coda.',
+        sections: [
+            {
+                id: 'sec_me_intro', type: 'intro', label: 'Intro em Terças',
+                progressionText: 'E | B7 | A | E',
+                repeat: 1, ending1Text: '', ending2Text: '',
+                timeSignature: '2/4', bpmOverride: 0, transition: 'fill_tap',
+                notes: 'Entrada livre com arpejo aberto e chamada de baixaria.',
+                layers: {
+                    rasqueado: { enabled: false, levadaId: 'cururu', gain: 0.78 },
+                    arpejo: { enabled: true, patternId: 'harpejo_cebolao', gain: 0.90 },
+                    baixaria: { enabled: true, styleId: 'modao_seresta', density: 'standard', gain: 0.88 },
+                    looper: { enabled: false, gain: 0.75 },
+                    reharm: { enabled: false, styleId: 'raiz', intensity: 1 }
+                }
+            },
+            {
+                id: 'sec_me_verse', type: 'verse', label: 'Estrofe A',
+                progressionText: 'E | B7 | A | E',
+                repeat: 2, ending1Text: 'B7', ending2Text: 'E',
+                timeSignature: '2/4', bpmOverride: 0, transition: 'bass_walk',
+                notes: 'Na 1ª vez volta por B7; na 2ª resolve em E preparando o refrão.',
+                layers: {
+                    rasqueado: { enabled: true, levadaId: 'cururu', gain: 0.84 },
+                    arpejo: { enabled: false, patternId: 'toada_arpejada', gain: 0.80 },
+                    baixaria: { enabled: true, styleId: 'modao_seresta', density: 'standard', gain: 0.90 },
+                    looper: { enabled: false, gain: 0.75 },
+                    reharm: { enabled: false, styleId: 'raiz', intensity: 1 }
+                }
+            },
+            {
+                id: 'sec_me_chorus', type: 'chorus', label: 'Refrão B (Reharm)',
+                progressionText: 'A | E | B7 | E',
+                repeat: 2, ending1Text: 'B7', ending2Text: 'E',
+                timeSignature: '2/4', bpmOverride: 0, transition: 'swell',
+                notes: 'Smart Reharm Raiz injeta preparações e inversões de bordão.',
+                layers: {
+                    rasqueado: { enabled: true, levadaId: 'cururu', gain: 0.88 },
+                    arpejo: { enabled: true, patternId: 'ponteio_bordao_alternado', gain: 0.62 },
+                    baixaria: { enabled: true, styleId: 'inversoes_contraponto', density: 'rich', gain: 0.92 },
+                    looper: { enabled: false, gain: 0.75 },
+                    reharm: { enabled: true, styleId: 'raiz', intensity: 2 }
+                }
+            },
+            {
+                id: 'sec_me_bridge', type: 'bridge', label: 'Ponte / Solo',
+                progressionText: 'E | E7 | A | B7',
+                repeat: 1, ending1Text: '', ending2Text: '',
+                timeSignature: '2/4', bpmOverride: 0, transition: 'fill_tap',
+                notes: 'Espaço para improviso ou ponteio em terças com baixaria cromática.',
+                layers: {
+                    rasqueado: { enabled: false, levadaId: 'catira', gain: 0.80 },
+                    arpejo: { enabled: true, patternId: 'choro_arpejado', gain: 0.86 },
+                    baixaria: { enabled: true, styleId: 'choro_cromatismo', density: 'rich', gain: 0.95 },
+                    looper: { enabled: true, gain: 0.78 },
+                    reharm: { enabled: true, styleId: 'seresta', intensity: 1 }
+                }
+            },
+            {
+                id: 'sec_me_outro', type: 'outro', label: 'Final / Coda',
+                progressionText: 'A | B7 | E | E',
+                repeat: 1, ending1Text: '', ending2Text: '',
+                timeSignature: '2/4', bpmOverride: 84, transition: 'cut',
+                notes: 'Desacelera levemente para repouso final na tônica Mi.',
+                layers: {
+                    rasqueado: { enabled: false, levadaId: 'cururu', gain: 0.70 },
+                    arpejo: { enabled: true, patternId: 'toada_arpejada', gain: 0.92 },
+                    baixaria: { enabled: true, styleId: 'pedal_bordao', density: 'sparse', gain: 0.85 },
+                    looper: { enabled: false, gain: 0.70 },
+                    reharm: { enabled: false, styleId: 'raiz', intensity: 1 }
+                }
+            }
+        ]
+    },
+    {
+        id: 'pagode_porteira_a',
+        title: 'Pagode da Porteira em Lá',
+        artist: 'Arranjo Didático • Pagode Sincopado',
+        rhythmTag: 'Pagode',
+        bpm: 102,
+        defaultTimeSig: '2/4',
+        notes: 'Pagode vibrante em Lá com repique de bordão, volta 1ª/2ª vez na estrofe e subida harmônica modal no refrão.',
+        sections: [
+            {
+                id: 'sec_pp_intro', type: 'intro', label: 'Intro Pagode',
+                progressionText: 'A | E7 | D | A',
+                repeat: 1, ending1Text: '', ending2Text: '',
+                timeSignature: '2/4', bpmOverride: 0, transition: 'fill_tap',
+                notes: 'Repique de bordão abrindo a roda de viola.',
+                layers: {
+                    rasqueado: { enabled: true, levadaId: 'pagode', gain: 0.90 },
+                    arpejo: { enabled: false, patternId: 'choro_arpejado', gain: 0.75 },
+                    baixaria: { enabled: true, styleId: 'pagode_sincopado', density: 'rich', gain: 0.92 },
+                    looper: { enabled: false, gain: 0.75 },
+                    reharm: { enabled: false, styleId: 'raiz', intensity: 1 }
+                }
+            },
+            {
+                id: 'sec_pp_verse', type: 'verse', label: 'Estrofe A',
+                progressionText: 'A | D | E7 | A',
+                repeat: 2, ending1Text: 'E7', ending2Text: 'A',
+                timeSignature: '2/4', bpmOverride: 0, transition: 'bass_walk',
+                notes: 'Estrofe em duas voltas; atenção à síncopa do tempo 2.',
+                layers: {
+                    rasqueado: { enabled: true, levadaId: 'pagode', gain: 0.86 },
+                    arpejo: { enabled: false, patternId: 'ponteio_bordao_alternado', gain: 0.65 },
+                    baixaria: { enabled: true, styleId: 'pagode_sincopado', density: 'standard', gain: 0.88 },
+                    looper: { enabled: false, gain: 0.75 },
+                    reharm: { enabled: false, styleId: 'modal', intensity: 1 }
+                }
+            },
+            {
+                id: 'sec_pp_chorus', type: 'chorus', label: 'Refrão B (Modal)',
+                progressionText: 'D | A | E7 | A',
+                repeat: 2, ending1Text: 'E7', ending2Text: 'A',
+                timeSignature: '2/4', bpmOverride: 0, transition: 'fill_tap',
+                notes: 'Cores lídias/mixolídias no refrão preservando o balanço de pagode.',
+                layers: {
+                    rasqueado: { enabled: true, levadaId: 'catira', gain: 0.85 },
+                    arpejo: { enabled: true, patternId: 'harpejo_cebolao', gain: 0.56 },
+                    baixaria: { enabled: true, styleId: 'pagode_sincopado', density: 'rich', gain: 0.92 },
+                    looper: { enabled: false, gain: 0.75 },
+                    reharm: { enabled: true, styleId: 'modal', intensity: 2 }
+                }
+            },
+            {
+                id: 'sec_pp_outro', type: 'outro', label: 'Final Repicado',
+                progressionText: 'D | E7 | A | A',
+                repeat: 1, ending1Text: '', ending2Text: '',
+                timeSignature: '2/4', bpmOverride: 0, transition: 'cut',
+                notes: 'Fecha no repique seco com tônica ressoando.',
+                layers: {
+                    rasqueado: { enabled: true, levadaId: 'pagode', gain: 0.82 },
+                    arpejo: { enabled: true, patternId: 'choro_arpejado', gain: 0.72 },
+                    baixaria: { enabled: true, styleId: 'modao_seresta', density: 'standard', gain: 0.88 },
+                    looper: { enabled: false, gain: 0.70 },
+                    reharm: { enabled: false, styleId: 'raiz', intensity: 1 }
+                }
+            }
+        ]
+    },
+    {
+        id: 'guarania_vale_bm',
+        title: 'Guarânia do Vale Verde',
+        artist: 'Arranjo Didático • Ternário Lírico',
+        rhythmTag: 'Guarânia',
+        bpm: 86,
+        defaultTimeSig: '3/4',
+        notes: 'Arranjo em 3/4 com arpejos P-I-M-A, baixaria de inversões, refrão seresteiro reharmonizado e ponte cromática.',
+        sections: [
+            {
+                id: 'sec_gv_intro', type: 'intro', label: 'Intro Arpejada',
+                progressionText: 'Bm | Em | F#7 | Bm',
+                repeat: 1, ending1Text: '', ending2Text: '',
+                timeSignature: '3/4', bpmOverride: 0, transition: 'swell',
+                notes: 'Deixe o polegar marcar o tempo 1 e o contratempo do 2.',
+                layers: {
+                    rasqueado: { enabled: false, levadaId: 'guarania', gain: 0.72 },
+                    arpejo: { enabled: true, patternId: 'guarania_pima', gain: 0.94 },
+                    baixaria: { enabled: true, styleId: 'inversoes_contraponto', density: 'standard', gain: 0.84 },
+                    looper: { enabled: false, gain: 0.70 },
+                    reharm: { enabled: false, styleId: 'seresta', intensity: 1 }
+                }
+            },
+            {
+                id: 'sec_gv_verse', type: 'verse', label: 'Estrofe A',
+                progressionText: 'Bm | Em | A | D',
+                repeat: 2, ending1Text: 'F#7', ending2Text: 'G',
+                timeSignature: '3/4', bpmOverride: 0, transition: 'bass_walk',
+                notes: '1ª vez retorna a Bm por F#7; 2ª vez abre em Sol para o refrão.',
+                layers: {
+                    rasqueado: { enabled: true, levadaId: 'guarania', gain: 0.74 },
+                    arpejo: { enabled: true, patternId: 'guarania_pima', gain: 0.86 },
+                    baixaria: { enabled: true, styleId: 'modao_seresta', density: 'standard', gain: 0.82 },
+                    looper: { enabled: false, gain: 0.70 },
+                    reharm: { enabled: false, styleId: 'seresta', intensity: 1 }
+                }
+            },
+            {
+                id: 'sec_gv_chorus', type: 'chorus', label: 'Refrão B (Seresta)',
+                progressionText: 'G | D | F#7 | Bm',
+                repeat: 2, ending1Text: 'F#7', ending2Text: 'Bm',
+                timeSignature: '3/4', bpmOverride: 0, transition: 'swell',
+                notes: 'Reharmonização Seresta/Choro destacando baixos descendentes.',
+                layers: {
+                    rasqueado: { enabled: true, levadaId: 'guarania', gain: 0.78 },
+                    arpejo: { enabled: true, patternId: 'toada_arpejada', gain: 0.82 },
+                    baixaria: { enabled: true, styleId: 'choro_cromatismo', density: 'rich', gain: 0.90 },
+                    looper: { enabled: false, gain: 0.70 },
+                    reharm: { enabled: true, styleId: 'seresta', intensity: 2 }
+                }
+            },
+            {
+                id: 'sec_gv_outro', type: 'outro', label: 'Coda Lírica',
+                progressionText: 'Em | F#7 | Bm | Bm',
+                repeat: 1, ending1Text: '', ending2Text: '',
+                timeSignature: '3/4', bpmOverride: 76, transition: 'cut',
+                notes: 'Finaliza com harpejo solto e bordão sustentado.',
+                layers: {
+                    rasqueado: { enabled: false, levadaId: 'guarania', gain: 0.65 },
+                    arpejo: { enabled: true, patternId: 'guarania_pima', gain: 0.95 },
+                    baixaria: { enabled: true, styleId: 'pedal_bordao', density: 'sparse', gain: 0.84 },
+                    looper: { enabled: false, gain: 0.65 },
+                    reharm: { enabled: false, styleId: 'seresta', intensity: 1 }
+                }
+            }
+        ]
+    }
+];
+
+const DEFAULT_ARRANGER_STATE = {
+    activeSongId: 'moda_estradao_e',
+    activeSectionId: 'sec_me_intro',
+    subTab: 'layers',           // 'layers' | 'chords' | 'structure'
+    loopMode: 'song',           // 'song' | 'section'
+    countInEnabled: true,
+    includeClick: false,
+    mirrorPanForLefty: true,
+    songs: JSON.parse(JSON.stringify(ARRANGER_PRESETS))
 };
 
 
@@ -6848,7 +7104,8 @@ const CAIPIRA_DICTATION_PHRASES = [
         reharmLab: JSON.parse(JSON.stringify(DEFAULT_REHARM_STATE)),
         practiceTracker: JSON.parse(JSON.stringify(DEFAULT_PRACTICE_TRACKER_STATE)),
         methodBuilder: JSON.parse(JSON.stringify(DEFAULT_METHOD_BUILDER_STATE)),
-        wavStudio: JSON.parse(JSON.stringify(DEFAULT_WAV_STUDIO_STATE))
+        wavStudio: JSON.parse(JSON.stringify(DEFAULT_WAV_STUDIO_STATE)),
+        songArranger: JSON.parse(JSON.stringify(DEFAULT_ARRANGER_STATE))
     };
 
     // Estado do Web Audio API e Metrônomo Lookahead
@@ -7167,7 +7424,34 @@ const CAIPIRA_DICTATION_PHRASES = [
         renderTimeMs: 0,
         dirtyMix: true,
         dirtyRaw: true,
-        liveStatus: 'Selecione a origem (Looper 4P, Reharm, Baixarias ou Arpejos) e clique em Renderizar Mix ou Ouvir Master.'
+        liveStatus: 'Selecione a origem (Looper 4P, Reharm, Baixarias, Arpejos ou Arranjador F33) e clique em Renderizar Mix ou Ouvir Master.'
+    };
+
+    // Fase 33: Variáveis de execução do Sequenciador Multi-Cenas & Arranjador de Modas
+    let arrAudioGraph = null;
+    let arrRuntime = {
+        isPlaying: false,
+        isCountingIn: false,
+        countInBeat: 0,
+        startCtxTime: 0,
+        playOffsetSec: 0,
+        totalDurationSec: 0,
+        compiled: null,
+        compiledSig: '',
+        rafId: null,
+        timers: [],
+        scheduledEvIdx: 0,
+        activeSectionId: '',
+        activeSectionIdx: 0,
+        activePassIdx: 0,
+        activeBarIdx: 0,
+        activeGlobalBarIdx: 0,
+        activeChordSymbol: '',
+        activeBassPc: -1,
+        activeChordObj: null,
+        activeLabelText: '',
+        activeFretKey: '',
+        liveStatus: 'Monte suas cenas (Intro, Estrofe, Refrão, Ponte, Final), combine camadas e toque o arranjo completo.'
     };
 
     function ensureAudioContext() {
@@ -45070,6 +45354,29 @@ function bindSolfegeEvents() {
             };
         }
         // arpejo
+        if (st.sourceId === 'arranjador') {
+            const arrSong = arrGetActiveSong();
+            const compiled = arrCompileSong(arrSong, inst, { loopSectionOnly: false, includeClick: true });
+            const effBpm = st.bpmOverride > 0 ? st.bpmOverride : Math.max(45, Math.min(180, arrSong.bpm || 92));
+            const bpmScale = (arrSong.bpm || 92) / effBpm;
+            const cycleSec = Math.max(1.0, compiled.totalSec * bpmScale);
+            return {
+                sourceId: 'arranjador',
+                title: `${arrSong.title} (${arrSong.sections.length} cenas)`,
+                subtitle: `${compiled.keyInfo.shortName} • ${compiled.totalBars} comp. • ${effBpm} BPM • ${arrSong.rhythmTag || 'Moda'}`,
+                bpm: effBpm,
+                bpmScale,
+                cycleSec,
+                totalSec: cycleSec * st.cycles + st.tailSec,
+                inst,
+                compiled,
+                song: arrSong,
+                sig: JSON.stringify({
+                    s: 'arranjador', inst: inst.id, effBpm, c: st.cycles, tail: st.tailSec, sr: st.sampleRate,
+                    cs: compiled.sig
+                })
+            };
+        }
         const arp = state.arpejoLab || DEFAULT_ARPEJO_STATE;
         const seq = getActiveArpejoSequence();
         const pat = seq.pattern;
@@ -45095,6 +45402,127 @@ function bindSolfegeEvents() {
                 steps: steps.map((sp) => [sp.patIdx, (sp.events || []).map((e) => [e.c, e.f, e.isThumb ? 1 : 0, e.isMelodyNote ? 1 : 0])])
             })
         };
+    }
+
+    function wavScheduleArrangerStem(stemId, ctx, dest, snap, cycles, rng) {
+        const compiled = snap.compiled;
+        const bpmScale = snap.bpmScale || 1.0;
+        let eventCount = 0;
+        for (let cy = 0; cy < cycles; cy++) {
+            const cyBase = cy * snap.cycleSec;
+            (compiled.events || []).forEach((ev) => {
+                if (ev.stemId !== stemId) return;
+                const t = cyBase + ev.timeSec * bpmScale;
+                if (t < 0) return;
+                if (ev.kind === 'click') {
+                    wavSynthClick(ctx, dest, t, ev.isDownbeat);
+                    eventCount++;
+                } else if (ev.kind === 'perc') {
+                    wavSynthPerc(ctx, dest, ev.percKind || 'tap', t, Math.min(1.0, ev.vel || 0.75), rng);
+                    eventCount++;
+                } else if (ev.kind === 'note') {
+                    wavSynthStringNote(ctx, dest, ev.midi, t, Math.max(0.18, (ev.durSec || 0.65) * bpmScale), ev.timbre || 'viola_brilhante', Math.min(1.0, ev.vel || 0.72), ev.detune || 0);
+                    eventCount++;
+                }
+            });
+        }
+        return eventCount;
+    }
+
+    function wavFastRenderArrangerStem(stemId, totalFrames, sampleRate, snap, cycles, rng) {
+        const offCtx = wavCreateOfflineCtx(2, totalFrames, sampleRate);
+        const buf = offCtx.createBuffer(2, Math.max(1, Math.ceil(totalFrames)), sampleRate);
+        const outL = buf.getChannelData(0);
+        const outR = buf.getChannelData(1);
+        const compiled = snap.compiled;
+        const bpmScale = snap.bpmScale || 1.0;
+        const twoPiOverSr = (2 * Math.PI) / sampleRate;
+        let eventCount = 0;
+
+        for (let cy = 0; cy < cycles; cy++) {
+            const cyBase = cy * snap.cycleSec;
+            (compiled.events || []).forEach((ev) => {
+                if (ev.stemId !== stemId) return;
+                const t = cyBase + ev.timeSec * bpmScale;
+                if (t < 0) return;
+                const startIdx = Math.floor(t * sampleRate);
+                if (startIdx >= outL.length) return;
+
+                if (ev.kind === 'click') {
+                    const freq = ev.isDownbeat ? 1160 : 760;
+                    const len = Math.min(outL.length - startIdx, Math.floor(sampleRate * 0.045));
+                    const w = twoPiOverSr * freq;
+                    const amp = ev.isDownbeat ? 0.24 : 0.14;
+                    for (let i = 0; i < len; i++) {
+                        const s = Math.sin(w * i) * amp * Math.exp(-i / (sampleRate * 0.011));
+                        outL[startIdx + i] += s;
+                        outR[startIdx + i] += s;
+                    }
+                    eventCount++;
+                } else if (ev.kind === 'perc') {
+                    const kind = ev.percKind || 'tap';
+                    const vel = Math.min(1.0, ev.vel || 0.75);
+                    const durSec = kind === 'chock' ? 0.036 : (kind === 'rim' ? 0.028 : 0.068);
+                    const len = Math.min(outL.length - startIdx, Math.floor(sampleRate * durSec));
+                    let lp = 0;
+                    const damp = kind === 'rim' ? 0.35 : (kind === 'chock' ? 0.22 : 0.08);
+                    for (let i = 0; i < len; i++) {
+                        const ts = i / sampleRate;
+                        const env = Math.exp(-ts * (kind === 'rim' ? 110 : 62));
+                        const noise = (rng() * 2 - 1);
+                        lp += damp * (noise - lp);
+                        let s = (noise - lp * 0.65) * 0.22 * vel * env;
+                        if (kind === 'tap') {
+                            const bodyF = 152 * Math.exp(-ts * 22) + 46;
+                            s += Math.sin(2 * Math.PI * bodyF * ts) * 0.34 * vel * Math.exp(-ts * 42);
+                        }
+                        outL[startIdx + i] += s;
+                        outR[startIdx + i] += s;
+                    }
+                    eventCount++;
+                } else if (ev.kind === 'note' && isFinite(ev.midi)) {
+                    const det = (ev.detune || 0);
+                    const freq = midiToFreq(ev.midi) * Math.pow(2, det / 1200);
+                    if (!isFinite(freq) || freq <= 20) return;
+                    const durSec = Math.max(0.18, Math.min(2.2, (ev.durSec || 0.65) * bpmScale));
+                    const len = Math.min(outL.length - startIdx, Math.floor(sampleRate * durSec));
+                    const vel = Math.min(1.0, Math.max(0.04, ev.vel || 0.72));
+                    const peak = 0.17 * vel;
+                    const tm = ev.timbre || 'viola_brilhante';
+                    const isBass = tm === 'bordao' || tm === 'thumb_p' || tm === 'bass_guide';
+                    const isBright = tm === 'cantadeira' || tm === 'melody' || tm === 'viola_brilhante';
+                    const h2 = isBass ? 0.26 : (isBright ? 0.36 : 0.22);
+                    const h3 = isBass ? 0.10 : (isBright ? 0.20 : 0.08);
+                    const h4 = isBright ? 0.09 : 0.03;
+                    const w1 = twoPiOverSr * freq;
+                    const atkSamples = Math.max(8, Math.floor(sampleRate * 0.0045));
+                    const d1 = sampleRate * (isBass ? 0.42 : 0.36) * Math.max(0.55, durSec / 0.75);
+                    const d2 = d1 * 0.62;
+                    const d3 = d1 * 0.38;
+                    const panL = det < 0 ? 1.04 : (det > 0 ? 0.94 : 1.0);
+                    const panR = det < 0 ? 0.94 : (det > 0 ? 1.04 : 1.0);
+                    const fadeStart = Math.max(0, len - Math.floor(sampleRate * 0.02));
+                    for (let i = 0; i < len; i++) {
+                        let atk = i < atkSamples ? (i / atkSamples) : 1.0;
+                        if (i > fadeStart) atk *= (len - i) / Math.max(1, len - fadeStart);
+                        const e1 = Math.exp(-i / d1);
+                        const e2 = Math.exp(-i / d2);
+                        const e3 = Math.exp(-i / d3);
+                        const ph = w1 * i;
+                        const s = peak * atk * (
+                            Math.sin(ph) * e1 +
+                            Math.sin(ph * 2) * h2 * e2 +
+                            Math.sin(ph * 3) * h3 * e3 +
+                            Math.sin(ph * 4) * h4 * e3
+                        );
+                        outL[startIdx + i] += s * panL;
+                        outR[startIdx + i] += s * panR;
+                    }
+                    eventCount++;
+                }
+            });
+        }
+        return { buffer: buf, events: eventCount };
     }
 
     function wavBuildRoomIRChannels(roomId, sampleRate) {
@@ -45736,19 +46164,26 @@ function bindSolfegeEvents() {
 
         for (let i = 0; i < defs.length; i++) {
             const def = defs[i];
-            const offCtx = wavCreateOfflineCtx(2, totalFrames, st.sampleRate);
-            const bus = offCtx.createGain();
-            bus.gain.value = 1.0;
-            bus.connect(offCtx.destination);
             const rng = wavMulberry32((i + 1) * 9973 + st.sourceId.length * 131);
-
+            let rendered;
             let events = 0;
-            if (snap.sourceId === 'looper') events = wavScheduleLooperStem(def.id, offCtx, bus, snap, st.cycles, rng);
-            else if (snap.sourceId === 'reharm') events = wavScheduleReharmStem(def.id, offCtx, bus, snap, st.cycles);
-            else if (snap.sourceId === 'baixaria') events = wavScheduleBaixariaStem(def.id, offCtx, bus, snap, st.cycles);
-            else events = wavScheduleArpejoStem(def.id, offCtx, bus, snap, st.cycles);
 
-            const rendered = await offCtx.startRendering();
+            if (snap.sourceId === 'arranjador') {
+                const fast = wavFastRenderArrangerStem(def.id, totalFrames, st.sampleRate, snap, st.cycles, rng);
+                rendered = fast.buffer;
+                events = fast.events;
+            } else {
+                const offCtx = wavCreateOfflineCtx(2, totalFrames, st.sampleRate);
+                const bus = offCtx.createGain();
+                bus.gain.value = 1.0;
+                bus.connect(offCtx.destination);
+                if (snap.sourceId === 'looper') events = wavScheduleLooperStem(def.id, offCtx, bus, snap, st.cycles, rng);
+                else if (snap.sourceId === 'reharm') events = wavScheduleReharmStem(def.id, offCtx, bus, snap, st.cycles);
+                else if (snap.sourceId === 'baixaria') events = wavScheduleBaixariaStem(def.id, offCtx, bus, snap, st.cycles);
+                else events = wavScheduleArpejoStem(def.id, offCtx, bus, snap, st.cycles);
+                rendered = await offCtx.startRendering();
+            }
+
             const stats = wavAnalyzeBuffer(rendered, false);
             newBuffers[def.id] = rendered;
             newMetrics[def.id] = {
@@ -47098,6 +47533,1582 @@ function bindSolfegeEvents() {
                 saveViolaState(); renderWavStudioSection();
             });
         });
+    }
+
+    // =========================================================================
+    // FASE 33: SEQUENCIADOR MULTI-CENAS & ARRANJADOR COMPLETO DE MODAS
+    // =========================================================================
+    function arrDefaultLayers() {
+        return {
+            rasqueado: { enabled: true, levadaId: 'cururu', gain: 0.84 },
+            arpejo: { enabled: false, patternId: 'toada_arpejada', gain: 0.82 },
+            baixaria: { enabled: true, styleId: 'modao_seresta', density: 'standard', gain: 0.88 },
+            looper: { enabled: false, gain: 0.78 },
+            reharm: { enabled: false, styleId: 'raiz', intensity: 1 }
+        };
+    }
+
+    function arrNormalizeSection(sec, idx) {
+        const typeKey = ARRANGER_SECTION_TYPES[sec && sec.type] ? sec.type : 'verse';
+        const typeMeta = ARRANGER_SECTION_TYPES[typeKey];
+        const lyr = (sec && sec.layers && typeof sec.layers === 'object') ? sec.layers : {};
+        const def = arrDefaultLayers();
+        const rsq = Object.assign({}, def.rasqueado, lyr.rasqueado || {});
+        if (!RASQUEADO_LEVADAS_CATALOG[rsq.levadaId]) rsq.levadaId = 'cururu';
+        rsq.gain = Math.max(0, Math.min(1.3, Number(rsq.gain ?? 0.84)));
+        rsq.enabled = Boolean(rsq.enabled);
+
+        const arp = Object.assign({}, def.arpejo, lyr.arpejo || {});
+        if (!ARPEJO_PATTERNS_CATALOG[arp.patternId]) arp.patternId = 'toada_arpejada';
+        arp.gain = Math.max(0, Math.min(1.3, Number(arp.gain ?? 0.82)));
+        arp.enabled = Boolean(arp.enabled);
+
+        const bx = Object.assign({}, def.baixaria, lyr.baixaria || {});
+        if (!BAIXARIA_STYLES_CATALOG[bx.styleId]) bx.styleId = 'modao_seresta';
+        if (!['sparse', 'standard', 'rich'].includes(bx.density)) bx.density = 'standard';
+        bx.gain = Math.max(0, Math.min(1.3, Number(bx.gain ?? 0.88)));
+        bx.enabled = Boolean(bx.enabled);
+
+        const lp = Object.assign({}, def.looper, lyr.looper || {});
+        lp.gain = Math.max(0, Math.min(1.3, Number(lp.gain ?? 0.78)));
+        lp.enabled = Boolean(lp.enabled);
+
+        const rh = Object.assign({}, def.reharm, lyr.reharm || {});
+        if (!REHARM_STYLES_CATALOG.some((s) => s.id === rh.styleId)) rh.styleId = 'raiz';
+        rh.intensity = Math.max(1, Math.min(3, parseInt(rh.intensity, 10) || 1));
+        rh.enabled = Boolean(rh.enabled);
+
+        const transOk = ARRANGER_TRANSITIONS.some((t) => t.id === (sec && sec.transition));
+        const ts = ['2/4', '3/4', '4/4', '6/8'].includes(sec && sec.timeSignature) ? sec.timeSignature : '2/4';
+        return {
+            id: (sec && sec.id) ? String(sec.id) : ('sec_' + Date.now() + '_' + idx),
+            type: typeKey,
+            label: (sec && sec.label ? String(sec.label) : typeMeta.label).slice(0, 48),
+            progressionText: (sec && sec.progressionText ? String(sec.progressionText) : 'E | B7 | A | E').slice(0, 180),
+            repeat: Math.max(1, Math.min(4, parseInt(sec && sec.repeat, 10) || 1)),
+            ending1Text: (sec && sec.ending1Text ? String(sec.ending1Text) : '').slice(0, 40),
+            ending2Text: (sec && sec.ending2Text ? String(sec.ending2Text) : '').slice(0, 40),
+            timeSignature: ts,
+            bpmOverride: Math.max(0, Math.min(180, parseInt(sec && sec.bpmOverride, 10) || 0)),
+            transition: transOk ? sec.transition : 'cut',
+            notes: (sec && sec.notes ? String(sec.notes) : '').slice(0, 220),
+            layers: { rasqueado: rsq, arpejo: arp, baixaria: bx, looper: lp, reharm: rh }
+        };
+    }
+
+    function arrEnsureState() {
+        if (!state.songArranger || typeof state.songArranger !== 'object') {
+            state.songArranger = JSON.parse(JSON.stringify(DEFAULT_ARRANGER_STATE));
+        }
+        const st = state.songArranger;
+        if (!Array.isArray(st.songs) || st.songs.length === 0) {
+            st.songs = JSON.parse(JSON.stringify(ARRANGER_PRESETS));
+        }
+        st.songs.forEach((song) => {
+            if (!song.id) song.id = 'song_' + Date.now();
+            if (!song.title) song.title = 'Moda Sem Título';
+            song.bpm = Math.max(48, Math.min(180, parseInt(song.bpm, 10) || 92));
+            if (!['2/4', '3/4', '4/4', '6/8'].includes(song.defaultTimeSig)) song.defaultTimeSig = '2/4';
+            if (!Array.isArray(song.sections) || song.sections.length === 0) {
+                song.sections = [arrNormalizeSection({ type: 'verse', label: 'Estrofe A', progressionText: 'E | B7 | A | E' }, 0)];
+            } else {
+                song.sections = song.sections.map((s, i) => arrNormalizeSection(s, i));
+            }
+        });
+        if (!st.songs.some((s) => s.id === st.activeSongId)) {
+            st.activeSongId = st.songs[0].id;
+        }
+        const actSong = st.songs.find((s) => s.id === st.activeSongId) || st.songs[0];
+        if (!actSong.sections.some((sec) => sec.id === st.activeSectionId)) {
+            st.activeSectionId = actSong.sections[0].id;
+        }
+        if (!['layers', 'chords', 'structure'].includes(st.subTab)) st.subTab = 'layers';
+        if (!['song', 'section'].includes(st.loopMode)) st.loopMode = 'song';
+        st.countInEnabled = st.countInEnabled !== false;
+        st.includeClick = Boolean(st.includeClick);
+        st.mirrorPanForLefty = st.mirrorPanForLefty !== false;
+        return st;
+    }
+
+    function arrGetActiveSong() {
+        const st = arrEnsureState();
+        return st.songs.find((s) => s.id === st.activeSongId) || st.songs[0];
+    }
+
+    function arrGetActiveSection(song) {
+        const st = arrEnsureState();
+        const s = song || arrGetActiveSong();
+        return s.sections.find((sec) => sec.id === st.activeSectionId) || s.sections[0];
+    }
+
+    function arrMakeSection(type, label, patch) {
+        const meta = ARRANGER_SECTION_TYPES[type] || ARRANGER_SECTION_TYPES.verse;
+        return arrNormalizeSection(Object.assign({
+            id: 'sec_' + Date.now() + '_' + Math.floor(Math.random() * 999),
+            type: meta.id,
+            label: label || meta.label,
+            progressionText: 'E | B7 | A | E',
+            repeat: meta.id === 'verse' || meta.id === 'chorus' ? 2 : 1,
+            ending1Text: '',
+            ending2Text: '',
+            timeSignature: '2/4',
+            bpmOverride: 0,
+            transition: meta.id === 'outro' ? 'cut' : 'bass_walk',
+            notes: '',
+            layers: arrDefaultLayers()
+        }, patch || {}), 0);
+    }
+
+    function arrChordObjToBar(ch, inst) {
+        const safeQ = (ch.quality === 'sus4' || ch.quality === 'sus2') ? 'maj' : (ch.quality || 'maj');
+        const rootSharp = NOTE_NAMES[(ch.rootPc + 12) % 12] || 'E';
+        const code = `${rootSharp}_${safeQ}`;
+        const voicings = resolveStageChordVoicings(ch.symbol, inst);
+        const shape = voicings.length > 0 ? voicings[0] : inst.courses.map(() => 0);
+        return {
+            chord: ch.symbol,
+            chordObj: ch,
+            chordCode: code,
+            roman: ch.roman || 'I',
+            rootPc: ch.rootPc,
+            bassPc: typeof ch.bassPc === 'number' ? ch.bassPc : ch.rootPc,
+            quality: safeQ,
+            tones: (Array.isArray(ch.pitchClasses) && ch.pitchClasses.length > 0) ? ch.pitchClasses.slice(0, 4) : [ch.rootPc, (ch.rootPc + 4) % 12, (ch.rootPc + 7) % 12],
+            shape
+        };
+    }
+
+    function arrApplyReharmList(parsedChords, keyCand, styleId, intensity) {
+        if (!parsedChords.length) return [];
+        const analysis = haAnalyzeChordSequence(parsedChords, keyCand.rootPc, keyCand.mode, keyCand.useFlats);
+        const out = [];
+        analysis.items.forEach((item, idx) => {
+            const nextItem = analysis.items[idx + 1] || null;
+            const isLast = idx === analysis.items.length - 1;
+            const cands = rhBuildSlotCandidates(item, nextItem, keyCand.rootPc, keyCand.mode, keyCand.useFlats, styleId, isLast, true);
+            const nonOrig = cands.filter((c) => c.technique !== 'original');
+            let pick = cands[0];
+            if (nonOrig.length > 0) {
+                if (intensity >= 3) {
+                    pick = nonOrig[0];
+                } else if (intensity === 2) {
+                    pick = nonOrig.find((c) => c.melodyMatchPct >= 62) || nonOrig[0];
+                } else if (idx % 2 === 1 || isLast === false) {
+                    pick = nonOrig.find((c) => c.melodyMatchPct >= 72) || cands[0];
+                }
+            }
+            const list = (pick && Array.isArray(pick.chords) && pick.chords.length > 0) ? pick.chords : [item.chord];
+            out.push({
+                original: item.chord,
+                chords: list,
+                technique: pick ? pick.technique : 'original',
+                reason: pick ? pick.reason : ''
+            });
+        });
+        return out;
+    }
+
+    function arrTimeSigBeats(ts) {
+        if (ts === '3/4') return 3;
+        if (ts === '4/4') return 4;
+        if (ts === '6/8') return 3; // pulsos de semínima/agrupamento para compatibilidade de compasso
+        return 2;
+    }
+
+    function arrCompileSong(song, inst, opts) {
+        const options = opts || {};
+        const safeSong = song || arrGetActiveSong();
+        const safeInst = inst || INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+        const st = arrEnsureState();
+        const activeSecOnly = Boolean(options.loopSectionOnly);
+        const sectionsToBuild = activeSecOnly
+            ? [arrGetActiveSection(safeSong)]
+            : safeSong.sections;
+
+        // Detecta tonalidade global a partir de todas as cenas da música
+        const allChords = [];
+        safeSong.sections.forEach((sec) => {
+            const p = haParseProgressionInput(sec.progressionText || 'E | B7 | A | E');
+            p.chords.forEach((c) => allChords.push(c));
+        });
+        if (allChords.length === 0) {
+            const fb = haParseChordToken('E');
+            if (fb) allChords.push(fb);
+        }
+        const keyCands = haDetectKeyCandidates(allChords);
+        const keyInfo = keyCands[0] || { rootPc: 4, mode: 'major', shortName: 'E', label: 'Mi Maior (E)', useFlats: false };
+        const keyObj = HARMONIC_KEYS.find((k) => k.root === keyInfo.rootPc && k.mode === keyInfo.mode) || HARMONIC_KEYS[0];
+
+        const lp = state.improvStudio || DEFAULT_IMPROV_STUDIO_STATE;
+        const lpTrack = getActiveImprovTrack();
+        const lpTotalTicks = Math.max(1, (lp.loopBars || 4) * (lpTrack.ticksPerBar || 8));
+        const lpTpb = Math.max(1, lpTrack.ticksPerBar || 8);
+
+        const events = [];
+        const passes = [];
+        const chordsTimeline = [];
+        const sectionsMeta = [];
+        let cursorSec = 0;
+        let globalBarIdx = 0;
+
+        sectionsToBuild.forEach((sec) => {
+            const secIdx = safeSong.sections.findIndex((x) => x.id === sec.id);
+            const effBpm = sec.bpmOverride > 0 ? sec.bpmOverride : safeSong.bpm;
+            const beatsPerBar = sec.timeSignature === '6/8' ? 2 : arrTimeSigBeats(sec.timeSignature);
+            const beatSec = sec.timeSignature === '6/8' ? (60 / effBpm) * 1.5 : (60 / effBpm);
+            const barSec = beatSec * beatsPerBar;
+            const parsed = haParseProgressionInput(sec.progressionText || 'E | B7 | A | E');
+            const baseChords = parsed.chords.length > 0 ? parsed.chords : [haParseChordToken('E')].filter(Boolean);
+            const end1Ch = sec.ending1Text ? (haParseProgressionInput(sec.ending1Text).chords[0] || null) : null;
+            const end2Ch = sec.ending2Text ? (haParseProgressionInput(sec.ending2Text).chords[0] || null) : null;
+
+            const secStartSec = cursorSec;
+            let secBarsCount = 0;
+
+            for (let pass = 0; pass < sec.repeat; pass++) {
+                const passStartSec = cursorSec;
+                const passChordsRaw = baseChords.map((c) => c);
+                if (sec.repeat >= 2 && passChordsRaw.length >= 1) {
+                    if (pass === 0 && end1Ch) passChordsRaw[passChordsRaw.length - 1] = end1Ch;
+                    else if (pass === sec.repeat - 1 && end2Ch) passChordsRaw[passChordsRaw.length - 1] = end2Ch;
+                }
+
+                // Aplica Smart Reharm opcional sem mutar state.reharmLab
+                const slots = sec.layers.reharm.enabled
+                    ? arrApplyReharmList(passChordsRaw, keyInfo, sec.layers.reharm.styleId, sec.layers.reharm.intensity)
+                    : passChordsRaw.map((c) => ({ original: c, chords: [c], technique: 'original', reason: '' }));
+
+                const primaryBars = slots.map((sl) => arrChordObjToBar(sl.chords[0], safeInst));
+                const passBarsLen = primaryBars.length;
+                const passDurSec = passBarsLen * barSec;
+
+                // Timeline de acordes (para sincronizar braço SVG e playhead)
+                slots.forEach((sl, bIdx) => {
+                    const barStart = passStartSec + bIdx * barSec;
+                    const subList = sl.chords.slice(0, 2);
+                    const subDur = barSec / subList.length;
+                    subList.forEach((subCh, sIdx) => {
+                        chordsTimeline.push({
+                            startSec: barStart + sIdx * subDur,
+                            endSec: barStart + (sIdx + 1) * subDur,
+                            secId: sec.id,
+                            secIdx: secIdx >= 0 ? secIdx : 0,
+                            passIdx: pass,
+                            barIdx: bIdx,
+                            globalBarIdx: globalBarIdx + bIdx,
+                            chordObj: subCh,
+                            symbol: subCh.symbol,
+                            bassPc: typeof subCh.bassPc === 'number' ? subCh.bassPc : subCh.rootPc,
+                            isReharm: sl.technique !== 'original',
+                            technique: sl.technique
+                        });
+                    });
+                });
+
+                // Clique opcional (incluído se includeClick ou renderização offline)
+                if (options.includeClick || st.includeClick) {
+                    const clickBeats = sec.timeSignature === '6/8' ? 6 : beatsPerBar;
+                    const clickStep = barSec / clickBeats;
+                    for (let bIdx = 0; bIdx < passBarsLen; bIdx++) {
+                        for (let bt = 0; bt < clickBeats; bt++) {
+                            events.push({
+                                stemId: 'pulse_click',
+                                kind: 'click',
+                                timeSec: passStartSec + bIdx * barSec + bt * clickStep,
+                                isDownbeat: bt === 0
+                            });
+                        }
+                    }
+                }
+
+                // CAMADA 1: RASQUEADOS & LEVADAS (Fase 23)
+                if (sec.layers.rasqueado.enabled && sec.layers.rasqueado.gain > 0.01) {
+                    const lev = RASQUEADO_LEVADAS_CATALOG[sec.layers.rasqueado.levadaId] || RASQUEADO_LEVADAS_CATALOG.cururu;
+                    const rsqGain = sec.layers.rasqueado.gain;
+                    const pat = lev.pattern;
+                    const stepSec = barSec / pat.length;
+                    const rsqCfg = { fanLatencyMs: lev.defaultFanMs || 18, spreadCurve: 'accelerated' };
+                    slots.forEach((sl, bIdx) => {
+                        const barStart = passStartSec + bIdx * barSec;
+                        const subList = sl.chords.slice(0, 2);
+                        pat.forEach((pStep, pIdx) => {
+                            const useIdx = (subList.length === 2 && pIdx >= pat.length / 2) ? 1 : 0;
+                            const barCh = arrChordObjToBar(subList[useIdx], safeInst);
+                            const compiledStep = computeRasqStepEvents(pStep, safeInst, barCh.shape, rsqCfg);
+                            const tStep = barStart + pIdx * stepSec;
+                            if (compiledStep.kind === 'perc') {
+                                events.push({
+                                    stemId: 'arr_perc_trans',
+                                    kind: 'perc',
+                                    percKind: compiledStep.percKind || 'tap',
+                                    timeSec: tStep,
+                                    vel: Math.min(1.0, compiledStep.accentScale * 0.72 * rsqGain)
+                                });
+                            } else if (compiledStep.kind !== 'rest') {
+                                compiledStep.events.forEach((ce) => {
+                                    const course = safeInst.courses[ce.courseIdx];
+                                    if (!course) return;
+                                    const tNote = tStep + ce.offsetSec;
+                                    events.push({
+                                        stemId: 'arr_rasqueado',
+                                        kind: 'note',
+                                        midi: course.midi[0] + ce.fret,
+                                        timeSec: tNote,
+                                        durSec: Math.min(1.0, ce.durSec * 0.78),
+                                        timbre: 'backing_guitar',
+                                        vel: Math.min(1.0, ce.velScale * 0.44 * rsqGain),
+                                        detune: 0
+                                    });
+                                    if (safeInst.isPaired && course.midi.length === 2) {
+                                        events.push({
+                                            stemId: 'arr_rasqueado',
+                                            kind: 'note',
+                                            midi: course.midi[1] + ce.fret,
+                                            timeSec: tNote + 0.005,
+                                            durSec: Math.min(0.95, ce.durSec * 0.72),
+                                            timbre: 'viola_brilhante',
+                                            vel: Math.min(1.0, ce.velScale * 0.30 * rsqGain),
+                                            detune: 1.5
+                                        });
+                                    }
+                                });
+                            }
+                        });
+                    });
+                }
+
+                // CAMADA 2: ARPEJOS P-I-M-A (Fase 25)
+                if (sec.layers.arpejo.enabled && sec.layers.arpejo.gain > 0.01) {
+                    const pat = ARPEJO_PATTERNS_CATALOG[sec.layers.arpejo.patternId] || ARPEJO_PATTERNS_CATALOG.toada_arpejada;
+                    const arpSeq = generateArpejoSequence(
+                        safeInst,
+                        { bars: primaryBars },
+                        pat,
+                        pat.steps,
+                        { melodyHighlight: 'auto' }
+                    );
+                    const arpGain = sec.layers.arpejo.gain;
+                    const stepSec = barSec / Math.max(1, pat.steps.length);
+                    (arpSeq.steps || []).forEach((sp, sIdx) => {
+                        const t0 = passStartSec + sIdx * stepSec;
+                        (sp.events || []).forEach((ev, eIdx) => {
+                            const course = safeInst.courses[ev.c];
+                            if (!course) return;
+                            const isThumb = Boolean(ev.isThumb);
+                            const timbre = ev.isMelodyNote ? 'melody' : (isThumb ? 'thumb_p' : 'viola_brilhante');
+                            const mul = ev.isMelodyNote ? 1.24 : 1.0;
+                            const nt = t0 + eIdx * 0.004;
+                            events.push({
+                                stemId: 'arr_arpejo',
+                                kind: 'note',
+                                midi: course.midi[0] + ev.f,
+                                timeSec: nt,
+                                durSec: Math.max(0.45, stepSec * 2.8),
+                                timbre,
+                                vel: Math.min(1.0, (isThumb ? 0.56 : 0.46) * mul * arpGain),
+                                detune: -1.4
+                            });
+                            if (safeInst.isPaired && course.midi.length === 2) {
+                                events.push({
+                                    stemId: 'arr_arpejo',
+                                    kind: 'note',
+                                    midi: course.midi[1] + ev.f,
+                                    timeSec: nt + 0.006,
+                                    durSec: Math.max(0.42, stepSec * 2.6),
+                                    timbre,
+                                    vel: Math.min(1.0, (isThumb ? 0.40 : 0.42) * mul * arpGain),
+                                    detune: 1.4
+                                });
+                            }
+                        });
+                    });
+                }
+
+                // CAMADA 3: BAIXARIAS & CONTRAPONTO (Fase 24)
+                if (sec.layers.baixaria.enabled && sec.layers.baixaria.gain > 0.01) {
+                    const bxGain = sec.layers.baixaria.gain;
+                    const bxSteps = generateBaixariaArrangement(
+                        safeInst,
+                        { bars: primaryBars, timeSignature: sec.timeSignature, keyId: keyObj.id },
+                        { styleId: sec.layers.baixaria.styleId, density: sec.layers.baixaria.density, variationSeed: pass, allowMidCourse: true }
+                    );
+                    const totalDBeats = bxSteps.reduce((acc, x) => acc + Math.max(0.15, x.dBeats || 0.5), 0) || 1;
+                    let bxCursor = passStartSec;
+                    bxSteps.forEach((bxSp) => {
+                        const durSec = Math.max(0.12, ((bxSp.dBeats || 0.5) / totalDBeats) * passDurSec);
+                        const course = safeInst.courses[bxSp.c];
+                        if (course) {
+                            const bassMidi = course.midi[0] + bxSp.f;
+                            events.push({
+                                stemId: 'arr_baixaria',
+                                kind: 'note',
+                                midi: bassMidi,
+                                timeSec: bxCursor,
+                                durSec: Math.max(0.36, durSec * 1.32),
+                                timbre: 'bordao',
+                                vel: Math.min(1.0, 0.72 * bxGain),
+                                detune: 0
+                            });
+                            if (safeInst.isPaired && course.midi.length === 2) {
+                                events.push({
+                                    stemId: 'arr_baixaria',
+                                    kind: 'note',
+                                    midi: course.midi[1] + bxSp.f,
+                                    timeSec: bxCursor + 0.005,
+                                    durSec: Math.max(0.32, durSec * 1.22),
+                                    timbre: 'cantadeira',
+                                    vel: Math.min(1.0, 0.42 * bxGain),
+                                    detune: 1.5
+                                });
+                            }
+                        }
+                        bxCursor += durSec;
+                    });
+                }
+
+                // CAMADA 4: LOOPER 4 PISTAS OVERLAY (Fase 21)
+                if (sec.layers.looper.enabled && sec.layers.looper.gain > 0.01 && Array.isArray(lp.tracks)) {
+                    const lpGain = sec.layers.looper.gain;
+                    const lpTickSec = barSec / lpTpb;
+                    lp.tracks.forEach((tr) => {
+                        if (!tr || tr.muted || !Array.isArray(tr.events) || tr.events.length === 0) return;
+                        tr.events.forEach((levEv) => {
+                            if (typeof levEv.tick !== 'number') return;
+                            const mappedTick = levEv.tick % (passBarsLen * lpTpb);
+                            const tEv = passStartSec + mappedTick * lpTickSec;
+                            if (tEv >= passStartSec + passDurSec) return;
+                            if (levEv.perc) {
+                                events.push({
+                                    stemId: 'arr_perc_trans',
+                                    kind: 'perc',
+                                    percKind: levEv.perc,
+                                    timeSec: tEv,
+                                    vel: Math.min(1.0, (levEv.velocity || 0.75) * 0.72 * lpGain)
+                                });
+                            }
+                            if (Array.isArray(levEv.notes)) {
+                                levEv.notes.forEach((nt, nIdx) => {
+                                    const cIdx = Math.max(0, Math.min(safeInst.courses.length - 1, nt.c || 0));
+                                    const f = Math.max(0, Math.min(18, nt.f || 0));
+                                    const course = safeInst.courses[cIdx];
+                                    if (!course) return;
+                                    events.push({
+                                        stemId: 'arr_looper',
+                                        kind: 'note',
+                                        midi: course.midi[0] + f,
+                                        timeSec: tEv + nIdx * 0.006,
+                                        durSec: 0.75,
+                                        timbre: tr.timbre === 'violao_nylon' ? 'violao_nylon' : 'viola_aveludada',
+                                        vel: Math.min(1.0, (levEv.velocity || 0.8) * 0.50 * lpGain),
+                                        detune: 0
+                                    });
+                                });
+                            }
+                        });
+                    });
+                }
+
+                // TRANSIÇÃO NA SAÍDA DA ÚLTIMA PASSAGEM DA CENA
+                const isLastPass = pass === sec.repeat - 1;
+                const nextSecObj = activeSecOnly ? sec : sectionsToBuild[sectionsToBuild.indexOf(sec) + 1];
+                if (isLastPass && sec.transition !== 'cut' && nextSecObj) {
+                    const transStart = passStartSec + passDurSec - beatSec * 0.9;
+                    if (sec.transition === 'fill_tap') {
+                        [0, 0.25, 0.5, 0.72].forEach((frac, fi) => {
+                            events.push({
+                                stemId: 'arr_perc_trans',
+                                kind: 'perc',
+                                percKind: fi % 2 === 0 ? 'tap' : 'rim',
+                                timeSec: Math.max(passStartSec, transStart + beatSec * frac),
+                                vel: fi === 3 ? 0.92 : 0.65
+                            });
+                        });
+                    } else if (sec.transition === 'bass_walk') {
+                        const nextParsed = haParseProgressionInput(nextSecObj.progressionText || 'E');
+                        const targetRoot = nextParsed.chords[0] ? nextParsed.chords[0].rootPc : keyInfo.rootPc;
+                        let targetMidi = 36 + targetRoot;
+                        if (targetMidi < 40) targetMidi += 12;
+                        [targetMidi - 3, targetMidi - 2, targetMidi - 1].forEach((m, mi) => {
+                            events.push({
+                                stemId: 'arr_baixaria',
+                                kind: 'note',
+                                midi: m,
+                                timeSec: Math.max(passStartSec, transStart + beatSec * (mi * 0.3)),
+                                durSec: 0.34,
+                                timbre: 'bordao',
+                                vel: 0.74 + mi * 0.08,
+                                detune: 0
+                            });
+                        });
+                    } else if (sec.transition === 'swell') {
+                        const nextParsed = haParseProgressionInput(nextSecObj.progressionText || 'E');
+                        const targetCh = nextParsed.chords[0] || passChordsRaw[0];
+                        if (targetCh) {
+                            const v = resolveStageChordVoicings(targetCh.symbol, safeInst)[0] || [];
+                            let k = 0;
+                            for (let cIdx = safeInst.courses.length - 1; cIdx >= 0; cIdx--) {
+                                const f = v[cIdx];
+                                if (f >= 0) {
+                                    events.push({
+                                        stemId: 'arr_arpejo',
+                                        kind: 'note',
+                                        midi: safeInst.courses[cIdx].midi[0] + f,
+                                        timeSec: Math.max(passStartSec, transStart + k * 0.06),
+                                        durSec: beatSec * 1.3,
+                                        timbre: 'viola_aveludada',
+                                        vel: 0.48,
+                                        detune: 0
+                                    });
+                                    k++;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                passes.push({
+                    secId: sec.id,
+                    secIdx: secIdx >= 0 ? secIdx : 0,
+                    passIdx: pass,
+                    repeatTotal: sec.repeat,
+                    startSec: passStartSec,
+                    endSec: passStartSec + passDurSec,
+                    bars: passBarsLen,
+                    effBpm,
+                    chordsLabel: slots.map((sl) => sl.chords.map((c) => c.symbol).join('→')).join(' | ')
+                });
+                cursorSec += passDurSec;
+                secBarsCount += passBarsLen;
+                globalBarIdx += passBarsLen;
+            }
+
+            sectionsMeta.push({
+                secId: sec.id,
+                secIdx: secIdx >= 0 ? secIdx : 0,
+                startSec: secStartSec,
+                endSec: cursorSec,
+                durSec: cursorSec - secStartSec,
+                barsTotal: secBarsCount,
+                effBpm
+            });
+        });
+
+        events.sort((a, b) => a.timeSec - b.timeSec);
+        return {
+            song: safeSong,
+            inst: safeInst,
+            keyInfo,
+            sectionsMeta,
+            passes,
+            chordsTimeline,
+            events,
+            totalSec: Math.max(1.0, cursorSec),
+            totalBars: globalBarIdx,
+            sig: JSON.stringify({
+                id: safeSong.id,
+                bpm: safeSong.bpm,
+                inst: safeInst.id,
+                loopOnly: activeSecOnly ? arrGetActiveSection(safeSong).id : '',
+                secs: sectionsToBuild.map((s) => [s.id, s.progressionText, s.repeat, s.ending1Text, s.ending2Text, s.timeSignature, s.bpmOverride, s.transition, s.layers]),
+                lpCnt: lpTotalTicks + '_' + ((lp.tracks || []).reduce((a, t) => a + ((t && t.events) ? t.events.length : 0), 0))
+            })
+        };
+    }
+
+    function ensureArrangerAudioGraph() {
+        const ctx = ensureAudioContext();
+        if (!ctx) return null;
+        if (arrAudioGraph && arrAudioGraph.ctx === ctx) return arrAudioGraph;
+
+        const limiter = ctx.createDynamicsCompressor();
+        limiter.threshold.value = -4.0;
+        limiter.knee.value = 3.0;
+        limiter.ratio.value = 12.0;
+        limiter.attack.value = 0.002;
+        limiter.release.value = 0.09;
+        limiter.connect(ctx.destination);
+
+        const mkBus = (panVal, gainVal) => {
+            const g = ctx.createGain();
+            g.gain.value = gainVal;
+            const p = typeof ctx.createStereoPanner === 'function' ? ctx.createStereoPanner() : null;
+            if (p) {
+                p.pan.value = panVal;
+                g.connect(p);
+                p.connect(limiter);
+            } else {
+                g.connect(limiter);
+            }
+            return { gain: g, pan: p, basePan: panVal };
+        };
+
+        arrAudioGraph = {
+            ctx,
+            limiter,
+            buses: {
+                arr_rasqueado: mkBus(-0.25, 0.85),
+                arr_arpejo: mkBus(0.25, 0.88),
+                arr_baixaria: mkBus(-0.14, 0.94),
+                arr_looper: mkBus(0.18, 0.80),
+                arr_perc_trans: mkBus(0.0, 0.85),
+                pulse_click: mkBus(0.0, 0.45)
+            }
+        };
+        return arrAudioGraph;
+    }
+
+    function arrSyncBusPans() {
+        if (!arrAudioGraph) return;
+        const st = arrEnsureState();
+        const mul = (st.mirrorPanForLefty && state.isLeftHanded) ? -1 : 1;
+        Object.keys(arrAudioGraph.buses).forEach((k) => {
+            const b = arrAudioGraph.buses[k];
+            if (b.pan) b.pan.pan.value = b.basePan * mul;
+        });
+    }
+
+    function arrScheduleLiveEvent(ctx, buses, ev, absTime, rng) {
+        const bus = (buses[ev.stemId] && buses[ev.stemId].gain) || buses.arr_arpejo.gain;
+        if (ev.kind === 'click') {
+            wavSynthClick(ctx, bus, absTime, ev.isDownbeat);
+        } else if (ev.kind === 'perc') {
+            wavSynthPerc(ctx, bus, ev.percKind || 'tap', absTime, Math.min(1.0, ev.vel || 0.72), rng);
+        } else if (ev.kind === 'note') {
+            wavSynthStringNote(ctx, bus, ev.midi, absTime, Math.max(0.18, ev.durSec || 0.6), ev.timbre || 'viola_brilhante', Math.min(1.0, ev.vel || 0.7), ev.detune || 0);
+        }
+    }
+
+    function arrUpdatePlayheadDOM(elapsedSec) {
+        const comp = arrRuntime.compiled;
+        if (!comp) return;
+        const pct = Math.max(0, Math.min(100, (elapsedSec / Math.max(0.1, comp.totalSec)) * 100));
+        const barEl = document.getElementById('arr-progress-fill');
+        if (barEl) barEl.style.width = pct.toFixed(2) + '%';
+        const timeEl = document.getElementById('arr-play-time');
+        if (timeEl) timeEl.textContent = `${elapsedSec.toFixed(1)}s / ${comp.totalSec.toFixed(1)}s`;
+
+        // Localiza acorde e cena ativos
+        let ch = comp.chordsTimeline[0];
+        for (let i = 0; i < comp.chordsTimeline.length; i++) {
+            const c = comp.chordsTimeline[i];
+            if (elapsedSec >= c.startSec && elapsedSec < c.endSec) {
+                ch = c;
+                break;
+            }
+            if (elapsedSec >= c.endSec) ch = c;
+        }
+        if (ch) {
+            const key = `${ch.secId}_${ch.passIdx}_${ch.barIdx}_${ch.symbol}`;
+            const secChanged = arrRuntime.activeSectionId !== ch.secId;
+            arrRuntime.activeSectionId = ch.secId;
+            arrRuntime.activeSectionIdx = ch.secIdx;
+            arrRuntime.activePassIdx = ch.passIdx;
+            arrRuntime.activeBarIdx = ch.barIdx;
+            arrRuntime.activeGlobalBarIdx = ch.globalBarIdx;
+            arrRuntime.activeChordSymbol = ch.symbol;
+            arrRuntime.activeBassPc = ch.bassPc;
+            arrRuntime.activeChordObj = ch.chordObj;
+
+            const statusEl = document.getElementById('arr-live-status');
+            if (statusEl) {
+                const secObj = comp.song.sections[ch.secIdx];
+                const repTxt = secObj && secObj.repeat > 1 ? ` • Volta ${ch.passIdx + 1}/${secObj.repeat}` : '';
+                statusEl.textContent = `▶ ${secObj ? secObj.label : 'Cena'}${repTxt} • Comp. ${ch.globalBarIdx + 1}/${comp.totalBars} • Acorde ${ch.symbol}${ch.isReharm ? ' (Reharm)' : ''}`;
+            }
+
+            if (secChanged) {
+                document.querySelectorAll('[data-arr-timeline-sec]').forEach((el) => {
+                    const isNow = el.getAttribute('data-arr-timeline-sec') === ch.secId;
+                    el.classList.toggle('ring-2', isNow);
+                    el.classList.toggle('ring-amber-300', isNow);
+                });
+            }
+            if (arrRuntime.activeFretKey !== key) {
+                arrRuntime.activeFretKey = key;
+                if (state.displayMode === 'ARRANGER' && isFretboardVisibleInFocus()) {
+                    renderFretboardSVG();
+                }
+            }
+        }
+    }
+
+    function stopArrangerAudio(silent) {
+        if (arrRuntime.rafId) {
+            cancelAnimationFrame(arrRuntime.rafId);
+            arrRuntime.rafId = null;
+        }
+        if (Array.isArray(arrRuntime.timers)) {
+            arrRuntime.timers.forEach((id) => clearTimeout(id));
+        }
+        arrRuntime.timers = [];
+        arrRuntime.isPlaying = false;
+        arrRuntime.isCountingIn = false;
+        arrRuntime.countInBeat = 0;
+        if (!silent && state.activeToolId === 'arranjador-modas') {
+            renderArrangerSection();
+        }
+    }
+
+    function arrStartPlayback(startSecOffset) {
+        stopAllAudio();
+        const st = arrEnsureState();
+        const song = arrGetActiveSong();
+        const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+        const graph = ensureArrangerAudioGraph();
+        if (!graph) {
+            if (window.showToast) window.showToast('Áudio Web Audio indisponível neste navegador.', 'error');
+            return;
+        }
+        if (graph.ctx.state === 'suspended') graph.ctx.resume().catch(() => {});
+        arrSyncBusPans();
+
+        const comp = arrCompileSong(song, inst, { loopSectionOnly: st.loopMode === 'section', includeClick: st.includeClick });
+        arrRuntime.compiled = comp;
+        arrRuntime.compiledSig = comp.sig;
+        arrRuntime.totalDurationSec = comp.totalSec;
+        const offset = Math.max(0, Math.min(comp.totalSec - 0.1, Number(startSecOffset) || 0));
+        arrRuntime.playOffsetSec = offset;
+        arrRuntime.activeFretKey = '';
+        arrRuntime.isPlaying = true;
+
+        const rng = wavMulberry32(202633);
+        const startLoopAt = (delaySec) => {
+            arrRuntime.isCountingIn = false;
+            arrRuntime.startCtxTime = graph.ctx.currentTime + delaySec - offset;
+            arrRuntime.scheduledEvIdx = 0;
+            while (arrRuntime.scheduledEvIdx < comp.events.length && comp.events[arrRuntime.scheduledEvIdx].timeSec < offset - 0.02) {
+                arrRuntime.scheduledEvIdx++;
+            }
+
+            const tick = () => {
+                if (!arrRuntime.isPlaying) return;
+                const now = graph.ctx.currentTime;
+                const elapsed = now - arrRuntime.startCtxTime;
+                const lookahead = 0.24;
+
+                while (arrRuntime.scheduledEvIdx < comp.events.length && comp.events[arrRuntime.scheduledEvIdx].timeSec <= elapsed + lookahead) {
+                    const ev = comp.events[arrRuntime.scheduledEvIdx];
+                    const absT = arrRuntime.startCtxTime + ev.timeSec;
+                    if (absT >= now - 0.03) {
+                        arrScheduleLiveEvent(graph.ctx, graph.buses, ev, Math.max(now + 0.005, absT), rng);
+                    }
+                    arrRuntime.scheduledEvIdx++;
+                }
+
+                if (elapsed >= 0) {
+                    arrUpdatePlayheadDOM(Math.min(comp.totalSec, elapsed));
+                }
+
+                if (elapsed >= comp.totalSec + 0.08) {
+                    if (st.loopMode === 'section') {
+                        arrRuntime.startCtxTime = graph.ctx.currentTime + 0.03;
+                        arrRuntime.scheduledEvIdx = 0;
+                        arrRuntime.activeFretKey = '';
+                    } else {
+                        stopArrangerAudio(false);
+                        arrRuntime.liveStatus = `Execução concluída (${comp.totalBars} compassos • ${comp.totalSec.toFixed(1)} s).`;
+                        renderArrangerSection();
+                        return;
+                    }
+                }
+                arrRuntime.rafId = requestAnimationFrame(tick);
+            };
+            arrRuntime.rafId = requestAnimationFrame(tick);
+        };
+
+        if (st.countInEnabled && offset < 0.05) {
+            const firstSec = (st.loopMode === 'section') ? arrGetActiveSection(song) : song.sections[0];
+            const ciBpm = firstSec && firstSec.bpmOverride > 0 ? firstSec.bpmOverride : song.bpm;
+            const ciBeats = firstSec && firstSec.timeSignature === '3/4' ? 3 : (firstSec && firstSec.timeSignature === '4/4' ? 4 : 2);
+            const ciStep = 60 / Math.max(48, ciBpm);
+            arrRuntime.isCountingIn = true;
+            const t0 = graph.ctx.currentTime + 0.04;
+            for (let i = 0; i < ciBeats; i++) {
+                wavSynthClick(graph.ctx, graph.buses.pulse_click.gain, t0 + i * ciStep, i === 0);
+                const tid = setTimeout(() => {
+                    const sEl = document.getElementById('arr-live-status');
+                    if (sEl && arrRuntime.isCountingIn) sEl.textContent = `Contagem de entrada: ${i + 1} / ${ciBeats}...`;
+                }, Math.max(0, Math.round((i * ciStep) * 1000)));
+                arrRuntime.timers.push(tid);
+            }
+            const startTid = setTimeout(() => {
+                if (arrRuntime.isPlaying) startLoopAt(0.02);
+            }, Math.round(ciBeats * ciStep * 1000));
+            arrRuntime.timers.push(startTid);
+        } else {
+            startLoopAt(0.03);
+        }
+
+        renderArrangerSection();
+    }
+
+    function arrTogglePlayback() {
+        if (arrRuntime.isPlaying) {
+            stopArrangerAudio(false);
+        } else {
+            arrStartPlayback(0);
+        }
+    }
+
+    function arrPlaySingleChordAudio(symbol) {
+        const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+        const graph = ensureArrangerAudioGraph();
+        if (!graph) return;
+        if (graph.ctx.state === 'suspended') graph.ctx.resume().catch(() => {});
+        const voicings = resolveStageChordVoicings(symbol, inst);
+        const shape = voicings[0] || [];
+        const t0 = graph.ctx.currentTime + 0.02;
+        let k = 0;
+        for (let cIdx = inst.courses.length - 1; cIdx >= 0; cIdx--) {
+            const f = shape[cIdx];
+            if (f >= 0) {
+                const course = inst.courses[cIdx];
+                wavSynthStringNote(graph.ctx, graph.buses.arr_arpejo.gain, course.midi[0] + f, t0 + k * 0.028, 1.15, 'viola_brilhante', 0.72, -1.2);
+                if (inst.isPaired && course.midi.length === 2) {
+                    wavSynthStringNote(graph.ctx, graph.buses.arr_arpejo.gain, course.midi[1] + f, t0 + k * 0.028 + 0.006, 1.05, 'viola_brilhante', 0.58, 1.2);
+                }
+                k++;
+            }
+        }
+        const ch = haParseChordToken(symbol);
+        if (ch) {
+            arrRuntime.activeChordSymbol = ch.symbol;
+            arrRuntime.activeChordObj = ch;
+            arrRuntime.activeBassPc = ch.bassPc;
+            if (state.displayMode === 'ARRANGER') renderFretboardSVG();
+        }
+    }
+
+    function arrBuildChordProExport(song) {
+        const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+        const comp = arrCompileSong(song, inst, { loopSectionOnly: false, includeClick: false });
+        const lines = [
+            `{title: ${song.title}}`,
+            `{artist: ${song.artist || 'Arranjo Viola Studio'}}`,
+            `{key: ${comp.keyInfo.shortName}}`,
+            `{tempo: ${song.bpm}}`,
+            `{comment: Arranjo gerado na Fase 33 • ${comp.totalBars} compassos • ~${comp.totalSec.toFixed(0)}s}`,
+            ''
+        ];
+        song.sections.forEach((sec, idx) => {
+            const repTxt = sec.repeat > 1 ? ` (${sec.repeat}x)` : '';
+            lines.push(`[${sec.label.toUpperCase()}${repTxt}]`);
+            const activeLyrs = [];
+            if (sec.layers.rasqueado.enabled) activeLyrs.push(`Rasqueado:${RASQUEADO_LEVADAS_CATALOG[sec.layers.rasqueado.levadaId].name}`);
+            if (sec.layers.arpejo.enabled) activeLyrs.push(`Arpejo:${ARPEJO_PATTERNS_CATALOG[sec.layers.arpejo.patternId].shortLabel}`);
+            if (sec.layers.baixaria.enabled) activeLyrs.push(`Baixaria:${BAIXARIA_STYLES_CATALOG[sec.layers.baixaria.styleId].shortLabel}`);
+            if (sec.layers.reharm.enabled) activeLyrs.push(`Reharm:${sec.layers.reharm.styleId}`);
+            if (sec.layers.looper.enabled) activeLyrs.push('Looper 4P');
+            const parsed = haParseProgressionInput(sec.progressionText || 'E | B7 | A | E');
+            const chordLine = parsed.chords.map((c) => `[${c.symbol}]`).join(' | ');
+            lines.push(chordLine || '[E]');
+            if (sec.repeat >= 2 && (sec.ending1Text || sec.ending2Text)) {
+                lines.push(`(1ª vez: ${sec.ending1Text || '—'} • 2ª vez: ${sec.ending2Text || '—'})`);
+            }
+            if (sec.notes) lines.push(sec.notes);
+            lines.push(`• Camadas: ${activeLyrs.join(', ') || 'Livre'} | Compasso: ${sec.timeSignature}${idx < song.sections.length - 1 ? ' | Transição: ' + sec.transition : ''}`);
+            lines.push('');
+        });
+        return lines.join('\n');
+    }
+
+    function arrExportToSongbook() {
+        stopArrangerAudio(true);
+        const song = arrGetActiveSong();
+        const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+        const comp = arrCompileSong(song, inst, { loopSectionOnly: false, includeClick: false });
+        if (!state.songbook) state.songbook = JSON.parse(JSON.stringify(DEFAULT_SONGBOOK_STATE));
+        if (!Array.isArray(state.songbook.songs)) state.songbook.songs = JSON.parse(JSON.stringify(DEFAULT_SONGBOOK_SONGS));
+        const newId = 'arr_song_' + Date.now();
+        const newEntry = {
+            id: newId,
+            title: `${song.title} [Arranjo]`,
+            artist: song.artist || 'Arranjador Multi-Cenas • Fase 33',
+            originalKey: comp.keyInfo.shortName,
+            bpm: song.bpm,
+            timeSignature: song.defaultTimeSig || '2/4',
+            rhythmTag: song.rhythmTag || 'Moda',
+            tags: ['arranjo', 'fase33', comp.keyInfo.shortName.toLowerCase()],
+            capo: 0,
+            notes: song.notes || `Exportado do Arranjador Multi-Cenas (${song.sections.length} cenas, ${comp.totalBars} compassos).`,
+            updatedAt: new Date().toISOString(),
+            lyrics: arrBuildChordProExport(song)
+        };
+        state.songbook.songs.unshift(newEntry);
+        state.songbook.activeSongId = newId;
+        state.songbook.subTab = 'teleprompter';
+        state.displayMode = 'SONG_BOOK';
+        state.activeCategoryId = 'repertorio';
+        state.activeToolId = 'caderno-cifras';
+        saveViolaState();
+        renderAll();
+        if (window.showToast) window.showToast(`"${newEntry.title}" exportada para o Caderno de Cifras!`);
+    }
+
+    function arrExportToLooper() {
+        stopArrangerAudio(true);
+        const song = arrGetActiveSong();
+        const sec = arrGetActiveSection(song);
+        const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+        const looper = state.improvStudio;
+        if (!looper || !Array.isArray(looper.tracks) || looper.tracks.length < 3) return;
+        const parsed = haParseProgressionInput(sec.progressionText || 'E | B7 | A | E');
+        const chords = parsed.chords.length > 0 ? parsed.chords : [haParseChordToken('E')].filter(Boolean);
+        const backing = getActiveImprovTrack();
+        const tpb = backing.ticksPerBar || 8;
+        const desiredBars = chords.length <= 2 ? 2 : (chords.length <= 4 ? 4 : 8);
+        looper.loopBars = desiredBars;
+        looper.bpm = sec.bpmOverride > 0 ? sec.bpmOverride : song.bpm;
+        looper.tracks[1].events = [];
+        looper.tracks[2].events = [];
+
+        for (let b = 0; b < desiredBars; b++) {
+            const ch = chords[b % chords.length];
+            const barStart = b * tpb;
+            const shape = resolveStageChordVoicings(ch.symbol, inst)[0] || [];
+            const chordNotes = [];
+            shape.forEach((f, cIdx) => { if (f >= 0) chordNotes.push({ c: cIdx, f }); });
+            if (chordNotes.length > 0) {
+                looper.tracks[1].events.push({ tick: barStart, notes: chordNotes, velocity: 0.78 });
+            }
+            const bassCourse = Math.max(0, inst.courses.length - 1);
+            const bassFret = (ch.bassPc - inst.courses[bassCourse].pitchClass + 12) % 12;
+            looper.tracks[2].events.push({ tick: barStart, notes: [{ c: bassCourse, f: bassFret }], velocity: 0.90 });
+        }
+        state.displayMode = 'IMPROVISO';
+        state.activeCategoryId = 'ritmos';
+        state.activeToolId = 'improviso-looper';
+        saveViolaState();
+        renderAll();
+        if (window.showToast) window.showToast(`Cena "${sec.label}" enviada às Pistas 2 e 3 do Looper 4P!`);
+    }
+
+    function arrImportFromReharm() {
+        const song = arrGetActiveSong();
+        const sec = arrGetActiveSection(song);
+        const rh = state.reharmLab || DEFAULT_REHARM_STATE;
+        const res = rhLastResult || rhGenerateReharmonization();
+        if (!res || !res.slots || res.slots.length === 0) {
+            if (window.showToast) window.showToast('Nenhuma progressão ativa no Smart Reharm.', 'error');
+            return;
+        }
+        sec.progressionText = res.slots.map((sl) => sl.reharmChords[0].symbol).join(' | ');
+        sec.layers.reharm.enabled = true;
+        sec.layers.reharm.styleId = rh.styleId || 'raiz';
+        sec.layers.reharm.intensity = Math.max(1, Math.min(3, rh.intensity || 1));
+        arrRuntime.liveStatus = `Cena "${sec.label}" atualizada a partir do Smart Reharm (${sec.layers.reharm.styleId}).`;
+        saveViolaState();
+        renderArrangerSection();
+        if (window.showToast) window.showToast('Progressão importada do Smart Reharm (F29)!');
+    }
+
+    function arrImportFromSongbook() {
+        const st = arrEnsureState();
+        const sbSong = getSongbookActiveSong();
+        if (!sbSong) return;
+        const parsed = haParseProgressionInput(sbSong.lyrics || '');
+        const newSecs = [];
+        let curLabel = 'Estrofe A';
+        let curType = 'verse';
+        let curChords = [];
+        const flush = () => {
+            if (curChords.length === 0) return;
+            newSecs.push(arrMakeSection(curType, curLabel, {
+                progressionText: curChords.slice(0, 8).join(' | '),
+                timeSignature: ['2/4', '3/4', '4/4', '6/8'].includes(sbSong.timeSignature) ? sbSong.timeSignature : '2/4',
+                repeat: curType === 'verse' || curType === 'chorus' ? 2 : 1,
+                layers: {
+                    rasqueado: { enabled: curType !== 'intro' && curType !== 'outro', levadaId: (sbSong.rhythmTag || '').toLowerCase().includes('pagode') ? 'pagode' : ((sbSong.rhythmTag || '').toLowerCase().includes('guar') ? 'guarania' : 'cururu'), gain: 0.84 },
+                    arpejo: { enabled: curType === 'intro' || curType === 'outro', patternId: 'toada_arpejada', gain: 0.86 },
+                    baixaria: { enabled: true, styleId: 'modao_seresta', density: 'standard', gain: 0.88 },
+                    looper: { enabled: false, gain: 0.75 },
+                    reharm: { enabled: false, styleId: 'raiz', intensity: 1 }
+                }
+            }));
+            curChords = [];
+        };
+        (parsed.annotatedRows || []).forEach((row) => {
+            if (row.type === 'section') {
+                flush();
+                curLabel = String(row.text || 'Seção').slice(0, 32);
+                const low = curLabel.toLowerCase();
+                curType = low.includes('intro') ? 'intro' : (low.includes('refr') || low.includes('coro') ? 'chorus' : (low.includes('pont') || low.includes('solo') ? 'bridge' : (low.includes('fin') || low.includes('coda') ? 'outro' : 'verse')));
+            } else if (row.segments) {
+                row.segments.forEach((seg) => { if (seg.chord) curChords.push(seg.chord); });
+            }
+        });
+        flush();
+        if (newSecs.length === 0) {
+            if (parsed.chords.length > 0) {
+                newSecs.push(arrMakeSection('verse', 'Estrofe A', { progressionText: parsed.chords.slice(0, 8).map((c) => c.symbol).join(' | ') }));
+            } else {
+                if (window.showToast) window.showToast('Nenhum acorde reconhecido na cifra ativa.', 'error');
+                return;
+            }
+        }
+        const newSong = {
+            id: 'arr_imp_' + Date.now(),
+            title: sbSong.title || 'Moda Importada',
+            artist: sbSong.artist || 'Importada do Caderno (F27)',
+            rhythmTag: sbSong.rhythmTag || 'Moda',
+            bpm: Math.max(48, Math.min(180, sbSong.bpm || 92)),
+            defaultTimeSig: ['2/4', '3/4', '4/4', '6/8'].includes(sbSong.timeSignature) ? sbSong.timeSignature : '2/4',
+            notes: `Importada de "${sbSong.title}" no Caderno de Cifras (Fase 27).`,
+            sections: newSecs.slice(0, 10)
+        };
+        st.songs.unshift(newSong);
+        st.activeSongId = newSong.id;
+        st.activeSectionId = newSong.sections[0].id;
+        saveViolaState();
+        renderArrangerSection();
+        if (window.showToast) window.showToast(`Arranjo criado com ${newSong.sections.length} cena(s) do Caderno!`);
+    }
+
+    function renderArrangerSection() {
+        const container = document.getElementById('viola-arranger-container');
+        if (!container) return;
+        const st = arrEnsureState();
+        const song = arrGetActiveSong();
+        const sec = arrGetActiveSection(song);
+        const secIdx = song.sections.findIndex((x) => x.id === sec.id);
+        const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+        const comp = arrCompileSong(song, inst, { loopSectionOnly: false, includeClick: false });
+        arrRuntime.compiled = comp;
+
+        const secMeta = ARRANGER_SECTION_TYPES[sec.type] || ARRANGER_SECTION_TYPES.verse;
+        const parsedSecChords = haParseProgressionInput(sec.progressionText || 'E | B7 | A | E').chords;
+        const effBpmSec = sec.bpmOverride > 0 ? sec.bpmOverride : song.bpm;
+
+        // 1. Timeline Blocks
+        const totalBarsAll = Math.max(1, comp.totalBars);
+        const timelineHtml = song.sections.map((s, idx) => {
+            const m = ARRANGER_SECTION_TYPES[s.type] || ARRANGER_SECTION_TYPES.verse;
+            const sMeta = comp.sectionsMeta[idx] || { barsTotal: 4, durSec: 5, startSec: 0 };
+            const isSel = s.id === sec.id;
+            const flexBasis = Math.max(12, Math.round((sMeta.barsTotal / totalBarsAll) * 100));
+            const dot = (on, col, lbl) => `<span title="${lbl}" class="px-1 rounded text-[9px] font-mono font-bold" style="background:${on ? col : 'rgba(30,41,59,0.9)'};color:${on ? '#020617' : '#64748b'}">${lbl}</span>`;
+            const trMeta = ARRANGER_TRANSITIONS.find((t) => t.id === s.transition) || ARRANGER_TRANSITIONS[0];
+            return `
+                <button type="button" data-arr-timeline-sec="${sbEscapeHtml(s.id)}"
+                    style="flex:${flexBasis} 1 118px;background:${isSel ? m.bg : 'rgba(9,13,22,0.95)'};border-color:${isSel ? m.color : 'rgba(51,65,85,0.75)'}"
+                    class="rounded-xl border p-2 text-left transition hover:brightness-110 relative min-w-[116px] ${isSel ? 'ring-2 ring-amber-300/60 shadow-lg' : ''}">
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="text-[9.5px] font-mono font-bold uppercase tracking-wide truncate" style="color:${m.text}">${idx + 1}. ${m.short}</span>
+                        <span class="text-[9px] font-mono px-1 py-0.2 rounded bg-slate-950/70 text-slate-300">${s.repeat > 1 ? `${s.repeat}×` : '1×'}</span>
+                    </div>
+                    <div class="text-xs font-bold text-slate-100 truncate mt-0.5">${sbEscapeHtml(s.label)}</div>
+                    <div class="flex items-center gap-0.5 mt-1.5">
+                        ${dot(s.layers.rasqueado.enabled, '#f59e0b', 'R')}
+                        ${dot(s.layers.arpejo.enabled, '#10b981', 'A')}
+                        ${dot(s.layers.baixaria.enabled, '#06b6d4', 'B')}
+                        ${dot(s.layers.looper.enabled, '#a855f7', 'L')}
+                        ${dot(s.layers.reharm.enabled, '#d946ef', 'H')}
+                        <span class="ml-auto text-[9px] font-mono text-slate-400">${sMeta.barsTotal}c</span>
+                    </div>
+                    <div class="flex items-center justify-between text-[9px] font-mono text-slate-500 mt-1">
+                        <span>${s.timeSignature} • ${sMeta.durSec.toFixed(0)}s</span>
+                        ${idx < song.sections.length - 1 ? `<span style="color:${s.transition !== 'cut' ? '#fcd34d' : '#64748b'}">${trMeta.short} →</span>` : '<span>FIM</span>'}
+                    </div>
+                </button>
+            `;
+        }).join('');
+
+        // 2. Active Tab Body
+        let tabBody = '';
+        if (st.subTab === 'layers') {
+            const l = sec.layers;
+            const levOpts = Object.keys(RASQUEADO_LEVADAS_CATALOG).map((id) => `<option value="${id}" ${l.rasqueado.levadaId === id ? 'selected' : ''}>${RASQUEADO_LEVADAS_CATALOG[id].name} (${RASQUEADO_LEVADAS_CATALOG[id].timeSignature})</option>`).join('');
+            const arpOpts = Object.keys(ARPEJO_PATTERNS_CATALOG).map((id) => `<option value="${id}" ${l.arpejo.patternId === id ? 'selected' : ''}>${ARPEJO_PATTERNS_CATALOG[id].shortLabel} (${ARPEJO_PATTERNS_CATALOG[id].timeSignature})</option>`).join('');
+            const bxOpts = Object.keys(BAIXARIA_STYLES_CATALOG).map((id) => `<option value="${id}" ${l.baixaria.styleId === id ? 'selected' : ''}>${BAIXARIA_STYLES_CATALOG[id].shortLabel}</option>`).join('');
+            const rhOpts = REHARM_STYLES_CATALOG.map((rs) => `<option value="${rs.id}" ${l.reharm.styleId === rs.id ? 'selected' : ''}>${rs.short}</option>`).join('');
+            const lpEvCount = ((state.improvStudio && state.improvStudio.tracks) || []).reduce((acc, t) => acc + ((t && Array.isArray(t.events)) ? t.events.length : 0), 0);
+
+            tabBody = `
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-2">
+                    <!-- Rasqueado F23 -->
+                    <div class="rounded-xl border p-2.5 space-y-2 ${l.rasqueado.enabled ? 'bg-amber-500/10 border-amber-400/45' : 'bg-[#090d16] border-slate-800 opacity-70'}">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-bold font-mono text-amber-300">R • Rasqueado</span>
+                            <input type="checkbox" data-arr-layer-toggle="rasqueado" ${l.rasqueado.enabled ? 'checked' : ''} class="accent-amber-400 cursor-pointer">
+                        </div>
+                        <select data-arr-layer-param="rasqueado.levadaId" class="w-full h-7 px-2 rounded bg-slate-950 border border-slate-700 text-[10.5px] text-slate-200">${levOpts}</select>
+                        <label class="flex items-center gap-2 text-[9.5px] font-mono text-slate-400">VOL <input type="range" min="10" max="120" step="5" value="${Math.round(l.rasqueado.gain * 100)}" data-arr-layer-gain="rasqueado" class="flex-1 accent-amber-400 h-1.5"><span>${Math.round(l.rasqueado.gain * 100)}%</span></label>
+                    </div>
+                    <!-- Arpejo F25 -->
+                    <div class="rounded-xl border p-2.5 space-y-2 ${l.arpejo.enabled ? 'bg-emerald-500/10 border-emerald-400/45' : 'bg-[#090d16] border-slate-800 opacity-70'}">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-bold font-mono text-emerald-300">A • Arpejo PIMA</span>
+                            <input type="checkbox" data-arr-layer-toggle="arpejo" ${l.arpejo.enabled ? 'checked' : ''} class="accent-emerald-400 cursor-pointer">
+                        </div>
+                        <select data-arr-layer-param="arpejo.patternId" class="w-full h-7 px-2 rounded bg-slate-950 border border-slate-700 text-[10.5px] text-slate-200">${arpOpts}</select>
+                        <label class="flex items-center gap-2 text-[9.5px] font-mono text-slate-400">VOL <input type="range" min="10" max="120" step="5" value="${Math.round(l.arpejo.gain * 100)}" data-arr-layer-gain="arpejo" class="flex-1 accent-emerald-400 h-1.5"><span>${Math.round(l.arpejo.gain * 100)}%</span></label>
+                    </div>
+                    <!-- Baixaria F24 -->
+                    <div class="rounded-xl border p-2.5 space-y-2 ${l.baixaria.enabled ? 'bg-cyan-500/10 border-cyan-400/45' : 'bg-[#090d16] border-slate-800 opacity-70'}">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-bold font-mono text-cyan-300">B • Baixarias</span>
+                            <input type="checkbox" data-arr-layer-toggle="baixaria" ${l.baixaria.enabled ? 'checked' : ''} class="accent-cyan-400 cursor-pointer">
+                        </div>
+                        <div class="grid grid-cols-2 gap-1">
+                            <select data-arr-layer-param="baixaria.styleId" class="w-full h-7 px-1.5 rounded bg-slate-950 border border-slate-700 text-[10px] text-slate-200">${bxOpts}</select>
+                            <select data-arr-layer-param="baixaria.density" class="w-full h-7 px-1.5 rounded bg-slate-950 border border-slate-700 text-[10px] text-slate-200">
+                                <option value="sparse" ${l.baixaria.density === 'sparse' ? 'selected' : ''}>Leve</option>
+                                <option value="standard" ${l.baixaria.density === 'standard' ? 'selected' : ''}>Média</option>
+                                <option value="rich" ${l.baixaria.density === 'rich' ? 'selected' : ''}>Cheia</option>
+                            </select>
+                        </div>
+                        <label class="flex items-center gap-2 text-[9.5px] font-mono text-slate-400">VOL <input type="range" min="10" max="120" step="5" value="${Math.round(l.baixaria.gain * 100)}" data-arr-layer-gain="baixaria" class="flex-1 accent-cyan-400 h-1.5"><span>${Math.round(l.baixaria.gain * 100)}%</span></label>
+                    </div>
+                    <!-- Smart Reharm F29 -->
+                    <div class="rounded-xl border p-2.5 space-y-2 ${l.reharm.enabled ? 'bg-fuchsia-500/10 border-fuchsia-400/45' : 'bg-[#090d16] border-slate-800 opacity-70'}">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-bold font-mono text-fuchsia-300">H • Reharm F29</span>
+                            <input type="checkbox" data-arr-layer-toggle="reharm" ${l.reharm.enabled ? 'checked' : ''} class="accent-fuchsia-400 cursor-pointer">
+                        </div>
+                        <select data-arr-layer-param="reharm.styleId" class="w-full h-7 px-2 rounded bg-slate-950 border border-slate-700 text-[10.5px] text-slate-200">${rhOpts}</select>
+                        <div class="flex items-center justify-between text-[9.5px] font-mono text-slate-400">
+                            <span>Intensidade</span>
+                            <div class="flex gap-1">
+                                ${[1, 2, 3].map((nv) => `<button type="button" data-arr-reharm-int="${nv}" class="w-5 h-5 rounded border text-[9.5px] font-bold ${l.reharm.intensity === nv ? 'bg-fuchsia-500/30 border-fuchsia-400 text-fuchsia-100' : 'bg-slate-950 border-slate-800 text-slate-500'}">${nv}</button>`).join('')}
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Looper 4P F21 -->
+                    <div class="rounded-xl border p-2.5 space-y-2 ${l.looper.enabled ? 'bg-violet-500/10 border-violet-400/45' : 'bg-[#090d16] border-slate-800 opacity-70'}">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-bold font-mono text-violet-300">L • Looper 4P</span>
+                            <input type="checkbox" data-arr-layer-toggle="looper" ${l.looper.enabled ? 'checked' : ''} class="accent-violet-400 cursor-pointer">
+                        </div>
+                        <div class="text-[10px] font-mono text-slate-400 h-7 flex items-center">${lpEvCount} ev. nas 4 pistas</div>
+                        <label class="flex items-center gap-2 text-[9.5px] font-mono text-slate-400">VOL <input type="range" min="10" max="120" step="5" value="${Math.round(l.looper.gain * 100)}" data-arr-layer-gain="looper" class="flex-1 accent-violet-400 h-1.5"><span>${Math.round(l.looper.gain * 100)}%</span></label>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/70">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="text-[10px] font-mono text-slate-400 uppercase">Transição de Saída:</span>
+                        ${ARRANGER_TRANSITIONS.map((tr) => `<button type="button" data-arr-trans="${tr.id}" title="${tr.desc}" class="h-7 px-2.5 rounded-lg border text-[10.5px] font-mono transition ${sec.transition === tr.id ? 'bg-amber-500/20 border-amber-400 text-amber-200 font-bold' : 'bg-[#090d16] border-slate-800 text-slate-400 hover:text-white'}">${tr.label}</button>`).join('')}
+                    </div>
+                    <div class="flex items-center gap-2 text-[10.5px] font-mono text-slate-400">
+                        <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="chk-arr-countin" ${st.countInEnabled ? 'checked' : ''} class="accent-emerald-400">Count-in</label>
+                        <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="chk-arr-click" ${st.includeClick ? 'checked' : ''} class="accent-cyan-400">Clique</label>
+                        <label class="flex items-center gap-1.5 cursor-pointer" title="Espelha panorama L↔R no modo Canhoto"><input type="checkbox" id="chk-arr-mirror-pan" ${st.mirrorPanForLefty ? 'checked' : ''} class="accent-amber-400">Pan Esp.</label>
+                    </div>
+                </div>
+            `;
+        } else if (st.subTab === 'chords') {
+            const diagramCards = parsedSecChords.slice(0, 6).map((ch) => `
+                <button type="button" data-arr-play-chord="${sbEscapeHtml(ch.symbol)}" class="rounded-lg bg-[#070b12] hover:bg-slate-900 border border-slate-800 hover:border-amber-400/50 p-1.5 text-center transition">
+                    <div class="text-[11px] font-bold font-mono text-amber-300 mb-0.5">${sbEscapeHtml(ch.symbol)}</div>
+                    <div class="flex justify-center">${renderMiniChordDiagramSVG(ch.symbol, inst, 0, state.isLeftHanded, state.viewPerspective)}</div>
+                </button>
+            `).join('');
+            tabBody = `
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+                    <div class="lg:col-span-5 space-y-2">
+                        <label class="block text-[10px] font-mono uppercase text-slate-400">Progressão da Cena (separe por | ou espaço)</label>
+                        <textarea id="arr-sec-prog-input" rows="2" class="w-full px-2.5 py-1.5 rounded-lg bg-[#090d16] border border-slate-700 focus:border-amber-400 focus:outline-none text-xs font-mono text-slate-100">${sbEscapeHtml(sec.progressionText)}</textarea>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[10px] font-mono">
+                            <label class="space-y-0.5"><span class="text-slate-400">Voltas</span>
+                                <select id="arr-sec-repeat" class="w-full h-7 px-1.5 rounded bg-slate-950 border border-slate-700 text-slate-100">${[1, 2, 3, 4].map((r) => `<option value="${r}" ${sec.repeat === r ? 'selected' : ''}>${r}×</option>`).join('')}</select>
+                            </label>
+                            <label class="space-y-0.5"><span class="text-slate-400">1ª Vez</span>
+                                <input type="text" id="arr-sec-end1" value="${sbEscapeHtml(sec.ending1Text)}" placeholder="ex: B7" class="w-full h-7 px-1.5 rounded bg-slate-950 border border-slate-700 text-slate-100">
+                            </label>
+                            <label class="space-y-0.5"><span class="text-slate-400">2ª Vez</span>
+                                <input type="text" id="arr-sec-end2" value="${sbEscapeHtml(sec.ending2Text)}" placeholder="ex: E" class="w-full h-7 px-1.5 rounded bg-slate-950 border border-slate-700 text-slate-100">
+                            </label>
+                            <label class="space-y-0.5"><span class="text-slate-400">Compasso</span>
+                                <select id="arr-sec-ts" class="w-full h-7 px-1.5 rounded bg-slate-950 border border-slate-700 text-slate-100">${['2/4', '3/4', '4/4', '6/8'].map((t) => `<option value="${t}" ${sec.timeSignature === t ? 'selected' : ''}>${t}</option>`).join('')}</select>
+                            </label>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5 pt-0.5">
+                            <button type="button" id="btn-arr-pull-reharm" class="h-7 px-2.5 rounded-lg bg-fuchsia-500/15 hover:bg-fuchsia-500/25 border border-fuchsia-400/40 text-fuchsia-200 text-[10.5px] font-mono">← Smart Reharm</button>
+                            <button type="button" id="btn-arr-pull-songbook" class="h-7 px-2.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-200 text-[10.5px] font-mono">← Caderno F27</button>
+                            <button type="button" id="btn-arr-push-looper" class="h-7 px-2.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 text-[10.5px] font-mono">→ Looper 4P</button>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-7 space-y-1.5">
+                        <div class="flex items-center justify-between text-[10px] font-mono text-slate-400">
+                            <span>DIAGRAMAS DA CENA (${state.isLeftHanded ? 'CANHOTO' : 'DESTRO'} • CLIQUE P/ OUVIR)</span>
+                            <span>${effBpmSec} BPM ${sec.bpmOverride > 0 ? '(override)' : '(global)'}</span>
+                        </div>
+                        <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5">${diagramCards || '<div class="col-span-6 text-xs text-slate-500 font-mono">Digite acordes válidos acima.</div>'}</div>
+                    </div>
+                </div>
+            `;
+        } else {
+            const rowsHtml = song.sections.map((s, idx) => {
+                const m = ARRANGER_SECTION_TYPES[s.type] || ARRANGER_SECTION_TYPES.verse;
+                const sm = comp.sectionsMeta[idx] || { barsTotal: 0, durSec: 0, effBpm: song.bpm };
+                return `<tr class="border-t border-slate-800/70 text-[10.5px] font-mono">
+                    <td class="py-1 pr-2 font-bold" style="color:${m.text}">${idx + 1}. ${sbEscapeHtml(s.label)}</td>
+                    <td class="py-1 pr-2 text-slate-300">${sbEscapeHtml(s.progressionText)}</td>
+                    <td class="py-1 pr-2 text-slate-400">${sm.barsTotal}c (${s.repeat}×)</td>
+                    <td class="py-1 pr-2 text-slate-400">${s.timeSignature} • ${sm.effBpm}</td>
+                    <td class="py-1 text-right text-emerald-300">${sm.durSec.toFixed(1)}s</td>
+                </tr>`;
+            }).join('');
+            tabBody = `
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+                    <div class="lg:col-span-5 space-y-2">
+                        <div class="grid grid-cols-2 gap-1.5 text-[10px] font-mono">
+                            <label class="space-y-0.5"><span class="text-slate-400">Título da Moda</span><input type="text" id="arr-song-title" value="${sbEscapeHtml(song.title)}" class="w-full h-7 px-2 rounded bg-slate-950 border border-slate-700 text-slate-100"></label>
+                            <label class="space-y-0.5"><span class="text-slate-400">Ritmo / Subtítulo</span><input type="text" id="arr-song-rhythm" value="${sbEscapeHtml(song.rhythmTag || '')}" class="w-full h-7 px-2 rounded bg-slate-950 border border-slate-700 text-slate-100"></label>
+                        </div>
+                        <label class="block text-[10px] font-mono space-y-0.5"><span class="text-slate-400">Notas da Cena Ativa (vão para o ChordPro)</span><input type="text" id="arr-sec-notes" value="${sbEscapeHtml(sec.notes)}" placeholder="Dica de interpretação ou verso-guia..." class="w-full h-7 px-2 rounded bg-slate-950 border border-slate-700 text-slate-100"></label>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" id="btn-arr-copy-txt" class="h-7 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[10.5px] font-mono">Copiar ChordPro</button>
+                            <button type="button" id="btn-arr-dl-json" class="h-7 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 text-[10.5px] font-mono">↓ JSON</button>
+                            <button type="button" id="btn-arr-imp-json" class="h-7 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300 text-[10.5px] font-mono">↑ JSON</button>
+                            <input type="file" id="arr-input-json" accept=".json,application/json" class="hidden">
+                        </div>
+                    </div>
+                    <div class="lg:col-span-7 max-h-[126px] overflow-y-auto pr-1">
+                        <table class="w-full text-left border-collapse">
+                            <thead><tr class="text-[9.5px] font-mono uppercase text-slate-500"><th>Cena</th><th>Acordes</th><th>Comp.</th><th>BPM</th><th class="text-right">Duração</th></tr></thead>
+                            <tbody>${rowsHtml}</tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        container.innerHTML = `
+            <div class="bg-[#0f172a] border border-emerald-500/30 rounded-2xl p-3.5 sm:p-4 space-y-3 shadow-2xl">
+                <!-- Cabeçalho & Transporte -->
+                <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2 pb-2.5 border-b border-slate-800">
+                    <div class="min-w-0 flex flex-wrap items-center gap-2">
+                        <i data-lucide="list-music" class="w-4.5 h-4.5 text-emerald-400 shrink-0"></i>
+                        <select id="arr-select-song" class="h-8 max-w-[230px] px-2 rounded-lg bg-[#090d16] border border-slate-700 text-xs font-bold text-slate-100">
+                            ${st.songs.map((s) => `<option value="${sbEscapeHtml(s.id)}" ${s.id === song.id ? 'selected' : ''}>${sbEscapeHtml(s.title)}</option>`).join('')}
+                        </select>
+                        <span class="px-2 py-0.5 text-[10px] font-mono rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">Fase 33</span>
+                        <span class="px-2 py-0.5 text-[10px] font-mono rounded bg-slate-900 text-amber-300 border border-slate-700">${comp.keyInfo.shortName} • ${comp.totalBars} comp. • ${comp.totalSec.toFixed(0)}s</span>
+                        <button type="button" id="btn-arr-new-song" class="h-8 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10.5px] font-mono text-slate-200" title="Criar novo arranjo em branco">+ Moda</button>
+                        <button type="button" id="btn-arr-del-song" class="h-8 px-2 rounded-lg bg-slate-800 hover:bg-rose-900/50 border border-slate-700 text-[10.5px] font-mono text-rose-300" title="Excluir arranjo atual">✕</button>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                        <label class="h-8 px-2 rounded-lg bg-[#090d16] border border-slate-800 flex items-center gap-1.5 text-[10.5px] font-mono text-slate-300">
+                            <span>BPM</span>
+                            <input type="number" id="arr-global-bpm" min="48" max="180" value="${song.bpm}" class="w-12 bg-transparent text-amber-300 font-bold text-center focus:outline-none">
+                        </label>
+                        <button type="button" id="btn-arr-loop-mode" class="h-8 px-2.5 rounded-lg border text-[10.5px] font-mono font-semibold transition ${st.loopMode === 'section' ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200' : 'bg-[#090d16] border-slate-700 text-slate-300'}">${st.loopMode === 'section' ? '↺ Loop Cena' : '⇄ Música Toda'}</button>
+                        <button type="button" id="btn-arr-play" class="h-8 px-3.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition ${arrRuntime.isPlaying ? 'bg-rose-600 hover:bg-rose-500 text-white' : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'}">${arrRuntime.isPlaying ? '■ Parar' : '▶ Tocar Arranjo'}</button>
+                        <button type="button" id="btn-arr-export-wav" class="h-8 px-2.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/50 text-cyan-200 text-[10.5px] font-mono font-bold">→ .WAV</button>
+                        <button type="button" id="btn-arr-export-sb" class="h-8 px-2.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-[10.5px] font-mono font-bold">→ Caderno</button>
+                    </div>
+                </div>
+
+                <!-- Barra de Progresso & Status -->
+                <div class="space-y-1">
+                    <div class="h-2 rounded-full bg-slate-900 border border-slate-800 overflow-hidden cursor-pointer" id="arr-progress-track" title="Clique para saltar no arranjo">
+                        <div id="arr-progress-fill" class="h-full bg-gradient-to-r from-amber-400 via-emerald-400 to-cyan-400 transition-all duration-75" style="width:0%"></div>
+                    </div>
+                    <div class="flex items-center justify-between text-[10.5px] font-mono text-slate-400">
+                        <span id="arr-live-status" class="truncate">${sbEscapeHtml(arrRuntime.liveStatus)}</span>
+                        <span id="arr-play-time" class="shrink-0 ml-2">0.0s / ${comp.totalSec.toFixed(1)}s</span>
+                    </div>
+                </div>
+
+                <!-- Linha do Tempo Multi-Cenas -->
+                <div class="space-y-1.5">
+                    <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+                        ${timelineHtml}
+                        <button type="button" id="btn-arr-add-sec" class="min-w-[82px] self-stretch rounded-xl border border-dashed border-slate-700 hover:border-emerald-400 bg-[#090d16]/60 hover:bg-emerald-500/10 text-slate-400 hover:text-emerald-200 text-[11px] font-mono font-bold flex flex-col items-center justify-center gap-1 px-2 transition">
+                            <span>+ Cena</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Barra da Cena Selecionada + Sub-abas -->
+                <div class="rounded-xl bg-[#0b111e] border border-slate-800/90 p-2.5 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800/70">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase" style="background:${secMeta.bg};color:${secMeta.text};border:1px solid ${secMeta.border}">${secMeta.short}</span>
+                            <input type="text" id="arr-sec-label" value="${sbEscapeHtml(sec.label)}" class="h-7 w-40 px-2 rounded bg-slate-950 border border-slate-700 text-xs font-bold text-slate-100">
+                            <select id="arr-sec-type" class="h-7 px-1.5 rounded bg-slate-950 border border-slate-700 text-[10.5px] font-mono text-slate-300">
+                                ${Object.keys(ARRANGER_SECTION_TYPES).map((tk) => `<option value="${tk}" ${sec.type === tk ? 'selected' : ''}>${ARRANGER_SECTION_TYPES[tk].label}</option>`).join('')}
+                            </select>
+                            <label class="text-[10px] font-mono text-slate-400 flex items-center gap-1">BPM<input type="number" id="arr-sec-bpm" min="0" max="180" value="${sec.bpmOverride}" title="0 = usar BPM global" class="w-12 h-7 px-1 rounded bg-slate-950 border border-slate-700 text-slate-200 text-center"></label>
+                            <button type="button" id="btn-arr-sec-left" ${secIdx === 0 ? 'disabled' : ''} class="w-7 h-7 rounded bg-slate-900 border border-slate-700 text-slate-300 text-xs disabled:opacity-35">◀</button>
+                            <button type="button" id="btn-arr-sec-right" ${secIdx >= song.sections.length - 1 ? 'disabled' : ''} class="w-7 h-7 rounded bg-slate-900 border border-slate-700 text-slate-300 text-xs disabled:opacity-35">▶</button>
+                            <button type="button" id="btn-arr-sec-dup" class="h-7 px-2 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[10px] font-mono text-cyan-300">Duplicar</button>
+                            <button type="button" id="btn-arr-sec-del" ${song.sections.length <= 1 ? 'disabled' : ''} class="h-7 px-2 rounded bg-slate-900 hover:bg-rose-900/40 border border-slate-700 text-[10px] font-mono text-rose-300 disabled:opacity-35">Excluir</button>
+                        </div>
+                        <div class="flex items-center gap-1 bg-slate-950 p-0.5 rounded-lg border border-slate-800">
+                            ${[
+                                { id: 'layers', lbl: 'Camadas & Ritmo' },
+                                { id: 'chords', lbl: 'Acordes & 1ª/2ª' },
+                                { id: 'structure', lbl: 'Estrutura & Notas' }
+                            ].map((t) => `<button type="button" data-arr-subtab="${t.id}" class="h-6 px-2.5 rounded text-[10.5px] font-mono font-semibold transition ${st.subTab === t.id ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-white'}">${t.lbl}</button>`).join('')}
+                        </div>
+                    </div>
+                    ${tabBody}
+                </div>
+            </div>
+        `;
+
+        bindArrangerEvents();
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+            window.lucide.createIcons();
+        }
+    }
+
+    function bindArrangerEvents() {
+        const st = arrEnsureState();
+        const song = arrGetActiveSong();
+        const sec = arrGetActiveSection(song);
+
+        const selSong = document.getElementById('arr-select-song');
+        if (selSong) selSong.addEventListener('change', (e) => {
+            stopArrangerAudio(true);
+            st.activeSongId = e.target.value;
+            const ns = arrGetActiveSong();
+            st.activeSectionId = ns.sections[0].id;
+            saveViolaState(); renderArrangerSection();
+            if (state.displayMode === 'ARRANGER') renderFretboardSVG();
+        });
+
+        const btnNewSong = document.getElementById('btn-arr-new-song');
+        if (btnNewSong) btnNewSong.addEventListener('click', () => {
+            stopArrangerAudio(true);
+            const ns = {
+                id: 'arr_custom_' + Date.now(),
+                title: 'Nova Moda Caipira',
+                artist: 'Arranjo Autoral',
+                rhythmTag: 'Cururu',
+                bpm: 92,
+                defaultTimeSig: '2/4',
+                notes: '',
+                sections: [
+                    arrMakeSection('intro', 'Introdução', { progressionText: 'E | B7 | A | E', repeat: 1, transition: 'fill_tap', layers: { rasqueado: { enabled: false, levadaId: 'cururu', gain: 0.8 }, arpejo: { enabled: true, patternId: 'harpejo_cebolao', gain: 0.9 }, baixaria: { enabled: true, styleId: 'modao_seresta', density: 'standard', gain: 0.88 }, looper: { enabled: false, gain: 0.75 }, reharm: { enabled: false, styleId: 'raiz', intensity: 1 } } }),
+                    arrMakeSection('verse', 'Estrofe A', { progressionText: 'E | B7 | A | E', repeat: 2, ending1Text: 'B7', ending2Text: 'E', transition: 'bass_walk' }),
+                    arrMakeSection('chorus', 'Refrão B', { progressionText: 'A | E | B7 | E', repeat: 2, transition: 'cut' })
+                ]
+            };
+            st.songs.unshift(ns);
+            st.activeSongId = ns.id;
+            st.activeSectionId = ns.sections[0].id;
+            saveViolaState(); renderArrangerSection();
+        });
+
+        const btnDelSong = document.getElementById('btn-arr-del-song');
+        if (btnDelSong) btnDelSong.addEventListener('click', () => {
+            if (st.songs.length <= 1) {
+                if (window.showToast) window.showToast('Mantenha ao menos um arranjo salvo.', 'error');
+                return;
+            }
+            stopArrangerAudio(true);
+            st.songs = st.songs.filter((s) => s.id !== song.id);
+            st.activeSongId = st.songs[0].id;
+            st.activeSectionId = st.songs[0].sections[0].id;
+            saveViolaState(); renderArrangerSection();
+        });
+
+        const inpBpm = document.getElementById('arr-global-bpm');
+        if (inpBpm) inpBpm.addEventListener('change', (e) => {
+            song.bpm = Math.max(48, Math.min(180, parseInt(e.target.value, 10) || 92));
+            saveViolaState(); renderArrangerSection();
+        });
+
+        const btnLoop = document.getElementById('btn-arr-loop-mode');
+        if (btnLoop) btnLoop.addEventListener('click', () => {
+            st.loopMode = st.loopMode === 'section' ? 'song' : 'section';
+            saveViolaState(); renderArrangerSection();
+        });
+
+        const btnPlay = document.getElementById('btn-arr-play');
+        if (btnPlay) btnPlay.addEventListener('click', arrTogglePlayback);
+
+        const btnExpWav = document.getElementById('btn-arr-export-wav');
+        if (btnExpWav) btnExpWav.addEventListener('click', () => {
+            stopArrangerAudio(true);
+            openWavStudioWithSource('arranjador');
+        });
+
+        const btnExpSb = document.getElementById('btn-arr-export-sb');
+        if (btnExpSb) btnExpSb.addEventListener('click', arrExportToSongbook);
+
+        const progTrack = document.getElementById('arr-progress-track');
+        if (progTrack) progTrack.addEventListener('click', (e) => {
+            const rect = progTrack.getBoundingClientRect();
+            const frac = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
+            const comp = arrRuntime.compiled || arrCompileSong(song);
+            arrStartPlayback(frac * comp.totalSec);
+        });
+
+        document.querySelectorAll('[data-arr-timeline-sec]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const sid = btn.getAttribute('data-arr-timeline-sec');
+                st.activeSectionId = sid;
+                saveViolaState();
+                renderArrangerSection();
+                if (state.displayMode === 'ARRANGER') renderFretboardSVG();
+            });
+        });
+
+        const btnAddSec = document.getElementById('btn-arr-add-sec');
+        if (btnAddSec) btnAddSec.addEventListener('click', () => {
+            const order = ['verse', 'chorus', 'bridge', 'outro', 'intro'];
+            const nextType = order[song.sections.length % order.length];
+            const created = arrMakeSection(nextType, `${ARRANGER_SECTION_TYPES[nextType].short} ${song.sections.length + 1}`, { progressionText: sec.progressionText, timeSignature: song.defaultTimeSig || '2/4' });
+            song.sections.push(created);
+            st.activeSectionId = created.id;
+            saveViolaState(); renderArrangerSection();
+        });
+
+        const secLabel = document.getElementById('arr-sec-label');
+        if (secLabel) secLabel.addEventListener('change', (e) => { sec.label = (e.target.value || 'Cena').slice(0, 48); saveViolaState(); renderArrangerSection(); });
+
+        const secType = document.getElementById('arr-sec-type');
+        if (secType) secType.addEventListener('change', (e) => { sec.type = e.target.value; saveViolaState(); renderArrangerSection(); });
+
+        const secBpm = document.getElementById('arr-sec-bpm');
+        if (secBpm) secBpm.addEventListener('change', (e) => { sec.bpmOverride = Math.max(0, Math.min(180, parseInt(e.target.value, 10) || 0)); saveViolaState(); renderArrangerSection(); });
+
+        const btnLeft = document.getElementById('btn-arr-sec-left');
+        if (btnLeft) btnLeft.addEventListener('click', () => {
+            const i = song.sections.findIndex((x) => x.id === sec.id);
+            if (i > 0) { const tmp = song.sections[i - 1]; song.sections[i - 1] = song.sections[i]; song.sections[i] = tmp; saveViolaState(); renderArrangerSection(); }
+        });
+
+        const btnRight = document.getElementById('btn-arr-sec-right');
+        if (btnRight) btnRight.addEventListener('click', () => {
+            const i = song.sections.findIndex((x) => x.id === sec.id);
+            if (i >= 0 && i < song.sections.length - 1) { const tmp = song.sections[i + 1]; song.sections[i + 1] = song.sections[i]; song.sections[i] = tmp; saveViolaState(); renderArrangerSection(); }
+        });
+
+        const btnDup = document.getElementById('btn-arr-sec-dup');
+        if (btnDup) btnDup.addEventListener('click', () => {
+            const i = song.sections.findIndex((x) => x.id === sec.id);
+            const copy = JSON.parse(JSON.stringify(sec));
+            copy.id = 'sec_' + Date.now();
+            copy.label = (copy.label + ' (cópia)').slice(0, 48);
+            song.sections.splice(i + 1, 0, copy);
+            st.activeSectionId = copy.id;
+            saveViolaState(); renderArrangerSection();
+        });
+
+        const btnDel = document.getElementById('btn-arr-sec-del');
+        if (btnDel) btnDel.addEventListener('click', () => {
+            if (song.sections.length <= 1) return;
+            const i = song.sections.findIndex((x) => x.id === sec.id);
+            song.sections.splice(i, 1);
+            st.activeSectionId = song.sections[Math.max(0, i - 1)].id;
+            saveViolaState(); renderArrangerSection();
+        });
+
+        document.querySelectorAll('[data-arr-subtab]').forEach((btn) => {
+            btn.addEventListener('click', () => { st.subTab = btn.getAttribute('data-arr-subtab'); saveViolaState(); renderArrangerSection(); });
+        });
+
+        document.querySelectorAll('[data-arr-layer-toggle]').forEach((chk) => {
+            chk.addEventListener('change', (e) => {
+                const key = chk.getAttribute('data-arr-layer-toggle');
+                if (sec.layers[key]) { sec.layers[key].enabled = e.target.checked; saveViolaState(); renderArrangerSection(); }
+            });
+        });
+
+        document.querySelectorAll('[data-arr-layer-param]').forEach((sel) => {
+            sel.addEventListener('change', (e) => {
+                const parts = sel.getAttribute('data-arr-layer-param').split('.');
+                if (parts.length === 2 && sec.layers[parts[0]]) { sec.layers[parts[0]][parts[1]] = e.target.value; saveViolaState(); renderArrangerSection(); }
+            });
+        });
+
+        document.querySelectorAll('[data-arr-layer-gain]').forEach((rng) => {
+            rng.addEventListener('input', (e) => {
+                const key = rng.getAttribute('data-arr-layer-gain');
+                if (sec.layers[key]) { sec.layers[key].gain = Math.max(0, Math.min(1.3, parseInt(e.target.value, 10) / 100)); saveViolaState(); renderArrangerSection(); }
+            });
+        });
+
+        document.querySelectorAll('[data-arr-reharm-int]').forEach((btn) => {
+            btn.addEventListener('click', () => { sec.layers.reharm.intensity = parseInt(btn.getAttribute('data-arr-reharm-int'), 10) || 1; saveViolaState(); renderArrangerSection(); });
+        });
+
+        document.querySelectorAll('[data-arr-trans]').forEach((btn) => {
+            btn.addEventListener('click', () => { sec.transition = btn.getAttribute('data-arr-trans'); saveViolaState(); renderArrangerSection(); });
+        });
+
+        const chkCi = document.getElementById('chk-arr-countin');
+        if (chkCi) chkCi.addEventListener('change', (e) => { st.countInEnabled = e.target.checked; saveViolaState(); });
+        const chkCl = document.getElementById('chk-arr-click');
+        if (chkCl) chkCl.addEventListener('change', (e) => { st.includeClick = e.target.checked; saveViolaState(); });
+        const chkMp = document.getElementById('chk-arr-mirror-pan');
+        if (chkMp) chkMp.addEventListener('change', (e) => { st.mirrorPanForLefty = e.target.checked; arrSyncBusPans(); saveViolaState(); });
+
+        const progInp = document.getElementById('arr-sec-prog-input');
+        if (progInp) progInp.addEventListener('change', (e) => { sec.progressionText = (e.target.value || 'E').slice(0, 180); saveViolaState(); renderArrangerSection(); if (state.displayMode === 'ARRANGER') renderFretboardSVG(); });
+        const secRep = document.getElementById('arr-sec-repeat');
+        if (secRep) secRep.addEventListener('change', (e) => { sec.repeat = Math.max(1, Math.min(4, parseInt(e.target.value, 10) || 1)); saveViolaState(); renderArrangerSection(); });
+        const secE1 = document.getElementById('arr-sec-end1');
+        if (secE1) secE1.addEventListener('change', (e) => { sec.ending1Text = (e.target.value || '').slice(0, 40); saveViolaState(); });
+        const secE2 = document.getElementById('arr-sec-end2');
+        if (secE2) secE2.addEventListener('change', (e) => { sec.ending2Text = (e.target.value || '').slice(0, 40); saveViolaState(); });
+        const secTs = document.getElementById('arr-sec-ts');
+        if (secTs) secTs.addEventListener('change', (e) => { sec.timeSignature = e.target.value; saveViolaState(); renderArrangerSection(); });
+
+        document.querySelectorAll('[data-arr-play-chord]').forEach((btn) => {
+            btn.addEventListener('click', () => arrPlaySingleChordAudio(btn.getAttribute('data-arr-play-chord')));
+        });
+
+        const btnPullRh = document.getElementById('btn-arr-pull-reharm');
+        if (btnPullRh) btnPullRh.addEventListener('click', arrImportFromReharm);
+        const btnPullSb = document.getElementById('btn-arr-pull-songbook');
+        if (btnPullSb) btnPullSb.addEventListener('click', arrImportFromSongbook);
+        const btnPushLp = document.getElementById('btn-arr-push-looper');
+        if (btnPushLp) btnPushLp.addEventListener('click', arrExportToLooper);
+
+        const sTitle = document.getElementById('arr-song-title');
+        if (sTitle) sTitle.addEventListener('change', (e) => { song.title = (e.target.value || 'Moda').slice(0, 64); saveViolaState(); renderArrangerSection(); });
+        const sRhy = document.getElementById('arr-song-rhythm');
+        if (sRhy) sRhy.addEventListener('change', (e) => { song.rhythmTag = (e.target.value || '').slice(0, 28); saveViolaState(); });
+        const sNotes = document.getElementById('arr-sec-notes');
+        if (sNotes) sNotes.addEventListener('change', (e) => { sec.notes = (e.target.value || '').slice(0, 220); saveViolaState(); });
+
+        const btnCopyTxt = document.getElementById('btn-arr-copy-txt');
+        if (btnCopyTxt) btnCopyTxt.addEventListener('click', () => {
+            const txt = arrBuildChordProExport(song);
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(txt).catch(() => {});
+            }
+            if (window.showToast) window.showToast('ChordPro do arranjo copiado!');
+        });
+
+        const btnDlJson = document.getElementById('btn-arr-dl-json');
+        if (btnDlJson) btnDlJson.addEventListener('click', () => {
+            const blob = new Blob([JSON.stringify({ app: 'viola-arranger-f33', song }, null, 2)], { type: 'application/json' });
+            wavTriggerDownload(blob, `arranjo-${wavSlug(song.title)}.json`);
+        });
+
+        const btnImpJson = document.getElementById('btn-arr-imp-json');
+        const inpJson = document.getElementById('arr-input-json');
+        if (btnImpJson && inpJson) {
+            btnImpJson.addEventListener('click', () => { inpJson.value = ''; inpJson.click(); });
+            inpJson.addEventListener('change', (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    try {
+                        const p = JSON.parse(ev.target.result);
+                        const rawSong = p.song || p;
+                        if (!rawSong || !Array.isArray(rawSong.sections) || rawSong.sections.length === 0) throw new Error('inválido');
+                        rawSong.id = 'arr_imp_' + Date.now();
+                        rawSong.sections = rawSong.sections.map((sx, idx) => arrNormalizeSection(sx, idx));
+                        st.songs.unshift(rawSong);
+                        st.activeSongId = rawSong.id;
+                        st.activeSectionId = rawSong.sections[0].id;
+                        saveViolaState(); renderArrangerSection();
+                        if (window.showToast) window.showToast(`Arranjo "${rawSong.title}" importado!`);
+                    } catch (err) {
+                        if (window.showToast) window.showToast('Arquivo JSON de arranjo inválido.', 'error');
+                    }
+                };
+                reader.readAsText(file);
+            });
+        }
     }
 
     let tunerOsc = null;
@@ -50301,6 +52312,35 @@ function bindSolfegeEvents() {
                         }
                     });
                 }
+            } else if (state.displayMode === 'ARRANGER') {
+                // FASE 33: Arranjador Multi-Cenas — acorde ativo/selecionado no braço SVG (Canhoto/Destro)
+                const arrSong = arrGetActiveSong();
+                const arrSec = arrGetActiveSection(arrSong);
+                let arrCh = arrRuntime.isPlaying && arrRuntime.activeChordObj ? arrRuntime.activeChordObj : null;
+                if (!arrCh) {
+                    const pSec = haParseProgressionInput(arrSec.progressionText || 'E | B7 | A | E');
+                    arrCh = pSec.chords[0] || haParseChordToken('E');
+                }
+                if (arrCh) {
+                    const voicingsArr = resolveStageChordVoicings(arrCh.symbol, inst);
+                    const shapeArr = voicingsArr.length > 0 ? voicingsArr[0] : [];
+                    shapeArr.forEach((fret, cIdx) => {
+                        if (fret < 0) {
+                            mutedCourses.add(cIdx);
+                        } else if (fret <= maxFret) {
+                            const pc = (inst.courses[cIdx].pitchClass + fret) % 12;
+                            const role = getIntervalRole(pc, arrCh);
+                            const isBass = pc === arrCh.bassPc && cIdx >= numCourses - 2;
+                            activeMarkers.push({
+                                courseIdx: cIdx,
+                                fret,
+                                label: NOTE_NAMES[pc],
+                                sub: isBass ? 'Bx' : (role || ''),
+                                color: isBass ? '#38bdf8' : (role === 'T' ? '#10b981' : (role.startsWith('3') ? '#06b6d4' : (role.startsWith('7') ? '#a855f7' : '#f59e0b')))
+                            });
+                        }
+                    });
+                }
             }
 
         // Construção SVG
@@ -50308,7 +52348,7 @@ function bindSolfegeEvents() {
         let capoDeadZoneSvg = '';
         let capoClampSvg = '';
         const capoK = state.capoDuo.capoFret || 0;
-        if (capoK > 0 && capoK <= maxFret && state.displayMode !== 'IMPROVISO' && state.displayMode !== 'EXPRESSIVE' && state.displayMode !== 'RASQUEADO' && state.displayMode !== 'BAIXARIA' && state.displayMode !== 'ARPEJO' && state.displayMode !== 'RHYTHM' && state.displayMode !== 'SONG_BOOK' && state.displayMode !== 'HARMONY_ANALYZER' && state.displayMode !== 'REHARM_LAB') {
+        if (capoK > 0 && capoK <= maxFret && state.displayMode !== 'IMPROVISO' && state.displayMode !== 'EXPRESSIVE' && state.displayMode !== 'RASQUEADO' && state.displayMode !== 'BAIXARIA' && state.displayMode !== 'ARPEJO' && state.displayMode !== 'RHYTHM' && state.displayMode !== 'SONG_BOOK' && state.displayMode !== 'HARMONY_ANALYZER' && state.displayMode !== 'REHARM_LAB' && state.displayMode !== 'ARRANGER') {
             const fretX = getFretLineX(capoK);
             let deadX, deadW, clampX, knobX;
 
@@ -50879,7 +52919,7 @@ function bindSolfegeEvents() {
                     }
                     return;
                 }
-                if (state.displayMode === 'SONG_BOOK' || state.displayMode === 'HARMONY_ANALYZER' || state.displayMode === 'REHARM_LAB') {
+                if (state.displayMode === 'SONG_BOOK' || state.displayMode === 'HARMONY_ANALYZER' || state.displayMode === 'REHARM_LAB' || state.displayMode === 'ARRANGER') {
                     playCourseAtFret(cIdx, f, 0);
                     flashFretCell(cIdx, f, 0);
                     return;
@@ -51714,6 +53754,17 @@ function bindSolfegeEvents() {
             } else {
                 state.wavStudio = JSON.parse(JSON.stringify(DEFAULT_WAV_STUDIO_STATE));
             }
+
+            if (saved.songArranger && typeof saved.songArranger === 'object') {
+                const arrSongs = Array.isArray(saved.songArranger.songs) && saved.songArranger.songs.length > 0
+                    ? saved.songArranger.songs.filter((s) => s && typeof s === 'object' && Array.isArray(s.sections) && s.sections.length > 0).slice(0, 30)
+                    : JSON.parse(JSON.stringify(ARRANGER_PRESETS));
+                state.songArranger = Object.assign({}, DEFAULT_ARRANGER_STATE, saved.songArranger, {
+                    songs: arrSongs.length > 0 ? arrSongs : JSON.parse(JSON.stringify(ARRANGER_PRESETS))
+                });
+            } else {
+                state.songArranger = JSON.parse(JSON.stringify(DEFAULT_ARRANGER_STATE));
+            }
         }
     }
 
@@ -51917,11 +53968,16 @@ function bindSolfegeEvents() {
                 userPresets: Array.isArray(copy.wavStudio.userPresets) ? copy.wavStudio.userPresets.slice(0, 20) : []
             });
         }
+        if (copy.songArranger && Array.isArray(copy.songArranger.songs)) {
+            copy.songArranger = Object.assign({}, copy.songArranger, {
+                songs: copy.songArranger.songs.slice(0, 30)
+            });
+        }
         C.store.set(C.STORAGE_KEYS.VIOLA, copy);
     }
 
     // =========================================================================
-    // ARQUITETURA DE ESTAÇÕES & MODO FOCO SEM ROLAGEM (34 FERRAMENTAS / 5 ESTAÇÕES)
+    // ARQUITETURA DE ESTAÇÕES & MODO FOCO SEM ROLAGEM (35 FERRAMENTAS / 5 ESTAÇÕES)
     // =========================================================================
     const VIOLA_STUDIO_CATEGORIES = [
         {
@@ -51958,7 +54014,7 @@ function bindSolfegeEvents() {
             shortLabel: 'Ritmos & Estúdio',
             icon: 'activity',
             accent: 'rose',
-            desc: 'Caixa de ritmos caipiras, rasqueados & levadas, arpejos P-I-M-A & independência de polegar, metrônomo lookahead, escalas modais, looper 4 pistas e técnicas expressivas.'
+            desc: 'Caixa de ritmos caipiras, rasqueados & levadas, arpejos P-I-M-A & independência de polegar, metrônomo lookahead, escalas modais, looper 4 pistas, técnicas expressivas e arranjador completo de modas.'
         },
         {
             id: 'lutheria',
@@ -52231,7 +54287,18 @@ function bindSolfegeEvents() {
             desc: 'Síntese vocal com formantes F1/F2, 12 intervalos do sertão e ditado melódico com 10 clássicos.'
         },
 
-        // 4. RITMOS, MODOS & IMPROVISO (6)
+        // 4. RITMOS, MODOS & IMPROVISO (7)
+        {
+            id: 'arranjador-modas',
+            categoryId: 'ritmos',
+            title: 'Sequenciador Multi-Cenas & Arranjador Completo de Modas',
+            shortTitle: 'Arranjador Multi-Cenas',
+            badge: 'Fase 33',
+            icon: 'list-music',
+            fretboardMode: 'ARRANGER',
+            defaultShowFretboard: true,
+            desc: 'Linha do tempo (Intro, Estrofe, Refrão, Ponte, Final) unindo Rasqueados, Arpejos P-I-M-A, Baixarias, Smart Reharm e Looper 4P com voltas 1ª/2ª vez, transições e exportação .WAV / Caderno.'
+        },
         {
             id: 'arpejos-pima',
             categoryId: 'ritmos',
@@ -52383,7 +54450,8 @@ function bindSolfegeEvents() {
         RHYTHM: 'leitura-ritmica',
         SONG_BOOK: 'caderno-cifras',
         HARMONY_ANALYZER: 'harmonia-funcional',
-        REHARM_LAB: 'reharmonizacao'
+        REHARM_LAB: 'reharmonizacao',
+        ARRANGER: 'arranjador-modas'
     };
 
     let lastSyncedDisplayMode = null;
@@ -52504,6 +54572,9 @@ function bindSolfegeEvents() {
                 break;
             case 'estudio-gravacao':
                 renderWavStudioSection();
+                break;
+            case 'arranjador-modas':
+                renderArrangerSection();
                 break;
         }
     }
@@ -52904,6 +54975,7 @@ function bindSolfegeEvents() {
                                     <button type="button" id="btn-viola-mode-songbook" class="px-2 py-0.5 text-[11px] font-mono rounded font-semibold transition text-slate-400 hover:text-slate-200">📖 Cifras &amp; Palco</button>
                                     <button type="button" id="btn-viola-mode-harmony" class="px-2 py-0.5 text-[11px] font-mono rounded font-semibold transition text-slate-400 hover:text-slate-200">🧬 Funcional</button>
                                     <button type="button" id="btn-viola-mode-reharm" class="px-2 py-0.5 text-[11px] font-mono rounded font-semibold transition text-slate-400 hover:text-slate-200">✨ Reharm</button>
+                                    <button type="button" id="btn-viola-mode-arranger" class="px-2 py-0.5 text-[11px] font-mono rounded font-semibold transition text-slate-400 hover:text-slate-200">🎬 Arranjador</button>
                                 </div>
                             </div>
                             ${isStandalonePage ? `
@@ -53314,6 +55386,11 @@ function bindSolfegeEvents() {
                     <div data-viola-tool-panel="estudio-gravacao">
                         <div id="viola-wav-studio-container" class="space-y-3"></div>
                     </div>
+
+                    <!-- [35] Sequenciador Multi-Cenas & Arranjador Completo de Modas (Fase 33) -->
+                    <div data-viola-tool-panel="arranjador-modas">
+                        <div id="viola-arranger-container" class="space-y-3"></div>
+                    </div>
                 </div>
 
                 <!-- 3. MODAL DE CATÁLOGO RÁPIDO DAS ${VIOLA_STUDIO_TOOLS.length} FERRAMENTAS (Ctrl+K) -->
@@ -53440,7 +55517,8 @@ function bindSolfegeEvents() {
             { id: 'btn-viola-mode-rhythm', mode: 'RHYTHM', activeClass: 'bg-rose-500 text-white shadow' },
             { id: 'btn-viola-mode-songbook', mode: 'SONG_BOOK', activeClass: 'bg-amber-500 text-slate-950 shadow' },
             { id: 'btn-viola-mode-harmony', mode: 'HARMONY_ANALYZER', activeClass: 'bg-fuchsia-500 text-white shadow' },
-            { id: 'btn-viola-mode-reharm', mode: 'REHARM_LAB', activeClass: 'bg-amber-500 text-slate-950 shadow' }
+            { id: 'btn-viola-mode-reharm', mode: 'REHARM_LAB', activeClass: 'bg-amber-500 text-slate-950 shadow' },
+            { id: 'btn-viola-mode-arranger', mode: 'ARRANGER', activeClass: 'bg-emerald-500 text-slate-950 shadow' }
         ];
 
         modeButtons.forEach((b) => {
@@ -53498,6 +55576,7 @@ function bindSolfegeEvents() {
         stopPracticeTrackerAudio();
         stopMethodBuilderAudio();
         stopWavStudioAudio();
+        stopArrangerAudio(true);
     }
 
     function bindEvents() {
@@ -53687,7 +55766,8 @@ function bindSolfegeEvents() {
             { id: 'btn-viola-mode-rhythm', mode: 'RHYTHM' },
             { id: 'btn-viola-mode-songbook', mode: 'SONG_BOOK' },
             { id: 'btn-viola-mode-harmony', mode: 'HARMONY_ANALYZER' },
-            { id: 'btn-viola-mode-reharm', mode: 'REHARM_LAB' }
+            { id: 'btn-viola-mode-reharm', mode: 'REHARM_LAB' },
+            { id: 'btn-viola-mode-arranger', mode: 'ARRANGER' }
         ];
 
         modeList.forEach((item) => {
@@ -54116,6 +56196,12 @@ function bindSolfegeEvents() {
                 wavToggleMasterPlayback();
                 return;
             }
+            if (state.activeToolId === 'arranjador-modas' && k === ' ') {
+                e.preventDefault();
+                if (tag === 'button' && e.target && typeof e.target.blur === 'function') e.target.blur();
+                arrTogglePlayback();
+                return;
+            }
             if (state.activeToolId === 'pratica-espacada') {
                 if (k === ' ') {
                     e.preventDefault();
@@ -54250,6 +56336,7 @@ function bindSolfegeEvents() {
         renderPracticeTrackerSection();
         renderMethodBuilderSection();
         renderWavStudioSection();
+        renderArrangerSection();
         renderMetronomeControls();
     }
 

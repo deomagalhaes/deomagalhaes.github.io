@@ -7,13 +7,13 @@ Este documento registra o backlog de projetos, histórico de implementações e 
 
 ---
 
-## 🎯 Projeto Prioritário Atual: Fase 33 — Sequenciador Multi-Cenas & Arranjador Completo de Modas (Song Arranger)
+## 🎯 Projeto Prioritário Atual: Fase 34 — Studio de Composição Melódica, Harmonização em Terças/Sextas & Voz Guia (2ª Voz)
 
 - **Status:** ⏳ Próximo na esteira diária
 - **Objetivos Técnicos:**
-  1. Linha do tempo multi-seções (*Intro*, *Estrofe A*, *Refrão B*, *Ponte/Solo*, *Final*) encadeando ciclos das fases anteriores (**Baixarias F24**, **Arpejos F25**, **Rasqueados F23**, **Smart Reharm F29** e **Looper 4P F21**) com transições suaves, contagem e barra de repetição (*1ª/2ª vez*).
-  2. Prévia contínua em **Web Audio API pura** com acompanhamento sincronizado no braço SVG (**Canhoto/Destro**) e ponte direta para exportação `.WAV`/`.ZIP` no **Estúdio Offline (Fase 32)** e folha de cifra no **Caderno (Fase 27)**.
-  3. Persistência 100% local (`dm_vault_viola`) de arranjos completos, integrado às 5 Estações de Trabalho em Modo Foco sem rolagem externa.
+  1. Editor melódico passo a passo sobre os acordes do **Arranjador (Fase 33)** e **Caderno (Fase 27)** gerando automaticamente a **2ª voz caipira** (terças/sextas paralelas e movimento contrário com prevenção de choque de oitavas) e transposição instantânea para **Canhoto/Destro**.
+  2. Síntese Web Audio API pura com guia vocal em formantes (*1ª voz* + *2ª voz* estéreo) + viola de apoio, visualização sincronizada no braço SVG e ponte direta para **Editor de Tablaturas (Fase 7)**, **Apostilas (Fase 31)** e **Estúdio Offline `.WAV` (Fase 32)**.
+  3. Persistência 100% local (`dm_vault_viola`), integrado às 5 Estações de Trabalho em Modo Foco sem rolagem externa.
 ---
 
 ## 📋 Backlog de Inovações Futuras (Projetos Proativos)
@@ -80,12 +80,29 @@ O agente autônomo selecionará diariamente o próximo projeto prioritário dest
     - Compositor editorial A4 modular com 6 tipos de blocos, 3 temas de papel (*Editorial*, *P&B Fotocópia* e *Sépia*), diagramas SVG e Canvas 2D HD PNG espelhados nativamente para Canhoto/Destro, áudio Web Audio API por clique, impressão limpa (`@media print`), exportação `.MD`/`.JSON` e importadores em 1 clique do Caderno (F27), Fila SM-2 (F30), Smart Reharm (F29) e Tablaturas (F7).
 30. **[x] Estúdio de Gravação Offline, Mixer Master & Exportação `.WAV` (Stem Renderer) (Fase 32 Concluída):**
     - Renderização `OfflineAudioContext` em 2 estágios (stems dry em cache + barramento master rápido) para exportação estéreo PCM 16/24-bit (`44.1`/`48 kHz`) `.WAV` e pacote `.ZIP` (CRC32 STORE puro) de Looper 4P, Smart Reharm, Baixarias e Arpejos P-I-M-A, com EQ 3 bandas, reverb convolutivo IR (4 salas), compressor, limiter `−1.0 dBTP`, Waveform/VU Canvas 2D e presets locais.
-31. **[ ] Sequenciador Multi-Cenas & Arranjador Completo de Modas (Song Arranger) (Fase 33):**
-    - Encadeamento de seções (*Intro*, *A*, *B*, *Ponte*, *Final*) integrando Baixarias, Arpejos, Rasqueados, Smart Reharm e Looper 4P com exportação direta para o Estúdio Offline `.WAV` (Fase 32) e Caderno de Cifras (Fase 27).
+31. **[x] Sequenciador Multi-Cenas & Arranjador Completo de Modas (Song Arranger) (Fase 33 Concluída):**
+    - Linha do tempo multi-seções (*Intro*, *Estrofe A*, *Refrão B*, *Ponte/Solo*, *Final*) com voltas **1ª/2ª vez**, transições (*Corte*, *Tampo/Repique*, *Caminhada de Baixo*, *Swell*), 5 camadas integradas (Rasqueado F23, Arpejo P-I-M-A F25, Baixarias F24, Smart Reharm F29 e Looper 4P F21), reprodução Web Audio sincronizada ao braço SVG (**Canhoto/Destro**), 5ª origem no Estúdio Offline `.WAV` (Fase 32 — 6 stems em motor PCM rápido) e exportação direta para o Caderno de Cifras (Fase 27).
+32. **[ ] Studio de Composição Melódica, Harmonização em Terças/Sextas & Voz Guia (2ª Voz) (Fase 34):**
+    - Editor melódico com geração automática de 2ª voz caipira, guia vocal em formantes estéreo e integração com Arranjador (F33), Tablaturas (F7), Apostilas (F31) e Estúdio `.WAV` (F32).
 
 ---
 
 ## 📝 Histórico de Implementações Diárias
+
+- **28/12/2026 — Sessão 33** (Fase 33 Concluída):
+  - **Sequenciador Multi-Cenas & Arranjador Completo de Modas — Song Arranger (`/viola/index.html` + `nexus-vault/js/tab-viola.js`)**:
+    - **Motor de Compilação Multi-Seções (`ARRANGER_SECTION_TYPES`, `ARRANGER_TRANSITIONS`, `ARRANGER_PRESETS`, `arrCompileSong`, `arrApplyReharmList`, `arrChordObjToBar`)**:
+      - Linha do tempo modular suportando 5 tipos semânticos de cena (*Introdução*, *Estrofe A*, *Refrão B*, *Ponte / Solo*, *Final / Coda*), repetições `1×–4×` com **volta 1ª/2ª vez** (`ending1Text` / `ending2Text` substituindo o último compasso conforme a passagem), compasso (`2/4`, `3/4`, `4/4`, `6/8`) e *override* de BPM por cena.
+      - Encadeamento real das 5 camadas anteriores sem mutar o estado de origem: **Rasqueado & Levada (Fase 23)** via `computeRasqStepEvents`, **Arpejo P-I-M-A (Fase 25)** via `generateArpejoSequence`, **Baixarias & Contraponto (Fase 24)** via `generateBaixariaArrangement`, **Smart Reharm (Fase 29)** via `rhBuildSlotCandidates` (intensidade `1–3`) e **Looper 4 Pistas (Fase 21)** sobreposto automaticamente por compasso.
+      - **4 transições de saída** entre cenas: *Corte Seco*, *Repique & Tampo*, *Caminhada de Baixo* (aproximação cromática rumo à tônica seguinte) e *Ponteio Aberto (Swell)*.
+      - 3 modas completas prontas (*Moda do Estradão em Mi*, *Pagode da Porteira em Lá* e *Guarânia do Vale Verde*) + biblioteca local com CRUD completo (`+ Moda`, excluir, renomear, duplicar/mover/excluir cenas) e backup `.JSON`.
+    - **Reprodutor Web Audio Lookahead, Braço SVG Canhoto/Destro & Renderizador Rápido de Stems (`ensureArrangerAudioGraph`, `arrStartPlayback`, `arrUpdatePlayheadDOM`, `wavFastRenderArrangerStem`)**:
+      - Reprodução contínua com limiter (`−4 dB`), *Count-in*, modo **Loop Cena / Música Toda**, *seek* clicável na barra de progresso, atalho `[Espaço]`, pan estéreo espelhado automaticamente para **Canhoto/Destro**, sincronização de acorde no braço SVG (`displayMode: 'ARRANGER'`) e mini-diagramas SVG clicáveis para audição individual.
+      - Integrada como a **5ª origem** (`arranjador`) no **Estúdio Offline `.WAV`/`.ZIP` (Fase 32)** com **6 stems discretos** (`arr_rasqueado`, `arr_arpejo`, `arr_baixaria`, `arr_looper`, `arr_perc_trans`, `pulse_click`). Motor DSP aditivo rápido (`wavFastRenderArrangerStem`) evita gargalo de milhares de `OscillatorNode`s em `OfflineAudioContext` para músicas longas, alimentando o barramento Master real (EQ 3 bandas, Reverb IR, Compressor e Limiter `−1.0 dBTP`).
+    - **Pontes Bidirecionais & Integração às 5 Estações (`/viola/index.html`)**:
+      - Pontes em 1 clique: **`← Smart Reharm (F29)`**, **`← Caderno (F27)`** (importando seções `[INTRO]`/`[ESTROFE]`/`[REFRÃO]` automaticamente), **`→ Looper 4P (F21)`**, **`→ .WAV (F32)`**, **`→ Caderno (F27)`** (gerando ChordPro completo com voltas 1ª/2ª vez e notas de camadas) e cópia ChordPro.
+      - Registrada como recurso **#35** (`arranjador-modas`) na **Estação 4 (*Ritmos, Modos & Improviso*, agora com 7 ferramentas; `35` recursos totais)**, botão rápido na Visão Geral (`Arranjador Multi-Cenas`), persistência sanitizada em `dm_vault_viola` (`state.songArranger`) e parada limpa em `stopAllAudio()`.
+      - **Validação E2E em Chrome Headless + CDP (perfil limpo, zero erros JS):** `toolsCount = 35`, `ritmosCount = 7`, `bodyOverflowY = hidden`, `hasBadText = false`, 3 presets (`5 / 4 / 4` cenas), CRUD de cenas (`5 → 6 → 5`), `miniMirrored = true` (`Canhoto ↔ Destro`), ponte **`→ .WAV`** com renderização real `OfflineAudioContext` dos 6 stems (`arr_rasqueado: 376 ev.`, `arr_arpejo: 325 ev.`, `arr_baixaria: 227 ev.`, `arr_looper: 0 ev.`, `arr_perc_trans: 24 ev.`, `pulse_click: 56 ev.`, `38.6s`, `True Peak −3.1 dBTP`, `0` clips) e ponte **`→ Caderno`** gerando `[Arranjo]` e seções ChordPro confirmadas. `nexus-vault/index.html` permaneceu intacto.
 
 - **27/12/2026 — Sessão 32** (Fase 32 Concluída):
   - **Estúdio de Gravação Offline, Mixer Master & Exportação `.WAV` — Stem Renderer (`/viola/index.html` + `nexus-vault/js/tab-viola.js`)**:
