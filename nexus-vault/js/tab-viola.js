@@ -6316,7 +6316,8 @@ const WAV_STUDIO_SOURCES = [
     { id: 'reharm', label: 'Reharmonização', short: 'Smart Reharm', phase: 'Fase 29', toolId: 'reharmonizacao', icon: 'sparkles', accent: 'fuchsia' },
     { id: 'baixaria', label: 'Baixarias', short: 'Baixarias', phase: 'Fase 24', toolId: 'baixarias-contraponto', icon: 'git-branch', accent: 'cyan' },
     { id: 'arpejo', label: 'Arpejos P-I-M-A', short: 'Arpejos', phase: 'Fase 25', toolId: 'arpejos-pima', icon: 'feather', accent: 'emerald' },
-    { id: 'arranjador', label: 'Arranjador Multi-Cenas', short: 'Arranjador F33', phase: 'Fase 33', toolId: 'arranjador-modas', icon: 'list-music', accent: 'rose' }
+    { id: 'arranjador', label: 'Arranjador Multi-Cenas', short: 'Arranjador F33', phase: 'Fase 33', toolId: 'arranjador-modas', icon: 'list-music', accent: 'rose' },
+    { id: 'melodia', label: 'Composição & 2ª Voz', short: 'Melodia F34', phase: 'Fase 34', toolId: 'composicao-melodica', icon: 'mic-2', accent: 'teal' }
 ];
 
 const WAV_REVERB_ROOMS = [
@@ -6428,6 +6429,12 @@ const WAV_STEM_DEFS_BY_SOURCE = {
         { id: 'arr_looper', label: 'Looper 4P Overlay', role: 'F21', color: '#a855f7', defaultGain: 0.82, defaultPan: 0.18, defaultSend: 0.82 },
         { id: 'arr_perc_trans', label: 'Transições & Tampo', role: 'FX', color: '#f43f5e', defaultGain: 0.78, defaultPan: 0.0, defaultSend: 0.35 },
         { id: 'pulse_click', label: 'Pulso / Clique', role: 'Guia', color: '#94a3b8', defaultGain: 0.32, defaultPan: 0.0, defaultSend: 0.0 }
+    ],
+    melodia: [
+        { id: 'mel_voz1', label: '1ª Voz (Formantes)', role: 'V1', color: '#10b981', defaultGain: 0.92, defaultPan: -0.32, defaultSend: 0.78 },
+        { id: 'mel_voz2', label: '2ª Voz (Harmonia)', role: 'V2', color: '#06b6d4', defaultGain: 0.84, defaultPan: 0.32, defaultSend: 0.82 },
+        { id: 'mel_viola', label: 'Viola de Apoio', role: 'Base', color: '#f59e0b', defaultGain: 0.76, defaultPan: 0.0, defaultSend: 0.70 },
+        { id: 'pulse_click', label: 'Pulso / Clique', role: 'Guia', color: '#94a3b8', defaultGain: 0.30, defaultPan: 0.0, defaultSend: 0.0 }
     ]
 };
 
@@ -6708,6 +6715,167 @@ const DEFAULT_ARRANGER_STATE = {
     includeClick: false,
     mirrorPanForLefty: true,
     songs: JSON.parse(JSON.stringify(ARRANGER_PRESETS))
+};
+
+// =========================================================================
+// FASE 34: STUDIO DE COMPOSIÇÃO MELÓDICA, HARMONIZAÇÃO 3ª/6ª & 2ª VOZ GUIA
+// =========================================================================
+const MELODY_HARMONY_MODES = [
+    { id: 'thirds_below', label: 'Terças Abaixo', short: '3ª ↓', desc: '2ª voz clássica uma terça diatônica abaixo da melodia, ajustada ao acorde.' },
+    { id: 'sixths_below', label: 'Sextas Abaixo', short: '6ª ↓', desc: 'Abertura sertaneja ampla uma sexta abaixo (som de viola/dupla de raiz).' },
+    { id: 'thirds_above', label: 'Terças Acima', short: '3ª ↑', desc: 'Harmonia aguda de falsete/turina uma terça acima da linha principal.' },
+    { id: 'contrary_caipira', label: 'Contrário Anti-Choque', short: 'Contr.', desc: 'Alterna 3ª/6ª/5ª favorecendo movimento contrário e evitando choques de oitava.' },
+    { id: 'smart_mix', label: 'Híbrida Raiz (3ª + 6ª)', short: 'Raiz', desc: 'Terças nos trechos fluentes abrindo em sextas ou uníssono nas cadências.' }
+];
+
+const MELODY_VOWEL_FORMANTS = {
+    a: { f1: 730, f2: 1120, f3: 2450 },
+    e: { f1: 520, f2: 1850, f3: 2520 },
+    i: { f1: 290, f2: 2260, f3: 2920 },
+    o: { f1: 480, f2: 860, f3: 2400 },
+    u: { f1: 310, f2: 760, f3: 2250 },
+    m: { f1: 380, f2: 1180, f3: 2420 }
+};
+
+const MELODY_PRESETS = [
+    {
+        id: 'mel_estradao_mi',
+        title: 'Moda do Estradão (Mi Maior)',
+        artist: 'Composição Didática • Dueto em Terças',
+        keyRootPc: 4,
+        keyMode: 'major',
+        bpm: 92,
+        timeSignature: '2/4',
+        stepsPerBar: 4,
+        chordsText: 'E | B7 | A | E',
+        harmonyMode: 'thirds_below',
+        notes: 'Frase clássica de abertura caipira sobre I–V7–IV–I em Mi Maior (Cebolão).',
+        steps: [
+            { midi: 64, dur: 1, lyric: 'Lá', v2Manual: null },
+            { midi: 66, dur: 1, lyric: 'no', v2Manual: null },
+            { midi: 68, dur: 1, lyric: 'es', v2Manual: null },
+            { midi: 71, dur: 1, lyric: 'tra', v2Manual: null },
+            { midi: 69, dur: 1, lyric: 'dão', v2Manual: null },
+            { midi: 68, dur: 1, lyric: 'de', v2Manual: null },
+            { midi: 66, dur: 1, lyric: 'ter', v2Manual: null },
+            { midi: 63, dur: 1, lyric: 'ra', v2Manual: null },
+            { midi: 64, dur: 1, lyric: 'can', v2Manual: null },
+            { midi: 66, dur: 1, lyric: 'ta', v2Manual: null },
+            { midi: 69, dur: 1, lyric: 'a', v2Manual: null },
+            { midi: 68, dur: 1, lyric: 'vi', v2Manual: null },
+            { midi: 66, dur: 1, lyric: 'o', v2Manual: null },
+            { midi: 64, dur: 3, lyric: 'la', v2Manual: null },
+            { midi: -2, dur: 1, lyric: '', v2Manual: null },
+            { midi: -2, dur: 1, lyric: '', v2Manual: null }
+        ]
+    },
+    {
+        id: 'mel_toada_la',
+        title: 'Toada do Sertão (Lá Maior)',
+        artist: 'Composição Didática • Híbrida 3ª & 6ª',
+        keyRootPc: 9,
+        keyMode: 'major',
+        bpm: 78,
+        timeSignature: '4/4',
+        stepsPerBar: 4,
+        chordsText: 'A | D | E7 | A',
+        harmonyMode: 'smart_mix',
+        notes: 'Melodia lírica de toada com abertura em sextas nas notas de repouso cadencial.',
+        steps: [
+            { midi: 73, dur: 1, lyric: 'Sau', v2Manual: null },
+            { midi: 71, dur: 1, lyric: 'da', v2Manual: null },
+            { midi: 69, dur: 1, lyric: 'de', v2Manual: null },
+            { midi: 64, dur: 1, lyric: 'vem', v2Manual: null },
+            { midi: 66, dur: 1, lyric: 'do', v2Manual: null },
+            { midi: 69, dur: 1, lyric: 'ser', v2Manual: null },
+            { midi: 74, dur: 1, lyric: 'tão', v2Manual: null },
+            { midi: 73, dur: 1, lyric: 'me', v2Manual: null },
+            { midi: 71, dur: 1, lyric: 'ni', v2Manual: null },
+            { midi: 68, dur: 1, lyric: 'no', v2Manual: null },
+            { midi: 64, dur: 1, lyric: 'a', v2Manual: null },
+            { midi: 71, dur: 1, lyric: 'can', v2Manual: null },
+            { midi: 69, dur: 2, lyric: 'tar', v2Manual: null },
+            { midi: -2, dur: 1, lyric: '', v2Manual: null },
+            { midi: 73, dur: 1, lyric: 'já', v2Manual: null },
+            { midi: -1, dur: 1, lyric: '', v2Manual: null }
+        ]
+    },
+    {
+        id: 'mel_pagode_e',
+        title: 'Pagode em Movimento Contrário',
+        artist: 'Composição Didática • Anti-Choque',
+        keyRootPc: 4,
+        keyMode: 'major',
+        bpm: 108,
+        timeSignature: '2/4',
+        stepsPerBar: 4,
+        chordsText: 'E | E | B7 | E',
+        harmonyMode: 'contrary_caipira',
+        notes: 'Frase saltitante demonstrando condução contrária da 2ª voz evitando choques de oitava.',
+        steps: [
+            { midi: 71, dur: 1, lyric: 'Pi', v2Manual: null },
+            { midi: 68, dur: 1, lyric: 'sa', v2Manual: null },
+            { midi: 66, dur: 1, lyric: 'no', v2Manual: null },
+            { midi: 64, dur: 1, lyric: 'for', v2Manual: null },
+            { midi: 68, dur: 1, lyric: 'te', v2Manual: null },
+            { midi: 71, dur: 1, lyric: 'meu', v2Manual: null },
+            { midi: 73, dur: 1, lyric: 'pa', v2Manual: null },
+            { midi: 71, dur: 1, lyric: 'go', v2Manual: null },
+            { midi: 69, dur: 1, lyric: 'dei', v2Manual: null },
+            { midi: 66, dur: 1, lyric: 'ro', v2Manual: null },
+            { midi: 63, dur: 1, lyric: 'vi', v2Manual: null },
+            { midi: 66, dur: 1, lyric: 'o', v2Manual: null },
+            { midi: 68, dur: 1, lyric: 'lei', v2Manual: null },
+            { midi: 66, dur: 1, lyric: 'ro', v2Manual: null },
+            { midi: 64, dur: 1, lyric: 'oi', v2Manual: null },
+            { midi: -1, dur: 1, lyric: '', v2Manual: null }
+        ]
+    },
+    {
+        id: 'mel_guarania_bm',
+        title: 'Guarânia do Vale (Si Menor)',
+        artist: 'Composição Didática • Sextas Abertas',
+        keyRootPc: 11,
+        keyMode: 'minor',
+        bpm: 74,
+        timeSignature: '3/4',
+        stepsPerBar: 3,
+        chordsText: 'Bm | Em | F#7 | Bm',
+        harmonyMode: 'sixths_below',
+        notes: 'Harmonização menor respeitando a sensível A# sobre o dominante F#7.',
+        steps: [
+            { midi: 66, dur: 1, lyric: 'Noi', v2Manual: null },
+            { midi: 67, dur: 1, lyric: 'te', v2Manual: null },
+            { midi: 69, dur: 1, lyric: 'ca', v2Manual: null },
+            { midi: 71, dur: 1, lyric: 'in', v2Manual: null },
+            { midi: 69, dur: 1, lyric: 'do', v2Manual: null },
+            { midi: 67, dur: 1, lyric: 'no', v2Manual: null },
+            { midi: 66, dur: 1, lyric: 'va', v2Manual: null },
+            { midi: 64, dur: 1, lyric: 'le', v2Manual: null },
+            { midi: 62, dur: 1, lyric: 'dor', v2Manual: null },
+            { midi: 59, dur: 3, lyric: 'meu', v2Manual: null },
+            { midi: -2, dur: 1, lyric: '', v2Manual: null },
+            { midi: -2, dur: 1, lyric: '', v2Manual: null }
+        ]
+    }
+];
+
+const DEFAULT_MELODY_STUDIO_STATE = {
+    activeCompId: 'mel_estradao_mi',
+    cursorStepIdx: 0,
+    subTab: 'composer',          // 'composer' | 'chords' | 'diag'
+    editFromNeck: true,
+    showChordTonesOnNeck: true,
+    mirrorPanForLefty: true,
+    includeClick: false,
+    isLooping: true,
+    v1Gain: 0.90,
+    v2Gain: 0.82,
+    violaGain: 0.72,
+    v1Muted: false,
+    v2Muted: false,
+    violaMuted: false,
+    comps: JSON.parse(JSON.stringify(MELODY_PRESETS))
 };
 
 
@@ -7105,7 +7273,8 @@ const CAIPIRA_DICTATION_PHRASES = [
         practiceTracker: JSON.parse(JSON.stringify(DEFAULT_PRACTICE_TRACKER_STATE)),
         methodBuilder: JSON.parse(JSON.stringify(DEFAULT_METHOD_BUILDER_STATE)),
         wavStudio: JSON.parse(JSON.stringify(DEFAULT_WAV_STUDIO_STATE)),
-        songArranger: JSON.parse(JSON.stringify(DEFAULT_ARRANGER_STATE))
+        songArranger: JSON.parse(JSON.stringify(DEFAULT_ARRANGER_STATE)),
+        melodyStudio: JSON.parse(JSON.stringify(DEFAULT_MELODY_STUDIO_STATE))
     };
 
     // Estado do Web Audio API e Metrônomo Lookahead
@@ -7424,7 +7593,7 @@ const CAIPIRA_DICTATION_PHRASES = [
         renderTimeMs: 0,
         dirtyMix: true,
         dirtyRaw: true,
-        liveStatus: 'Selecione a origem (Looper 4P, Reharm, Baixarias, Arpejos ou Arranjador F33) e clique em Renderizar Mix ou Ouvir Master.'
+        liveStatus: 'Selecione a origem (Looper 4P, Reharm, Baixarias, Arpejos, Arranjador F33 ou Melodia F34) e clique em Renderizar Mix ou Ouvir Master.'
     };
 
     // Fase 33: Variáveis de execução do Sequenciador Multi-Cenas & Arranjador de Modas
@@ -7452,6 +7621,20 @@ const CAIPIRA_DICTATION_PHRASES = [
         activeLabelText: '',
         activeFretKey: '',
         liveStatus: 'Monte suas cenas (Intro, Estrofe, Refrão, Ponte, Final), combine camadas e toque o arranjo completo.'
+    };
+
+    // Fase 34: Variáveis de execução do Studio de Composição Melódica & 2ª Voz Guia
+    let melAudioGraph = null;
+    let melRuntime = {
+        isPlaying: false,
+        startCtxTime: 0,
+        stepSec: 0.32,
+        totalDurationSec: 0,
+        activeStepIdx: -1,
+        rafId: null,
+        timers: [],
+        scheduledStepIdx: 0,
+        liveStatus: 'Clique no plano melódico ou no braço SVG para compor. A 2ª voz estéreo é gerada automaticamente.'
     };
 
     function ensureAudioContext() {
@@ -45377,6 +45560,30 @@ function bindSolfegeEvents() {
                 })
             };
         }
+        if (st.sourceId === 'melodia') {
+            const comp = melGetActiveComp();
+            const plan = melBuildHarmonyPlan(comp, inst);
+            const effBpm = st.bpmOverride > 0 ? st.bpmOverride : Math.max(45, Math.min(180, comp.bpm || 92));
+            const stepSec = melGetStepDurationSec(comp, effBpm);
+            const cycleSec = Math.max(1.0, plan.resolvedSteps.length * stepSec);
+            return {
+                sourceId: 'melodia',
+                title: `${comp.title} (1ª + 2ª Voz)`,
+                subtitle: `${plan.keyLabel} • ${plan.bars.length} comp. • ${effBpm} BPM • ${plan.modeMeta.short}`,
+                bpm: effBpm,
+                stepSec,
+                cycleSec,
+                totalSec: cycleSec * st.cycles + st.tailSec,
+                inst,
+                comp,
+                plan,
+                sig: JSON.stringify({
+                    s: 'melodia', inst: inst.id, effBpm, c: st.cycles, tail: st.tailSec, sr: st.sampleRate,
+                    hm: comp.harmonyMode, ch: comp.chordsText, ts: comp.timeSignature, spb: comp.stepsPerBar,
+                    steps: plan.resolvedSteps.map((rs) => [rs.melMidi, rs.v2Midi, rs.durSteps, rs.vowel, rs.chordSymbol])
+                })
+            };
+        }
         const arp = state.arpejoLab || DEFAULT_ARPEJO_STATE;
         const seq = getActiveArpejoSequence();
         const pat = seq.pattern;
@@ -45522,6 +45729,137 @@ function bindSolfegeEvents() {
                 }
             });
         }
+        return { buffer: buf, events: eventCount };
+    }
+
+    function wavFastRenderMelodyStem(stemId, totalFrames, sampleRate, snap, cycles, rng) {
+        const offCtx = wavCreateOfflineCtx(2, totalFrames, sampleRate);
+        const buf = offCtx.createBuffer(2, Math.max(1, Math.ceil(totalFrames)), sampleRate);
+        const outL = buf.getChannelData(0);
+        const outR = buf.getChannelData(1);
+        const plan = snap.plan;
+        const comp = snap.comp;
+        const inst = snap.inst || INSTRUMENTS.viola_cebolao_e;
+        const stepSec = snap.stepSec || 0.32;
+        const spb = Math.max(2, comp.stepsPerBar || 4);
+        const twoPiOverSr = (2 * Math.PI) / sampleRate;
+        let eventCount = 0;
+
+        function renderBiquadBpVoice(startIdx, len, freq, durSec, vowelKey, vel, isV2) {
+            const fm = MELODY_VOWEL_FORMANTS[vowelKey] || MELODY_VOWEL_FORMANTS.m;
+            const shift = isV2 ? 0.94 : 1.0;
+            const mkBp = (fc, q) => {
+                const clampedFc = Math.max(180, Math.min(sampleRate * 0.42, fc * shift));
+                const w0 = twoPiOverSr * clampedFc;
+                const alpha = Math.sin(w0) / (2 * q);
+                const norm = 1 / (1 + alpha);
+                return { b0: alpha * norm, b2: -alpha * norm, a1: (-2 * Math.cos(w0)) * norm, a2: (1 - alpha) * norm, x1: 0, x2: 0, y1: 0, y2: 0 };
+            };
+            const f1 = mkBp(fm.f1, 4.8);
+            const f2 = mkBp(fm.f2, 6.2);
+            const f3 = mkBp(fm.f3, 8.0);
+            const stepBp = (flt, x) => {
+                const y = flt.b0 * x + flt.b2 * flt.x2 - flt.a1 * flt.y1 - flt.a2 * flt.y2;
+                flt.x2 = flt.x1; flt.x1 = x; flt.y2 = flt.y1; flt.y1 = y;
+                return y;
+            };
+            const atk = Math.max(16, Math.floor(sampleRate * 0.045));
+            const rel = Math.max(24, Math.floor(sampleRate * Math.min(0.11, durSec * 0.28)));
+            const vibRate = isV2 ? 4.8 : 5.25;
+            const vibDepth = isV2 ? 0.003 : 0.0036;
+            const gain = 0.56 * vel;
+            let phase = 0;
+            for (let i = 0; i < len; i++) {
+                const ts = i / sampleRate;
+                const vibRamp = ts < 0.14 ? (ts / 0.14) : 1.0;
+                const fInst = freq * (1 + vibDepth * vibRamp * Math.sin(2 * Math.PI * vibRate * ts));
+                phase += fInst / sampleRate;
+                if (phase >= 1) phase -= 1;
+                const saw = (2 * phase - 1);
+                const tri = 4 * Math.abs(phase - 0.5) - 1;
+                const exc = saw * 0.65 + tri * 0.35;
+                let env = 1.0;
+                if (i < atk) env = i / atk;
+                else if (i > len - rel) env = Math.max(0, (len - i) / rel);
+                const s = (stepBp(f1, exc) * 0.62 + stepBp(f2, exc) * 0.44 + stepBp(f3, exc) * 0.22) * env * gain;
+                outL[startIdx + i] += s;
+                outR[startIdx + i] += s;
+            }
+        }
+
+        for (let cy = 0; cy < cycles; cy++) {
+            const cyBase = cy * snap.cycleSec;
+            if (stemId === 'mel_voz1' || stemId === 'mel_voz2') {
+                const isV2 = stemId === 'mel_voz2';
+                plan.resolvedSteps.forEach((rs, idx) => {
+                    if (rs.isRest || rs.isSustain) return;
+                    const midi = isV2 ? rs.v2Midi : rs.melMidi;
+                    if (!isFinite(midi) || midi < 24) return;
+                    const t = cyBase + idx * stepSec;
+                    const startIdx = Math.floor(t * sampleRate);
+                    if (startIdx >= outL.length) return;
+                    const durSec = Math.max(0.18, rs.durSteps * stepSec * 0.96);
+                    const len = Math.min(outL.length - startIdx, Math.floor(durSec * sampleRate));
+                    renderBiquadBpVoice(startIdx, len, midiToFreq(midi), durSec, rs.vowel, isV2 ? 0.78 : 0.88, isV2);
+                    eventCount++;
+                });
+            } else if (stemId === 'mel_viola') {
+                plan.bars.forEach((bar, bIdx) => {
+                    const barStart = cyBase + bIdx * spb * stepSec;
+                    const voicings = resolveStageChordVoicings(bar.symbol, inst);
+                    const shape = voicings[0] || [];
+                    const played = [];
+                    for (let c = inst.courses.length - 1; c >= 0; c--) {
+                        if (shape[c] >= 0) played.push({ c, f: shape[c] });
+                    }
+                    const barDur = spb * stepSec;
+                    const pulses = Math.max(2, Math.min(4, spb === 3 ? 3 : 2));
+                    for (let p = 0; p < pulses; p++) {
+                        const tp = barStart + (p / pulses) * barDur;
+                        const subset = p === 0 ? played : played.slice(0, Math.min(3, played.length));
+                        subset.forEach((n, ni) => {
+                            const course = inst.courses[n.c];
+                            if (!course) return;
+                            const midi = course.midi[0] + n.f;
+                            const t = tp + ni * 0.018;
+                            const startIdx = Math.floor(t * sampleRate);
+                            if (startIdx >= outL.length) return;
+                            const durSec = Math.min(1.4, barDur * 0.95);
+                            const len = Math.min(outL.length - startIdx, Math.floor(durSec * sampleRate));
+                            const w = twoPiOverSr * midiToFreq(midi);
+                            const d = sampleRate * 0.34;
+                            const peak = (p === 0 ? 0.14 : 0.09);
+                            for (let i = 0; i < len; i++) {
+                                const atk = i < 16 ? i / 16 : 1;
+                                const ph = w * i;
+                                const s = peak * atk * (Math.sin(ph) * Math.exp(-i / d) + Math.sin(ph * 2) * 0.28 * Math.exp(-i / (d * 0.6)) + Math.sin(ph * 3) * 0.12 * Math.exp(-i / (d * 0.4)));
+                                outL[startIdx + i] += s;
+                                outR[startIdx + i] += s;
+                            }
+                            eventCount++;
+                        });
+                    }
+                });
+            } else if (stemId === 'pulse_click') {
+                for (let idx = 0; idx < plan.resolvedSteps.length; idx++) {
+                    const isDown = (idx % spb) === 0;
+                    const t = cyBase + idx * stepSec;
+                    const startIdx = Math.floor(t * sampleRate);
+                    if (startIdx >= outL.length) return;
+                    const freq = isDown ? 1140 : 760;
+                    const w = twoPiOverSr * freq;
+                    const len = Math.min(outL.length - startIdx, Math.floor(sampleRate * 0.04));
+                    const amp = isDown ? 0.24 : 0.13;
+                    for (let i = 0; i < len; i++) {
+                        const s = Math.sin(w * i) * amp * Math.exp(-i / (sampleRate * 0.011));
+                        outL[startIdx + i] += s;
+                        outR[startIdx + i] += s;
+                    }
+                    eventCount++;
+                }
+            }
+        }
+        if (rng) void rng;
         return { buffer: buf, events: eventCount };
     }
 
@@ -46172,6 +46510,10 @@ function bindSolfegeEvents() {
                 const fast = wavFastRenderArrangerStem(def.id, totalFrames, st.sampleRate, snap, st.cycles, rng);
                 rendered = fast.buffer;
                 events = fast.events;
+            } else if (snap.sourceId === 'melodia') {
+                const fastMel = wavFastRenderMelodyStem(def.id, totalFrames, st.sampleRate, snap, st.cycles, rng);
+                rendered = fastMel.buffer;
+                events = fastMel.events;
             } else {
                 const offCtx = wavCreateOfflineCtx(2, totalFrames, st.sampleRate);
                 const bus = offCtx.createGain();
@@ -49109,6 +49451,1299 @@ function bindSolfegeEvents() {
                 reader.readAsText(file);
             });
         }
+    }
+
+    // =========================================================================
+    // FASE 34: STUDIO DE COMPOSIÇÃO MELÓDICA, 3ªs/6ªs & VOZ GUIA (2ª VOZ)
+    // =========================================================================
+    function melNormalizeStep(raw) {
+        const midiVal = (raw && typeof raw.midi === 'number' && isFinite(raw.midi)) ? Math.round(raw.midi) : -1;
+        const clampedMidi = midiVal < -2 ? -1 : (midiVal > 88 ? 88 : midiVal);
+        const dur = Math.max(1, Math.min(8, parseInt(raw && raw.dur, 10) || 1));
+        const lyric = String((raw && raw.lyric) || '').slice(0, 14);
+        const v2Manual = (raw && typeof raw.v2Manual === 'number' && isFinite(raw.v2Manual)) ? Math.round(raw.v2Manual) : null;
+        return { midi: clampedMidi, dur, lyric, v2Manual };
+    }
+
+    function melNormalizeComp(raw, idx) {
+        const base = raw && typeof raw === 'object' ? raw : {};
+        const ts = ['2/4', '3/4', '4/4', '6/8'].includes(base.timeSignature) ? base.timeSignature : '2/4';
+        const spb = [3, 4, 6, 8].includes(parseInt(base.stepsPerBar, 10)) ? parseInt(base.stepsPerBar, 10) : (ts === '3/4' || ts === '6/8' ? 3 : 4);
+        const modeOk = MELODY_HARMONY_MODES.some((m) => m.id === base.harmonyMode);
+        const chordsText = String(base.chordsText || 'E | B7 | A | E').trim().slice(0, 180) || 'E | B7 | A | E';
+        const parsedBars = haParseProgressionInput(chordsText).chords;
+        const barCount = Math.max(1, Math.min(8, parsedBars.length || 4));
+        const total = barCount * spb;
+        const srcSteps = Array.isArray(base.steps) ? base.steps : [];
+        const steps = [];
+        for (let i = 0; i < total; i++) {
+            steps.push(melNormalizeStep(srcSteps[i] || { midi: -1, dur: 1, lyric: '', v2Manual: null }));
+        }
+        return {
+            id: String(base.id || (`mel_comp_${Date.now()}_${idx || 0}`)),
+            title: String(base.title || 'Nova Melodia Caipira').slice(0, 64),
+            artist: String(base.artist || 'Composição Autoral • Viola Studio').slice(0, 72),
+            keyRootPc: ((parseInt(base.keyRootPc, 10) || 4) % 12 + 12) % 12,
+            keyMode: base.keyMode === 'minor' ? 'minor' : 'major',
+            bpm: Math.max(48, Math.min(180, parseInt(base.bpm, 10) || 92)),
+            timeSignature: ts,
+            stepsPerBar: spb,
+            chordsText,
+            harmonyMode: modeOk ? base.harmonyMode : 'thirds_below',
+            notes: String(base.notes || '').slice(0, 220),
+            steps
+        };
+    }
+
+    function melEnsureState() {
+        if (!state.melodyStudio || typeof state.melodyStudio !== 'object') {
+            state.melodyStudio = JSON.parse(JSON.stringify(DEFAULT_MELODY_STUDIO_STATE));
+        }
+        const st = state.melodyStudio;
+        if (!Array.isArray(st.comps) || st.comps.length === 0) {
+            st.comps = JSON.parse(JSON.stringify(MELODY_PRESETS));
+        }
+        st.comps = st.comps.map((c, i) => melNormalizeComp(c, i));
+        if (!st.comps.some((c) => c.id === st.activeCompId)) {
+            st.activeCompId = st.comps[0].id;
+        }
+        const active = st.comps.find((c) => c.id === st.activeCompId) || st.comps[0];
+        st.cursorStepIdx = Math.max(0, Math.min(active.steps.length - 1, parseInt(st.cursorStepIdx, 10) || 0));
+        if (!['composer', 'chords', 'diag'].includes(st.subTab)) st.subTab = 'composer';
+        st.editFromNeck = st.editFromNeck !== false;
+        st.showChordTonesOnNeck = st.showChordTonesOnNeck !== false;
+        st.mirrorPanForLefty = st.mirrorPanForLefty !== false;
+        st.includeClick = Boolean(st.includeClick);
+        st.isLooping = st.isLooping !== false;
+        st.v1Gain = Math.max(0, Math.min(1.2, typeof st.v1Gain === 'number' ? st.v1Gain : 0.90));
+        st.v2Gain = Math.max(0, Math.min(1.2, typeof st.v2Gain === 'number' ? st.v2Gain : 0.82));
+        st.violaGain = Math.max(0, Math.min(1.2, typeof st.violaGain === 'number' ? st.violaGain : 0.72));
+        st.v1Muted = Boolean(st.v1Muted);
+        st.v2Muted = Boolean(st.v2Muted);
+        st.violaMuted = Boolean(st.violaMuted);
+        return st;
+    }
+
+    function melGetActiveComp() {
+        const st = melEnsureState();
+        return st.comps.find((c) => c.id === st.activeCompId) || st.comps[0];
+    }
+
+    function melGetStepDurationSec(comp, bpmOverride) {
+        const bpm = Math.max(48, Math.min(180, bpmOverride || comp.bpm || 92));
+        const spb = Math.max(2, comp.stepsPerBar || 4);
+        const beatsPerBar = comp.timeSignature === '3/4' ? 3 : (comp.timeSignature === '4/4' ? 4 : (comp.timeSignature === '6/8' ? 2 : 2));
+        return Math.max(0.11, (60 / bpm) * (beatsPerBar / spb));
+    }
+
+    function melExtractVowel(syllable) {
+        const raw = String(syllable || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        if (!raw) return 'm';
+        if (raw.includes('ao')) return 'a';
+        const match = raw.match(/[aeiou]/);
+        return match ? match[0] : 'm';
+    }
+
+    function melMidiToLabel(midi) {
+        if (!isFinite(midi) || midi < 0) return '—';
+        const pc = ((midi % 12) + 12) % 12;
+        const oct = Math.floor(midi / 12) - 1;
+        return `${NOTE_NAMES[pc]}${oct}`;
+    }
+
+    function melIntervalLabel(semiDiff) {
+        const abs = Math.abs(Math.round(semiDiff || 0));
+        if (abs === 0) return '1J';
+        const mod = abs % 12;
+        if (mod === 0) return '8J';
+        const names = ['', '2m', '2M', '3m', '3M', '4J', '4A', '5J', '6m', '6M', '7m', '7M'];
+        return names[mod] || `${abs}st`;
+    }
+
+    function melBuildScalePcs(keyRootPc, keyMode, chordObj) {
+        const base = keyMode === 'minor' ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11];
+        const pcs = base.map((semi) => (keyRootPc + semi) % 12);
+        // Sensível automática em dominante menor (ex.: F#7 em Si menor usa A#)
+        if (chordObj && Array.isArray(chordObj.pitchClasses) && chordObj.pitchClasses.length >= 3) {
+            const leadingTone = (keyRootPc + 11) % 12;
+            const flatSeven = (keyRootPc + 10) % 12;
+            if (keyMode === 'minor' && chordObj.pitchClasses.includes(leadingTone)) {
+                const idx = pcs.indexOf(flatSeven);
+                if (idx >= 0) pcs[idx] = leadingTone;
+            }
+            // Empréstimo / dominante secundária: se terça maior do acorde está alterada, substitui grau diatônico vizinho
+            const chThird = chordObj.pitchClasses[1];
+            if (!pcs.includes(chThird)) {
+                const clashIdx = pcs.findIndex((p) => ((p - chThird + 12) % 12) === 1 || ((chThird - p + 12) % 12) === 1);
+                if (clashIdx >= 0) pcs[clashIdx] = chThird;
+            }
+        }
+        return pcs;
+    }
+
+    function melBuildDiatonicLadder(keyRootPc, keyMode, chordObj, lowMidi, highMidi) {
+        const pcs = melBuildScalePcs(keyRootPc, keyMode, chordObj);
+        const ladder = [];
+        for (let m = lowMidi; m <= highMidi; m++) {
+            const pc = ((m % 12) + 12) % 12;
+            if (pcs.includes(pc)) ladder.push(m);
+        }
+        return ladder;
+    }
+
+    function melShiftDiatonic(midi, degreeSteps, keyRootPc, keyMode, chordObj) {
+        const ladder = melBuildDiatonicLadder(keyRootPc, keyMode, chordObj, 36, 92);
+        if (ladder.length === 0) return midi + (degreeSteps >= 0 ? 4 : -3);
+        let nearestIdx = 0;
+        let bestDist = 999;
+        for (let i = 0; i < ladder.length; i++) {
+            const d = Math.abs(ladder[i] - midi);
+            if (d < bestDist) { bestDist = d; nearestIdx = i; }
+        }
+        const targetIdx = Math.max(0, Math.min(ladder.length - 1, nearestIdx + degreeSteps));
+        return ladder[targetIdx];
+    }
+
+    function melGetChordPcs(chordObj) {
+        if (chordObj && Array.isArray(chordObj.pitchClasses) && chordObj.pitchClasses.length > 0) return chordObj.pitchClasses;
+        return [4, 8, 11];
+    }
+
+    function melPickBestHarmonyMidi(melMidi, modeId, keyRootPc, keyMode, chordObj, prevMelMidi, prevV2Midi, isCadencePoint) {
+        const chPcs = melGetChordPcs(chordObj);
+        const isConsonantChordDiff = (cand) => {
+            const diff = Math.abs(melMidi - cand);
+            const mod = diff % 12;
+            return mod === 3 || mod === 4 || mod === 8 || mod === 9 || mod === 7 || mod === 5;
+        };
+        const hasClash = (cand) => {
+            const diff = Math.abs(melMidi - cand);
+            const mod = diff % 12;
+            return diff < 2 || mod === 1 || mod === 11 || mod === 6;
+        };
+
+        let targetDeg = -2;
+        if (modeId === 'sixths_below') targetDeg = -5;
+        else if (modeId === 'thirds_above') targetDeg = 2;
+        else if (modeId === 'smart_mix') targetDeg = isCadencePoint ? -5 : -2;
+
+        let cand = melShiftDiatonic(melMidi, targetDeg, keyRootPc, keyMode, chordObj);
+        let clashFixed = false;
+
+        if (modeId === 'contrary_caipira' || modeId === 'smart_mix') {
+            const melDir = (prevMelMidi > 0) ? Math.sign(melMidi - prevMelMidi) : 0;
+            const options = [
+                melShiftDiatonic(melMidi, -2, keyRootPc, keyMode, chordObj), // 3ª ↓
+                melShiftDiatonic(melMidi, -5, keyRootPc, keyMode, chordObj), // 6ª ↓
+                melShiftDiatonic(melMidi, -3, keyRootPc, keyMode, chordObj), // 4ª ↓
+                melShiftDiatonic(melMidi, -4, keyRootPc, keyMode, chordObj)  // 5ª ↓
+            ];
+            let bestOpt = cand;
+            let bestScore = -999;
+            options.forEach((opt, oi) => {
+                if (opt >= melMidi || opt < 40) return;
+                let sc = 0;
+                const pc = ((opt % 12) + 12) % 12;
+                const diff = melMidi - opt;
+                const mod = diff % 12;
+                if (chPcs.includes(pc)) sc += 8;
+                if (mod === 3 || mod === 4) sc += (isCadencePoint && modeId === 'smart_mix') ? 4 : 7;
+                if (mod === 8 || mod === 9) sc += (isCadencePoint && modeId === 'smart_mix') ? 9 : 6;
+                if (mod === 5 || mod === 7) sc += 2;
+                if (hasClash(opt)) sc -= 20;
+                if (modeId === 'contrary_caipira' && melDir !== 0 && prevV2Midi > 0) {
+                    const v2Dir = Math.sign(opt - prevV2Midi);
+                    if (v2Dir === -melDir) sc += 9;
+                    else if (v2Dir === 0) sc += 4;
+                    // Anti-paralelismo de quintas/oitavas
+                    const prevMod = Math.abs(prevMelMidi - prevV2Midi) % 12;
+                    if ((mod === 0 || mod === 7) && mod === prevMod) sc -= 12;
+                }
+                if (isCadencePoint && modeId === 'smart_mix' && oi === 1) sc += 4;
+                if (prevV2Midi > 0) sc -= Math.min(6, Math.abs(opt - prevV2Midi) * 0.45);
+                if (sc > bestScore) { bestScore = sc; bestOpt = opt; }
+            });
+            if (bestOpt !== cand) {
+                if (Math.abs(melMidi - cand) % 12 === 0 || hasClash(cand)) clashFixed = true;
+                cand = bestOpt;
+            }
+        }
+
+        // Proteção universal anti-choque de oitava/segunda menor/sétima maior
+        if (hasClash(cand) || (Math.abs(melMidi - cand) % 12 === 0 && modeId !== 'thirds_above')) {
+            const alts = [-2, -5, -4, -3, 2].map((deg) => melShiftDiatonic(melMidi, deg, keyRootPc, keyMode, chordObj));
+            const safe = alts.find((a) => !hasClash(a) && isConsonantChordDiff(a) && chPcs.includes(((a % 12) + 12) % 12))
+                || alts.find((a) => !hasClash(a) && isConsonantChordDiff(a));
+            if (safe && safe !== cand) {
+                cand = safe;
+                clashFixed = true;
+            }
+        }
+
+        // Garante tessitura agradável no instrumento/dupla
+        while (cand < 43) cand += 12;
+        while (cand > 84) cand -= 12;
+        if (modeId === 'thirds_above' && cand <= melMidi) cand += 12;
+        if (modeId !== 'thirds_above' && cand >= melMidi) cand -= 12;
+        return { midi: cand, clashFixed };
+    }
+
+    function melMapSingleMidiToFret(midi, inst, preferredMaxCourseIdx) {
+        if (!isFinite(midi) || midi < 24 || !inst) return null;
+        let best = null;
+        let bestScore = 9999;
+        for (let c = 0; c < inst.courses.length; c++) {
+            const baseMidi = inst.courses[c].midi[0];
+            const f = midi - baseMidi;
+            if (f >= 0 && f <= 15) {
+                const coursePenalty = (typeof preferredMaxCourseIdx === 'number' && c > preferredMaxCourseIdx) ? 10 : c * 1.4;
+                const fretPenalty = f > 12 ? f * 2.2 : f * 0.85;
+                const openBonus = f === 0 ? -1.8 : 0;
+                const sc = coursePenalty + fretPenalty + openBonus;
+                if (sc < bestScore) {
+                    bestScore = sc;
+                    best = { c, f, midi };
+                }
+            }
+        }
+        return best;
+    }
+
+    function melMapDuadToInstrument(melMidi, v2Midi, inst) {
+        const v1 = melMapSingleMidiToFret(melMidi, inst, 2);
+        let v2 = null;
+        if (isFinite(v2Midi) && v2Midi > 0) {
+            let best = null;
+            let bestScore = 9999;
+            for (let c = 0; c < inst.courses.length; c++) {
+                if (v1 && c === v1.c) continue;
+                const baseMidi = inst.courses[c].midi[0];
+                const f = v2Midi - baseMidi;
+                if (f >= 0 && f <= 15) {
+                    const dist = v1 ? Math.abs(f - v1.f) : f;
+                    const stretchPen = dist > 4 ? (dist - 4) * 5.0 : dist * 0.6;
+                    const orderPen = v1 && c < v1.c ? 5.0 : 0;
+                    const sc = stretchPen + orderPen + f * 0.55;
+                    if (sc < bestScore) {
+                        bestScore = sc;
+                        best = { c, f, midi: v2Midi };
+                    }
+                }
+            }
+            v2 = best || melMapSingleMidiToFret(v2Midi, inst, 4);
+        }
+        return { v1, v2 };
+    }
+
+    function melBuildHarmonyPlan(comp, inst) {
+        const c = comp || melGetActiveComp();
+        const targetInst = inst || INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+        const parsed = haParseProgressionInput(c.chordsText || 'E | B7 | A | E');
+        const bars = (parsed.chords && parsed.chords.length > 0) ? parsed.chords : [haParseChordToken('E')].filter(Boolean);
+        const spb = Math.max(2, c.stepsPerBar || 4);
+        const keyMode = c.keyMode === 'minor' ? 'minor' : 'major';
+        const keyRootPc = ((c.keyRootPc % 12) + 12) % 12;
+        const modeMeta = MELODY_HARMONY_MODES.find((m) => m.id === c.harmonyMode) || MELODY_HARMONY_MODES[0];
+
+        const resolvedSteps = [];
+        let prevMelMidi = -1;
+        let prevV2Midi = -1;
+        let countThirdsSixths = 0;
+        let countContrary = 0;
+        let countOblique = 0;
+        let countParallel = 0;
+        let countClashFixed = 0;
+        let countActive = 0;
+        let countChordHits = 0;
+
+        for (let i = 0; i < c.steps.length; i++) {
+            const raw = c.steps[i] || { midi: -1, dur: 1, lyric: '', v2Manual: null };
+            const barIdx = Math.min(bars.length - 1, Math.floor(i / spb));
+            const beatInBar = i % spb;
+            const chObj = bars[barIdx];
+            const isRest = raw.midi === -1;
+            const isSustain = raw.midi === -2;
+
+            if (isRest || isSustain) {
+                resolvedSteps.push({
+                    idx: i, barIdx, beatInBar,
+                    chordObj: chObj, chordSymbol: chObj ? chObj.symbol : 'E',
+                    isRest, isSustain,
+                    melMidi: -1, v2Midi: -1, durSteps: 0,
+                    lyric: raw.lyric || '', vowel: 'm',
+                    intervalLabel: isSustain ? '—' : '',
+                    motionLabel: '', clashFixed: false, isManual: false,
+                    posV1: null, posV2: null
+                });
+                continue;
+            }
+
+            // Calcula sustentação automática contando passos "-2" logo à frente
+            let sustainLen = 1;
+            for (let k = i + 1; k < c.steps.length; k++) {
+                if (c.steps[k] && c.steps[k].midi === -2) sustainLen++;
+                else break;
+            }
+            const durSteps = Math.max(sustainLen, raw.dur || 1);
+            const isCadence = (barIdx === bars.length - 1 && beatInBar === 0) || (durSteps >= 2);
+
+            let v2Midi;
+            let clashFixed = false;
+            const isManual = typeof raw.v2Manual === 'number' && isFinite(raw.v2Manual);
+            if (isManual) {
+                v2Midi = Math.max(36, Math.min(88, Math.round(raw.v2Manual)));
+            } else {
+                const pick = melPickBestHarmonyMidi(raw.midi, c.harmonyMode, keyRootPc, keyMode, chObj, prevMelMidi, prevV2Midi, isCadence);
+                v2Midi = pick.midi;
+                clashFixed = pick.clashFixed;
+            }
+
+            const semiDiff = raw.midi - v2Midi;
+            const mod = Math.abs(semiDiff) % 12;
+            const intervalLabel = melIntervalLabel(semiDiff);
+
+            let motionLabel = 'Iníc.';
+            if (prevMelMidi > 0 && prevV2Midi > 0) {
+                const mDir = Math.sign(raw.midi - prevMelMidi);
+                const vDir = Math.sign(v2Midi - prevV2Midi);
+                if (mDir !== 0 && vDir === -mDir) { motionLabel = 'Contrário'; countContrary++; }
+                else if (mDir === 0 || vDir === 0) { motionLabel = 'Oblíquo'; countOblique++; }
+                else { motionLabel = 'Paralelo'; countParallel++; }
+            }
+
+            countActive++;
+            if (mod === 3 || mod === 4 || mod === 8 || mod === 9) countThirdsSixths++;
+            if (clashFixed) countClashFixed++;
+            const chPcs = melGetChordPcs(chObj);
+            if (chPcs.includes(((v2Midi % 12) + 12) % 12)) countChordHits++;
+
+            const duadPos = melMapDuadToInstrument(raw.midi, v2Midi, targetInst);
+            resolvedSteps.push({
+                idx: i, barIdx, beatInBar,
+                chordObj: chObj, chordSymbol: chObj ? chObj.symbol : 'E',
+                isRest: false, isSustain: false,
+                melMidi: raw.midi, v2Midi, durSteps,
+                lyric: raw.lyric || '',
+                vowel: melExtractVowel(raw.lyric),
+                intervalLabel,
+                motionLabel,
+                clashFixed,
+                isManual,
+                posV1: duadPos.v1,
+                posV2: duadPos.v2
+            });
+            prevMelMidi = raw.midi;
+            prevV2Midi = v2Midi;
+        }
+
+        const sweetRatio = countActive > 0 ? Math.round((countThirdsSixths / countActive) * 100) : 0;
+        const chordRatio = countActive > 0 ? Math.round((countChordHits / countActive) * 100) : 0;
+        const score = countActive > 0 ? Math.min(100, Math.round(sweetRatio * 0.55 + chordRatio * 0.35 + (countContrary * 4))) : 0;
+        const keyLabel = `${NOTE_NAMES[keyRootPc]}${keyMode === 'minor' ? 'm' : ''} (${NOTE_NAMES_PT[keyRootPc]} ${keyMode === 'minor' ? 'Menor' : 'Maior'})`;
+
+        return {
+            bars, keyRootPc, keyMode, keyLabel, modeMeta, resolvedSteps,
+            stats: { countActive, sweetRatio, chordRatio, countContrary, countOblique, countParallel, countClashFixed, score }
+        };
+    }
+
+    function ensureMelodyAudioGraph() {
+        const ctx = ensureAudioContext();
+        if (!ctx) return null;
+        if (melAudioGraph && melAudioGraph.ctx === ctx) return melAudioGraph;
+
+        const limiter = ctx.createDynamicsCompressor();
+        limiter.threshold.value = -4.0;
+        limiter.knee.value = 3.0;
+        limiter.ratio.value = 12.0;
+        limiter.attack.value = 0.002;
+        limiter.release.value = 0.09;
+        limiter.connect(ctx.destination);
+
+        const mkBus = (basePan, gainVal) => {
+            const g = ctx.createGain();
+            g.gain.value = gainVal;
+            const p = typeof ctx.createStereoPanner === 'function' ? ctx.createStereoPanner() : null;
+            if (p) { p.pan.value = basePan; g.connect(p); p.connect(limiter); }
+            else g.connect(limiter);
+            return { gain: g, pan: p, basePan };
+        };
+
+        melAudioGraph = {
+            ctx, limiter,
+            v1: mkBus(-0.34, 0.90),
+            v2: mkBus(0.34, 0.82),
+            viola: mkBus(0.0, 0.72),
+            click: mkBus(0.0, 0.42)
+        };
+        return melAudioGraph;
+    }
+
+    function melSyncAudioGainsAndPan() {
+        if (!melAudioGraph) return;
+        const st = melEnsureState();
+        const mul = (st.mirrorPanForLefty && state.isLeftHanded) ? -1 : 1;
+        if (melAudioGraph.v1.pan) melAudioGraph.v1.pan.pan.value = melAudioGraph.v1.basePan * mul;
+        if (melAudioGraph.v2.pan) melAudioGraph.v2.pan.pan.value = melAudioGraph.v2.basePan * mul;
+        melAudioGraph.v1.gain.gain.value = st.v1Muted ? 0 : st.v1Gain;
+        melAudioGraph.v2.gain.gain.value = st.v2Muted ? 0 : st.v2Gain;
+        melAudioGraph.viola.gain.gain.value = st.violaMuted ? 0 : st.violaGain;
+        melAudioGraph.click.gain.gain.value = st.includeClick ? 0.42 : 0;
+    }
+
+    function melSynthFormantVoice(ctx, dest, midi, startTime, durSec, vowelKey, vel, isV2) {
+        if (!ctx || !dest || !isFinite(midi) || midi < 24) return;
+        const fm = MELODY_VOWEL_FORMANTS[vowelKey] || MELODY_VOWEL_FORMANTS.m;
+        const shift = isV2 ? 0.94 : 1.0;
+        const freq = midiToFreq(midi);
+        const dur = Math.max(0.16, durSec || 0.35);
+
+        const oscSaw = ctx.createOscillator();
+        const oscTri = ctx.createOscillator();
+        oscSaw.type = 'sawtooth';
+        oscTri.type = 'triangle';
+        oscSaw.frequency.setValueAtTime(freq, startTime);
+        oscTri.frequency.setValueAtTime(freq, startTime);
+
+        const lfo = ctx.createOscillator();
+        const lfoG = ctx.createGain();
+        lfo.frequency.setValueAtTime(isV2 ? 4.8 : 5.25, startTime);
+        lfoG.gain.setValueAtTime(0, startTime);
+        lfoG.gain.linearRampToValueAtTime(isV2 ? 5.0 : 6.0, startTime + Math.min(0.16, dur * 0.4));
+        lfo.connect(lfoG);
+        lfoG.connect(oscSaw.detune);
+        lfoG.connect(oscTri.detune);
+
+        const gSaw = ctx.createGain(); gSaw.gain.value = 0.65;
+        const gTri = ctx.createGain(); gTri.gain.value = 0.35;
+        oscSaw.connect(gSaw); oscTri.connect(gTri);
+
+        const mkBp = (fc, q, gVal) => {
+            const f = ctx.createBiquadFilter();
+            f.type = 'bandpass';
+            f.frequency.setValueAtTime(Math.max(180, fc * shift), startTime);
+            f.Q.setValueAtTime(q, startTime);
+            const g = ctx.createGain(); g.gain.value = gVal;
+            gSaw.connect(f); gTri.connect(f); f.connect(g);
+            return g;
+        };
+        const outEnv = ctx.createGain();
+        const peak = 0.50 * Math.max(0.05, Math.min(1.0, vel || 0.85));
+        outEnv.gain.setValueAtTime(0.0001, startTime);
+        outEnv.gain.linearRampToValueAtTime(peak, startTime + 0.042);
+        outEnv.gain.setValueAtTime(peak * 0.86, startTime + Math.max(0.05, dur * 0.72));
+        outEnv.gain.exponentialRampToValueAtTime(0.0001, startTime + dur);
+
+        mkBp(fm.f1, 4.8, 0.72).connect(outEnv);
+        mkBp(fm.f2, 6.4, 0.48).connect(outEnv);
+        mkBp(fm.f3, 8.2, 0.24).connect(outEnv);
+        outEnv.connect(dest);
+
+        const stopT = startTime + dur + 0.05;
+        lfo.start(startTime); oscSaw.start(startTime); oscTri.start(startTime);
+        lfo.stop(stopT); oscSaw.stop(stopT); oscTri.stop(stopT);
+    }
+
+    function melAuditionStep(stepIdx) {
+        const st = melEnsureState();
+        const comp = melGetActiveComp();
+        const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+        const plan = melBuildHarmonyPlan(comp, inst);
+        const rs = plan.resolvedSteps[stepIdx];
+        if (!rs || rs.isRest || rs.isSustain) return;
+        const g = ensureMelodyAudioGraph();
+        if (!g) return;
+        if (g.ctx.state === 'suspended') g.ctx.resume().catch(() => {});
+        melSyncAudioGainsAndPan();
+        const t0 = g.ctx.currentTime + 0.015;
+        if (!st.v1Muted) melSynthFormantVoice(g.ctx, g.v1.gain, rs.melMidi, t0, 0.46, rs.vowel, 0.88, false);
+        if (!st.v2Muted) melSynthFormantVoice(g.ctx, g.v2.gain, rs.v2Midi, t0, 0.46, rs.vowel, 0.80, true);
+        if (!st.violaMuted && rs.posV1) {
+            const c1 = inst.courses[rs.posV1.c];
+            if (c1) wavSynthStringNote(g.ctx, g.viola.gain, c1.midi[0] + rs.posV1.f, t0, 0.55, 'viola_brilhante', 0.45, -1);
+            if (rs.posV2) {
+                const c2 = inst.courses[rs.posV2.c];
+                if (c2) wavSynthStringNote(g.ctx, g.viola.gain, c2.midi[0] + rs.posV2.f, t0 + 0.01, 0.55, 'viola_brilhante', 0.36, 1);
+            }
+        }
+    }
+
+    function stopMelodyStudioAudio(silent) {
+        melRuntime.isPlaying = false;
+        melRuntime.activeStepIdx = -1;
+        if (melRuntime.rafId) { cancelAnimationFrame(melRuntime.rafId); melRuntime.rafId = null; }
+        (melRuntime.timers || []).forEach((id) => clearTimeout(id));
+        melRuntime.timers = [];
+        if (!silent && state.activeToolId === 'composicao-melodica') {
+            melRuntime.liveStatus = 'Reprodução pausada. Clique em qualquer célula ou no braço SVG para editar.';
+            renderMelodyStudioSection();
+            if (state.displayMode === 'MELODY_STUDIO') renderFretboardSVG();
+        }
+    }
+
+    function melScheduleBarViola(graph, barSymbol, barStartTime, barDurSec, spb, inst) {
+        const voicings = resolveStageChordVoicings(barSymbol, inst);
+        const shape = voicings[0] || [];
+        const played = [];
+        for (let c = inst.courses.length - 1; c >= 0; c--) {
+            if (shape[c] >= 0) played.push({ c, f: shape[c] });
+        }
+        const pulses = Math.max(2, Math.min(4, spb === 3 ? 3 : 2));
+        for (let p = 0; p < pulses; p++) {
+            const tp = barStartTime + (p / pulses) * barDurSec;
+            const subset = p === 0 ? played : played.slice(0, Math.min(3, played.length));
+            subset.forEach((n, ni) => {
+                const course = inst.courses[n.c];
+                if (!course) return;
+                wavSynthStringNote(graph.ctx, graph.viola.gain, course.midi[0] + n.f, tp + ni * 0.018, Math.min(1.4, barDurSec * 0.96), 'viola_brilhante', p === 0 ? 0.60 : 0.42, ni % 2 === 0 ? -1.1 : 1.1);
+            });
+        }
+    }
+
+    function melStartPlayback() {
+        stopAllAudio();
+        const st = melEnsureState();
+        const comp = melGetActiveComp();
+        const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+        const plan = melBuildHarmonyPlan(comp, inst);
+        const graph = ensureMelodyAudioGraph();
+        if (!graph) { if (window.showToast) window.showToast('Web Audio indisponível neste navegador.', 'error'); return; }
+        if (graph.ctx.state === 'suspended') graph.ctx.resume().catch(() => {});
+        melSyncAudioGainsAndPan();
+
+        const stepSec = melGetStepDurationSec(comp);
+        const spb = Math.max(2, comp.stepsPerBar || 4);
+        const totalSteps = plan.resolvedSteps.length;
+        const totalDur = totalSteps * stepSec;
+        melRuntime.isPlaying = true;
+        melRuntime.stepSec = stepSec;
+        melRuntime.totalDurationSec = totalDur;
+        melRuntime.startCtxTime = graph.ctx.currentTime + 0.04;
+        melRuntime.activeStepIdx = 0;
+        melRuntime.liveStatus = `Tocando 1ª + 2ª voz estéreo (${plan.modeMeta.label}) em ${comp.bpm} BPM...`;
+
+        const scheduleCycle = (cycleStart) => {
+            if (!melRuntime.isPlaying) return;
+            for (let b = 0; b < plan.bars.length; b++) {
+                melScheduleBarViola(graph, plan.bars[b].symbol, cycleStart + b * spb * stepSec, spb * stepSec, spb, inst);
+            }
+            for (let i = 0; i < totalSteps; i++) {
+                const rs = plan.resolvedSteps[i];
+                const t = cycleStart + i * stepSec;
+                if (st.includeClick) {
+                    const isDown = (i % spb) === 0;
+                    const osc = graph.ctx.createOscillator();
+                    const cg = graph.ctx.createGain();
+                    osc.frequency.setValueAtTime(isDown ? 1140 : 760, t);
+                    cg.gain.setValueAtTime(isDown ? 0.30 : 0.16, t);
+                    cg.gain.exponentialRampToValueAtTime(0.0001, t + 0.04);
+                    osc.connect(cg); cg.connect(graph.click.gain);
+                    osc.start(t); osc.stop(t + 0.045);
+                }
+                if (!rs.isRest && !rs.isSustain) {
+                    const dur = Math.max(0.16, rs.durSteps * stepSec * 0.96);
+                    melSynthFormantVoice(graph.ctx, graph.v1.gain, rs.melMidi, t, dur, rs.vowel, 0.88, false);
+                    melSynthFormantVoice(graph.ctx, graph.v2.gain, rs.v2Midi, t, dur, rs.vowel, 0.80, true);
+                }
+            }
+            if (st.isLooping) {
+                const nextCycle = cycleStart + totalDur;
+                const delayMs = Math.max(120, (nextCycle - graph.ctx.currentTime - 0.16) * 1000);
+                melRuntime.timers.push(setTimeout(() => {
+                    if (melRuntime.isPlaying) scheduleCycle(nextCycle);
+                }, delayMs));
+            } else {
+                const endMs = Math.max(150, (cycleStart + totalDur - graph.ctx.currentTime + 0.08) * 1000);
+                melRuntime.timers.push(setTimeout(() => {
+                    if (melRuntime.isPlaying) stopMelodyStudioAudio(false);
+                }, endMs));
+            }
+        };
+
+        scheduleCycle(melRuntime.startCtxTime);
+        renderMelodyStudioSection();
+
+        const tickUi = () => {
+            if (!melRuntime.isPlaying) return;
+            const elapsed = Math.max(0, graph.ctx.currentTime - melRuntime.startCtxTime);
+            const cyPos = elapsed % Math.max(0.1, totalDur);
+            const idx = Math.min(totalSteps - 1, Math.floor(cyPos / stepSec));
+            if (idx !== melRuntime.activeStepIdx) {
+                melRuntime.activeStepIdx = idx;
+                document.querySelectorAll('[data-mel-step-col]').forEach((el) => {
+                    const cIdx = parseInt(el.getAttribute('data-mel-step-col'), 10);
+                    el.classList.toggle('ring-1', cIdx === idx);
+                    el.classList.toggle('ring-amber-400', cIdx === idx);
+                    el.classList.toggle('bg-amber-500/10', cIdx === idx);
+                });
+                const rs = plan.resolvedSteps[idx];
+                const barEl = document.getElementById('mel-progress-fill');
+                if (barEl) barEl.style.width = `${((cyPos / totalDur) * 100).toFixed(1)}%`;
+                const sEl = document.getElementById('mel-live-status');
+                if (sEl && rs) {
+                    sEl.textContent = rs.isRest
+                        ? `Passo ${idx + 1}/${totalSteps} • Pausa • Acorde ${rs.chordSymbol}`
+                        : (rs.isSustain
+                            ? `Passo ${idx + 1}/${totalSteps} • Sustentação • Acorde ${rs.chordSymbol}`
+                            : `Passo ${idx + 1}/${totalSteps} • 1ª ${melMidiToLabel(rs.melMidi)} + 2ª ${melMidiToLabel(rs.v2Midi)} (${rs.intervalLabel}) • "${rs.lyric || 'la'}" • ${rs.chordSymbol}`);
+                }
+                if (state.displayMode === 'MELODY_STUDIO' && isFretboardVisibleInFocus()) renderFretboardSVG();
+            }
+            melRuntime.rafId = requestAnimationFrame(tickUi);
+        };
+        melRuntime.rafId = requestAnimationFrame(tickUi);
+    }
+
+    function melTogglePlayback() {
+        if (melRuntime.isPlaying) stopMelodyStudioAudio(false);
+        else melStartPlayback();
+    }
+
+    function melTransposeComp(semi) {
+        const comp = melGetActiveComp();
+        comp.keyRootPc = ((comp.keyRootPc + semi) % 12 + 12) % 12;
+        comp.steps.forEach((s) => {
+            if (s.midi >= 0) s.midi = Math.max(40, Math.min(86, s.midi + semi));
+            if (typeof s.v2Manual === 'number') s.v2Manual = Math.max(36, Math.min(84, s.v2Manual + semi));
+        });
+        const parsed = haParseProgressionInput(comp.chordsText);
+        if (parsed.chords.length > 0) {
+            comp.chordsText = parsed.chords.map((ch) => sbTransposeChordSymbol(ch.symbol, semi, false)).join(' | ');
+        }
+        saveViolaState();
+        renderMelodyStudioSection();
+        if (state.displayMode === 'MELODY_STUDIO') renderFretboardSVG();
+        if (window.showToast) window.showToast(`Composição transposta (${semi > 0 ? '+' : ''}${semi} st) — braço ${state.isLeftHanded ? 'Canhoto' : 'Destro'} atualizado!`);
+    }
+
+    function melImportFromArranger() {
+        const st = melEnsureState();
+        const song = arrGetActiveSong();
+        const sec = arrGetActiveSection(song);
+        const parsed = haParseProgressionInput(sec.progressionText || 'E | B7 | A | E');
+        const chList = parsed.chords.length > 0 ? parsed.chords.slice(0, 8) : [haParseChordToken('E')].filter(Boolean);
+        const keyCand = haDetectKeyCandidates(chList)[0];
+        const ts = ['2/4', '3/4', '4/4', '6/8'].includes(sec.timeSignature) ? sec.timeSignature : '2/4';
+        const spb = ts === '3/4' || ts === '6/8' ? 3 : 4;
+        const newComp = melNormalizeComp({
+            id: 'mel_arr_' + Date.now(),
+            title: `${song.title} — ${sec.label}`,
+            artist: `Importado do Arranjador (Fase 33)`,
+            keyRootPc: keyCand ? keyCand.rootPc : 4,
+            keyMode: keyCand && keyCand.mode === 'minor' ? 'minor' : 'major',
+            bpm: sec.bpmOverride > 0 ? sec.bpmOverride : song.bpm,
+            timeSignature: ts,
+            stepsPerBar: spb,
+            chordsText: chList.map((x) => x.symbol).join(' | '),
+            harmonyMode: 'thirds_below',
+            notes: sec.notes || `Base harmônica trazida de "${song.title}".`,
+            steps: chList.flatMap((ch) => {
+                const root = 60 + ch.rootPc;
+                const third = root + (ch.broad === 'min' || ch.broad === 'dim' || ch.broad === 'halfdim' ? 3 : 4);
+                const arr = [{ midi: Math.min(74, third), dur: 1, lyric: 'Lá', v2Manual: null }];
+                for (let k = 1; k < spb; k++) arr.push({ midi: Math.min(74, root + (k === spb - 1 ? 7 : 0)), dur: 1, lyric: '', v2Manual: null });
+                return arr;
+            })
+        }, 0);
+        st.comps.unshift(newComp);
+        st.activeCompId = newComp.id;
+        st.cursorStepIdx = 0;
+        saveViolaState();
+        renderMelodyStudioSection();
+        if (state.displayMode === 'MELODY_STUDIO') renderFretboardSVG();
+        if (window.showToast) window.showToast(`Cena "${sec.label}" importada do Arranjador (F33)!`);
+    }
+
+    function melImportFromSongbook() {
+        const st = melEnsureState();
+        const sb = state.songbook || DEFAULT_SONGBOOK_STATE;
+        const songs = (sb.songs && sb.songs.length > 0) ? sb.songs : DEFAULT_SONGBOOK_SONGS;
+        const song = songs.find((s) => s.id === sb.activeSongId) || songs[0];
+        if (!song) return;
+        const rawText = String(song.lyrics || '').replace(/\{[^}]*\}/g, '');
+        const chordTokens = [];
+        const rx = /\[([A-G][#b]?(?:maj|min|m|dim|aug|sus|add|7M|7|6|9|ø|°|\/[A-G][#b]?)*)\]/g;
+        let m;
+        while ((m = rx.exec(rawText)) !== null && chordTokens.length < 8) {
+            if (parseStageChordSymbol(m[1])) chordTokens.push(m[1]);
+        }
+        const chordsFinal = chordTokens.length > 0 ? chordTokens.slice(0, 4) : ['E', 'B7', 'A', 'E'];
+        const parsed = haParseProgressionInput(chordsFinal.join(' | '));
+        const keyCand = haDetectKeyCandidates(parsed.chords)[0];
+        const words = rawText.replace(/\[[^\]]*\]/g, ' ').replace(/[^\p{L}\s]/gu, ' ').split(/\s+/).filter((w) => w.length >= 2).slice(0, 16);
+        const spb = song.timeSignature === '3/4' || song.timeSignature === '6/8' ? 3 : 4;
+        const steps = [];
+        for (let i = 0; i < parsed.chords.length * spb; i++) {
+            const ch = parsed.chords[Math.floor(i / spb)];
+            const baseMidi = 60 + ch.rootPc + (i % 2 === 0 ? 4 : 0);
+            steps.push({ midi: Math.min(76, baseMidi), dur: 1, lyric: (words[i] || '').slice(0, 6), v2Manual: null });
+        }
+        const newComp = melNormalizeComp({
+            id: 'mel_sb_' + Date.now(),
+            title: `${song.title} [Melodia]`,
+            artist: song.artist || 'Caderno de Cifras • F27',
+            keyRootPc: keyCand ? keyCand.rootPc : 4,
+            keyMode: keyCand && keyCand.mode === 'minor' ? 'minor' : 'major',
+            bpm: song.bpm || 90,
+            timeSignature: ['2/4', '3/4', '4/4', '6/8'].includes(song.timeSignature) ? song.timeSignature : '2/4',
+            stepsPerBar: spb,
+            chordsText: chordsFinal.join(' | '),
+            harmonyMode: 'smart_mix',
+            notes: `Sílabas e acordes importados do Caderno (Fase 27).`,
+            steps
+        }, 0);
+        st.comps.unshift(newComp);
+        st.activeCompId = newComp.id;
+        st.cursorStepIdx = 0;
+        saveViolaState();
+        renderMelodyStudioSection();
+        if (state.displayMode === 'MELODY_STUDIO') renderFretboardSVG();
+        if (window.showToast) window.showToast(`"${song.title}" importada do Caderno de Cifras (F27)!`);
+    }
+
+    function melBuildTabProjectObject(comp, plan, inst) {
+        const spb = Math.max(2, comp.stepsPerBar || 4);
+        const tabSteps = plan.resolvedSteps.map((rs, idx) => {
+            const notes = [];
+            if (rs.posV1) notes.push({ c: rs.posV1.c, f: rs.posV1.f });
+            if (rs.posV2) notes.push({ c: rs.posV2.c, f: rs.posV2.f });
+            return {
+                measure: rs.barIdx + 1,
+                beat: `${Math.floor(rs.beatInBar) + 1}`,
+                notes: rs.isRest || rs.isSustain ? [] : notes,
+                d: melGetStepDurationSec(comp),
+                rh: rs.isRest ? 'pausa' : (rs.isSustain ? '—' : (notes.length >= 2 ? 'p+i' : 'i')),
+                lh: rs.isRest || rs.isSustain ? '—' : notes.map((n) => n.f).join('-'),
+                chord: idx % spb === 0 ? rs.chordSymbol : '',
+                ann: rs.lyric ? `${rs.lyric} (${rs.intervalLabel})` : (rs.isRest ? 'Pausa' : (rs.isSustain ? 'Sustenta' : rs.intervalLabel))
+            };
+        });
+        return {
+            id: 'tab_mel_' + Date.now(),
+            title: `${comp.title} (1ª + 2ª Voz)`,
+            author: comp.artist || 'Studio Melódico • Fase 34',
+            instrumentId: inst.id,
+            timeSignature: comp.timeSignature,
+            bpm: comp.bpm,
+            key: plan.keyLabel,
+            updatedAt: new Date().toISOString(),
+            steps: tabSteps
+        };
+    }
+
+    function melExportToTabEditor() {
+        stopMelodyStudioAudio(true);
+        const comp = melGetActiveComp();
+        const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+        const plan = melBuildHarmonyPlan(comp, inst);
+        const proj = melBuildTabProjectObject(comp, plan, inst);
+        if (!state.tabEditor) state.tabEditor = JSON.parse(JSON.stringify(DEFAULT_TAB_EDITOR_STATE));
+        if (!Array.isArray(state.tabEditor.projects)) state.tabEditor.projects = [];
+        state.tabEditor.projects.unshift(proj);
+        state.tabEditor.activeProjectId = proj.id;
+        state.tabEditor.currentStepIdx = 0;
+        state.displayMode = 'TAB_EDITOR';
+        state.activeCategoryId = 'repertorio';
+        state.activeToolId = 'editor-tab';
+        saveViolaState();
+        renderAll();
+        if (window.showToast) window.showToast(`Dueto "${proj.title}" enviado ao Editor de Tablaturas (F7)!`);
+    }
+
+    function melExportToMethodBuilder() {
+        stopMelodyStudioAudio(true);
+        const comp = melGetActiveComp();
+        const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+        const plan = melBuildHarmonyPlan(comp, inst);
+        const proj = melBuildTabProjectObject(comp, plan, inst);
+        if (!state.tabEditor) state.tabEditor = JSON.parse(JSON.stringify(DEFAULT_TAB_EDITOR_STATE));
+        if (!Array.isArray(state.tabEditor.projects)) state.tabEditor.projects = [];
+        state.tabEditor.projects.unshift(proj);
+        state.tabEditor.activeProjectId = proj.id;
+
+        const uniqueChords = [];
+        plan.bars.forEach((b) => { if (!uniqueChords.includes(b.symbol)) uniqueChords.push(b.symbol); });
+        const summaryLines = plan.resolvedSteps.filter((r) => !r.isRest && !r.isSustain).slice(0, 16)
+            .map((r) => `${r.idx + 1}. "${r.lyric || 'la'}" → 1ª ${melMidiToLabel(r.melMidi)} | 2ª ${melMidiToLabel(r.v2Midi)} (${r.intervalLabel}) [${r.chordSymbol}]`);
+
+        const mbSt = mbEnsureState();
+        const doc = mbCreateDocObject('rotina_aquecimento', {
+            title: `Dueto & Voz Guia • ${comp.title}`,
+            subtitle: `${plan.modeMeta.label} • ${plan.keyLabel} • ${comp.bpm} BPM`,
+            lessonLabel: 'Composição Melódica (Fase 34)',
+            instrumentId: inst.id,
+            keyLabel: `${NOTE_NAMES[plan.keyRootPc]}${plan.keyMode === 'minor' ? 'm' : ''}`,
+            bpmLabel: `${comp.bpm} BPM`,
+            blocks: [
+                {
+                    id: mbUid('blk'),
+                    type: 'tab_excerpt',
+                    title: `Tablatura Duada: ${comp.title}`,
+                    projectId: proj.id,
+                    startMeasure: 1,
+                    endMeasure: Math.min(4, plan.bars.length),
+                    notes: `Toque as duas vozes simultâneas (${state.isLeftHanded ? 'Canhoto' : 'Destro'}) destacando a 1ª voz na prima.`
+                },
+                {
+                    id: mbUid('blk'),
+                    type: 'chord_grid',
+                    title: 'Acordes de Apoio da Composição',
+                    chordsText: uniqueChords.join(' '),
+                    cols: Math.min(5, Math.max(3, uniqueChords.length)),
+                    voicingIdx: 0,
+                    showNotes: true,
+                    showIntervalsLegend: true
+                },
+                {
+                    id: mbUid('blk'),
+                    type: 'biomech_notes',
+                    title: 'Mapa de 1ª & 2ª Voz / Sílabas Guia',
+                    includePosture: true,
+                    freeText: summaryLines.join('\n')
+                }
+            ]
+        });
+        mbSt.docs.unshift(doc);
+        mbSt.activeDocId = doc.id;
+        mbSt.inspectorTab = 'blocks';
+        state.activeCategoryId = 'repertorio';
+        state.activeToolId = 'apostilas-metodo';
+        saveViolaState();
+        renderAll();
+        if (window.showToast) window.showToast(`Apostila A4 "${doc.title}" criada na Fase 31!`);
+    }
+
+    function melHandleFretboardClick(cIdx, f) {
+        const st = melEnsureState();
+        const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+        const course = inst.courses[cIdx];
+        if (!course) return;
+        const midi = course.midi[0] + f;
+        if (st.editFromNeck) {
+            const comp = melGetActiveComp();
+            const cur = comp.steps[st.cursorStepIdx];
+            if (cur) {
+                cur.midi = Math.max(40, Math.min(86, midi));
+                cur.v2Manual = null;
+                saveViolaState();
+                melAuditionStep(st.cursorStepIdx);
+                st.cursorStepIdx = (st.cursorStepIdx + 1) % comp.steps.length;
+                renderMelodyStudioSection();
+                renderFretboardSVG();
+                return;
+            }
+        }
+        playCourseAtFret(cIdx, f, 0);
+        flashFretCell(cIdx, f, 0);
+    }
+
+    function renderMelodyStudioSection() {
+        const container = document.getElementById('viola-melody-studio-container');
+        if (!container) return;
+        const st = melEnsureState();
+        const comp = melGetActiveComp();
+        const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+        const plan = melBuildHarmonyPlan(comp, inst);
+        const spb = Math.max(2, comp.stepsPerBar || 4);
+        const curIdx = Math.max(0, Math.min(plan.resolvedSteps.length - 1, st.cursorStepIdx));
+        const curRes = plan.resolvedSteps[curIdx];
+        const curRaw = comp.steps[curIdx];
+
+        // Calcula faixa de notas exibida no Piano-Roll diatônico (12 linhas compactas)
+        const activeMidis = plan.resolvedSteps.filter((r) => !r.isRest && !r.isSustain).flatMap((r) => [r.melMidi, r.v2Midi]);
+        const minRef = activeMidis.length > 0 ? Math.min(...activeMidis) : 55;
+        const maxRef = activeMidis.length > 0 ? Math.max(...activeMidis) : 74;
+        const ladderFull = melBuildDiatonicLadder(plan.keyRootPc, plan.keyMode, null, Math.max(45, minRef - 2), Math.min(84, maxRef + 3));
+        const rows = ladderFull.slice(-11).reverse();
+        if (rows.length < 7) {
+            for (let m = 72; m >= 60 && rows.length < 8; m -= 2) rows.push(m);
+        }
+
+        const totalSteps = plan.resolvedSteps.length;
+        const barHeadersHtml = plan.bars.map((bar, bIdx) => {
+            const isCurBar = curRes && curRes.barIdx === bIdx;
+            return `<div style="grid-column: span ${spb} / span ${spb}" class="px-1.5 py-0.5 rounded-t-md border-b-2 text-[10px] font-mono font-bold truncate flex items-center justify-between ${isCurBar ? 'bg-amber-500/20 border-amber-400 text-amber-200' : 'bg-slate-900/90 border-slate-700 text-slate-300'}">
+                <button type="button" data-mel-play-bar="${sbEscapeHtml(bar.symbol)}" class="hover:text-amber-300 truncate" title="Ouvir acorde ${sbEscapeHtml(bar.symbol)}">c.${bIdx + 1} ${sbEscapeHtml(bar.symbol)}</button>
+            </div>`;
+        }).join('');
+
+        const gridStyle = `grid-template-columns: 56px repeat(${totalSteps}, minmax(30px, 1fr));`;
+
+        const rollRowsHtml = rows.map((rowMidi) => {
+            const pc = ((rowMidi % 12) + 12) % 12;
+            const isRoot = pc === plan.keyRootPc;
+            const cellsHtml = plan.resolvedSteps.map((rs, sIdx) => {
+                const isV1 = !rs.isRest && !rs.isSustain && rs.melMidi === rowMidi;
+                const isV2 = !rs.isRest && !rs.isSustain && rs.v2Midi === rowMidi;
+                const isCursor = sIdx === curIdx;
+                const barBorder = rs.beatInBar === 0 && sIdx > 0 ? 'border-l border-slate-700/80' : '';
+                let badge = '';
+                if (isV1 && isV2) badge = '<span class="px-1 rounded text-[8px] font-bold bg-emerald-400 text-slate-950">1+2</span>';
+                else if (isV1) badge = `<span class="w-5 h-4 rounded text-[8px] font-bold flex items-center justify-center bg-emerald-500 text-slate-950 shadow">1ª</span>`;
+                else if (isV2) badge = `<span class="w-5 h-4 rounded text-[8px] font-bold flex items-center justify-center ${rs.clashFixed ? 'bg-fuchsia-500/40 border border-fuchsia-300 text-fuchsia-100' : 'bg-cyan-500/30 border border-cyan-400/70 text-cyan-200'}">2ª</span>`;
+                const bg = isCursor ? 'bg-amber-500/12' : (isRoot ? 'bg-emerald-500/[0.04]' : '');
+                return `<button type="button" data-mel-cell="${sIdx}_${rowMidi}" data-mel-step-col="${sIdx}" title="Passo ${sIdx + 1} • ${melMidiToLabel(rowMidi)} (${rs.chordSymbol})"
+                    class="h-[21px] flex items-center justify-center border-r border-b border-slate-800/70 hover:bg-emerald-500/20 transition ${barBorder} ${bg}">${badge}</button>`;
+            }).join('');
+            return `<div class="h-[21px] pr-1.5 flex items-center justify-end text-[9.5px] font-mono border-b border-r border-slate-800/80 ${isRoot ? 'text-emerald-300 font-bold bg-emerald-500/10' : 'text-slate-400 bg-slate-950/60'}">${melMidiToLabel(rowMidi)}</div>${cellsHtml}`;
+        }).join('');
+
+        const lyricRowHtml = `<div class="h-[22px] pr-1.5 flex items-center justify-end text-[9px] font-mono text-slate-500 bg-slate-950/80 border-r border-slate-800">Síl./Int.</div>` +
+            plan.resolvedSteps.map((rs, sIdx) => {
+                const isCursor = sIdx === curIdx;
+                const txt = rs.isRest ? '𝄽' : (rs.isSustain ? '—' : (rs.lyric || rs.intervalLabel));
+                return `<button type="button" data-mel-select-step="${sIdx}" class="h-[22px] px-0.5 truncate text-[8.5px] font-mono border-r border-slate-800/70 ${isCursor ? 'bg-amber-500/25 text-amber-200 font-bold' : (rs.clashFixed ? 'bg-fuchsia-950/40 text-fuchsia-300' : 'text-slate-300 hover:bg-slate-800/70')}" title="${rs.isRest ? 'Pausa' : (rs.isSustain ? 'Sustenta' : `${rs.lyric} • ${rs.intervalLabel}`)}">${sbEscapeHtml(txt)}</button>`;
+            }).join('');
+
+        let tabBody = '';
+        if (st.subTab === 'composer') {
+            tabBody = `
+                <div class="space-y-2">
+                    <div class="overflow-x-auto rounded-xl border border-slate-800 bg-[#070b13]">
+                        <div class="min-w-[640px]">
+                            <div class="grid" style="${gridStyle}">
+                                <div class="px-1.5 py-0.5 bg-slate-950 border-r border-b border-slate-800 text-[9px] font-mono text-slate-500 flex items-center justify-end">Comp.</div>
+                                ${barHeadersHtml}
+                            </div>
+                            <div class="grid max-h-[246px] overflow-y-auto" style="${gridStyle}">${rollRowsHtml}</div>
+                            <div class="grid border-t border-slate-700/80" style="${gridStyle}">${lyricRowHtml}</div>
+                        </div>
+                    </div>
+                    <!-- Inspetor rápido do passo selecionado -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-[#090d16] border border-slate-800 text-[10.5px] font-mono">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200 font-bold">Passo ${curIdx + 1}/${totalSteps}</span>
+                            <span class="text-slate-300">${curRes.isRest ? 'Pausa' : (curRes.isSustain ? 'Sustentação' : `1ª ${melMidiToLabel(curRes.melMidi)} • 2ª ${melMidiToLabel(curRes.v2Midi)} (${curRes.intervalLabel}${curRes.clashFixed ? ' ⚡' : ''})`)}</span>
+                            <button type="button" id="btn-mel-step-rest" class="h-6 px-2 rounded border ${curRaw.midi === -1 ? 'bg-rose-500/25 border-rose-400 text-rose-200' : 'bg-slate-800 border-slate-700 text-slate-300'}">Pausa</button>
+                            <button type="button" id="btn-mel-step-sus" class="h-6 px-2 rounded border ${curRaw.midi === -2 ? 'bg-cyan-500/25 border-cyan-400 text-cyan-200' : 'bg-slate-800 border-slate-700 text-slate-300'}">Sust. —</button>
+                            <button type="button" id="btn-mel-v2-down" class="h-6 px-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300" title="Descer 2ª voz 1 semitom">2ª−</button>
+                            <button type="button" id="btn-mel-v2-up" class="h-6 px-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300" title="Subir 2ª voz 1 semitom">2ª+</button>
+                            <button type="button" id="btn-mel-v2-auto" class="h-6 px-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300" title="Voltar 2ª voz para automático">Auto</button>
+                            <label class="flex items-center gap-1 text-slate-400">Sílaba
+                                <input type="text" id="mel-step-lyric" maxlength="10" value="${sbEscapeHtml(curRaw.lyric || '')}" placeholder="ex: Sau" class="w-14 h-6 px-1.5 rounded bg-slate-950 border border-slate-700 text-amber-200 focus:outline-none">
+                            </label>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" id="btn-mel-audition-step" class="h-6 px-2 rounded bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 font-bold">♪ Ouvir</button>
+                            <label class="flex items-center gap-1 text-slate-300 cursor-pointer" title="Clicar no braço SVG insere a nota no passo ativo">
+                                <input type="checkbox" id="mel-edit-neck" ${st.editFromNeck ? 'checked' : ''} class="accent-amber-400"> Braço→Passo
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            `;
+        } else if (st.subTab === 'chords') {
+            const uniqueChords = [];
+            plan.bars.forEach((b) => { if (!uniqueChords.includes(b.symbol)) uniqueChords.push(b.symbol); });
+            const miniCards = uniqueChords.slice(0, 6).map((sym) => {
+                const svg = renderMiniChordDiagramSVG(sym, inst, 0, state.isLeftHanded, state.viewPerspective);
+                return `<button type="button" data-mel-play-bar="${sbEscapeHtml(sym)}" class="p-1.5 rounded-xl bg-[#090d16] hover:bg-slate-800/80 border border-slate-800 hover:border-amber-400/50 transition flex flex-col items-center gap-0.5">
+                    <span class="text-[10.5px] font-mono font-bold text-amber-300">${sbEscapeHtml(sym)}</span>
+                    <div class="w-full max-w-[96px]">${svg}</div>
+                </button>`;
+            }).join('');
+            tabBody = `
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+                    <div class="lg:col-span-5 space-y-2 text-[10.5px] font-mono">
+                        <label class="block space-y-0.5"><span class="text-slate-400">Progressão de Acordes (separada por |)</span>
+                            <input type="text" id="mel-chords-input" value="${sbEscapeHtml(comp.chordsText)}" class="w-full h-8 px-2.5 rounded-lg bg-slate-950 border border-slate-700 text-amber-200 font-bold">
+                        </label>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <label class="space-y-0.5"><span class="text-slate-400">Tom</span>
+                                <select id="mel-key-root" class="w-full h-7 px-1.5 rounded bg-slate-950 border border-slate-700 text-slate-100">${NOTE_NAMES.map((n, pc) => `<option value="${pc}" ${comp.keyRootPc === pc ? 'selected' : ''}>${n}</option>`).join('')}</select>
+                            </label>
+                            <label class="space-y-0.5"><span class="text-slate-400">Modo</span>
+                                <select id="mel-key-mode" class="w-full h-7 px-1.5 rounded bg-slate-950 border border-slate-700 text-slate-100"><option value="major" ${comp.keyMode === 'major' ? 'selected' : ''}>Maior</option><option value="minor" ${comp.keyMode === 'minor' ? 'selected' : ''}>Menor</option></select>
+                            </label>
+                            <label class="space-y-0.5"><span class="text-slate-400">Comp./Passos</span>
+                                <select id="mel-ts-select" class="w-full h-7 px-1.5 rounded bg-slate-950 border border-slate-700 text-slate-100">${['2/4:4', '3/4:3', '4/4:4', '6/8:6'].map((tok) => { const [t, s] = tok.split(':'); const cur = `${comp.timeSignature}:${comp.stepsPerBar}`; return `<option value="${tok}" ${cur === tok ? 'selected' : ''}>${t} (${s}/c)</option>`; }).join('')}</select>
+                            </label>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5 pt-0.5">
+                            <button type="button" id="btn-mel-pull-arr" class="h-7 px-2.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-200">← Arranjador F33</button>
+                            <button type="button" id="btn-mel-pull-sb" class="h-7 px-2.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-200">← Caderno F27</button>
+                            <button type="button" id="btn-mel-trans-down" class="h-7 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200">−1 st</button>
+                            <button type="button" id="btn-mel-trans-up" class="h-7 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200">+1 st</button>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-7 space-y-1.5">
+                        <div class="flex items-center justify-between text-[10px] font-mono text-slate-400">
+                            <span>ACORDES DE APOIO (${state.isLeftHanded ? 'CANHOTO' : 'DESTRO'} • CLIQUE P/ OUVIR)</span>
+                            <span>${plan.bars.length} compassos • ${totalSteps} passos</span>
+                        </div>
+                        <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5">${miniCards}</div>
+                    </div>
+                </div>
+            `;
+        } else {
+            const rowsDiag = plan.resolvedSteps.filter((r) => !r.isRest && !r.isSustain).map((r) => `
+                <tr class="border-t border-slate-800/70 text-[10.5px] font-mono">
+                    <td class="py-1 pr-2 text-slate-400">${r.idx + 1}</td>
+                    <td class="py-1 pr-2 text-amber-200">${sbEscapeHtml(r.lyric || 'la')}</td>
+                    <td class="py-1 pr-2 text-emerald-300 font-bold">${melMidiToLabel(r.melMidi)} ${r.posV1 ? `(${r.posV1.c + 1}P:${r.posV1.f})` : ''}</td>
+                    <td class="py-1 pr-2 text-cyan-300 font-bold">${melMidiToLabel(r.v2Midi)} ${r.posV2 ? `(${r.posV2.c + 1}P:${r.posV2.f})` : ''}</td>
+                    <td class="py-1 pr-2">${r.intervalLabel}${r.clashFixed ? ' <span class="text-fuchsia-300">⚡corrigido</span>' : ''}</td>
+                    <td class="py-1 text-right text-slate-400">${r.motionLabel}</td>
+                </tr>`).join('');
+            tabBody = `
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+                    <div class="lg:col-span-4 space-y-2">
+                        <div class="grid grid-cols-2 gap-1.5 text-center font-mono">
+                            <div class="p-2 rounded-xl bg-[#090d16] border border-slate-800"><div class="text-[9px] text-slate-500">QUALIDADE</div><div class="text-lg font-bold text-emerald-300">${plan.stats.score}%</div></div>
+                            <div class="p-2 rounded-xl bg-[#090d16] border border-slate-800"><div class="text-[9px] text-slate-500">3ªs &amp; 6ªs</div><div class="text-lg font-bold text-cyan-300">${plan.stats.sweetRatio}%</div></div>
+                            <div class="p-2 rounded-xl bg-[#090d16] border border-slate-800"><div class="text-[9px] text-slate-500">CONTRÁRIOS</div><div class="text-lg font-bold text-amber-300">${plan.stats.countContrary}</div></div>
+                            <div class="p-2 rounded-xl bg-[#090d16] border border-slate-800"><div class="text-[9px] text-slate-500">CHOQUES EVIT.</div><div class="text-lg font-bold text-fuchsia-300">${plan.stats.countClashFixed}</div></div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5 text-[10px] font-mono">
+                            <label class="space-y-0.5"><span class="text-slate-400">Título</span><input type="text" id="mel-comp-title" value="${sbEscapeHtml(comp.title)}" class="w-full h-7 px-2 rounded bg-slate-950 border border-slate-700 text-slate-100"></label>
+                            <label class="space-y-0.5"><span class="text-slate-400">Artista/Nota</span><input type="text" id="mel-comp-artist" value="${sbEscapeHtml(comp.artist)}" class="w-full h-7 px-2 rounded bg-slate-950 border border-slate-700 text-slate-100"></label>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-8 max-h-[168px] overflow-y-auto pr-1">
+                        <table class="w-full text-left border-collapse">
+                            <thead><tr class="text-[9.5px] font-mono uppercase text-slate-500"><th>#</th><th>Síl.</th><th>1ª Voz (Par:Casa)</th><th>2ª Voz (Par:Casa)</th><th>Int.</th><th class="text-right">Mov.</th></tr></thead>
+                            <tbody>${rowsDiag}</tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        container.innerHTML = `
+            <div class="bg-[#0f172a] border border-emerald-500/30 rounded-2xl p-3.5 sm:p-4 space-y-2.5 shadow-2xl">
+                <!-- Cabeçalho & Transporte -->
+                <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2 pb-2 border-b border-slate-800">
+                    <div class="min-w-0 flex flex-wrap items-center gap-1.5">
+                        <i data-lucide="mic-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                        <select id="mel-select-comp" class="h-8 max-w-[235px] px-2 rounded-lg bg-[#090d16] border border-slate-700 text-xs font-bold text-slate-100">
+                            ${st.comps.map((c) => `<option value="${sbEscapeHtml(c.id)}" ${c.id === comp.id ? 'selected' : ''}>${sbEscapeHtml(c.title)}</option>`).join('')}
+                        </select>
+                        <span class="px-2 py-0.5 text-[10px] font-mono rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">Fase 34</span>
+                        <span class="px-2 py-0.5 text-[10px] font-mono rounded bg-slate-900 text-amber-300 border border-slate-700">${plan.keyLabel.split(' ')[0]} • ${plan.stats.score}% Harmonia</span>
+                        <button type="button" id="btn-mel-new-comp" class="h-8 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10.5px] font-mono text-slate-200">+ Nova</button>
+                        <button type="button" id="btn-mel-del-comp" class="h-8 px-2 rounded-lg bg-slate-800 hover:bg-rose-900/50 border border-slate-700 text-[10.5px] font-mono text-rose-300" title="Excluir composição">✕</button>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                        <label class="h-8 px-2 rounded-lg bg-[#090d16] border border-slate-800 flex items-center gap-1 text-[10.5px] font-mono text-slate-300">
+                            <span>BPM</span>
+                            <input type="number" id="mel-bpm-input" min="48" max="180" value="${comp.bpm}" class="w-11 bg-transparent text-amber-300 font-bold text-center focus:outline-none">
+                        </label>
+                        <button type="button" id="btn-mel-play" class="h-8 px-3 rounded-lg text-xs font-bold transition ${melRuntime.isPlaying ? 'bg-rose-600 hover:bg-rose-500 text-white' : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'}">${melRuntime.isPlaying ? '■ Parar' : '▶ Ouvir Dueto'}</button>
+                        <button type="button" id="btn-mel-export-tab" class="h-8 px-2 rounded-lg bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/50 text-violet-200 text-[10.5px] font-mono font-bold">→ Tab F7</button>
+                        <button type="button" id="btn-mel-export-mb" class="h-8 px-2 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-[10.5px] font-mono font-bold">→ Apostila</button>
+                        <button type="button" id="btn-mel-export-wav" class="h-8 px-2 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/50 text-cyan-200 text-[10.5px] font-mono font-bold">→ .WAV</button>
+                    </div>
+                </div>
+
+                <!-- Modo da 2ª Voz & Mixer Estéreo -->
+                <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono">
+                    <div class="flex flex-wrap items-center gap-1">
+                        ${MELODY_HARMONY_MODES.map((m) => `<button type="button" data-mel-hmode="${m.id}" title="${m.desc}" class="h-7 px-2 rounded-lg border font-semibold transition ${comp.harmonyMode === m.id ? 'bg-cyan-500/25 border-cyan-400 text-cyan-200' : 'bg-[#090d16] border-slate-800 text-slate-400 hover:text-slate-200'}">${m.short}</button>`).join('')}
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" id="btn-mel-mute-v1" class="h-6 px-1.5 rounded border ${st.v1Muted ? 'bg-slate-900 border-slate-700 text-slate-500 line-through' : 'bg-emerald-500/20 border-emerald-400/60 text-emerald-200'}">1ª Voz</button>
+                        <button type="button" id="btn-mel-mute-v2" class="h-6 px-1.5 rounded border ${st.v2Muted ? 'bg-slate-900 border-slate-700 text-slate-500 line-through' : 'bg-cyan-500/20 border-cyan-400/60 text-cyan-200'}">2ª Voz</button>
+                        <button type="button" id="btn-mel-mute-viola" class="h-6 px-1.5 rounded border ${st.violaMuted ? 'bg-slate-900 border-slate-700 text-slate-500 line-through' : 'bg-amber-500/20 border-amber-400/60 text-amber-200'}">Viola</button>
+                        <label class="flex items-center gap-1 text-slate-400"><input type="checkbox" id="mel-toggle-click" ${st.includeClick ? 'checked' : ''} class="accent-cyan-400">Clique</label>
+                        <span class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-300">Pan ${st.mirrorPanForLefty && state.isLeftHanded ? 'Canhoto' : 'Destro'}</span>
+                    </div>
+                </div>
+
+                <!-- Progresso & Sub-Abas -->
+                <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                    <div class="flex-1 space-y-0.5">
+                        <div class="h-1.5 rounded-full bg-slate-900 border border-slate-800 overflow-hidden"><div id="mel-progress-fill" class="h-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-amber-400 transition-all duration-75" style="width:0%"></div></div>
+                        <div id="mel-live-status" class="text-[10px] font-mono text-slate-400 truncate">${sbEscapeHtml(melRuntime.liveStatus)}</div>
+                    </div>
+                    <div class="inline-flex rounded-lg bg-[#090d16] border border-slate-800 p-0.5 shrink-0">
+                        <button type="button" data-mel-subtab="composer" class="px-2.5 py-1 text-[10.5px] font-mono rounded-md ${st.subTab === 'composer' ? 'bg-emerald-500 text-slate-950 font-bold' : 'text-slate-400 hover:text-slate-200'}">Piano-Roll</button>
+                        <button type="button" data-mel-subtab="chords" class="px-2.5 py-1 text-[10.5px] font-mono rounded-md ${st.subTab === 'chords' ? 'bg-amber-500 text-slate-950 font-bold' : 'text-slate-400 hover:text-slate-200'}">Acordes &amp; Tom</button>
+                        <button type="button" data-mel-subtab="diag" class="px-2.5 py-1 text-[10.5px] font-mono rounded-md ${st.subTab === 'diag' ? 'bg-cyan-500 text-slate-950 font-bold' : 'text-slate-400 hover:text-slate-200'}">2ª Voz &amp; Contrap.</button>
+                    </div>
+                </div>
+
+                ${tabBody}
+            </div>
+        `;
+
+        if (window.VaultCore && window.VaultCore.refreshIcons) window.VaultCore.refreshIcons();
+        bindMelodyStudioEvents();
+    }
+
+    function bindMelodyStudioEvents() {
+        const st = melEnsureState();
+        const comp = melGetActiveComp();
+
+        const selComp = document.getElementById('mel-select-comp');
+        if (selComp) selComp.addEventListener('change', (e) => {
+            stopMelodyStudioAudio(true);
+            st.activeCompId = e.target.value;
+            st.cursorStepIdx = 0;
+            saveViolaState(); renderMelodyStudioSection();
+            if (state.displayMode === 'MELODY_STUDIO') renderFretboardSVG();
+        });
+
+        const btnNew = document.getElementById('btn-mel-new-comp');
+        if (btnNew) btnNew.addEventListener('click', () => {
+            stopMelodyStudioAudio(true);
+            const nc = melNormalizeComp({
+                id: 'mel_usr_' + Date.now(),
+                title: `Composição #${st.comps.length + 1}`,
+                artist: 'Nova Ideia • Viola Studio',
+                keyRootPc: 4, keyMode: 'major', bpm: 92, timeSignature: '2/4', stepsPerBar: 4,
+                chordsText: 'E | B7 | A | E', harmonyMode: 'thirds_below',
+                steps: [64, 66, 68, 71, 69, 68, 66, 63, 64, -1, 68, -1, 66, 64, -2, -2].map((m) => ({ midi: m, dur: 1, lyric: '', v2Manual: null }))
+            }, 0);
+            st.comps.unshift(nc); st.activeCompId = nc.id; st.cursorStepIdx = 0;
+            saveViolaState(); renderMelodyStudioSection();
+            if (state.displayMode === 'MELODY_STUDIO') renderFretboardSVG();
+        });
+
+        const btnDel = document.getElementById('btn-mel-del-comp');
+        if (btnDel) btnDel.addEventListener('click', () => {
+            if (st.comps.length <= 1) { if (window.showToast) window.showToast('Mantenha ao menos 1 composição.', 'error'); return; }
+            stopMelodyStudioAudio(true);
+            st.comps = st.comps.filter((c) => c.id !== comp.id);
+            st.activeCompId = st.comps[0].id; st.cursorStepIdx = 0;
+            saveViolaState(); renderMelodyStudioSection();
+        });
+
+        const bpmInp = document.getElementById('mel-bpm-input');
+        if (bpmInp) bpmInp.addEventListener('change', (e) => { comp.bpm = Math.max(48, Math.min(180, parseInt(e.target.value, 10) || 92)); saveViolaState(); renderMelodyStudioSection(); });
+
+        const btnPlay = document.getElementById('btn-mel-play');
+        if (btnPlay) btnPlay.addEventListener('click', melTogglePlayback);
+        const btnTab = document.getElementById('btn-mel-export-tab');
+        if (btnTab) btnTab.addEventListener('click', melExportToTabEditor);
+        const btnMb = document.getElementById('btn-mel-export-mb');
+        if (btnMb) btnMb.addEventListener('click', melExportToMethodBuilder);
+        const btnWav = document.getElementById('btn-mel-export-wav');
+        if (btnWav) btnWav.addEventListener('click', () => openWavStudioWithSource('melodia'));
+
+        document.querySelectorAll('[data-mel-hmode]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                comp.harmonyMode = btn.getAttribute('data-mel-hmode');
+                comp.steps.forEach((s) => { s.v2Manual = null; });
+                saveViolaState(); renderMelodyStudioSection();
+                if (state.displayMode === 'MELODY_STUDIO') renderFretboardSVG();
+            });
+        });
+
+        const btnV1 = document.getElementById('btn-mel-mute-v1');
+        if (btnV1) btnV1.addEventListener('click', () => { st.v1Muted = !st.v1Muted; melSyncAudioGainsAndPan(); saveViolaState(); renderMelodyStudioSection(); });
+        const btnV2 = document.getElementById('btn-mel-mute-v2');
+        if (btnV2) btnV2.addEventListener('click', () => { st.v2Muted = !st.v2Muted; melSyncAudioGainsAndPan(); saveViolaState(); renderMelodyStudioSection(); });
+        const btnViola = document.getElementById('btn-mel-mute-viola');
+        if (btnViola) btnViola.addEventListener('click', () => { st.violaMuted = !st.violaMuted; melSyncAudioGainsAndPan(); saveViolaState(); renderMelodyStudioSection(); });
+        const chkClick = document.getElementById('mel-toggle-click');
+        if (chkClick) chkClick.addEventListener('change', (e) => { st.includeClick = Boolean(e.target.checked); melSyncAudioGainsAndPan(); saveViolaState(); });
+
+        document.querySelectorAll('[data-mel-subtab]').forEach((btn) => {
+            btn.addEventListener('click', () => { st.subTab = btn.getAttribute('data-mel-subtab'); saveViolaState(); renderMelodyStudioSection(); });
+        });
+
+        document.querySelectorAll('[data-mel-cell]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const [sStr, mStr] = btn.getAttribute('data-mel-cell').split('_');
+                const sIdx = parseInt(sStr, 10);
+                const midi = parseInt(mStr, 10);
+                if (!comp.steps[sIdx]) return;
+                st.cursorStepIdx = sIdx;
+                if (comp.steps[sIdx].midi === midi) comp.steps[sIdx].midi = -1;
+                else { comp.steps[sIdx].midi = midi; comp.steps[sIdx].v2Manual = null; }
+                saveViolaState();
+                if (comp.steps[sIdx].midi >= 0) melAuditionStep(sIdx);
+                renderMelodyStudioSection();
+                if (state.displayMode === 'MELODY_STUDIO') renderFretboardSVG();
+            });
+        });
+
+        document.querySelectorAll('[data-mel-select-step]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                st.cursorStepIdx = parseInt(btn.getAttribute('data-mel-select-step'), 10) || 0;
+                saveViolaState(); melAuditionStep(st.cursorStepIdx); renderMelodyStudioSection();
+                if (state.displayMode === 'MELODY_STUDIO') renderFretboardSVG();
+            });
+        });
+
+        document.querySelectorAll('[data-mel-play-bar]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                arrPlaySingleChordAudio(btn.getAttribute('data-mel-play-bar'));
+            });
+        });
+
+        const btnRest = document.getElementById('btn-mel-step-rest');
+        if (btnRest) btnRest.addEventListener('click', () => { comp.steps[st.cursorStepIdx].midi = -1; comp.steps[st.cursorStepIdx].v2Manual = null; saveViolaState(); renderMelodyStudioSection(); });
+        const btnSus = document.getElementById('btn-mel-step-sus');
+        if (btnSus) btnSus.addEventListener('click', () => { comp.steps[st.cursorStepIdx].midi = -2; comp.steps[st.cursorStepIdx].v2Manual = null; saveViolaState(); renderMelodyStudioSection(); });
+        const btnV2Dn = document.getElementById('btn-mel-v2-down');
+        if (btnV2Dn) btnV2Dn.addEventListener('click', () => {
+            const plan = melBuildHarmonyPlan(comp, INSTRUMENTS[state.instrumentId]);
+            const rs = plan.resolvedSteps[st.cursorStepIdx];
+            if (!rs || rs.isRest || rs.isSustain) return;
+            comp.steps[st.cursorStepIdx].v2Manual = Math.max(36, rs.v2Midi - 1);
+            saveViolaState(); melAuditionStep(st.cursorStepIdx); renderMelodyStudioSection();
+            if (state.displayMode === 'MELODY_STUDIO') renderFretboardSVG();
+        });
+        const btnV2Up = document.getElementById('btn-mel-v2-up');
+        if (btnV2Up) btnV2Up.addEventListener('click', () => {
+            const plan = melBuildHarmonyPlan(comp, INSTRUMENTS[state.instrumentId]);
+            const rs = plan.resolvedSteps[st.cursorStepIdx];
+            if (!rs || rs.isRest || rs.isSustain) return;
+            comp.steps[st.cursorStepIdx].v2Manual = Math.min(84, rs.v2Midi + 1);
+            saveViolaState(); melAuditionStep(st.cursorStepIdx); renderMelodyStudioSection();
+            if (state.displayMode === 'MELODY_STUDIO') renderFretboardSVG();
+        });
+        const btnV2Auto = document.getElementById('btn-mel-v2-auto');
+        if (btnV2Auto) btnV2Auto.addEventListener('click', () => {
+            comp.steps[st.cursorStepIdx].v2Manual = null;
+            saveViolaState(); melAuditionStep(st.cursorStepIdx); renderMelodyStudioSection();
+            if (state.displayMode === 'MELODY_STUDIO') renderFretboardSVG();
+        });
+        const lyricInp = document.getElementById('mel-step-lyric');
+        if (lyricInp) lyricInp.addEventListener('change', (e) => {
+            comp.steps[st.cursorStepIdx].lyric = (e.target.value || '').slice(0, 14);
+            saveViolaState(); renderMelodyStudioSection();
+        });
+        const btnAud = document.getElementById('btn-mel-audition-step');
+        if (btnAud) btnAud.addEventListener('click', () => melAuditionStep(st.cursorStepIdx));
+        const chkNeck = document.getElementById('mel-edit-neck');
+        if (chkNeck) chkNeck.addEventListener('change', (e) => { st.editFromNeck = Boolean(e.target.checked); saveViolaState(); });
+
+        const chInp = document.getElementById('mel-chords-input');
+        if (chInp) chInp.addEventListener('change', (e) => {
+            comp.chordsText = (e.target.value || 'E | B7 | A | E').slice(0, 180);
+            const norm = melNormalizeComp(comp, 0);
+            comp.steps = norm.steps;
+            st.cursorStepIdx = Math.min(st.cursorStepIdx, comp.steps.length - 1);
+            saveViolaState(); renderMelodyStudioSection();
+            if (state.displayMode === 'MELODY_STUDIO') renderFretboardSVG();
+        });
+        const keyRootSel = document.getElementById('mel-key-root');
+        if (keyRootSel) keyRootSel.addEventListener('change', (e) => { comp.keyRootPc = parseInt(e.target.value, 10) || 4; saveViolaState(); renderMelodyStudioSection(); if (state.displayMode === 'MELODY_STUDIO') renderFretboardSVG(); });
+        const keyModeSel = document.getElementById('mel-key-mode');
+        if (keyModeSel) keyModeSel.addEventListener('change', (e) => { comp.keyMode = e.target.value === 'minor' ? 'minor' : 'major'; saveViolaState(); renderMelodyStudioSection(); if (state.displayMode === 'MELODY_STUDIO') renderFretboardSVG(); });
+        const tsSel = document.getElementById('mel-ts-select');
+        if (tsSel) tsSel.addEventListener('change', (e) => {
+            const [ts, s] = (e.target.value || '2/4:4').split(':');
+            comp.timeSignature = ts; comp.stepsPerBar = parseInt(s, 10) || 4;
+            comp.steps = melNormalizeComp(comp, 0).steps;
+            st.cursorStepIdx = Math.min(st.cursorStepIdx, comp.steps.length - 1);
+            saveViolaState(); renderMelodyStudioSection();
+        });
+        const btnPullArr = document.getElementById('btn-mel-pull-arr');
+        if (btnPullArr) btnPullArr.addEventListener('click', melImportFromArranger);
+        const btnPullSb = document.getElementById('btn-mel-pull-sb');
+        if (btnPullSb) btnPullSb.addEventListener('click', melImportFromSongbook);
+        const btnTrDn = document.getElementById('btn-mel-trans-down');
+        if (btnTrDn) btnTrDn.addEventListener('click', () => melTransposeComp(-1));
+        const btnTrUp = document.getElementById('btn-mel-trans-up');
+        if (btnTrUp) btnTrUp.addEventListener('click', () => melTransposeComp(1));
+
+        const titleInp = document.getElementById('mel-comp-title');
+        if (titleInp) titleInp.addEventListener('change', (e) => { comp.title = (e.target.value || 'Melodia').slice(0, 64); saveViolaState(); renderMelodyStudioSection(); });
+        const artistInp = document.getElementById('mel-comp-artist');
+        if (artistInp) artistInp.addEventListener('change', (e) => { comp.artist = (e.target.value || '').slice(0, 72); saveViolaState(); });
     }
 
     let tunerOsc = null;
@@ -52341,6 +53976,52 @@ function bindSolfegeEvents() {
                         }
                     });
                 }
+            } else if (state.displayMode === 'MELODY_STUDIO') {
+                // FASE 34: 1ª voz (esmeralda), 2ª voz (ciano/fúcsia) e notas do acorde (âmbar suave) no braço SVG
+                const melSt = melEnsureState();
+                const melComp = melGetActiveComp();
+                const melPlan = melBuildHarmonyPlan(melComp, inst);
+                const melIdx = melRuntime.isPlaying && melRuntime.activeStepIdx >= 0 ? melRuntime.activeStepIdx : melSt.cursorStepIdx;
+                const melStep = melPlan.resolvedSteps[Math.min(melPlan.resolvedSteps.length - 1, Math.max(0, melIdx))];
+                if (melStep) {
+                    if (melSt.showChordTonesOnNeck && melStep.chordObj && Array.isArray(melStep.chordObj.pitchClasses)) {
+                        const cShape = resolveStageChordVoicings(melStep.chordSymbol, inst)[0] || [];
+                        cShape.forEach((f, cIdx) => {
+                            if (f >= 0 && f <= maxFret) {
+                                const pc = (inst.courses[cIdx].pitchClass + f) % 12;
+                                activeMarkers.push({ courseIdx: cIdx, fret: f, label: NOTE_NAMES[pc], sub: 'Ac.', color: '#f59e0b', opacity: '0.32' });
+                            }
+                        });
+                    }
+                    if (!melStep.isRest && !melStep.isSustain) {
+                        if (melStep.posV2 && melStep.posV2.f <= maxFret) {
+                            const pc2 = (inst.courses[melStep.posV2.c].pitchClass + melStep.posV2.f) % 12;
+                            activeMarkers.push({
+                                courseIdx: melStep.posV2.c,
+                                fret: melStep.posV2.f,
+                                label: NOTE_NAMES[pc2],
+                                sub: melStep.clashFixed ? '2ª⚡' : '2ª',
+                                color: melStep.clashFixed ? '#d946ef' : '#06b6d4',
+                                stroke: '#ffffff',
+                                strokeWidth: 2.5,
+                                opacity: '1'
+                            });
+                        }
+                        if (melStep.posV1 && melStep.posV1.f <= maxFret) {
+                            const pc1 = (inst.courses[melStep.posV1.c].pitchClass + melStep.posV1.f) % 12;
+                            activeMarkers.push({
+                                courseIdx: melStep.posV1.c,
+                                fret: melStep.posV1.f,
+                                label: NOTE_NAMES[pc1],
+                                sub: '1ª',
+                                color: '#10b981',
+                                stroke: '#ffffff',
+                                strokeWidth: 3.0,
+                                opacity: '1'
+                            });
+                        }
+                    }
+                }
             }
 
         // Construção SVG
@@ -52348,7 +54029,7 @@ function bindSolfegeEvents() {
         let capoDeadZoneSvg = '';
         let capoClampSvg = '';
         const capoK = state.capoDuo.capoFret || 0;
-        if (capoK > 0 && capoK <= maxFret && state.displayMode !== 'IMPROVISO' && state.displayMode !== 'EXPRESSIVE' && state.displayMode !== 'RASQUEADO' && state.displayMode !== 'BAIXARIA' && state.displayMode !== 'ARPEJO' && state.displayMode !== 'RHYTHM' && state.displayMode !== 'SONG_BOOK' && state.displayMode !== 'HARMONY_ANALYZER' && state.displayMode !== 'REHARM_LAB' && state.displayMode !== 'ARRANGER') {
+        if (capoK > 0 && capoK <= maxFret && state.displayMode !== 'IMPROVISO' && state.displayMode !== 'EXPRESSIVE' && state.displayMode !== 'RASQUEADO' && state.displayMode !== 'BAIXARIA' && state.displayMode !== 'ARPEJO' && state.displayMode !== 'RHYTHM' && state.displayMode !== 'SONG_BOOK' && state.displayMode !== 'HARMONY_ANALYZER' && state.displayMode !== 'REHARM_LAB' && state.displayMode !== 'ARRANGER' && state.displayMode !== 'MELODY_STUDIO') {
             const fretX = getFretLineX(capoK);
             let deadX, deadW, clampX, knobX;
 
@@ -52917,6 +54598,10 @@ function bindSolfegeEvents() {
                         const sEl = document.getElementById('viola-rhythm-status-text');
                         if (sEl) sEl.textContent = `Audição no braço: ${course.num}º ${inst.isPaired ? 'Par' : 'Corda'} • Casa ${f} (${NOTE_NAMES[(course.pitchClass + f) % 12]})`;
                     }
+                    return;
+                }
+                if (state.displayMode === 'MELODY_STUDIO') {
+                    melHandleFretboardClick(cIdx, f);
                     return;
                 }
                 if (state.displayMode === 'SONG_BOOK' || state.displayMode === 'HARMONY_ANALYZER' || state.displayMode === 'REHARM_LAB' || state.displayMode === 'ARRANGER') {
@@ -53765,6 +55450,17 @@ function bindSolfegeEvents() {
             } else {
                 state.songArranger = JSON.parse(JSON.stringify(DEFAULT_ARRANGER_STATE));
             }
+
+            if (saved.melodyStudio && typeof saved.melodyStudio === 'object') {
+                const melComps = Array.isArray(saved.melodyStudio.comps) && saved.melodyStudio.comps.length > 0
+                    ? saved.melodyStudio.comps.filter((c) => c && typeof c === 'object' && Array.isArray(c.steps) && c.steps.length > 0).slice(0, 30)
+                    : JSON.parse(JSON.stringify(MELODY_PRESETS));
+                state.melodyStudio = Object.assign({}, DEFAULT_MELODY_STUDIO_STATE, saved.melodyStudio, {
+                    comps: melComps.length > 0 ? melComps : JSON.parse(JSON.stringify(MELODY_PRESETS))
+                });
+            } else {
+                state.melodyStudio = JSON.parse(JSON.stringify(DEFAULT_MELODY_STUDIO_STATE));
+            }
         }
     }
 
@@ -53973,11 +55669,16 @@ function bindSolfegeEvents() {
                 songs: copy.songArranger.songs.slice(0, 30)
             });
         }
+        if (copy.melodyStudio && Array.isArray(copy.melodyStudio.comps)) {
+            copy.melodyStudio = Object.assign({}, copy.melodyStudio, {
+                comps: copy.melodyStudio.comps.slice(0, 30)
+            });
+        }
         C.store.set(C.STORAGE_KEYS.VIOLA, copy);
     }
 
     // =========================================================================
-    // ARQUITETURA DE ESTAÇÕES & MODO FOCO SEM ROLAGEM (35 FERRAMENTAS / 5 ESTAÇÕES)
+    // ARQUITETURA DE ESTAÇÕES & MODO FOCO SEM ROLAGEM (36 FERRAMENTAS / 5 ESTAÇÕES)
     // =========================================================================
     const VIOLA_STUDIO_CATEGORIES = [
         {
@@ -54287,7 +55988,18 @@ function bindSolfegeEvents() {
             desc: 'Síntese vocal com formantes F1/F2, 12 intervalos do sertão e ditado melódico com 10 clássicos.'
         },
 
-        // 4. RITMOS, MODOS & IMPROVISO (7)
+        // 4. RITMOS, MODOS & IMPROVISO (8)
+        {
+            id: 'composicao-melodica',
+            categoryId: 'ritmos',
+            title: 'Studio de Composição Melódica, 3ªs/6ªs & 2ª Voz Guia',
+            shortTitle: 'Composição & 2ª Voz',
+            badge: 'Fase 34',
+            icon: 'mic-2',
+            fretboardMode: 'MELODY_STUDIO',
+            defaultShowFretboard: true,
+            desc: 'Editor melódico sobre acordes com 2ª voz automática (3ªs, 6ªs, movimento contrário anti-choque), formantes estéreo, braço SVG Canhoto/Destro e pontes para Tablatura F7, Apostilas F31 e .WAV F32.'
+        },
         {
             id: 'arranjador-modas',
             categoryId: 'ritmos',
@@ -54451,7 +56163,8 @@ function bindSolfegeEvents() {
         SONG_BOOK: 'caderno-cifras',
         HARMONY_ANALYZER: 'harmonia-funcional',
         REHARM_LAB: 'reharmonizacao',
-        ARRANGER: 'arranjador-modas'
+        ARRANGER: 'arranjador-modas',
+        MELODY_STUDIO: 'composicao-melodica'
     };
 
     let lastSyncedDisplayMode = null;
@@ -54575,6 +56288,9 @@ function bindSolfegeEvents() {
                 break;
             case 'arranjador-modas':
                 renderArrangerSection();
+                break;
+            case 'composicao-melodica':
+                renderMelodyStudioSection();
                 break;
         }
     }
@@ -54976,6 +56692,7 @@ function bindSolfegeEvents() {
                                     <button type="button" id="btn-viola-mode-harmony" class="px-2 py-0.5 text-[11px] font-mono rounded font-semibold transition text-slate-400 hover:text-slate-200">🧬 Funcional</button>
                                     <button type="button" id="btn-viola-mode-reharm" class="px-2 py-0.5 text-[11px] font-mono rounded font-semibold transition text-slate-400 hover:text-slate-200">✨ Reharm</button>
                                     <button type="button" id="btn-viola-mode-arranger" class="px-2 py-0.5 text-[11px] font-mono rounded font-semibold transition text-slate-400 hover:text-slate-200">🎬 Arranjador</button>
+                                    <button type="button" id="btn-viola-mode-melody" class="px-2 py-0.5 text-[11px] font-mono rounded font-semibold transition text-slate-400 hover:text-slate-200">🎙️ Melodia 2V</button>
                                 </div>
                             </div>
                             ${isStandalonePage ? `
@@ -55391,6 +57108,11 @@ function bindSolfegeEvents() {
                     <div data-viola-tool-panel="arranjador-modas">
                         <div id="viola-arranger-container" class="space-y-3"></div>
                     </div>
+
+                    <!-- [36] Studio de Composição Melódica, Harmonização 3ªs/6ªs & 2ª Voz Guia (Fase 34) -->
+                    <div data-viola-tool-panel="composicao-melodica">
+                        <div id="viola-melody-studio-container" class="space-y-3"></div>
+                    </div>
                 </div>
 
                 <!-- 3. MODAL DE CATÁLOGO RÁPIDO DAS ${VIOLA_STUDIO_TOOLS.length} FERRAMENTAS (Ctrl+K) -->
@@ -55518,7 +57240,8 @@ function bindSolfegeEvents() {
             { id: 'btn-viola-mode-songbook', mode: 'SONG_BOOK', activeClass: 'bg-amber-500 text-slate-950 shadow' },
             { id: 'btn-viola-mode-harmony', mode: 'HARMONY_ANALYZER', activeClass: 'bg-fuchsia-500 text-white shadow' },
             { id: 'btn-viola-mode-reharm', mode: 'REHARM_LAB', activeClass: 'bg-amber-500 text-slate-950 shadow' },
-            { id: 'btn-viola-mode-arranger', mode: 'ARRANGER', activeClass: 'bg-emerald-500 text-slate-950 shadow' }
+            { id: 'btn-viola-mode-arranger', mode: 'ARRANGER', activeClass: 'bg-emerald-500 text-slate-950 shadow' },
+            { id: 'btn-viola-mode-melody', mode: 'MELODY_STUDIO', activeClass: 'bg-teal-500 text-slate-950 shadow' }
         ];
 
         modeButtons.forEach((b) => {
@@ -55577,6 +57300,7 @@ function bindSolfegeEvents() {
         stopMethodBuilderAudio();
         stopWavStudioAudio();
         stopArrangerAudio(true);
+        stopMelodyStudioAudio(true);
     }
 
     function bindEvents() {
@@ -55767,7 +57491,8 @@ function bindSolfegeEvents() {
             { id: 'btn-viola-mode-songbook', mode: 'SONG_BOOK' },
             { id: 'btn-viola-mode-harmony', mode: 'HARMONY_ANALYZER' },
             { id: 'btn-viola-mode-reharm', mode: 'REHARM_LAB' },
-            { id: 'btn-viola-mode-arranger', mode: 'ARRANGER' }
+            { id: 'btn-viola-mode-arranger', mode: 'ARRANGER' },
+            { id: 'btn-viola-mode-melody', mode: 'MELODY_STUDIO' }
         ];
 
         modeList.forEach((item) => {
@@ -56202,6 +57927,12 @@ function bindSolfegeEvents() {
                 arrTogglePlayback();
                 return;
             }
+            if (state.activeToolId === 'composicao-melodica' && k === ' ') {
+                e.preventDefault();
+                if (tag === 'button' && e.target && typeof e.target.blur === 'function') e.target.blur();
+                melTogglePlayback();
+                return;
+            }
             if (state.activeToolId === 'pratica-espacada') {
                 if (k === ' ') {
                     e.preventDefault();
@@ -56337,6 +58068,7 @@ function bindSolfegeEvents() {
         renderMethodBuilderSection();
         renderWavStudioSection();
         renderArrangerSection();
+        renderMelodyStudioSection();
         renderMetronomeControls();
     }
 

@@ -7,13 +7,13 @@ Este documento registra o backlog de projetos, histórico de implementações e 
 
 ---
 
-## 🎯 Projeto Prioritário Atual: Fase 34 — Studio de Composição Melódica, Harmonização em Terças/Sextas & Voz Guia (2ª Voz)
+## 🎯 Projeto Prioritário Atual: Fase 35 — Laboratório de Métrica Poética Caipira, Redondilha, Rimas & Prosódia Melódica
 
 - **Status:** ⏳ Próximo na esteira diária
 - **Objetivos Técnicos:**
-  1. Editor melódico passo a passo sobre os acordes do **Arranjador (Fase 33)** e **Caderno (Fase 27)** gerando automaticamente a **2ª voz caipira** (terças/sextas paralelas e movimento contrário com prevenção de choque de oitavas) e transposição instantânea para **Canhoto/Destro**.
-  2. Síntese Web Audio API pura com guia vocal em formantes (*1ª voz* + *2ª voz* estéreo) + viola de apoio, visualização sincronizada no braço SVG e ponte direta para **Editor de Tablaturas (Fase 7)**, **Apostilas (Fase 31)** e **Estúdio Offline `.WAV` (Fase 32)**.
-  3. Persistência 100% local (`dm_vault_viola`), integrado às 5 Estações de Trabalho em Modo Foco sem rolagem externa.
+  1. Analisador de escansão poética em português (redondilha maior de 7 sílabas, menor de 5 sílabas, decassílabo de repente/galope), dicionário local de rimas consoantes/toantes e detecção de acentuação tônica.
+  2. Alinhamento automático de sílabas tônicas com os tempos fortes da **Composição Melódica & 2ª Voz (Fase 34)** e envio direto da letra cifrada para o **Caderno de Cifras (Fase 27)** e **Apostilas A4 (Fase 31)**.
+  3. Persistência 100% local (`dm_vault_viola`), integrado às 5 Estações de Trabalho em Modo Foco sem rolagem externa e compatível com **Canhoto/Destro**.
 ---
 
 ## 📋 Backlog de Inovações Futuras (Projetos Proativos)
@@ -82,12 +82,32 @@ O agente autônomo selecionará diariamente o próximo projeto prioritário dest
     - Renderização `OfflineAudioContext` em 2 estágios (stems dry em cache + barramento master rápido) para exportação estéreo PCM 16/24-bit (`44.1`/`48 kHz`) `.WAV` e pacote `.ZIP` (CRC32 STORE puro) de Looper 4P, Smart Reharm, Baixarias e Arpejos P-I-M-A, com EQ 3 bandas, reverb convolutivo IR (4 salas), compressor, limiter `−1.0 dBTP`, Waveform/VU Canvas 2D e presets locais.
 31. **[x] Sequenciador Multi-Cenas & Arranjador Completo de Modas (Song Arranger) (Fase 33 Concluída):**
     - Linha do tempo multi-seções (*Intro*, *Estrofe A*, *Refrão B*, *Ponte/Solo*, *Final*) com voltas **1ª/2ª vez**, transições (*Corte*, *Tampo/Repique*, *Caminhada de Baixo*, *Swell*), 5 camadas integradas (Rasqueado F23, Arpejo P-I-M-A F25, Baixarias F24, Smart Reharm F29 e Looper 4P F21), reprodução Web Audio sincronizada ao braço SVG (**Canhoto/Destro**), 5ª origem no Estúdio Offline `.WAV` (Fase 32 — 6 stems em motor PCM rápido) e exportação direta para o Caderno de Cifras (Fase 27).
-32. **[ ] Studio de Composição Melódica, Harmonização em Terças/Sextas & Voz Guia (2ª Voz) (Fase 34):**
-    - Editor melódico com geração automática de 2ª voz caipira, guia vocal em formantes estéreo e integração com Arranjador (F33), Tablaturas (F7), Apostilas (F31) e Estúdio `.WAV` (F32).
+32. **[x] Studio de Composição Melódica, Harmonização em Terças/Sextas & Voz Guia (2ª Voz) (Fase 34 Concluída):**
+    - Editor melódico *piano-roll* diatônico com geração automática de 2ª voz caipira (`3ª ↓`, `6ª ↓`, `3ª ↑`, movimento contrário anti-choque e híbrida raiz), guia vocal em formantes estéreo (`F1/F2/F3`), mapeamento duado no braço SVG (**Canhoto/Destro**), 6ª origem no Estúdio `.WAV` (Fase 32) e pontes para Arranjador (F33), Caderno (F27), Tablaturas (F7) e Apostilas (F31).
+33. **[ ] Laboratório de Métrica Poética Caipira, Redondilha, Rimas & Prosódia Melódica (Fase 35):**
+    - Escansão silábica, dicionário local de rimas, casamento tônico com a melodia da Fase 34 e exportação para Caderno (F27) e Apostilas (F31).
 
 ---
 
 ## 📝 Histórico de Implementações Diárias
+
+- **29/12/2026 — Sessão 34** (Fase 34 Concluída):
+  - **Studio de Composição Melódica, Harmonização em Terças/Sextas & Voz Guia (2ª Voz) (`/viola/index.html` + `nexus-vault/js/tab-viola.js`)**:
+    - **Motor de Harmonização Diatônica & Anti-Choque (`MELODY_HARMONY_MODES`, `MELODY_PRESETS`, `melBuildScalePcs`, `melPickBestHarmonyMidi`, `melBuildHarmonyPlan`, `melMapDuadToInstrument`)**:
+      - 5 modos de condução para **2ª voz caipira**: *Terças Abaixo (`3ª ↓`)*, *Sextas Abaixo (`6ª ↓`)*, *Terças Acima (`3ª ↑`)*, *Movimento Contrário Anti-Choque (`Contr.`)* e *Híbrida Raiz (`Raiz` — 3ªs abrindo em 6ªs nas cadências)*.
+      - Sensibilidade automática ao acorde ativo (`chordObj.pitchClasses`) respeitando a sensível menor em dominantes (ex.: `A#3` / `6m` sobre `F#7` em `Bm` na *Guarânia do Vale*), prevenção de choques de 2ª menor/7ª maior/oitava acidental e paralelismo de quintas/oitavas com ajuste manual fino (`2ª−` / `2ª+` / `Auto`) por passo.
+      - Mapeamento físico inteligente (`melMapDuadToInstrument`) alocando `1ª voz` e `2ª voz` em pares distintos do instrumento ativo (Cebolão em Mi/Ré, Rio Abaixo, Boiadeira, Violão 6 cordas, etc.) para execução real em dueto.
+      - 4 composições prontas (*Moda do Estradão em Mi*, *Toada do Sertão em Lá*, *Pagode em Movimento Contrário* e *Guarânia do Vale em Si Menor*) + CRUD completo (`+ Nova`, excluir, título/artista) e transposição `−1/+1 st` sincronizada.
+    - **Síntese Estéreo de Formantes Web Audio & Motor PCM Rápido (`ensureMelodyAudioGraph`, `melSynthFormantVoice`, `melStartPlayback`, `wavFastRenderMelodyStem`)**:
+      - Síntese vocal pura Web Audio API (`sawtooth` + `triangle` + vibrato laríngeo independente) com **3 filtros bandpass em paralelo (`F1`, `F2`, `F3`)** ajustados dinamicamente à vogal extraída de cada sílaba em português (`melExtractVowel`) e deslocamento de trato vocal `0.94×` na 2ª voz, mais viola de apoio arpejada e limiter (`−4 dB`).
+      - Pan estéreo espelhado automaticamente para **Canhoto/Destro**, mute individual (`1ª Voz`, `2ª Voz`, `Viola`, `Clique`), atalho `[Espaço]` e audição imediata ao clicar em qualquer célula ou acorde.
+      - Integrada como a **6ª origem** (`melodia`) no **Estúdio Offline `.WAV`/`.ZIP` (Fase 32)** com **4 stems discretos** (`mel_voz1`, `mel_voz2`, `mel_viola`, `pulse_click`) em renderizador biquad PCM rápido.
+    - **Piano-Roll Interativo, Braço SVG & Pontes Bidirecionais (`/viola/index.html`)**:
+      - Três sub-abas em Modo Foco sem rolagem externa: **Piano-Roll** (grade diatônica clicável com inspetor de pausa/sustentação/sílaba e `Braço→Passo`), **Acordes & Tom** (edição de progressão, mini-diagramas SVG clicáveis e transposição) e **2ª Voz & Contraponto** (tabela diagnóstica + métricas de qualidade, `%` de 3ªs/6ªs, movimentos contrários e choques evitados).
+      - Braço principal SVG (`displayMode: 'MELODY_STUDIO'`) exibindo simultaneamente `1ª` (esmeralda), `2ª` (ciano/fúcsia se corrigida) e notas do acorde (âmbar translúcido) com espelhamento nativo **Canhoto/Destro** e clique direto no braço para gravar notas no cursor.
+      - Pontes em 1 clique: **`← Arranjador F33`**, **`← Caderno F27`**, **`→ Tab F7`**, **`→ Apostila` (F31)** e **`→ .WAV` (F32)**.
+      - Registrada como recurso **#36** (`composicao-melodica`) na **Estação 4 (*Ritmos, Modos & Improviso*, agora com 8 ferramentas; `36` recursos totais)**, botão rápido na Visão Geral (`Composição & 2ª Voz`), persistência sanitizada em `dm_vault_viola` (`state.melodyStudio`) e parada limpa em `stopAllAudio()`.
+      - **Validação E2E em Chrome Headless + CDP (perfil limpo, zero erros JS):** `toolsCount = 36`, `ritmosCount = 8`, `bodyOverflowY = hidden`, `hasNaNOrUndef = false`, espelhamento `Canhoto ↔ Destro` (`x: 869.8 ↔ 210.2`), 4 presets e 5 modos harmônicos validados, correção de `chordObj.pitchClasses` confirmada na *Guarânia (Bm)* gerando `A#3 (3P:2) 6m` sobre `F#7`, `svgHasChordDots = true`, *Pagode em Movimento Contrário* com `100% Harmonia`, CRUD `4 → 5 → 4`, pontes **Caderno F27**, **Arranjador F33**, **Tab F7**, **Apostila F31** e renderização real **`.WAV` F32** (`Mix pronta em 1143 ms • 44.1 kHz • 16-bit • True Peak −2.9 dBTP`, `7.1s`, `0` clips, `1ª Voz: 16 ev.`, `2ª Voz: 16 ev.`). `nexus-vault/index.html` permaneceu intacto.
 
 - **28/12/2026 — Sessão 33** (Fase 33 Concluída):
   - **Sequenciador Multi-Cenas & Arranjador Completo de Modas — Song Arranger (`/viola/index.html` + `nexus-vault/js/tab-viola.js`)**:
