@@ -388,6 +388,7 @@
             const monthsToCoverTier = calcMonthsToPassive(endAcc);
             const remainingMonthlyPassiveToCover = Math.max(0, endAcc - passive);
             const remainingCapitalToCover = monthlyRate > 0 ? (remainingMonthlyPassiveToCover / monthlyRate) : 0;
+            const remainingSessionsToCover = netPerSession > 0 ? (remainingMonthlyPassiveToCover / netPerSession) : 0;
             const annualCost = t.cost * 12;
             const swrCapitalNeeded = swrPct > 0 ? (annualCost / (swrPct / 100)) : 0;
             const accumulatedSwrCapitalNeeded = swrPct > 0 ? ((endAcc * 12) / (swrPct / 100)) : 0;
@@ -407,7 +408,8 @@
                 survivalBufferDays,
                 monthsToCoverTier,
                 remainingMonthlyPassiveToCover,
-                remainingCapitalToCover
+                remainingCapitalToCover,
+                remainingSessionsToCover
             });
         });
 
@@ -446,6 +448,7 @@
             nextUncoveredTier,
             nextTierProgressPct,
             coveredSessionsPerMonth,
+            netPerSession,
             freedomScorePct,
             cascadeIpca45Cost,
             extraAporteToCoverNextTierIn12m,
@@ -921,6 +924,12 @@
         const tacticalImmediateYieldOnCostPct = discountDivisor > 0
             ? ((stressedMonthlyRate / discountDivisor) * 12) * 100
             : 0;
+        const drawdownSeverityClass = dropPatrimonyPct >= 40
+            ? 'Sistêmico'
+            : (dropPatrimonyPct >= 25 ? 'Severo' : (dropPatrimonyPct >= 15 ? 'Moderado' : 'Leve'));
+        const stressedTotalCascadeWithInflation = inflationSurprisePct > 0
+            ? (baseCascadeForDiff.totalCost * (1 + inflationSurprisePct / 100))
+            : baseCascadeForDiff.totalCost;
 
         let scenariosMatrix = [];
         if (!raw._skipMatrix) {
@@ -987,6 +996,8 @@
             mixMonthlyRate,
             diversificationShieldPct,
             crashBreakEvenPriceGainPct,
+            drawdownSeverityClass,
+            stressedTotalCascadeWithInflation,
             tacticalImmediateYieldOnCostPct,
             tacticalCashAmount,
             tacticalYieldOnCostBoostPct,
@@ -1103,12 +1114,52 @@
         classes.forEach((cls) => {
             cls.currentPct = totalCurrent > 0 ? (cls.currentVal / totalCurrent) * 100 : 0;
             cls.postPct = totalAfter > 0 ? (cls.postVal / totalAfter) * 100 : 0;
+            cls.normalizedTargetPct = targetSum > 0 ? (cls.targetPct / targetSum) * 100 : 25;
         });
+
+        const discBefore = classes.reduce((acc, c) => acc + Math.abs(c.currentPct - c.normalizedTargetPct), 0);
+        const discAfter = classes.reduce((acc, c) => acc + Math.abs(c.postPct - c.normalizedTargetPct), 0);
+        const alignmentScoreBefore = totalCurrent > 0 ? Math.max(0, Math.min(100, Math.round(100 - (discBefore / 2)))) : 0;
+        const alignmentScoreAfter = totalAfter > 0 ? Math.max(0, Math.min(100, Math.round(100 - (discAfter / 2)))) : 0;
+        const maxDriftBeforePct = totalCurrent > 0 ? Math.max(...classes.map(c => Math.abs(c.currentPct - c.normalizedTargetPct))) : 0;
+        const maxDriftAfterPct = totalAfter > 0 ? Math.max(...classes.map(c => Math.abs(c.postPct - c.normalizedTargetPct))) : 0;
+
+        // Simulação de quantos aportes mensais sem vendas levam o desvio máximo a < 1,0 p.p.
+        let monthsToRebalance = 0;
+        if (aporte > 0 && maxDriftBeforePct >= 1.0) {
+            const weights = [wFII, wRF, wAcoes, wGlobal];
+            const simVals = [currentFII, currentRF, currentAcoes, currentGlobal];
+            let simTot = totalCurrent;
+            let converged = false;
+            for (let m = 1; m <= 120; m++) {
+                const nextTot = simTot + aporte;
+                const defs = simVals.map((v, i) => Math.max(0, nextTot * weights[i] - v));
+                const sumD = defs.reduce((a, b) => a + b, 0);
+                for (let i = 0; i < 4; i++) {
+                    const add = sumD > 0 ? (defs[i] / sumD) * aporte : aporte * weights[i];
+                    simVals[i] += add;
+                }
+                simTot = nextTot;
+                const mDrift = Math.max(...simVals.map((v, i) => Math.abs((simTot > 0 ? (v / simTot) * 100 : 0) - weights[i] * 100)));
+                if (mDrift < 1.0) {
+                    monthsToRebalance = m;
+                    converged = true;
+                    break;
+                }
+            }
+            if (!converged) monthsToRebalance = null;
+        }
 
         return {
             aporte,
             totalCurrent,
             totalAfter,
+            targetSum,
+            alignmentScoreBefore,
+            alignmentScoreAfter,
+            maxDriftBeforePct,
+            maxDriftAfterPct,
+            monthsToRebalance,
             classes
         };
     }
@@ -1521,6 +1572,18 @@
         const portfolioUtilizationPct = (totalSpentAll + totalResidualAll) > 0
             ? Math.min(100, (totalSpentAll / (totalSpentAll + totalResidualAll)) * 100)
             : 100;
+        const totalUtilizedWithSweepPct = (totalSpentAll + totalResidualAll) > 0
+            ? Math.min(100, ((totalSpentAll + sweepSpent) / (totalSpentAll + totalResidualAll)) * 100)
+            : 100;
+        const projectedAnnualDivIfSweep = estimatedAnnualDividendAdded + sweepAnnualDiv;
+        const projectedMonthlyDivIfSweep = projectedAnnualDivIfSweep / 12;
+        let estimatedSessionsBoughtWithSweep = estimatedSessionsBought;
+        try {
+            const refM = computeFinancialModel(baseInputs);
+            if (refM.netPerSession > 0) {
+                estimatedSessionsBoughtWithSweep = projectedMonthlyDivIfSweep / refM.netPerSession;
+            }
+        } catch (_) {}
 
         return {
             byClass: result,
@@ -1528,9 +1591,13 @@
             totalResidual: totalResidualAll,
             residualSweepPlan,
             portfolioUtilizationPct,
+            totalUtilizedWithSweepPct,
             estimatedAnnualDividendAdded,
             estimatedMonthlyDividendAdded,
+            projectedAnnualDivIfSweep,
+            projectedMonthlyDivIfSweep,
             estimatedSessionsBought,
+            estimatedSessionsBoughtWithSweep,
             estimatedEffectiveHoursBought,
             weightedYieldPct,
             bazinTargetYieldPct,
@@ -4319,6 +4386,71 @@
             formula: 'Pat_15a(r−2%) < Pat_15a(r) < Pat_15a(r+2%)',
             passed: Boolean(testSens154),
             detail: `15a: Conservador R$ ${Math.round(reg154.conservative.patrimonyAtHorizon).toLocaleString('pt-BR')} < Base R$ ${Math.round(reg154.base.patrimonyAtHorizon).toLocaleString('pt-BR')} < Otimista R$ ${Math.round(reg154.optimistic.patrimonyAtHorizon).toLocaleString('pt-BR')}.`
+        });
+
+        // 155. Alinhamento Normalizado & Convergência de Rebalanceamento Sem Vendas
+        const reb155 = computeAporteAllocation({
+            customAporteValue: 6000,
+            targetAllocFII: 35, targetAllocRF: 30, targetAllocAcoes: 20, targetAllocGlobal: 15,
+            currentAllocFII: 60000, currentAllocRF: 20000, currentAllocAcoes: 10000, currentAllocGlobal: 10000
+        });
+        const testReb155 = reb155.alignmentScoreAfter >= reb155.alignmentScoreBefore &&
+            reb155.maxDriftAfterPct <= reb155.maxDriftBeforePct + 1e-6 &&
+            (reb155.monthsToRebalance === null || reb155.monthsToRebalance >= 1);
+        tests.push({
+            name: 'Convergência do Alinhamento de Carteira via Novos Aportes (Sem Vendas)',
+            formula: 'Score_Pós ≥ Score_Atual ∧ DesvioMáx_Pós ≤ DesvioMáx_Atual',
+            passed: Boolean(testReb155),
+            detail: `Alinhamento: ${reb155.alignmentScoreBefore}% → ${reb155.alignmentScoreAfter}% | Desvio máx.: ${reb155.maxDriftBeforePct.toFixed(1)} → ${reb155.maxDriftAfterPct.toFixed(1)} p.p. (~${reb155.monthsToRebalance}m p/ <1 p.p.).`
+        });
+
+        // 156. Eficiência Pós-Varredura Cross-Class & Provento Consolidado
+        const sw156 = computeAporteByTickers([
+            { key: 'RF', name: 'RF', recommendedAporte: 380 },
+            { key: 'FII', name: 'FIIs', recommendedAporte: 120 }
+        ], {
+            RF: [{ ticker: 'SELIC29', name: 'Selic', price: 150, yield: 10.5, type: 'Pós' }],
+            FII: [{ ticker: 'MXRF11', name: 'Maxi Renda', price: 10, yield: 12.0, type: 'Híbrido' }]
+        }, 1);
+        const testSw156 = sw156.totalUtilizedWithSweepPct >= sw156.portfolioUtilizationPct - 1e-6 &&
+            sw156.projectedAnnualDivIfSweep >= sw156.estimatedAnnualDividendAdded - 1e-6;
+        tests.push({
+            name: 'Eficiência Marginal da Varredura Cross-Class de Troco Residual',
+            formula: 'Execução_PósSweep ≥ Execução_Base ∧ DivAnual_PósSweep ≥ DivAnual_Base',
+            passed: Boolean(testSw156),
+            detail: `Execução: ${sw156.portfolioUtilizationPct.toFixed(1)}% → ${sw156.totalUtilizedWithSweepPct.toFixed(1)}% | Div. anual: R$ ${sw156.estimatedAnnualDividendAdded.toFixed(2)} → R$ ${sw156.projectedAnnualDivIfSweep.toFixed(2)}.`
+        });
+
+        // 157. Classificação de Severidade & Invariantes do Choque −30%
+        const st157 = computeStressTest({
+            stressScenario: 'crash30',
+            currentPatrimony: 220000,
+            monthlyContribution: 4000,
+            stressTacticalCash: 25000
+        });
+        const testSt157 = st157.drawdownSeverityClass === 'Severo' &&
+            st157.resilienceScore >= 0 && st157.resilienceScore <= 100 &&
+            st157.tacticalTotalPassiveMonthly >= st157.portfolioIncomeShieldedMonthly;
+        tests.push({
+            name: 'Classificação de Severidade & Invariante Tático no Crash −30%',
+            formula: 'Severidade(30%) = Severo ∧ Resiliência ∈ [0, 100] ∧ Renda_Tática ≥ Renda_Mix',
+            passed: Boolean(testSt157),
+            detail: `Classe: ${st157.drawdownSeverityClass} | Score: ${st157.resilienceScore}/100 | Renda Tática: R$ ${st157.tacticalTotalPassiveMonthly.toFixed(2)}/mês.`
+        });
+
+        // 158. Conservação de Equivalência Clínica de Sessões Restantes na Cascata
+        const casc158 = computeExpenseCascade({
+            weeklySessions: 16, weeksPerMonth: 4.2, avgTicket: 250, monthlyCosts: 2600,
+            currentPatrimony: 120000, realAnnualReturn: 7.5
+        });
+        const testCasc158 = casc158.netPerSession > 0 && casc158.tiers.every((t) =>
+            Math.abs((t.remainingSessionsToCover * casc158.netPerSession) - t.remainingMonthlyPassiveToCover) < 1e-4
+        );
+        tests.push({
+            name: 'Equivalência Exata de Sessões Clínicas Restantes por Degrau da Cascata',
+            formula: '∀i: Sessões_Restantes_i × Sessão_Líquida ≡ Passivo_Faltante_i',
+            passed: Boolean(testCasc158),
+            detail: `Validado em ${casc158.tiers.length} degraus @ R$ ${casc158.netPerSession.toFixed(2)}/sessão líquida.`
         });
 
         const allPassed = tests.every(t => t.passed);

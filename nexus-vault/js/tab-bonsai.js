@@ -1575,20 +1575,23 @@
             badgeCls = 'bg-slate-700/50 text-slate-300 border-slate-600';
         }
 
-        let nextBoundaryAge = 7.38;
-        let nextPhaseName = 'Quarto Crescente';
-        if (moonAge < 7.38) {
-            nextBoundaryAge = 7.38;
-            nextPhaseName = 'Quarto Crescente';
+        let nextBoundaryAge = 1.84;
+        let nextPhaseName = 'Lua Crescente';
+        if (moonAge < 1.84) {
+            nextBoundaryAge = 1.84;
+            nextPhaseName = 'Lua Crescente';
         } else if (moonAge < 14.77) {
             nextBoundaryAge = 14.77;
             nextPhaseName = 'Lua Cheia';
-        } else if (moonAge < 22.15) {
-            nextBoundaryAge = 22.15;
-            nextPhaseName = 'Quarto Minguante';
-        } else {
-            nextBoundaryAge = 29.53;
+        } else if (moonAge < 16.61) {
+            nextBoundaryAge = 16.61;
+            nextPhaseName = 'Lua Minguante';
+        } else if (moonAge < 27.69) {
+            nextBoundaryAge = 27.69;
             nextPhaseName = 'Lua Nova';
+        } else {
+            nextBoundaryAge = 29.53058867 + 1.84;
+            nextPhaseName = 'Lua Crescente';
         }
         const daysToNextPhase = Math.max(0.5, Number((nextBoundaryAge - moonAge).toFixed(1)));
 
@@ -2710,6 +2713,10 @@
                         (sensLow.includes('sensível a frio') || sensLow.includes('sensível ao frio') || sensLow.includes('geadas') || String(guideEntry.repotSeason || '').toLowerCase().includes('nunca transplantar no inverno'))) {
                         addSpeciesAdj(-35);
                     }
+                    if ((proc.category === 'TRANSPLANTE' || proc.category === 'RAIZES') && seasonInfo.season === 'Verão' &&
+                        (popName.includes('acer') || popName.includes('bordo') || popName.includes('junípero') || popName.includes('pinheiro') || popName.includes('buxinho') || sciName.includes('acer') || sciName.includes('juniperus') || sciName.includes('pinus'))) {
+                        addSpeciesAdj(-35); // Proteção de temperadas/coníferas contra estresse térmico radicular no pico do verão
+                    }
                     if (proc.category === 'TRANSPLANTE' || proc.category === 'RAIZES') {
                         const inRepotWin = isMonthInRepotRangeText(guideEntry.repotSeason, targetMonthIdx);
                         if (inRepotWin === true) addSpeciesAdj(14);
@@ -2838,10 +2845,21 @@
                     }
 
                     const isTripleConfluence = moonDelta >= 20 && seasonDelta >= 20 && speciesDelta >= 15;
+                    let guideTip = null;
+                    if (guideEntry) {
+                        if ((proc.category === 'TRANSPLANTE' || proc.category === 'RAIZES') && guideEntry.repotSeason) {
+                            guideTip = `Janela Botânica de Transplante: ${guideEntry.repotSeason}`;
+                        } else if ((proc.category === 'ESTRUTURA' || proc.id === 'ARAMACAO_ESTRUTURAL') && guideEntry.wiringGuide) {
+                            guideTip = guideEntry.wiringGuide;
+                        } else if (guideEntry.pruningGuide) {
+                            guideTip = guideEntry.pruningGuide;
+                        }
+                    }
 
                     results.push({
                         score: finalScore,
                         isTripleConfluence,
+                        guideTip,
                         scoreBreakdown: {
                             moon: moonDelta,
                             season: seasonDelta,
@@ -4666,7 +4684,10 @@
                             </div>
                         </div>
                         <div class="pt-2 border-t border-slate-800/70 text-[10px] font-mono text-slate-400 space-y-1">
-                            <div class="text-cyan-300 font-bold uppercase tracking-wider">Janelas Lunares em ${cal.name} (clique p/ simular):</div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-cyan-300 font-bold uppercase tracking-wider">Janelas Lunares em ${cal.name}:</span>
+                                <button type="button" data-open-lunar-iso="${C.todayISO()}" class="px-1.5 py-0.5 rounded bg-cyan-950/60 hover:bg-cyan-900/60 border border-cyan-500/35 text-cyan-200 transition">Procedimento Hoje</button>
+                            </div>
                             ${[
                                 { key: 'NOVA', icon: '🌑', label: 'Nova (poda drástica/jin)', cls: 'text-slate-200 border-slate-700 bg-slate-900' },
                                 { key: 'CRESCENTE', icon: '🌓', label: 'Crescente (alporquia/broto)', cls: 'text-emerald-300 border-emerald-500/30 bg-emerald-950/30' },
@@ -5981,6 +6002,12 @@
                                         ${rec.scoreBreakdown.schedule ? `<span class="px-1.5 py-0.5 rounded bg-slate-900 border border-cyan-500/40 text-cyan-200">Agenda: +${rec.scoreBreakdown.schedule}</span>` : ''}
                                     </div>
                                 ` : ''}
+                                ${rec.guideTip ? `
+                                    <div class="mt-2 p-2.5 rounded-lg bg-cyan-950/30 border border-cyan-500/30 text-xs text-cyan-100 flex items-start gap-2">
+                                        <i data-lucide="book-open" class="w-4 h-4 text-cyan-400 shrink-0 mt-0.5"></i>
+                                        <span><strong class="text-cyan-300">Guia Botânico da Espécie:</strong> ${C.esc(rec.guideTip)}</span>
+                                    </div>
+                                ` : ''}
                                 ${rec.sapBleedWarning ? `
                                     <div class="mt-2.5 p-2.5 rounded-lg bg-rose-950/40 border border-rose-500/40 text-xs text-rose-200 flex items-start gap-2">
                                         <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-400 shrink-0 mt-0.5"></i>
@@ -6429,6 +6456,8 @@
             const nextWin = (filterMode === 'READY' && r.isReadyForPrune)
                 ? (findNextIdealWindows(r.plantId, 'PODA_RAMIFICACAO', todayReadyISO, 15)[0] || null)
                 : null;
+            const readyPlantObj = filterMode === 'READY' ? plants.find(pl => pl.id === r.plantId) : null;
+            const readyGuide = readyPlantObj ? findSpeciesGuideMatch(readyPlantObj) : null;
             return `
             <div class="bg-[#090d16] border border-slate-800 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
                 <div class="space-y-1 min-w-0 flex-1">
@@ -6442,6 +6471,7 @@
                         ${nextWin ? `<span class="px-1.5 py-0.5 rounded text-[10px] border border-cyan-500/30 bg-cyan-950/50 text-cyan-200" title="Próxima janela astrobotânica ideal">Ideal: ${C.formatDateBR(nextWin.dateISO)} (${C.esc(nextWin.moonName)} • ${nextWin.score}pts)</span>` : ''}
                     </div>
                     <p class="text-slate-400">${C.esc(r.detail)}</p>
+                    ${readyGuide && readyGuide.pruningGuide ? `<p class="text-[11px] text-cyan-300/90 italic">Guia da espécie: ${C.esc(readyGuide.pruningGuide)}</p>` : ''}
                     ${recPct !== null ? `
                         <div class="flex items-center gap-2 mt-1">
                             <div class="w-full max-w-xs h-1.5 rounded-full bg-slate-800 overflow-hidden">

@@ -4,7 +4,7 @@
  * 100% Client-Side • Zero-Backend • LGPD Compliant • Leitor Âmbar Offline Low-Blue-Light
  *
  * Módulos Integrados:
- *   • Banco Expandido de 515 Metáforas Terapêuticas Comportamentais & Regulação Autonômica
+ *   • Banco Expandido de 530 Metáforas Terapêuticas Comportamentais & Regulação Autonômica
  *   • 20 Cenários Poéticos de Biomas Brasileiros e Céu Noturno
  *   • Motor Modular Instantâneo de Geração Offline em 4 Atos Fluidos (Adaptado por Faixa Etária & Tom Narrativo) + Metáforas Pessoais Salvas
  *   • Sintetizador Acústico Web Audio API Pré-Sono (Ruído Marrom, Chuva Mansa, Ondas, Grilos) com Sleep Timer
@@ -3621,6 +3621,111 @@
             defaultQuestion: 'Qual parte do seu corpinho ficou mais pesadinha e molinha agora depois de derreter?',
             challengeAct: 'deu cambalhotas no colchão mesmo já estando escuro porque o corpo não sabia como parar.',
             breathCue: 'apertou os pés e soltou bem devagar três vezes até todo o corpo pousar quietinho no travesseiro.'
+        },
+        telas_farol_pausa: {
+            label: '516. O Farol Que Pisca Sem Pressa (Desligamento Suave de Telas & Azul)',
+            defaultMetaphor: 'Quando o farol da praia apaga a luz forte branca para acender só uma lanterninha cor de mel, o mar sabe que chegou a hora das ondas dormirem; nossos olhos também descansam melhor quando a tela descansa.',
+            defaultQuestion: 'Como os seus olhinhos ficam mais descansados quando trocamos luz brilhante por voz calma?',
+            challengeAct: 'pediu mais um episódio e mais cinco minutinhos de tela mesmo já com olheiras de sono.',
+            breathCue: 'fechou as pálpebras bem devagarinho como cortinas de veludo e ouviu só a voz tranquila na penumbra.'
+        },
+        ruminacao_folha_vento: {
+            label: '517. A Folha Que Não Precisa Segurar o Vento (Ruminação & Preocupação Noturna)',
+            defaultMetaphor: 'Se um pensamento insistente bater na janelinha da mente de noite, ele é só uma folhinha levada pelo vento: você não precisa segurar nem resolver nada no escuro — basta deixar a brisa carregar até amanhã.',
+            defaultQuestion: 'Qual pensamento inquieto você quer colocar numa folhinha para o vento levar até amanhecer?',
+            challengeAct: 'ficou revirando de um lado para o outro pensando num problema pequeno que já tinha passado.',
+            breathCue: 'soprou suave pela boca como se empurrasse uma folha leve pelo ar até a mente esvaziar em paz.'
+        },
+        propriocepcao_gravidade_amiga: {
+            label: '518. O Abraço da Gravidade Amiga (Aterramento Muscular & Colchão Seguro)',
+            defaultMetaphor: 'A terra inteira segura o nosso colchão com uma força invisível e carinhosa chamada gravidade: você não precisa fazer força nenhuma com as pernas ou pescoço, porque o colchão já sustenta cada pedacinho seu.',
+            defaultQuestion: 'Qual parte do seu corpo sente o colchão mais fofinho e seguro agora?',
+            challengeAct: 'continuava mexendo os pés e segurando os ombros duros como se estivesse pronto para correr.',
+            breathCue: 'soltou o peso da cabeça, dos braços e dos calcanhares de uma vez só, sentindo o colchão abraçar o descanso.'
+        },
+        autoestima_caixa_joias: {
+            label: '519. A Caixa de Joias dos Pequenos Acertos (Autoestima Após Dia Difícil)',
+            defaultMetaphor: 'Mesmo nos dias em que tudo pareceu atrapalhado, cada sorriso gentil, cada tentativa corajosa e cada pedido de ajuda vira uma pedrinha brilhante guardada numa caixa de joias que ninguém tira do seu coração.',
+            defaultQuestion: 'Qual pedrinha brilhante de bondade ou coragem você descobriu hoje dentro do seu dia?',
+            challengeAct: 'achou que tinha feito tudo errado hoje e foi para a cama com a voz bem baixinha e desanimada.',
+            breathCue: 'colocou as mãos quentinhas no peito para guardar suas qualidades e respirou fundo com ternura por si mesmo.'
+        },
+        negociacao_rio_pedra: {
+            label: '520. O Rio Que Contorna a Pedra Grande (Flexibilidade Sem Luta de Poder)',
+            defaultMetaphor: 'Quando o rio encontra uma pedra enorme no caminho, ele não gasta água brigando nem gritando com a pedra: ele contorna mansinho pelos lados e continua dançando alegre até o mar.',
+            defaultQuestion: 'Como a gente pode contornar com leveza quando um combinado não sai exatamente como queríamos?',
+            challengeAct: 'bateu o pé insistindo numa ideia que já não dava mais tempo de fazer antes de dormir.',
+            breathCue: 'deixou a água do peito correr macia pela respiração, abrindo mão da teimosia para dormir abraçado.'
+        },
+        volume_sabia_crepusculo: {
+            label: '521. O Sabiá Que Canta Baixinho no Crepúsculo (Regulação da Voz & Sussurro)',
+            defaultMetaphor: 'De manhã o sabiá canta alto para acordar o pomar inteiro; mas quando o sol se põe, ele abaixa a voz para um assovio macio que não assusta nenhum ninho vizinho.',
+            defaultQuestion: 'Como fica gostoso falar num sussurro baixinho que faz todo o quarto parecer uma cabana secreta?',
+            challengeAct: 'continuava falando bem alto e rindo agitado na hora em que toda a casa já se preparava para descansar.',
+            breathCue: 'afinou o sopro num assovio bem baixinho e descobriu a magia serena de conversar quase em silêncio.'
+        },
+        transicao_ampulheta_areia: {
+            label: '522. O Relógio de Areia Dourada (Transição da Brincadeira p/ Higiene do Sono)',
+            defaultMetaphor: 'Cada grãozinho de areia que cai devagar na ampulheta avisa com gentileza quando a brincadeira está sendo guardada com carinho para esperar intacta na manhã seguinte.',
+            defaultQuestion: 'Qual brinquedo vai ficar dormindo bem guardadinho esperando por você amanhã?',
+            challengeAct: 'se jogou no chão na hora de escovar os dentes porque queria ficar brincando para sempre.',
+            breathCue: 'acompanhou o ritmo calmo de três respirações lentas enquanto aceitava guardar o brinquedo até amanhecer.'
+        },
+        culpa_estrela_nuvem: {
+            label: '523. A Estrela Que Brilha Mesmo Atrás da Nuvem (Erro Acidental & Autocompaixão)',
+            defaultMetaphor: 'Quando uma nuvem passa na frente da estrela por acidente, a estrela não deixa de ser linda nem perde a sua luz: depois que o vento limpa o céu, ela volta a brilhar inteira.',
+            defaultQuestion: 'Você lembra que um erro acidental nunca apaga o quanto você é querido e especial?',
+            challengeAct: 'derrubou água sem querer perto da cama e ficou se culpando como se fosse um erro impossível de consertar.',
+            breathCue: 'recebeu ajuda calma para secar, soprou a nuvem cinza para longe e sentiu o coração brilhando limpo outra vez.'
+        },
+        pertencimento_joao_barro: {
+            label: '524. O Ninho de Palha Macia do João-de-Barro (Casa Segura & Pertencimento)',
+            defaultMetaphor: 'O joão-de-barro constrói a porta da casinha sempre protegida do lado onde não entra vento frio: assim também é a nossa família, feita de cuidado para você crescer sabendo que sempre tem lugar seguro.',
+            defaultQuestion: 'O que dentro da nossa casa faz você sentir que este é o melhor abrigo do mundo?',
+            challengeAct: 'olhou para fora sentindo um aperto indefinido e perguntou se ia continuar tudo igual quando acordasse.',
+            breathCue: 'aconchegou-se no lençol como num ninho firme e sentiu a certeza tranquila de pertencer ao mesmo abraço.'
+        },
+        confianca_rede_cajueiros: {
+            label: '525. A Rede Entre Dois Cajueiros (Confiança no Cuidado Noturno dos Pais)',
+            defaultMetaphor: 'Quem deita na rede esticada entre dois cajueiros fortes não precisa segurar os nós com as mãos durante a noite — as árvores continuam firmes de guarda enquanto você balança e sonha.',
+            defaultQuestion: 'É bom saber que quem cuida de você fica atento para você poder descansar sem nenhuma preocupação?',
+            challengeAct: 'chamou da cama várias vezes só para ter certeza de que os adultos ainda estavam por perto.',
+            breathCue: 'entregou o peso do corpo como quem confia numa rede bem amarrada e deixou os olhos fecharem em paz.'
+        },
+        ruidos_grilo_violino: {
+            label: '526. O Grilo Que Afina o Violino na Folha (Sensibilidade a Ruídos Noturnos)',
+            defaultMetaphor: 'À noite a casa estala um pouquinho ao esfriar e os grilos lá fora tocam seus violinos mansos — são apenas sons amigos da natureza avisando que tudo está calmo e no lugar certo.',
+            defaultQuestion: 'Qual sonzinho manso da noite ajuda você a perceber que a casa inteira está descansando em paz?',
+            challengeAct: 'ficou prestando atenção assustada a cada pequeno estalo do telhado ou latido distante na rua.',
+            breathCue: 'ouviu a própria respiração mais macia que qualquer barulho lá fora e adormeceu tranquila.'
+        },
+        tarefas_formiguinha_amanha: {
+            label: '527. A Formiguinha Que Deixa a Folha para Amanhã (Soltar Tarefas Inacabadas)',
+            defaultMetaphor: 'Até a formiguinha mais trabalhadora deixa a folha guardada na entrada do formigueiro quando escurece: ela sabe que dormir hoje dá força dobrada nas patinhas para carregar tudo fácil amanhã.',
+            defaultQuestion: 'O que podemos deixar descansando em paz até amanhã de manhã para você recarregar sua energia?',
+            challengeAct: 'queria terminar de montar o quebra-cabeça inteiro mesmo já bocejando de sono.',
+            breathCue: 'deixou as peças repousando na mesa e sentiu as mãozinhas soltarem sobre o cobertor quentinho.'
+        },
+        pensamentos_lago_espelho: {
+            label: '528. O Lago Que Fica Espelho Quando a Pedrinha Pousa (Acalmar Pensamentos)',
+            defaultMetaphor: 'Quando muitas pedrinhas caem juntas na água, o lago faz ondinhas agitadas; mas basta parar de jogar pedrinhas por um minuto para a água voltar a ficar lisinha como espelho de estrelas.',
+            defaultQuestion: 'Seus pensamentos já estão ficando mais lisinhos e calmos como um lago parado sob a lua?',
+            challengeAct: 'fazia uma pergunta atrás da outra sem parar, pulando de assunto em assunto na hora de dormir.',
+            breathCue: 'fez silêncio gostoso por cinco segundos sentindo o ar entrar e sair até a mente virar espelho sereno.'
+        },
+        paciencia_casaco_vez: {
+            label: '529. O Casaco Macio da Paciência (Esperar a Vez & Frustração em Jogos)',
+            defaultMetaphor: 'Esperar a nossa vez na roda é vestir um casaco quentinho por alguns instantes: enquanto o amigo joga, a gente observa e aprende um truque novo para quando chegar o nosso momento.',
+            defaultQuestion: 'Como você consegue deixar o coração calminho enquanto espera a sua vez chegar?',
+            challengeAct: 'ficou emburrado antes de dormir lembrando que não ganhou ou não foi o primeiro na brincadeira.',
+            breathCue: 'abraçou o travesseiro macio, soltou o ar bem devagar e descobriu que amanhã há muitas rodadas novas.'
+        },
+        gratidao_lua_segredos: {
+            label: '530. A Lua Que Guarda os Segredos Bons (Fechamento Positivo & Gratidão)',
+            defaultMetaphor: 'Antes de dormir, a lua cheia abre um bolsinho prateado no céu para guardar três coisinhas boas do dia — assim os sonhos já começam perfumados de alegria e carinho.',
+            defaultQuestion: 'Qual foi uma coisinha gostosa, engraçada ou carinhosa de hoje que vamos guardar na lua antes de dormir?',
+            challengeAct: 'terminou o dia lembrando só da única coisa chata que aconteceu e quase esqueceu de todas as alegrias.',
+            breathCue: 'sorriu bem devagarinho lembrando de um momento bom do dia e fechou os olhos em completa serenidade.'
         }
     };
 
@@ -4167,7 +4272,9 @@
         const C = global.VaultCore;
         if (!C || !C.store) return;
         const arr = C.store.get(C.STORAGE_KEYS.CONTOS, []);
-        savedStories = Array.isArray(arr) ? arr : [];
+        savedStories = Array.isArray(arr)
+            ? arr.filter(s => s && typeof s === 'object' && s.title && s.text)
+            : [];
     }
 
     function saveStories() {
@@ -6011,6 +6118,8 @@
   <div class="toolbar">
     <button type="button" onclick="var fs=parseFloat(getComputedStyle(document.body).fontSize)||18;document.body.style.fontSize=Math.max(14,fs-2)+'px'">A-</button>
     <button type="button" onclick="var fs=parseFloat(getComputedStyle(document.body).fontSize)||18;document.body.style.fontSize=Math.min(28,fs+2)+'px'">A+</button>
+    <button type="button" onclick="document.body.style.filter=(document.body.style.filter?'':'brightness(65%)')">Brilho</button>
+    <button type="button" id="btn-auto-standalone" onclick="toggleStandaloneAuto()">Auto ↓</button>
     <button type="button" onclick="document.body.style.background='#0c0402';document.body.style.color='#fca5a5';">Melatonina</button>
     <button type="button" onclick="document.body.style.background='#07120c';document.body.style.color='#a7f3d0';">Sálvia</button>
     <button type="button" onclick="document.body.style.background='${pal.bg}';document.body.style.color='${pal.text}';">Âmbar</button>
@@ -6050,6 +6159,25 @@
     };
     tick();
     bTimer = setInterval(tick, 1000);
+  };
+  var autoTimer = null;
+  window.toggleStandaloneAuto = function() {
+    var btn = document.getElementById('btn-auto-standalone');
+    if (autoTimer) {
+      clearInterval(autoTimer);
+      autoTimer = null;
+      if (btn) btn.textContent = 'Auto ↓';
+      return;
+    }
+    if (btn) btn.textContent = 'Pausar ⏸';
+    autoTimer = setInterval(function() {
+      window.scrollBy(0, 1);
+      if ((window.innerHeight + window.scrollY) >= document.documentElement.scrollHeight - 2) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+        if (btn) btn.textContent = 'Auto ↓';
+      }
+    }, 55);
   };
 })();
 </script>
@@ -6347,9 +6475,11 @@
             stopRelaxationAudio();
         });
         document.addEventListener('visibilitychange', () => {
+            const ov = document.getElementById('amber-night-reader');
+            const isOpen = Boolean(ov && !ov.classList.contains('hidden'));
             if (document.visibilityState === 'hidden') {
-                const ov = document.getElementById('amber-night-reader');
-                if (ov && !ov.classList.contains('hidden')) {
+                if (isAutoScrolling) stopAutoScroll();
+                if (isOpen) {
                     if (currentComposedStory && (currentComposedStory.id || currentComposedStory.title) && ov.scrollHeight > ov.clientHeight) {
                         const sk = currentComposedStory.id
                             ? encodeURIComponent(String(currentComposedStory.id))
@@ -6358,6 +6488,8 @@
                     }
                     saveAmberPrefs();
                 }
+            } else if (document.visibilityState === 'visible' && isOpen && wakeLockDesired && !wakeLockSentinel) {
+                acquireWakeLock(true);
             }
         });
     }

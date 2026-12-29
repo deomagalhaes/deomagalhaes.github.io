@@ -1501,10 +1501,10 @@
         const targetSum = (Number(inputs.targetAllocFII) || 0) + (Number(inputs.targetAllocRF) || 0) + (Number(inputs.targetAllocAcoes) || 0) + (Number(inputs.targetAllocGlobal) || 0);
         const isTargetBalanced = Math.abs(targetSum - 100) < 0.1;
 
-        const discBefore = res.classes.reduce((acc, c) => acc + Math.abs(c.currentPct - c.targetPct), 0);
-        const discAfter = res.classes.reduce((acc, c) => acc + Math.abs(c.postPct - c.targetPct), 0);
-        const alignScoreBefore = Math.max(0, Math.min(100, Math.round(100 - (discBefore / 2))));
-        const alignScoreAfter = Math.max(0, Math.min(100, Math.round(100 - (discAfter / 2))));
+        const discBefore = res.classes.reduce((acc, c) => acc + Math.abs(c.currentPct - (c.normalizedTargetPct !== undefined ? c.normalizedTargetPct : c.targetPct)), 0);
+        const discAfter = res.classes.reduce((acc, c) => acc + Math.abs(c.postPct - (c.normalizedTargetPct !== undefined ? c.normalizedTargetPct : c.targetPct)), 0);
+        const alignScoreBefore = res.alignmentScoreBefore !== undefined ? res.alignmentScoreBefore : Math.max(0, Math.min(100, Math.round(100 - (discBefore / 2))));
+        const alignScoreAfter = res.alignmentScoreAfter !== undefined ? res.alignmentScoreAfter : Math.max(0, Math.min(100, Math.round(100 - (discAfter / 2))));
         const simPatrimony = Number(inputs.currentPatrimony) || 0;
         const patrimonyDrift = Math.abs(simPatrimony - res.totalCurrent);
         const hasPatrimonyDrift = patrimonyDrift >= 1;
@@ -1523,9 +1523,11 @@
                 <!-- Termômetro de Alinhamento da Carteira + Barra Comparativa Empilhada -->
                 <div class="bg-[#090d16] border border-slate-800 rounded-xl p-3.5 space-y-3 text-xs font-mono">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-2 flex-wrap">
                             <i data-lucide="gauge" class="w-4 h-4 text-emerald-400"></i>
                             <span>Índice de Alinhamento da Carteira: <strong class="text-slate-300">${alignScoreBefore}%</strong> → <strong class="text-emerald-300 font-bold">${alignScoreAfter}% pós-aporte</strong></span>
+                            ${res.maxDriftAfterPct !== undefined ? `<span class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-[10px] text-cyan-300">Desvio máx.: ${C.formatNum(res.maxDriftBeforePct || 0, 1)} → ${C.formatNum(res.maxDriftAfterPct, 1)} p.p.</span>` : ''}
+                            ${res.monthsToRebalance > 0 ? `<span class="px-1.5 py-0.5 rounded bg-emerald-950/50 border border-emerald-500/30 text-[10px] text-emerald-300" title="Meses de aporte mensal contínuo para zerar o desvio (<1 p.p.) sem vender ativos">Convergência 100%: ~${res.monthsToRebalance}m</span>` : ''}
                         </div>
                         <div class="flex items-center gap-2">
                             <span class="text-[10px] text-slate-500">Convergência:</span>
@@ -1774,8 +1776,8 @@
                                     </div>
                                 </div>
                                 <div class="text-right shrink-0">
-                                    <div class="text-emerald-300 font-bold">+${C.formatBRL(tickerData.residualSweepPlan.extraMonthlyDiv)}/mês extra</div>
-                                    <div class="text-slate-400">Caixa final: ${C.formatBRL(tickerData.residualSweepPlan.remainingAfterSweep)}</div>
+                                    <div class="text-emerald-300 font-bold">+${C.formatBRL(tickerData.residualSweepPlan.extraMonthlyDiv)}/mês extra${tickerData.totalUtilizedWithSweepPct !== undefined ? ` • Execução ${C.formatNum(tickerData.totalUtilizedWithSweepPct, 1)}%` : ''}</div>
+                                    <div class="text-slate-400">Caixa final: ${C.formatBRL(tickerData.residualSweepPlan.remainingAfterSweep)}${tickerData.projectedMonthlyDivIfSweep ? ` • Total mês: +${C.formatBRL(tickerData.projectedMonthlyDivIfSweep)}` : ''}</div>
                                 </div>
                             </div>
                         ` : ''}
@@ -2512,7 +2514,7 @@
                                 <div class="bg-[#090d16] border border-slate-800/80 rounded-lg p-2.5">
                                     <div class="text-[10px] text-slate-500">Buffer &amp; Previsão (ETA)</div>
                                     <div class="text-xs font-bold ${t.isFullyCovered ? 'text-emerald-400' : 'text-cyan-300'} mt-0.5">
-                                        ${t.isFullyCovered ? '✓ Blindado (30d)' : `${t.survivalBufferDays || 0}d • ${formatMonthYearFromOffset(t.monthsToCoverTier)}`}
+                                        ${t.isFullyCovered ? '✓ Blindado (30d)' : `${t.survivalBufferDays || 0}d • ${formatMonthYearFromOffset(t.monthsToCoverTier)}${t.remainingSessionsToCover ? ` (~${C.formatNum(t.remainingSessionsToCover, 1)} sess.)` : ''}`}
                                     </div>
                                 </div>
                             </div>
@@ -3119,10 +3121,12 @@
                 <div class="bg-gradient-to-r from-[#0f172a] via-[#1a0f1e] to-[#0f172a] border border-rose-500/35 rounded-xl p-5 shadow-xl space-y-4">
                     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                         <div>
-                            <div class="flex items-center gap-2">
+                            <div class="flex items-center gap-2 flex-wrap">
                                 <span class="px-2.5 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider bg-rose-500/20 text-rose-300 border border-rose-500/40">
                                     Simulação de Estresse &amp; Robustez
                                 </span>
+                                ${st.drawdownSeverityClass ? `<span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold border ${st.drawdownSeverityClass === 'Sistêmico' ? 'bg-rose-600/25 text-rose-200 border-rose-500/50' : (st.drawdownSeverityClass === 'Severo' ? 'bg-amber-500/20 text-amber-200 border-amber-500/40' : 'bg-cyan-500/15 text-cyan-200 border-cyan-500/35')}">Severidade: ${C.esc(st.drawdownSeverityClass)}</span>` : ''}
+                                ${st.inflationSurprisePct > 0 && st.stressedTotalCascadeWithInflation ? `<span class="px-2 py-0.5 rounded text-[10px] font-mono bg-purple-500/15 text-purple-200 border border-purple-500/30">Cascata c/ Inflação: ${C.formatBRL(st.stressedTotalCascadeWithInflation)}/mês</span>` : ''}
                                 <span class="text-xs font-mono text-slate-400">Zero Pânico • Finanças Comportamentais</span>
                             </div>
                             <h3 class="text-lg font-bold text-slate-100 mt-1">${st.title}</h3>

@@ -1479,6 +1479,16 @@
         updateExactAgeBanner();
         renderBatteryKPIsBar();
 
+        const saveBadge = document.getElementById('psy-save-status-badge');
+        if (saveBadge && C && C.STORAGE_KEYS) {
+            try {
+                const raw = localStorage.getItem(C.STORAGE_KEYS.PSICOMETRIA) || '';
+                const kb = (new Blob([raw]).size / 1024).toFixed(1);
+                const protTime = prot.updatedAt ? new Date(prot.updatedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : 'agora';
+                saveBadge.textContent = `✓ Local (${appState.protocols.length} pasta${appState.protocols.length === 1 ? '' : 's'} • ${kb} KB • ${protTime})`;
+            } catch (_) {}
+        }
+
         const bar = document.getElementById('psy-subtabs-bar');
         if (bar) {
             const rowCount = prot.report.rows.length;
@@ -1727,6 +1737,15 @@
                 subtab: 'laudo',
                 label: `✦ ${strengthRows} ponto(s) forte(s) ≥ +1,00 DP`,
                 badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'
+            });
+        }
+        const rciArr = Array.isArray(prot.rciHistory) ? prot.rciHistory : [];
+        if (rciArr.length > 0) {
+            const sigRciCnt = rciArr.filter(r => r && r.significant).length;
+            chips.push({
+                subtab: 'universal',
+                label: `📈 RCI: ${sigRciCnt}/${rciArr.length} signif.`,
+                badge: sigRciCnt > 0 ? 'bg-cyan-500/15 text-cyan-300 border-cyan-500/40' : 'bg-slate-800 text-slate-300 border-slate-700'
             });
         }
 
@@ -7119,6 +7138,15 @@ ${bodyRowsHtml}
         renderAll();
 
         window.addEventListener('vault:restored', () => {
+            loadState();
+            renderAll();
+        });
+
+        window.addEventListener('storage', (ev) => {
+            const C = global.VaultCore;
+            if (!C || !C.STORAGE_KEYS || ev.key !== C.STORAGE_KEYS.PSICOMETRIA) return;
+            const activeTag = document.activeElement && document.activeElement.tagName;
+            if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') return;
             loadState();
             renderAll();
         });

@@ -814,11 +814,24 @@
                 const regReducedCount = regSamplesAll.filter(i => Number(i.postAutonomicLevel) < (Number(i.autonomicLevel) || 5)).length;
                 const regSuccessPct = regSamplesAll.length > 0 ? Math.round((regReducedCount / regSamplesAll.length) * 100) : null;
                 const valFreq = {};
+                const actTechStats = {};
                 desfusaoHistory.forEach((it) => {
                     const v = String(it.coreValue || '').trim();
                     if (v) valFreq[v] = (valFreq[v] || 0) + 1;
+                    const tech = String(it.actTechnique || 'Rotulagem Verbal ACT').trim();
+                    if (!actTechStats[tech]) actTechStats[tech] = { count: 0, sumDelta: 0, regCount: 0, effOk: 0, reviewed: 0 };
+                    actTechStats[tech].count += 1;
+                    if (it.postAutonomicLevel !== undefined && it.postAutonomicLevel !== null && Number.isFinite(Number(it.postAutonomicLevel))) {
+                        actTechStats[tech].sumDelta += (Number(it.postAutonomicLevel) - (Number(it.autonomicLevel) || 5));
+                        actTechStats[tech].regCount += 1;
+                    }
+                    if (it.outcomeStatus === 'EFICAZ' || it.outcomeStatus === 'AJUSTE') {
+                        actTechStats[tech].reviewed += 1;
+                        if (it.outcomeStatus === 'EFICAZ') actTechStats[tech].effOk += 1;
+                    }
                 });
                 const topCoreEntry = Object.entries(valFreq).sort((a, b) => b[1] - a[1])[0];
+                const actTechEntries = Object.entries(actTechStats).sort((a, b) => b[1].count - a[1].count).slice(0, 4);
                 if (topEntries.length === 0 && domainEntries.length === 0) {
                     distAnalyticsEl.classList.add('hidden');
                     distAnalyticsEl.innerHTML = '';
@@ -870,6 +883,16 @@
                                 </div>
                             </div>
                         ` : ''}
+                        ${actTechEntries.length > 0 ? `
+                            <div class="flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-slate-800/80 text-[10px] font-mono">
+                                <span class="text-slate-400 uppercase tracking-wider mr-1">Técnicas ACT (clique p/ aplicar):</span>
+                                ${actTechEntries.map(([tech, st]) => {
+                                    const avgD = st.regCount > 0 ? (st.sumDelta / st.regCount).toFixed(1) : null;
+                                    const effP = st.reviewed > 0 ? `${Math.round((st.effOk / st.reviewed) * 100)}% eficaz` : '';
+                                    return `<button type="button" data-df-pick-tech="${C.esc(tech)}" class="px-2 py-0.5 rounded bg-[#0f172a] hover:border-indigo-400/50 border border-indigo-500/25 text-indigo-200 transition">${C.esc(tech)} (${st.count}×${avgD !== null ? ` • Δ ${Number(avgD) > 0 ? '+' : ''}${avgD}` : ''}${effP ? ` • ${effP}` : ''})</button>`;
+                                }).join('')}
+                            </div>
+                        ` : ''}
                         ${(() => {
                             const lastN = desfusaoHistory.slice(0, 12).slice().reverse();
                             if (lastN.length < 2) return '';
@@ -915,17 +938,30 @@
                             renderDesfusaoHistory(document.getElementById('df-history-search')?.value || '', domName);
                         });
                     });
+                    distAnalyticsEl.querySelectorAll('[data-df-pick-tech]').forEach((btn) => {
+                        btn.addEventListener('click', () => {
+                            const techName = btn.getAttribute('data-df-pick-tech');
+                            const tSel = document.getElementById('df-act-technique');
+                            if (tSel && techName) {
+                                tSel.value = techName;
+                                saveDesfusaoDraft();
+                                C.toast(`Técnica ACT "${techName}" selecionada no protocolo.`, 'info', 1600);
+                            }
+                        });
+                    });
                     const btnCopyAnalytics = document.getElementById('btn-df-copy-analytics');
                     if (btnCopyAnalytics) {
                         btnCopyAnalytics.addEventListener('click', async () => {
                             const avgPre = (desfusaoHistory.reduce((acc, i) => acc + (Number(i.autonomicLevel) || 5), 0) / totalCount).toFixed(1);
                             const sumAdvAll = desfusaoHistory.reduce((acc, i) => acc + (Number(i.netAdvantage) || 0), 0);
+                            const topTech = actTechEntries[0];
                             const summary = [
                                 `📊 ANÁLISE LONGITUDINAL DE DESFUSÃO & REGULAÇÃO (${totalCount} protocolos)`,
                                 `• Ativação Inicial Média: ${avgPre}/10`,
                                 regSuccessPct !== null ? `• Taxa de Desaceleração Efetiva: ${regSuccessPct}% (${regReducedCount}/${regSamplesAll.length})` : null,
                                 `• Saldo Estratégico Médio: ${(sumAdvAll / totalCount) >= 0 ? '+' : ''}${(sumAdvAll / totalCount).toFixed(1)} pts`,
                                 topCoreEntry ? `• Valor Guia Dominante: ${topCoreEntry[0]} (${topCoreEntry[1]}×)` : null,
+                                topTech ? `• Técnica ACT Mais Usada: ${topTech[0]} (${topTech[1].count}×)` : null,
                                 topEntries.length > 0 ? `• Distorções Recorrentes: ${topEntries.map(([k, v]) => `${k} (${v}×)`).join(', ')}` : null
                             ].filter(Boolean).join('\n');
                             const ok = await copyPlainTextOfflineSafe(summary);
@@ -963,6 +999,7 @@
                 (item.doAction && item.doAction.toLowerCase().includes(q)) ||
                 (item.dontAction && item.dontAction.toLowerCase().includes(q)) ||
                 (item.coreValue && item.coreValue.toLowerCase().includes(q)) ||
+                (item.actTechnique && item.actTechnique.toLowerCase().includes(q)) ||
                 (item.triggerCategory && item.triggerCategory.toLowerCase().includes(q)) ||
                 (item.date && item.date.includes(q))
             );
