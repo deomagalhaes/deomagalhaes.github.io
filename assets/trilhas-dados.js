@@ -106,7 +106,7 @@
             shortDesc: 'Da base segura de Bowlby e da biologia da ocitocina aos padrões adultos de insegurança, conflito e elaboração do luto.',
             subtitle: 'Compreenda como os primeiros mapas relacionais moldam a regulação afetiva a dois, a busca por validação e a reconstrução após rupturas.',
             coverImage: 'assets/imagens/hero-7.jpg',
-            estimatedTime: '75 min de leitura total',
+            estimatedTime: '84 min de leitura total',
             clinicalRationale: 'Relações adultas raramente entram em crise por falta de afeto racional; elas colidem quando sistemas arcaicos de ameaça e apego assumem o volante. Esta sequência parte da fundação evolutiva da Base Segura, mergulha na neuroquímica que diferencia paixão efêmera de vínculo duradouro, examina como estilos inseguros buscam dopamina na aprovação alheia, investiga o ciúme hipervigilante, a rejeição ao afeto e dinâmicas de culpa, e culmina na neurociência da reconstrução diante da perda.',
             steps: [
                 {
@@ -171,6 +171,14 @@
                     title: 'A Neurobiologia da Ilusão de Transparência e da Expectativa de Leitura Mental',
                     url: 'artigos/a-neurobiologia-da-ilusao-de-transparencia-e-leitura-mental.html',
                     summary: 'Por que superestimamos o quanto nossa dor é visível por fora (rTPJ), transformamos silêncios em testes de amor e como passar do ressentimento mudo ao pedido claro.',
+                    bridgeNote: 'E se por um lado esperamos leitura mental benigna, pelo outro o cérebro sob alerta faz a leitura inversa diante de silêncios e mensagens curtas: presume hostilidade.'
+                },
+                {
+                    role: 'Leitura Defensiva',
+                    readTime: '9 min',
+                    title: 'A Neurobiologia do Viés de Atribuição Hostil e da Leitura Defensiva de Sinais Ambíguos',
+                    url: 'artigos/a-neurobiologia-do-vies-de-atribuicao-hostil-e-leitura-defensiva.html',
+                    summary: 'Como a amígdala sob incerteza (Whalen), a queda da mentalização (Fonagy) e o viés de correspondência (Gilbert) transformam mensagens secas ou silêncios em certeza de rejeição e ataque.',
                     bridgeNote: 'Por fim, quando um vínculo significativo precisa ser encerrado ou é perdido, o cérebro atravessa a neurobiologia do luto.'
                 },
                 {
@@ -202,6 +210,20 @@
                     title: 'Matriz de Clareza Dialógica e Desarme da Ilusão de Transparência (Dia 74)',
                     desc: 'Pratique o teste da opacidade, formule pedidos explícitos e desarme a expectativa de leitura mental.',
                     url: 'jogos/jogo-clareza-dialogica-ilusao-transparencia.html',
+                    cta: 'Iniciar Prática →'
+                },
+                {
+                    type: 'Escala Psicométrica',
+                    title: 'Escala de Viés de Atribuição Hostil e Leitura Defensiva (EMVAH-LD / T-85)',
+                    desc: 'Avalie salto interpretativo hostil (Dodge), alarme amigdalar na ambiguidade (Whalen), colapso da mentalização (Fonagy) e profecias autorrealizáveis.',
+                    url: 'testes/teste-vies-atribuicao-hostil-leitura-defensiva.html',
+                    cta: 'Realizar Escala →'
+                },
+                {
+                    type: 'Treino Neurocognitivo',
+                    title: 'Matriz de Calibração Intencional e Desarme da Atribuição Hostil (Dia 84)',
+                    desc: 'Separe fato sensorial de intenção inferida, gere hipóteses contextuais e alcance a clareza dialógica.',
+                    url: 'jogos/jogo-calibracao-intencional-atribuicao-hostil.html',
                     cta: 'Iniciar Prática →'
                 },
                 {

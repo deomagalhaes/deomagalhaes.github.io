@@ -20,6 +20,116 @@
 
 window.SESSAO_CATALOGO_EXTRA = [
     {
+        id: "EMVAH_LD",
+        code: "T-85",
+        shortTitle: "EMVAH-LD (Atribuição Hostil & Sinais Ambíguos)",
+        fullTitle: "Escala Multidimensional de Viés de Atribuição Hostil, Leitura Defensiva e Mentalização Sob Ambiguidade (EMVAH-LD / T-85)",
+        cardDescription: "20 itens (4 dimensões). Atribuição automática de intenção hostil (Dodge; Beck & Haigh), alarme amigdalar na ambiguidade (Whalen; Kim et al.), colapso da mentalização e viés de correspondência (Gilbert & Malone; Fonagy) e reatividade defensiva autorrealizável (Downey & Feldman; Young; Epicteto).",
+        category: "Vínculos & Relações",
+        icon: "eye",
+        accentColor: "teal",
+        protocolPrefix: "DM-VAH-",
+        instruction: "Leia cada afirmação abaixo e assinale o quanto ela reflete sua experiência recente diante de <strong>mensagens curtas, silêncios, expressões neutras ou situações interpessoais ambíguas</strong>.",
+        options: [
+            { value: 1, label: "Discordo Totalmente", desc: "Não reflete" },
+            { value: 2, label: "Discordo Parcialmente", desc: "Pouco frequente" },
+            { value: 3, label: "Concordo Parcialmente", desc: "Frequente" },
+            { value: 4, label: "Concordo Totalmente", desc: "Reflete muito" }
+        ],
+        subscales: [
+            {
+                id: "atribuicao_hostil_automatica",
+                label: "Atribuição Automática de Intenção Hostil (Dodge / Beck & Haigh)",
+                desc: "Salto interpretativo que lê falhas neutras, atrasos ou mensagens breves como provocação, descaso ou ataque deliberado.",
+                color: "bg-indigo-600"
+            },
+            {
+                id: "alarme_amigdalar_ambiguidade",
+                label: "Alarme Amigdalar Diante da Ambiguidade e Silêncio (Whalen / Kim et al.)",
+                desc: "Ativação visceral imediata diante de expressões neutras ou lacunas sem explicação, com baixa modulação do vmPFC.",
+                color: "bg-sky-600"
+            },
+            {
+                id: "colapso_mentalizacao_correspondencia",
+                label: "Colapso da Mentalização e Viés de Correspondência (Gilbert & Malone / Fonagy)",
+                desc: "Perda da correção situacional sob estresse, tomando hipóteses de ofensa como certeza objetiva sobre a mente alheia.",
+                color: "bg-amber-600"
+            },
+            {
+                id: "reatividade_profecia_autorrealizavel",
+                label: "Reatividade Defensiva e Profecia Autorrealizável (Downey & Feldman / Young / Epicteto)",
+                desc: "Retirada fria, ironia ou resposta impulsiva que acabam gerando no vínculo o distanciamento inicialmente temido.",
+                color: "bg-rose-600"
+            }
+        ],
+        items: [
+            { id: 1, text: "Quando alguém responde a uma mensagem minha de forma muito curta (ex.: 'Ok.' ou 'Certo'), meu primeiro pensamento é que a pessoa está irritada comigo ou sendo fria de propósito.", domain: "atribuicao_hostil_automatica", domainLabel: "Atribuição Hostil", reverse: false },
+            { id: 2, text: "Se um amigo, colega ou familiar esquece de me responder ou deixa de me convidar para algo, presumo rapidamente que foi descaso intencional, e não distração.", domain: "atribuicao_hostil_automatica", domainLabel: "Atribuição Hostil", reverse: false },
+            { id: 3, text: "Costumo sentir que, se a atitude de alguém me causou desconforto, é porque havia uma intenção subjacente de me atingir ou testar meus limites.", domain: "atribuicao_hostil_automatica", domainLabel: "Atribuição Hostil", reverse: false },
+            { id: 4, text: "Em discussões ou feedbacks no trabalho e em casa, tendo a escutar correções neutras como ataques pessoais ou tentativas de desvalorização.", domain: "atribuicao_hostil_automatica", domainLabel: "Atribuição Hostil", reverse: false },
+            { id: 5, text: "Quando alguém faz uma brincadeira ambígua ou comentário vago perto de mim, fico convencido(a) de que havia uma indireta oculta dirigida a mim.", domain: "atribuicao_hostil_automatica", domainLabel: "Atribuição Hostil", reverse: false },
+
+            { id: 6, text: "Uma expressão facial neutra, séria ou fechada de quem convive comigo dispara rapidamente tensão física ou alerta de que 'algo está errado comigo'.", domain: "alarme_amigdalar_ambiguidade", domainLabel: "Alarme Ambiguidade", reverse: false },
+            { id: 7, text: "O silêncio de alguém em um ambiente ou a demora inesperada para responder uma mensagem me gera mais ansiedade do que uma discordância aberta.", domain: "alarme_amigdalar_ambiguidade", domainLabel: "Alarme Ambiguidade", reverse: false },
+            { id: 8, text: "Quando não sei o que o outro está pensando a meu respeito, minha mente preenche automaticamente a lacuna com o pior cenário relacional possível.", domain: "alarme_amigdalar_ambiguidade", domainLabel: "Alarme Ambiguidade", reverse: false },
+            { id: 9, text: "Fico em estado de vigilância examinando micro-mudanças no tom de voz, pontuações em mensagens ou olhares para detectar sinais precoces de hostilidade.", domain: "alarme_amigdalar_ambiguidade", domainLabel: "Alarme Ambiguidade", reverse: false },
+            { id: 10, text: "Mesmo quando a outra pessoa explica que estava apenas cansada ou ocupada, meu corpo demora muito tempo para baixar o alerta defensivo.", domain: "alarme_amigdalar_ambiguidade", domainLabel: "Alarme Ambiguidade", reverse: false },
+
+            { id: 11, text: "Quando me sinto ferido(a) por um sinal vago, tenho grande dificuldade em considerar que o outro possa estar simplesmente cansado, sobrecarregado ou distraído com problemas próprios.", domain: "colapso_mentalizacao_correspondencia", domainLabel: "Colapso Mentalização", reverse: false },
+            { id: 12, text: "Nos momentos de tensão, minhas suspeitas sobre a intenção do outro parecem tão reais que sinto não precisar investigar mais nada para ter certeza.", domain: "colapso_mentalizacao_correspondencia", domainLabel: "Colapso Mentalização", reverse: false },
+            { id: 13, text: "Costumo atribuir comportamentos ambíguos de outras pessoas ao caráter delas ('é egoísta', 'é falso'), ignorando o contexto do dia delas.", domain: "colapso_mentalizacao_correspondencia", domainLabel: "Colapso Mentalização", reverse: false },
+            { id: 14, text: "Sob estresse ou cansaço, raramente paro para formular duas ou três explicações benignas alternativas antes de concluir que fui desrespeitado(a).", domain: "colapso_mentalizacao_correspondencia", domainLabel: "Colapso Mentalização", reverse: false },
+            { id: 15, text: "Só depois que a emoção passa é que percebo que construí uma história inteira de rejeição ou ataque baseada em quase nenhuma evidência concreta.", domain: "colapso_mentalizacao_correspondencia", domainLabel: "Colapso Mentalização", reverse: false },
+
+            { id: 16, text: "Quando suspeito que alguém está sendo frio comigo, devolvo na mesma moeda (respondo seco, me afasto ou fico irônico(a)) para não sair por baixo.", domain: "reatividade_profecia_autorrealizavel", domainLabel: "Reatividade Defensiva", reverse: false },
+            { id: 17, text: "Prefiro me fechar em silêncio ou cortar a proximidade de uma vez do que fazer uma pergunta aberta para esclarecer um possível mal-entendido.", domain: "reatividade_profecia_autorrealizavel", domainLabel: "Reatividade Defensiva", reverse: false },
+            { id: 18, text: "No fundo, carrego a crença de que, se eu baixar a guarda e der o benefício da dúvida às pessoas, acabarei sendo enganado(a) ou feito(a) de bobo(a).", domain: "reatividade_profecia_autorrealizavel", domainLabel: "Reatividade Defensiva", reverse: false },
+            { id: 19, text: "Meus relacionamentos afetivos, familiares ou profissionais já sofreram brigas severas ou rupturas causadas por interpretações precipitadas de intenção hostil.", domain: "reatividade_profecia_autorrealizavel", domainLabel: "Reatividade Defensiva", reverse: false, critical: true },
+            { id: 20, text: "Quando uma mensagem ou atitude me desconcerta, respondo no calor do impulso em vez de aguardar alguns minutos para checar os fatos com calma.", domain: "reatividade_profecia_autorrealizavel", domainLabel: "Reatividade Defensiva", reverse: false }
+        ],
+        cutoffs: [
+            {
+                max: 35,
+                label: "Mentalização Preservada e Leitura Social Calibrada",
+                badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-300",
+                summary: "Capacidade preservada de separar fatos observáveis de intenções inferidas, tolerando silêncios e sinais ambíguos com boa modulação do vmPFC."
+            },
+            {
+                max: 52,
+                label: "Viés Interpretativo Situacional Sob Fadiga ou Tensão",
+                badgeClass: "bg-yellow-100 text-yellow-800 border-yellow-300",
+                summary: "Sob estresse ou cansaço, sinais ambíguos tendem a disparar leituras pontuais de descaso ou rejeição, beneficiando-se da regra das três hipóteses."
+            },
+            {
+                max: 68,
+                label: "Ciclo Ativo de Atribuição Hostil e Leitura Defensiva",
+                badgeClass: "bg-orange-100 text-orange-800 border-orange-300",
+                summary: "A ambiguidade relacional ativa alerta amigdalar frequente e queda de mentalização, alimentando respostas defensivas e distanciamento mútuo."
+            },
+            {
+                max: 80,
+                label: "Viés Severo de Atribuição Hostil e Colapso da Mentalização",
+                badgeClass: "bg-red-100 text-red-800 border-red-300",
+                summary: "Hipervigilância interpessoal intensa, leitura sistemática de neutralidade como ataque e rupturas recorrentes. Recomenda-se psicoterapia (TCC/Mentalização/Esquemas)."
+            }
+        ],
+        references: [
+            "Beck, A. T., &amp; Haigh, E. A. P. (2014). Advances in cognitive theory and therapy: the generic cognitive model. <em>Annual Review of Clinical Psychology</em>, 10, 1-24.",
+            "Dodge, K. A. (1980). Social cognition and children's aggressive behavior. <em>Child Development</em>, 51(1), 162-170.",
+            "Dodge, K. A. (2006). Translational science in action: hostile attributional style and the development of aggressive behavior problems. <em>Development and Psychopathology</em>, 18(3), 791-814.",
+            "Downey, G., &amp; Feldman, S. I. (1996). Implications of rejection sensitivity for intimate relationships. <em>Journal of Personality and Social Psychology</em>, 70(6), 1327-1343.",
+            "Epicteto. (2012). <em>O Encheirídion (Manual de Epicteto)</em>. Editora UFS.",
+            "Espinosa, B. de. (2009). <em>Ética</em>. Autêntica.",
+            "Fonagy, P., &amp; Bateman, A. W. (2016). Adversity, attachment, and mentalizing. <em>Comprehensive Psychiatry</em>, 64, 59-66.",
+            "Gilbert, D. T., &amp; Malone, P. S. (1995). The correspondence bias. <em>Psychological Bulletin</em>, 117(1), 21-38.",
+            "Kim, H., Somerville, L. H., Johnstone, T., Alexander, A. L., &amp; Whalen, P. J. (2003). Inverse amygdala and medial prefrontal cortex responses to surprised faces. <em>NeuroReport</em>, 14(18), 2317-2322.",
+            "Sêneca, L. A. (2014). <em>Sobre a Ira; Sobre a Tranquilidade da Alma</em>. Companhia das Letras.",
+            "Whalen, P. J. (1998). Fear, vigilance, and ambiguity: initial neuroimaging studies of the human amygdala. <em>Current Directions in Psychological Science</em>, 7(6), 177-188.",
+            "Whalen, P. J. (2007). The uncertainty of it all. <em>Trends in Cognitive Sciences</em>, 11(12), 499-500.",
+            "Young, J. E., Klosko, J. S., &amp; Weishaar, M. E. (2008). <em>Terapia do Esquema</em>. Artmed."
+        ]
+    },
+    {
         id: "EMCD_PC",
         code: "T-84",
         shortTitle: "EMCD-PC (Culpa do Descanso & Workaholism)",

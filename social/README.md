@@ -24,6 +24,7 @@ Acesse a aplicação visual interativa diretamente no navegador:
 
 | Data | Artigo / Tema Base | Arquivo | Status |
 |---|---|---|---|
+| **29/12/2026** | **A Neurobiologia do Viés de Atribuição Hostil e da Leitura Defensiva de Sinais Ambíguos** | [social/2026-12-29-vies-de-atribuicao-hostil-leitura-defensiva.md](2026-12-29-vies-de-atribuicao-hostil-leitura-defensiva.md) | ✅ Pronto para postar |
 | **29/12/2026** | **A Neurobiologia da Culpa do Descanso e da Produtividade Compulsiva** | [social/2026-12-29-culpa-do-descanso-produtividade-compulsiva.md](2026-12-29-culpa-do-descanso-produtividade-compulsiva.md) | ✅ Pronto para postar |
 | **28/12/2026** | **A Neurobiologia da Busca Compulsiva por Reasseguramento e da Dependência de Certeza Externa** | [social/2026-12-28-busca-compulsiva-por-reasseguramento.md](2026-12-28-busca-compulsiva-por-reasseguramento.md) | ✅ Pronto para postar |
 | **28/12/2026** | **A Neurobiologia da Despersonalização e Desrealização Defensiva** | [social/2026-12-28-despersonalizacao-desrealizacao-defensiva.md](2026-12-28-despersonalizacao-desrealizacao-defensiva.md) | ✅ Pronto para postar |
