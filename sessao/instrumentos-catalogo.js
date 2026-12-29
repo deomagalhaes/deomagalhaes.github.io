@@ -20,6 +20,114 @@
 
 window.SESSAO_CATALOGO_EXTRA = [
     {
+        id: "EMCD_PC",
+        code: "T-84",
+        shortTitle: "EMCD-PC (Culpa do Descanso & Workaholism)",
+        fullTitle: "Escala Multidimensional de Culpa do Descanso, Produtividade Compulsiva e Desapego Psicológico (EMCD-PC / T-84)",
+        cardDescription: "20 itens (4 dimensões). Compulsão interna e abstinência dopaminérgica na inatividade (Clark et al.; Schultz), falha de desapego psicológico e eixo HPA (Sonnentag & Fritz), lazer como desperdício (Tonietto et al.) e fusão identitária com utilidade (Immordino-Yang; Aristóteles; Pieper).",
+        category: "Regulação & Estresse",
+        icon: "moon",
+        accentColor: "teal",
+        protocolPrefix: "DM-CDC-",
+        instruction: "Leia cada afirmação abaixo e assinale o quanto ela reflete sua experiência recente diante de <strong>momentos de pausa, fins de semana, férias e situações sem tarefas produtivas</strong>.",
+        options: [
+            { value: 1, label: "Discordo Totalmente", desc: "Não reflete" },
+            { value: 2, label: "Discordo Parcialmente", desc: "Pouco frequente" },
+            { value: 3, label: "Concordo Parcialmente", desc: "Frequente" },
+            { value: 4, label: "Concordo Totalmente", desc: "Reflete muito" }
+        ],
+        subscales: [
+            {
+                id: "compulsao_inatividade",
+                label: "Compulsão Interna e Ansiedade da Inatividade (Clark et al. / Schultz)",
+                desc: "Inquietação física e culpa imediata quando o fluxo de tarefas cessa, levando à busca de micro-demandas para restaurar dopamina de utilidade.",
+                color: "bg-indigo-600"
+            },
+            {
+                id: "falha_desapego_psicologico",
+                label: "Falha de Desapego Psicológico e Alarme Residual (Sonnentag & Fritz / Tononi & Cirelli)",
+                desc: "Incapacidade de desligar cognitivamente de obrigações fora do turno, mantendo o eixo HPA ativado e bloqueando a homeostase sináptica.",
+                color: "bg-sky-600"
+            },
+            {
+                id: "desqualificacao_lazer",
+                label: "Desqualificação do Lazer Como Desperdício (Tonietto, Malkoc et al.)",
+                desc: "Avaliação do tempo livre como perda de eficiência ou tentativa de transformar hobbies e descanso em metas de performance.",
+                color: "bg-amber-600"
+            },
+            {
+                id: "fusao_utilidade_identidade",
+                label: "Fusão Identitária com a Utilidade e Bloqueio Contemplativo (Immordino-Yang / Aristóteles / Pieper)",
+                desc: "Vínculo rígido entre valor humano e produção contínua, com medo de irrelevância e bloqueio da Rede de Modo Padrão construtiva.",
+                color: "bg-rose-600"
+            }
+        ],
+        items: [
+            { id: 1, text: "Quando termino minhas obrigações e me sento para descansar sem fazer nada 'útil', sinto uma inquietação ou culpa incômoda no peito.", domain: "compulsao_inatividade", domainLabel: "Compulsão na Inatividade", reverse: false },
+            { id: 2, text: "Mesmo nos fins de semana ou feriados, acabo inventando tarefas (organizar pastas, estudar algo atrasado, adiantar trabalho) só para não me sentir ocioso(a).", domain: "compulsao_inatividade", domainLabel: "Compulsão na Inatividade", reverse: false },
+            { id: 3, text: "Sinto uma pressão interna contínua para trabalhar ou produzir mesmo quando ninguém está me cobrando resultados naquele momento.", domain: "compulsao_inatividade", domainLabel: "Compulsão na Inatividade", reverse: false },
+            { id: 4, text: "Só consigo me autorizar a parar quando estou no limite da exaustão física ou mental; caso contrário, parece que estou sendo preguiçoso(a).", domain: "compulsao_inatividade", domainLabel: "Compulsão na Inatividade", reverse: false },
+            { id: 5, text: "Riscar pendências da minha lista traz alívio rápido, mas bastam poucas horas de calma para surgir um vazio ansioso pedindo nova entrega.", domain: "compulsao_inatividade", domainLabel: "Compulsão na Inatividade", reverse: false },
+
+            { id: 6, text: "Mesmo quando fecho o computador ou saio do trabalho, minha mente continua ensaiando respostas, prazos e problemas que precisam ser resolvidos.", domain: "falha_desapego_psicologico", domainLabel: "Falha de Desapego", reverse: false },
+            { id: 7, text: "Tenho o hábito de checar mensagens profissionais, e-mails ou aplicativos de tarefa fora do horário, durante refeições ou antes de dormir.", domain: "falha_desapego_psicologico", domainLabel: "Falha de Desapego", reverse: false },
+            { id: 8, text: "Acordo ou deito com uma sensação de atraso constante ('ainda falta muita coisa'), o que impede o meu corpo de relaxar profundamente.", domain: "falha_desapego_psicologico", domainLabel: "Falha de Desapego", reverse: false },
+            { id: 9, text: "Mesmo quando estou com familiares ou amigos, parte da minha atenção fica presa em obrigações futuras ou cálculos de eficiência.", domain: "falha_desapego_psicologico", domainLabel: "Falha de Desapego", reverse: false },
+            { id: 10, text: "Sinto que os meus fins de semana ou férias terminam sem que eu tenha experimentado uma restauração genuína da energia mental.", domain: "falha_desapego_psicologico", domainLabel: "Falha de Desapego", reverse: false },
+
+            { id: 11, text: "Durante atividades de lazer (assistir a algo, caminhar, conversar sem objetivo), surge o pensamento incômodo de que eu deveria estar aproveitando o tempo de forma mais produtiva.", domain: "desqualificacao_lazer", domainLabel: "Lazer Como Desperdício", reverse: false },
+            { id: 12, text: "Costumo transformar hobbies ou descanso em metas mensuráveis (acelerar podcasts em 2x, ler só o que 'agrega à carreira', bater recordes pessoais).", domain: "desqualificacao_lazer", domainLabel: "Lazer Como Desperdício", reverse: false },
+            { id: 13, text: "Sinto desconforto ou vergonha ao admitir para os outros que passei uma tarde inteira sem produzir nada nem resolver pendências.", domain: "desqualificacao_lazer", domainLabel: "Lazer Como Desperdício", reverse: false },
+            { id: 14, text: "Quando me permito descansar, muitas vezes sinto necessidade de 'compensar' trabalhando em dobro no dia seguinte ou acordando mais cedo.", domain: "desqualificacao_lazer", domainLabel: "Lazer Como Desperdício", reverse: false },
+            { id: 15, text: "Atividades puramente contemplativas ou lúdicas sem resultado concreto me parecem um luxo que não deveria ocupar meu tempo hoje.", domain: "desqualificacao_lazer", domainLabel: "Lazer Como Desperdício", reverse: false },
+
+            { id: 16, text: "No fundo, sinto que o meu valor como pessoa depende diretamente do quanto sou útil, produtivo(a) ou indispensável aos outros.", domain: "fusao_utilidade_identidade", domainLabel: "Fusão com a Utilidade", reverse: false },
+            { id: 17, text: "Tenho medo de que, se eu desacelerar o ritmo, perderei relevância, oportunidades ou o respeito das pessoas ao meu redor.", domain: "fusao_utilidade_identidade", domainLabel: "Fusão com a Utilidade", reverse: false },
+            { id: 18, text: "Quase nunca me permito momentos de devaneio tranquilo, silêncio ou contemplação sem celular e sem agenda definida.", domain: "fusao_utilidade_identidade", domainLabel: "Fusão com a Utilidade", reverse: false },
+            { id: 19, text: "A dificuldade de descansar sem culpa já tem gerado exaustão crônica, irritabilidade, sintomas físicos ou prejuízo nos meus vínculos afetivos.", domain: "fusao_utilidade_identidade", domainLabel: "Fusão com a Utilidade", reverse: false, critical: true },
+            { id: 20, text: "Sinto dificuldade em responder quem eu sou e o que me traz alegria genuína quando não estou cumprindo papéis de desempenho.", domain: "fusao_utilidade_identidade", domainLabel: "Fusão com a Utilidade", reverse: false }
+        ],
+        cutoffs: [
+            {
+                max: 35,
+                label: "Soberania do Repouso e Desapego Psicológico Preservado",
+                badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-300",
+                summary: "Alternância equilibrada entre dedicação produtiva e descanso gratuito, sem culpa da inatividade ou necessidade de otimizar o lazer."
+            },
+            {
+                max: 52,
+                label: "Culpa Situacional do Descanso e Oscilação de Desapego",
+                badgeClass: "bg-yellow-100 text-yellow-800 border-yellow-300",
+                summary: "Tendência a experimentar inquietação sutil diante de períodos livres ou buscar micro-tarefas e lazer instrumental sob demandas elevadas."
+            },
+            {
+                max: 68,
+                label: "Ciclo Ativo de Produtividade Compulsiva e Erosão do Repouso",
+                badgeClass: "bg-orange-100 text-orange-800 border-orange-300",
+                summary: "O descanso tornou-se gatilho frequente de culpa e alerta de inutilidade; a falha de desapego psicológico mantém o eixo HPA ativado."
+            },
+            {
+                max: 80,
+                label: "Culpa Severa da Inatividade e Fusão Identitária com a Utilidade",
+                badgeClass: "bg-red-100 text-red-800 border-red-300",
+                summary: "Padrão intenso de workaholism compulsivo, desqualificação do lazer e exaustão acumulada. Recomenda-se TCC para desapego psicológico e avaliação clínica."
+            }
+        ],
+        references: [
+            "Aristóteles. (2009). <em>Ética a Nicômaco</em>. Edipro.",
+            "Clark, M. A., Michel, J. S., Zhdanova, L., Pui, S. Y., &amp; Baltes, B. B. (2016). All work and no play? A meta-analytic examination of the correlates and outcomes of workaholism. <em>Journal of Management</em>, 42(7), 1836-1873.",
+            "Han, B.-C. (2015). <em>Sociedade do Cansaço</em>. Vozes.",
+            "Immordino-Yang, M. H., Christodoulou, J. A., &amp; Singh, V. (2012). Rest is not idleness: implications of the brain's default mode for human development and education. <em>Perspectives on Psychological Science</em>, 7(4), 352-364.",
+            "Pieper, J. (2007). <em>Ócio, a Base da Cultura</em>. Mandruvá.",
+            "Russell, B. (2002). <em>O Elogio ao Ócio</em>. Sextante.",
+            "Schultz, W. (2016). Dopamine reward prediction error coding. <em>Dialogues in Clinical Neuroscience</em>, 18(1), 23-32.",
+            "Sonnentag, S., &amp; Fritz, C. (2007). The Recovery Experience Questionnaire: development and validation of a measure for assessing recuperation and unwinding from work. <em>Journal of Occupational Health Psychology</em>, 12(3), 204-221.",
+            "Sonnentag, S., &amp; Fritz, C. (2015). Recovery from job stress: the stressor-detachment model as an integrative framework. <em>Journal of Organizational Behavior</em>, 36(S1), S72-S103.",
+            "Tonietto, G. N., Malkoc, S. A., Reczek, R. W., &amp; Norton, M. I. (2021). Viewing leisure as wasteful undermines enjoyment. <em>Journal of Experimental Social Psychology</em>, 97, 104198.",
+            "Tononi, G., &amp; Cirelli, C. (2014). Sleep and the price of plasticity: from synaptic and cellular homeostasis to memory consolidation and integration. <em>Neuron</em>, 81(1), 12-34."
+        ]
+    },
+    {
         id: "EMBC_RE",
         code: "T-83",
         shortTitle: "EMBC-RE (Reasseguramento & Certeza)",

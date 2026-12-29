@@ -775,7 +775,8 @@
                 <div class="control-group">
                     <label class="control-label" for="articleSelect">Selecione o Artigo ou Fábula:</label>
                     <select id="articleSelect" onchange="loadPresetArticle(this.value)">
-                        <option value="busca-compulsiva-por-reasseguramento" selected>A Neurobiologia da Busca Compulsiva por Reasseguramento</option>
+                        <option value="culpa-do-descanso-produtividade-compulsiva" selected>A Neurobiologia da Culpa do Descanso e da Produtividade Compulsiva</option>
+                        <option value="busca-compulsiva-por-reasseguramento">A Neurobiologia da Busca Compulsiva por Reasseguramento</option>
                         <option value="despersonalizacao-desrealizacao-defensiva">A Neurobiologia da Despersonalização e Desrealização Defensiva</option>
                         <option value="fusao-pensamento-acao-controle-ironico">A Neurobiologia da Fusão Pensamento-Ação e do Controle Mental Irônico</option>
                         <option value="hipervigilancia-corporal-ansiedade-saude">A Neurobiologia da Hipervigilância Corporal e da Ansiedade pela Saúde</option>
@@ -1140,6 +1141,62 @@
     <script>
         // Banco de Dados Pré-Configurado de Artigos Clínicos
         const PRESETS = {
+    "culpa-do-descanso-produtividade-compulsiva": {
+      "articleSlug": "2026-12-29-culpa-do-descanso-produtividade-compulsiva",
+      "articleTitle": "A Neurobiologia da Culpa do Descanso e da Produtividade Compulsiva",
+      "slides": [
+        {
+          "type": "cover",
+          "badge": "NEUROCIÊNCIA & REPOUSO",
+          "title": "Por que *descansar sem produzir* dispara culpa e ansiedade de inutilidade no seu cérebro?",
+          "body": "Você fecha as demandas da semana e senta no sofá — mas, em vez de alívio, sente aperto no peito e começa a procurar algo 'útil' para resolver.\n\nNa clínica, isso é *Culpa do Descanso e Produtividade Compulsiva*.",
+          "footer": "Deslize para entender por que parar parece perigoso ➔"
+        },
+        {
+          "type": "concept",
+          "badge": "CLARK ET AL. & SCHULTZ",
+          "title": "O cérebro viciado em *micro-tarefas* estranha o silêncio",
+          "body": "Malissa Clark / Wolfram Schultz: Riscar listas libera pulsos rápidos de dopamina no estriado.\n\nQuando o fluxo para no domingo, a queda desse estímulo ativa *dACC e ínsula* como alarme — e você cria tarefas artificiais para desligar a culpa.",
+          "footer": "Por que o corpo deita, mas a mente continua em plantão ➔"
+        },
+        {
+          "type": "concept",
+          "badge": "SONNENTAG & TONONI",
+          "title": "Sem *desapego psicológico*, o descanso não restaura",
+          "body": "Sonnentag & Fritz: Sem desligar cognitivamente das obrigações, o *eixo HPA* permanece ligado fora do expediente.\n\nTononi & Cirelli: Sem janelas autênticas de repouso, acumula-se saturação sináptica que derruba a clareza criativa.",
+          "footer": "A armadilha que sabota até os seus momentos de lazer ➔"
+        },
+        {
+          "type": "contrast",
+          "badge": "TONIETTO ET AL. (2021)",
+          "title": "Tratar o descanso como *'desperdício'* destrói o prazer",
+          "body": "• *Lazer mercantilizado:* Enxergar tempo livre como perda de eficiência reduz a restauração e eleva ansiedade e estresse.\n\n• *Ócio construtivo (Immordino-Yang):* A Rede de Modo Padrão precisa do repouso sem metas para consolidar ética, memória e sentido.",
+          "footer": "O que Aristóteles, Russell e Pieper ensinam ➔"
+        },
+        {
+          "type": "concept",
+          "badge": "ARISTÓTELES, RUSSELL & PIEPER",
+          "title": "Não descansamos só para produzir: trabalhamos para viver a *scholé*",
+          "body": "Aristóteles: Ocupamo-nos (ascholia) para podermos ter ócio (scholé) — o espaço de liberdade além da utilidade.\n\nRussell & Pieper: Reduzir a dignidade humana à lista de tarefas transformou o sujeito livre em explorador de si mesmo.",
+          "footer": "4 passos neuroclínicos para desarmar a culpa do ócio ➔"
+        },
+        {
+          "type": "steps",
+          "badge": "SOBERANIA DO REPOUSO",
+          "title": "4 passos para *descansar sem culpa*",
+          "body": "1. *Lazer Não-Instrumental:* Reserve horas sem métrica, retorno ou meta de performance.\n\n2. *Ritual de Desapego:* Anote 3 ações de amanhã e encerre o turno simbólico.\n\n3. *Exposição à Quietação:* Observe o impulso de 'inventar tarefa' por 10 min sem ceder.",
+          "footer": "Da exaustão disfarçada de virtude ao descanso inteiro ➔"
+        },
+        {
+          "type": "cta",
+          "badge": "TESTE PSICOMÉTRICO & ARTIGO",
+          "title": "Você não precisa de exaustão extrema para merecer pausa",
+          "body": "Quando você suporta o desconforto inicial do tempo livre sem preenchê-lo com obrigações, seu sistema nervoso reaprende presença viva.\n\n📖 Leia o artigo: A Neurobiologia da Culpa do Descanso\n\n🧠 Faça a Escala EMCD-PC (T-84) e jogue o Dia 83 no portal.",
+          "footer": "Salve este guia e compartilhe @deomagalhaesneuro"
+        }
+      ],
+      "caption": "Você já percebeu que, mesmo depois de cumprir suas entregas, sentar para descansar sem fazer nada 'produtivo' desperta uma angústia silenciosa — como se estivesse ficando para trás ou cometendo uma falta moral?\n\nNa neuropsicologia clínica, esse fenômeno revela a captura da identidade pela produtividade compulsiva. Como mostrou Malissa Clark, o que separa o engajamento saudável do workaholism é justamente a culpa e a ansiedade diante da pausa. Riscar listas e responder mensagens libera pulsos rápidos de dopamina (Schultz); quando o fluxo cessa, o cérebro experimenta a quietude como abstinência e aciona o dACC e a ínsula como se houvesse perigo.\n\nAlém disso, Sabine Sonnentag demonstrou que sem desapego psicológico, o eixo HPA continua ligado mesmo fora do trabalho, enquanto Gabriela Tonietto e Selin Malkoc comprovaram que ver o lazer como 'desperdício' sabota o prazer restaurador e aumenta o estresse. Como ensina Mary Helen Immordino-Yang, a Rede de Modo Padrão precisa do repouso não-dirigido para consolidar memória, ética e sentido — exatamente o que Aristóteles chamou de scholé e Bertrand Russell defendeu em O Elogio ao Ócio.\n\nO novo ensaio completo, a Escala Multidimensional de Culpa do Descanso, Produtividade Compulsiva e Desapego Psicológico (EMCD-PC / T-84) e o jogo Dia 83: Matriz de Soberania do Repouso e Desarme da Produtividade Compulsiva já estão disponíveis em deomagalhaes.com.br (link na bio).\n\nEm qual momento do fim de semana você sente mais dificuldade de parar sem inventar uma nova tarefa?\n\n#neuropsicologia #neurociencias #culpadodescanso #produtividadecompulsiva #workaholism #desapegopsicologico #burnout #rededemodopadrao #aristoteles #bertrandrussell #saudemental #psicologiaclinica #terapiacognitivocomportamental #ocio #deomagalhaes"
+    },
     "busca-compulsiva-por-reasseguramento": {
       "articleSlug": "2026-12-28-busca-compulsiva-por-reasseguramento",
       "articleTitle": "A Neurobiologia da Busca Compulsiva por Reasseguramento e da Dependência de Certeza Externa",
@@ -6419,9 +6476,9 @@
         };
 
         // Estado do Studio
-        let currentPresetKey = "busca-compulsiva-por-reasseguramento";
-        let currentSlides = JSON.parse(JSON.stringify(PRESETS["busca-compulsiva-por-reasseguramento"].slides));
-        let currentCaption = PRESETS["busca-compulsiva-por-reasseguramento"].caption;
+        let currentPresetKey = "culpa-do-descanso-produtividade-compulsiva";
+        let currentSlides = JSON.parse(JSON.stringify(PRESETS["culpa-do-descanso-produtividade-compulsiva"].slides));
+        let currentCaption = PRESETS["culpa-do-descanso-produtividade-compulsiva"].caption;
 
 
 

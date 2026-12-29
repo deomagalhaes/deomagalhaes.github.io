@@ -617,7 +617,7 @@
             shortDesc: 'Um diálogo entre Bauman, Byung-Chul Han, psicologia existencial e Viktor Frankl para atravessar o vazio contemporâneo.',
             subtitle: 'Quando o mal-estar não é apenas um desequilíbrio individual, mas o sintoma de uma cultura hiperprodutiva carente de significado.',
             coverImage: 'assets/imagens/hero-14.jpg',
-            estimatedTime: '78 min de leitura total',
+            estimatedTime: '87 min de leitura total',
             clinicalRationale: 'Nem toda angústia deve ser medicalizada ou tratada como defeito cognitivo: muitas vezes ela é a resposta lúcida de uma consciência diante da aceleração vazia. Esta trilha articula o diagnóstico sociológico contemporâneo (a liquidez dos vínculos em Bauman, a autoexploração em Byung-Chul Han, a indústria da insatisfação e a sociedade paliativa) com a resposta clínica da Psicologia Existencial e da Logoterapia de Viktor Frankl.',
             steps: [
                 {
@@ -634,7 +634,15 @@
                     title: 'A Sociedade do Cansaço e a Tirania da Autoexploração Positiva',
                     url: 'artigos/sociedade-do-cansaso-tirania-autoexploracao.html',
                     summary: 'A análise de Byung-Chul Han sobre como o sujeito do desempenho torna-se simultaneamente senhor e escravo de si mesmo.',
-                    bridgeNote: 'Ao lado da hiperprodutividade, o mercado captura o desejo prometendo plenitude em metas móveis que nunca saciam.'
+                    bridgeNote: 'Quando essa autoexploração se consolida nos circuitos de recompensa e ameaça do cérebro, o próprio repouso passa a disparar culpa.'
+                },
+                {
+                    role: 'Culpa do Repouso',
+                    readTime: '9 min',
+                    title: 'A Neurobiologia da Culpa do Descanso e da Produtividade Compulsiva: Por Que Parar de Produzir Dispara Alarme de Inutilidade no Cérebro',
+                    url: 'artigos/a-neurobiologia-da-culpa-do-descanso-e-produtividade-compulsiva.html',
+                    summary: 'Entenda o modelo de workaholism (Clark), falha de desapego psicológico (Sonnentag), lazer como desperdício (Tonietto), DMN construtiva (Immordino-Yang) e Aristóteles, Russell e Pieper.',
+                    bridgeNote: 'Ao lado da hiperprodutividade e da culpa do ócio, o mercado captura o desejo prometendo plenitude em metas móveis que nunca saciam.'
                 },
                 {
                     role: 'Crítica do Desejo',
@@ -734,6 +742,20 @@
                     title: 'Matriz de Calibração Hedônica e Valores Presentes (Dia 75)',
                     desc: 'Desacople wanting de liking, evite picos efêmeros e ancore valores presentes sem cair na falácia da chegada.',
                     url: 'jogos/jogo-calibracao-hedonica-valores-presentes.html',
+                    cta: 'Iniciar Prática →'
+                },
+                {
+                    type: 'Escala Psicométrica',
+                    title: 'Escala de Culpa do Descanso e Produtividade Compulsiva (EMCD-PC / T-84)',
+                    desc: 'Avalie compulsão na inatividade (Clark), falha de desapego psicológico (Sonnentag), lazer como desperdício (Tonietto) e fusão com a utilidade.',
+                    url: 'testes/teste-culpa-descanso-produtividade-compulsiva.html',
+                    cta: 'Realizar Escala →'
+                },
+                {
+                    type: 'Treino Neurocognitivo',
+                    title: 'Matriz de Soberania do Repouso e Desarme da Produtividade Compulsiva (Dia 83)',
+                    desc: 'Proteja pausas legítimas, pratique o desapego psicológico do trabalho e alcance a scholé sem culpa produtiva.',
+                    url: 'jogos/jogo-soberania-repouso-produtividade-compulsiva.html',
                     cta: 'Iniciar Prática →'
                 }
             ]
