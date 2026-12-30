@@ -20,6 +20,7 @@ Adicione novos temas, referências ou reflexões que você queira abordar:
 ---
 
 ## ✅ Pautas Publicadas
+- [x] **A Neurobiologia do Efeito Holofote e da Vigilância do Olhar Alheio: Por Que o Cérebro Superestima o Julgamento Social e Paralisa a Espontaneidade** (Publicado em 30/12/2026)
 - [x] **A Neurobiologia do Viés de Atribuição Hostil e da Leitura Defensiva de Sinais Ambíguos: Por Que o Cérebro Sob Alerta Interpreta Silêncios e Neutralidade Como Rejeição ou Ataque** (Publicado em 29/12/2026)
 - [x] **A Neurobiologia da Culpa do Descanso e da Produtividade Compulsiva: Por Que Parar de Produzir Dispara Alarme de Inutilidade no Cérebro** (Publicado em 29/12/2026)
 - [x] **A Neurobiologia da Busca Compulsiva por Reasseguramento e da Dependência de Certeza Externa: Por Que Pedir Confirmação Alivia Por Segundos e Multiplica a Dúvida** (Publicado em 28/12/2026)

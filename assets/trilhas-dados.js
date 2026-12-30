@@ -1167,7 +1167,7 @@
             shortDesc: 'Da janela de tolerância e sensibilização central à adicção à adrenalina, congelamento mascarado, anestesia afetiva e auto-sabotagem.',
             subtitle: 'Uma cartografia do sistema nervoso autônomo quando o organismo esquece como sair do modo de guerra e passa a estranhar a própria paz.',
             coverImage: 'assets/imagens/hero-6.jpg',
-            estimatedTime: '66 min de leitura total',
+            estimatedTime: '75 min de leitura total',
             clinicalRationale: 'Muitas pessoas oscilam entre viver aceleradas em estado de emergência e colapsar em apatia silenciosa — sem perceber que ambos os polos pertencem à mesma desregulação autonômica. Esta trilha começa apresentando o mapa da Janela de Tolerância, investiga a falha do filtro talâmico na hipervigilância e a dependência de adrenalina, revela o congelamento funcional por trás da alta produtividade, analisa a anestesia afetiva e encerra explicando por que o cérebro traumatizado teme a serenidade.',
             steps: [
                 {
@@ -1295,7 +1295,7 @@
             shortDesc: 'Da dor do status relativo e fenômeno do impostor ao cinismo defensivo, devaneio compensatório, nostalgia e tolerância ao silêncio.',
             subtitle: 'Uma investigação sobre como o cérebro fabrica ilusões de insuficiência ou fugas temporais — e como reconquistar enraizamento no presente.',
             coverImage: 'assets/imagens/hero-9.jpg',
-            estimatedTime: '66 min de leitura total',
+            estimatedTime: '75 min de leitura total',
             clinicalRationale: 'Quando o valor próprio depende de rankings externos e o presente parece árido ou ameaçador, o cérebro recorre a defesas identitárias e temporais: compara-se compulsivamente, desconfia das próprias conquistas, blinda-se no cinismo ou refugia-se na fantasia e no passado idealizado. Esta trilha desmonta cada uma dessas fugas até devolver ao leitor a capacidade contemplativa de habitar o silêncio e a realidade imperfeita.',
             steps: [
                 {
@@ -1320,6 +1320,14 @@
                     title: 'A Neurobiologia do Falso Self e da Alienação do Desejo Próprio',
                     url: 'artigos/a-neurobiologia-do-falso-self-e-alienacao-do-desejo.html',
                     summary: 'Como a hipermentalização normativa (dmPFC/TPJ) e a subjugação precoce (Winnicott; Young) silenciam a ínsula e o vmPFC, apagando o gesto espontâneo.',
+                    bridgeNote: 'Sustentar uma imagem editada para o olhar externo nasce muitas vezes de uma ilusão perceptiva precisa: o efeito holofote.'
+                },
+                {
+                    role: 'Vigilância Social',
+                    readTime: '9 min',
+                    title: 'A Neurobiologia do Efeito Holofote e da Vigilância do Olhar Alheio',
+                    url: 'artigos/a-neurobiologia-do-efeito-holofote-e-vigilancia-social.html',
+                    summary: 'Como a ancoragem egocêntrica (Gilovich), o mPFC sob observação (Somerville) e a atenção autofocada (Clark & Wells) ampliam o julgamento percebido e travam a espontaneidade.',
                     bridgeNote: 'Para não sofrer mais com frustrações e expectativas frustradas após tanta adaptação externa, muitos adotam uma couraça de descrença antecipada.'
                 },
                 {
@@ -1376,6 +1384,20 @@
                     desc: 'Avalie atuação normativa, subjugação, silenciamento da ínsula/vmPFC e alienação no Das Man.',
                     url: 'testes/teste-falso-self-alienacao-desejo.html',
                     cta: 'Realizar Escala →'
+                },
+                {
+                    type: 'Escala Psicométrica',
+                    title: 'Escala de Efeito Holofote e Vigilância Social (EMEH-VS / T-86)',
+                    desc: 'Mapeie ancoragem egocêntrica (Gilovich), alarme do sociômetro (Somerville; Leary), atenção autofocada (Clark & Wells) e captura pelo olhar.',
+                    url: 'testes/teste-efeito-holofote-vigilancia-social.html',
+                    cta: 'Realizar Escala →'
+                },
+                {
+                    type: 'Treino Neurocognitivo',
+                    title: 'Matriz de Desarme do Holofote e Soberania Presencial (Dia 85)',
+                    desc: 'Exercite o giro da atenção para o ambiente vivo, descentralização egocêntrica e espontaneidade diante do olhar alheio.',
+                    url: 'jogos/jogo-calibracao-atencional-efeito-holofote.html',
+                    cta: 'Iniciar Prática →'
                 },
                 {
                     type: 'Treino Neurocognitivo',

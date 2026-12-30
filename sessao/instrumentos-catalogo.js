@@ -20,6 +20,114 @@
 
 window.SESSAO_CATALOGO_EXTRA = [
     {
+        id: "EMEH_VS",
+        code: "T-86",
+        shortTitle: "EMEH-VS (Efeito Holofote & Vigilância Social)",
+        fullTitle: "Escala Multidimensional de Efeito Holofote, Hiperconsciência Social e Vigilância do Olhar Alheio (EMEH-VS / T-86)",
+        cardDescription: "20 itens (4 dimensões). Ancoragem egocêntrica e superestimação de visibilidade (Gilovich; Epley), alarme do sociômetro e ativação mPFC (Somerville; Leary), atenção autofocada e auto-objetificação (Clark & Wells; Fredrickson) e captura pelo olhar (Sartre; Marco Aurélio; Epicteto).",
+        category: "Ansiedade & Cognição Social",
+        icon: "sun",
+        accentColor: "amber",
+        protocolPrefix: "DM-EHVS-",
+        instruction: "Leia cada afirmação abaixo e assinale o quanto ela reflete sua experiência recente diante de <strong>situações de exposição social, pequenas falhas em público ou sensação de estar sendo observado(a)</strong>.",
+        options: [
+            { value: 1, label: "Discordo Totalmente", desc: "Não reflete" },
+            { value: 2, label: "Discordo Parcialmente", desc: "Pouco frequente" },
+            { value: 3, label: "Concordo Parcialmente", desc: "Frequente" },
+            { value: 4, label: "Concordo Totalmente", desc: "Reflete muito" }
+        ],
+        subscales: [
+            {
+                id: "ancoragem_egocentrica_visibilidade",
+                label: "Ancoragem Egocêntrica e Superestimação da Visibilidade (Gilovich / Epley et al.)",
+                desc: "Tendência a supor que pequenos deslizes, detalhes visuais ou hesitações são notados e lembrados pela maioria das pessoas ao redor.",
+                color: "bg-amber-600"
+            },
+            {
+                id: "alarme_sociometro_observacao",
+                label: "Alarme do Sociômetro e Ativação Corticolímbica Sob Observação (Somerville / Leary)",
+                desc: "Reatividade autonômica e recrutamento do mPFC–dACC diante da simples percepção de estar sendo olhado, mesmo sem crítica explícita.",
+                color: "bg-sky-600"
+            },
+            {
+                id: "atencao_autofocada_autoobjetificacao",
+                label: "Atenção Autofocada e Auto-Objetificação (Clark & Wells / Fredrickson & Roberts)",
+                desc: "Deslocamento do foco para o monitoramento contínuo da própria voz, rosto e postura, consumindo memória de trabalho do dlPFC.",
+                color: "bg-indigo-600"
+            },
+            {
+                id: "inibicao_captura_olhar",
+                label: "Inibição da Espontaneidade e Captura Pelo Olhar (Savitsky / Sartre / Marco Aurélio)",
+                desc: "Paralisia da ação autêntica, evitação de oportunidades e submissão da paz mental à impressão presumida de uma plateia externa.",
+                color: "bg-rose-600"
+            }
+        ],
+        items: [
+            { id: 1, text: "Quando cometo um pequeno deslize em público (tropeçar, gaguejar uma palavra ou derrubar algo), sinto que quase todos no ambiente perceberam e comentaram mentalmente.", domain: "ancoragem_egocentrica_visibilidade", domainLabel: "Ancoragem Egocêntrica", reverse: false },
+            { id: 2, text: "Se estou com uma espinha, mancha discreta na roupa ou cabelo diferente, passo horas convencido(a) de que esse detalhe é o ponto mais visível para quem conversa comigo.", domain: "ancoragem_egocentrica_visibilidade", domainLabel: "Ancoragem Egocêntrica", reverse: false },
+            { id: 3, text: "Ao chegar um pouco atrasado(a) ou entrar sozinho(a) em uma sala já cheia, sinto um desconforto intenso como se um holofote estivesse aceso diretamente sobre mim.", domain: "ancoragem_egocentrica_visibilidade", domainLabel: "Ancoragem Egocêntrica", reverse: false },
+            { id: 4, text: "Acredito que as pessoas guardam na memória minhas falhas de fala ou momentos constrangedores por muito mais tempo do que eu mesmo(a) guardo os dos outros.", domain: "ancoragem_egocentrica_visibilidade", domainLabel: "Ancoragem Egocêntrica", reverse: false },
+            { id: 5, text: "Tenho dificuldade em acreditar genuinamente que a maioria dos colegas ou desconhecidos está distraída com os próprios problemas e mal repara no que faço.", domain: "ancoragem_egocentrica_visibilidade", domainLabel: "Ancoragem Egocêntrica", reverse: false },
+
+            { id: 6, text: "Apenas saber que alguém está me observando executar uma tarefa simples (assinar um papel, digitar, caminhar ou comer) já altera minha coordenação e acelera meu corpo.", domain: "alarme_sociometro_observacao", domainLabel: "Alarme Sociômetro", reverse: false },
+            { id: 7, text: "Quando noto olhares em minha direção em um ambiente social, sinto instantaneamente calor no rosto, aperto no peito ou tensão nos ombros antes mesmo de saber o motivo.", domain: "alarme_sociometro_observacao", domainLabel: "Alarme Sociômetro", reverse: false },
+            { id: 8, text: "Meu senso de valor pessoal cai rapidamente se percebo que não causei uma impressão impecável ou se noto indiferença em um grupo.", domain: "alarme_sociometro_observacao", domainLabel: "Alarme Sociômetro", reverse: false },
+            { id: 9, text: "Em reuniões, aulas ou chamadas de vídeo, a sensação de estar exposto(a) me gera mais cansaço mental do que o esforço técnico do próprio trabalho.", domain: "alarme_sociometro_observacao", domainLabel: "Alarme Sociômetro", reverse: false },
+            { id: 10, text: "Mesmo quando ninguém emite qualquer crítica, minha mente interpreta a presença silenciosa de observadores como julgamento severo em potencial.", domain: "alarme_sociometro_observacao", domainLabel: "Alarme Sociômetro", reverse: false },
+
+            { id: 11, text: "Durante conversas ou apresentações, fico me observando 'de fora', monitorando o som da minha voz, a posição das mãos ou minha expressão facial.", domain: "atencao_autofocada_autoobjetificacao", domainLabel: "Atenção Autofocada", reverse: false },
+            { id: 12, text: "Muitas vezes perco o fio da conversa ou esqueço o que ia dizer porque metade da minha mente estava ocupada checando como eu estava parecendo para os outros.", domain: "atencao_autofocada_autoobjetificacao", domainLabel: "Atenção Autofocada", reverse: false },
+            { id: 13, text: "Ensaio mentalmente frases inteiras antes de falar em grupo por medo de soar confuso(a), inadequado(a) ou pouco inteligente.", domain: "atencao_autofocada_autoobjetificacao", domainLabel: "Atenção Autofocada", reverse: false },
+            { id: 14, text: "Uso estratégias discretas de camuflagem (cruzar os braços, segurar um copo, olhar o celular ou falar baixo) para tentar 'sumir' do radar alheio.", domain: "atencao_autofocada_autoobjetificacao", domainLabel: "Atenção Autofocada", reverse: false },
+            { id: 15, text: "Quando sinto ansiedade física por dentro (coração rápido ou rubor), presumo que isso está escancaradamente visível no meu rosto para todo mundo.", domain: "atencao_autofocada_autoobjetificacao", domainLabel: "Atenção Autofocada", reverse: false },
+
+            { id: 16, text: "Deixo de fazer perguntas, defender minhas ideias ou participar de atividades que gostaria apenas para não correr o risco de parecer ridículo(a) ou errar em público.", domain: "inibicao_captura_olhar", domainLabel: "Captura Pelo Olhar", reverse: false },
+            { id: 17, text: "Sinto que o julgamento presumido de estranhos ou conhecidos tem mais poder sobre minha paz mental do que minha própria avaliação honesta sobre minhas intenções.", domain: "inibicao_captura_olhar", domainLabel: "Captura Pelo Olhar", reverse: false },
+            { id: 18, text: "Mesmo quando estou sozinho(a) ou fazendo algo livre, às vezes me pego ajustando meu comportamento como se houvesse uma câmera ou plateia invisível avaliando.", domain: "inibicao_captura_olhar", domainLabel: "Captura Pelo Olhar", reverse: false },
+            { id: 19, text: "O medo de exposição e de ser observado(a) errando já me levou a evitar oportunidades importantes de trabalho, estudo, lazer ou convivência social.", domain: "inibicao_captura_olhar", domainLabel: "Captura Pelo Olhar", reverse: false, critical: true },
+            { id: 20, text: "Quando cometo uma pequena imperfeição diante de alguém, sinto necessidade urgente de me justificar em excesso para 'limpar' minha imagem na mente do outro.", domain: "inibicao_captura_olhar", domainLabel: "Captura Pelo Olhar", reverse: false }
+        ],
+        cutoffs: [
+            {
+                max: 35,
+                label: "Presença Espontânea e Calibração Social Lúcida",
+                badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-300",
+                summary: "Bom ajuste da âncora egocêntrica, baixo consumo de memória de trabalho em automonitoramento e liberdade de ação diante do olhar alheio."
+            },
+            {
+                max: 52,
+                label: "Efeito Holofote Situacional Sob Exposição ou Pressão",
+                badgeClass: "bg-yellow-100 text-yellow-800 border-yellow-300",
+                summary: "Em apresentações ou após pequenos deslizes, a mente tende a superestimar a visibilidade percebida, beneficiando-se do giro de atenção externa."
+            },
+            {
+                max: 68,
+                label: "Ciclo Ativo de Hiperconsciência Social e Auto-Objetificação",
+                badgeClass: "bg-orange-100 text-orange-800 border-orange-300",
+                summary: "Forte recrutamento de mPFC–dACC sob observação, atenção autofocada frequente e comportamentos discretos de camuflagem que reduzem a fluência."
+            },
+            {
+                max: 80,
+                label: "Efeito Holofote Severo e Paralisia Pelo Olhar do Outro",
+                badgeClass: "bg-red-100 text-red-800 border-red-300",
+                summary: "Vigilância social intensa, exaustão executiva por automonitoramento e evitação de oportunidades importantes. Recomenda-se psicoterapia (TCC de Clark & Wells / Existencial)."
+            }
+        ],
+        references: [
+            "Clark, D. M., &amp; Wells, A. (1995). A cognitive model of social phobia. In R. G. Heimberg et al. (Eds.), <em>Social Phobia: Diagnosis, Assessment, and Treatment</em> (pp. 69-93). Guilford Press.",
+            "Epicteto. (2012). <em>O Encheirídion (Manual de Epicteto)</em>. Editora UFS.",
+            "Epley, N., Keysar, B., Van Boven, L., &amp; Gilovich, T. (2004). Perspective taking as egocentric anchoring and adjustment. <em>Journal of Personality and Social Psychology</em>, 87(3), 327-339.",
+            "Fredrickson, B. L., &amp; Roberts, T.-A. (1997). Objectification theory: toward understanding women's lived experiences and mental health risks. <em>Psychology of Women Quarterly</em>, 21(2), 173-206.",
+            "Gilovich, T., Medvec, V. H., &amp; Savitsky, K. (2000). The spotlight effect in social judgment: an egocentric bias in estimates of the salience of one's own actions and appearance. <em>Journal of Personality and Social Psychology</em>, 78(2), 211-222.",
+            "Leary, M. R., Tambor, E. S., Terdal, S. K., &amp; Downs, D. L. (1995). Self-esteem as an interpersonal monitor: the sociometer hypothesis. <em>Journal of Personality and Social Psychology</em>, 68(3), 518-530.",
+            "Marco Aurélio. (2019). <em>Meditações</em>. Edipro.",
+            "Moradi, B., &amp; Huang, Y.-P. (2008). Objectification theory and psychology of women: a decade of advances and future directions. <em>Psychology of Women Quarterly</em>, 32(4), 377-398.",
+            "Sartre, J.-P. (2015). <em>O Ser e o Nada</em>. Vozes.",
+            "Savitsky, K., Epley, N., &amp; Gilovich, T. (2001). Do others judge us as harshly as we think? <em>Journal of Personality and Social Psychology</em>, 81(1), 44-56.",
+            "Somerville, L. H., Jones, R. M., Ruberry, E. J., Dyke, J. P., Glover, G., &amp; Casey, B. J. (2013). The medial prefrontal cortex and the emergence of self-conscious emotion in adolescence. <em>Psychological Science</em>, 24(8), 1554-1562."
+        ]
+    },
+    {
         id: "EMVAH_LD",
         code: "T-85",
         shortTitle: "EMVAH-LD (Atribuição Hostil & Sinais Ambíguos)",
