@@ -1289,6 +1289,9 @@
 
         const DF_PRESETS = {
             ironia: {
+                category: 'Relacional',
+                coreValue: 'Sobriedade & Silêncio Deliberado',
+                actTechnique: 'Silêncio Deliberado Estoico',
                 fact: 'Mensagem recebida com frase ambígua e emoji irônico sobre horário/combinado anterior.',
                 reading: 'Estou notando a narrativa de afronta e a urgência visceral de responder ponto a ponto com sarcasmo superior para me defender.',
                 distortions: ['Leitura Mental', 'Personalização'],
@@ -1303,6 +1306,9 @@
                 dontAction: 'Zero respostas emotivas agora, zero justificativas longas e zero desabafos com terceiros.'
             },
             urgencia: {
+                category: 'Familiar',
+                coreValue: 'Proteção do Ambiente Familiar',
+                actTechnique: 'Rotulagem Verbal ACT',
                 fact: 'Notificação com demanda de resposta urgente fora do horário comercial para questão não emergencial.',
                 reading: 'Estou notando o impulso de interromper meu descanso para responder na hora por medo de parecer omisso ou culpado.',
                 distortions: ['Catastrofização', 'Imperativo ("Deveria")'],
@@ -1317,6 +1323,9 @@
                 dontAction: 'Zero digitação apressada sob ativação fisiológica alta à noite.'
             },
             ruptura: {
+                category: 'Relacional',
+                coreValue: 'Autonomia & Longo Prazo',
+                actTechnique: 'Perspectiva Temporal 6m/5a',
                 fact: 'Alteração unilateral ou cancelamento imprevisto de compromisso sem aviso prévio adequado.',
                 reading: 'Estou notando a narrativa de desrespeito ao meu tempo e o desejo de reclamar para exigir retratação.',
                 distortions: ['Tudo ou Nada', 'Raciocínio Emocional'],
@@ -1331,6 +1340,9 @@
                 dontAction: 'Zero bate-boca sobre consideração ou justiça.'
             },
             defesa: {
+                category: 'Clínico',
+                coreValue: 'Integridade & Rigor Técnico',
+                actTechnique: 'Eu-Contexto (Céu & Nuvens)',
                 fact: 'Crítica ou comentário indireto questionando uma decisão ou conduta clínica/pessoal.',
                 reading: 'Estou notando o impulso de escrever um texto longo explicando minuciosamente minhas intenções para ser compreendido.',
                 distortions: ['Personalização', 'Leitura Mental'],
@@ -1345,6 +1357,9 @@
                 dontAction: 'Zero textões de justificativa ou tentativas de convencer quem já tem opinião formada.'
             },
             critica: {
+                category: 'Relacional',
+                coreValue: 'Sobriedade & Silêncio Deliberado',
+                actTechnique: 'Silêncio Deliberado Estoico',
                 fact: 'Comentário sarcástico ou juízo de valor infundado expressado em ambiente de grupo ou mensagem indireta.',
                 reading: 'Estou notando a narrativa de ataque à minha dignidade e o ímpeto combativo de retrucar com superioridade.',
                 distortions: ['Personalização', 'Catastrofização'],
@@ -1359,6 +1374,9 @@
                 dontAction: 'Zero embates públicos, zero respostas sarcásticas e zero alimentar polêmicas.'
             },
             manipulacao: {
+                category: 'Familiar',
+                coreValue: 'Proteção do Ambiente Familiar',
+                actTechnique: 'Rádio Mental / Obrigado Mente',
                 fact: 'Discurso de vitimização com chantagem emocional velada para induzir culpa e concessão imediata.',
                 reading: 'Estou notando o nó no estômago da culpa fabricada e o impulso de ceder aos limites para apaziguar o desconforto alheio.',
                 distortions: ['Raciocínio Emocional', 'Imperativo ("Deveria")'],
@@ -1373,6 +1391,9 @@
                 dontAction: 'Zero concessões por culpa e zero debates circulares intermináveis.'
             },
             limite: {
+                category: 'Clínico',
+                coreValue: 'Serenidade & Presença',
+                actTechnique: 'Perspectiva Temporal 6m/5a',
                 fact: 'Pedido de encaixe ou demanda extra fora da janela planejada quando a semana já está no limite de carga cognitiva.',
                 reading: 'Estou notando o medo de decepcionar e o impulso automático de dizer "sim" sacrificando meu descanso e qualidade clínica.',
                 distortions: ['Imperativo ("Deveria")', 'Catastrofização'],
@@ -1387,6 +1408,9 @@
                 dontAction: 'Zero desculpas inventadas e zero sobrecarga impulsiva da agenda.'
             },
             autocritica: {
+                category: 'Existencial',
+                coreValue: 'Serenidade & Presença',
+                actTechnique: 'Folhas no Riacho',
                 fact: 'Pequena falha operacional ou imprevisto técnico pontual durante o dia de trabalho.',
                 reading: 'Estou notando a narrativa autocrítica de que "eu deveria ter previsto tudo perfeitamente" e o peso desproporcional de cobrança.',
                 distortions: ['Tudo ou Nada', 'Filtro Negativo', 'Imperativo ("Deveria")'],
@@ -1418,6 +1442,7 @@
                 setVal('df-autonomic-post-slider', preset.autonomic);
                 if (preset.category) setVal('df-trigger-category', preset.category);
                 if (preset.coreValue) setVal('df-core-value', preset.coreValue);
+                if (preset.actTechnique) setVal('df-act-technique', preset.actTechnique);
                 setVal('df-loss-slider', preset.loss);
                 setVal('df-esc-slider', preset.esc);
                 setVal('df-effort-slider', preset.effort);
@@ -1543,6 +1568,7 @@
                     }
                     emoArea.focus();
                     saveDesfusaoDraft();
+                    updateDesfusaoLiveMetrics();
                 }
             });
         });
@@ -1572,6 +1598,7 @@
                 const techEl = document.getElementById('df-act-technique');
                 if (techEl) techEl.value = 'Rotulagem Verbal ACT';
                 saveDesfusaoDraft();
+                updateDesfusaoLiveMetrics();
                 C.toast('Desfusão ACT (Rótulo Mental) aplicada.', 'info');
             });
         }
@@ -1586,6 +1613,7 @@
                 const techEl = document.getElementById('df-act-technique');
                 if (techEl) techEl.value = 'Eu-Contexto (Céu & Nuvens)';
                 saveDesfusaoDraft();
+                updateDesfusaoLiveMetrics();
                 C.toast('Metáfora do Céu & Nuvens (Eu-Contexto) aplicada.', 'info');
             });
         }
@@ -1600,6 +1628,7 @@
                 const techEl = document.getElementById('df-act-technique');
                 if (techEl) techEl.value = 'Folhas no Riacho';
                 saveDesfusaoDraft();
+                updateDesfusaoLiveMetrics();
                 C.toast('Metáfora de Folhas no Riacho (Desfusão) aplicada.', 'info');
             });
         }
@@ -1670,7 +1699,7 @@
                     date: prev.date,
                     time: prev.time,
                     createdAtMs: prev.createdAtMs,
-                    moratoriumUntilMs: prev.moratoriumUntilMs !== undefined ? prev.moratoriumUntilMs : record.moratoriumUntilMs
+                    moratoriumUntilMs: (prev.moratoriumUntilMs !== null && prev.moratoriumUntilMs !== undefined) ? prev.moratoriumUntilMs : record.moratoriumUntilMs
                 });
             } else {
                 desfusaoHistory.unshift(record);
@@ -1813,6 +1842,18 @@
             desfusaoUnloadBound = true;
             window.addEventListener('beforeunload', saveDesfusaoDraft);
             window.addEventListener('pagehide', saveDesfusaoDraft);
+            window.addEventListener('storage', (ev) => {
+                if (!C || !C.STORAGE_KEYS) return;
+                if (ev.key === C.STORAGE_KEYS.DESFUSAO) {
+                    loadDesfusaoHistory();
+                    renderDesfusaoHistory(document.getElementById('df-history-search')?.value || '');
+                } else if (ev.key === (C.STORAGE_KEYS.DESFUSAO_DRAFT || 'dm_vault_desfusao_draft')) {
+                    const activeTag = document.activeElement && document.activeElement.tagName;
+                    if (activeTag !== 'INPUT' && activeTag !== 'TEXTAREA' && activeTag !== 'SELECT') {
+                        restoreDesfusaoDraft();
+                    }
+                }
+            });
             document.addEventListener('visibilitychange', () => {
                 if (document.visibilityState === 'hidden') {
                     saveDesfusaoDraft();
@@ -1973,8 +2014,10 @@
                 a.download = `protocolos-desfusao-${C.todayISO()}.md`;
                 document.body.appendChild(a);
                 a.click();
-                document.body.removeChild(a);
-                URL.revokeObjectURL(url);
+                setTimeout(() => {
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                }, 250);
                 C.toast('Histórico exportado em Markdown com sucesso!', 'success');
             });
         }

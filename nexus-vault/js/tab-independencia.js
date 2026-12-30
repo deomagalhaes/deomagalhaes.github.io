@@ -1753,7 +1753,7 @@
                                                             ${t.shares > 0 ? `Comprar ~${t.shares} cota(s)` : 'Aguardar novo ciclo'}
                                                         </div>
                                                         <div class="text-[11px] font-mono text-slate-400">
-                                                            ${t.shares > 0 ? `Total: ${C.formatBRL(t.totalSpent)} (${C.formatNum(sharePct, 0)}%)` : 'R$ 0'}
+                                                            ${t.shares > 0 ? `Total: ${C.formatBRL(t.totalSpent)} (${C.formatNum(sharePct, 0)}%)${t.estimatedMonthlyDiv > 0 ? ` • <span class="text-emerald-300">+${C.formatBRL(t.estimatedMonthlyDiv)}/mês</span>` : ''}` : 'R$ 0'}
                                                         </div>
                                                     </div>
                                                 </div>
@@ -4885,6 +4885,7 @@
         addPin(m.crossCostMonth, m.costs, '#94a3b8', 'C1');
         addPin(m.crossHalfNetMonth, m.netRevenue * 0.5, '#fbbf24', 'C2 50%');
         addPin(m.crossFullNetMonth, m.netRevenue, '#22d3ee', 'C3 100%');
+        addPin(m.crossFatMonth, m.netRevenue * (inputs.fatFireMultiplier || 1.4), '#c084fc', 'C4 Fat');
 
         // Pontos anuais interativos
         let dotsSvg = '';

@@ -190,27 +190,27 @@
      */
     function classifyCognitiveZ(z) {
         if (!Number.isFinite(z)) {
-            return { label: '—', badge: 'bg-slate-800 text-slate-400 border-slate-700', tone: 'neutral' };
+            return { label: '—', badge: 'bg-slate-800 text-slate-400 border-slate-700', tone: 'neutral', isImpaired: false };
         }
         if (z <= -2.00) {
-            return { label: 'Inferior / Deficitário', badge: 'bg-rose-950/60 text-rose-300 border-rose-500/40', tone: 'deficit' };
+            return { label: 'Inferior / Deficitário', badge: 'bg-rose-950/60 text-rose-300 border-rose-500/40', tone: 'deficit', isImpaired: true };
         }
         if (z <= -1.38) {
-            return { label: 'Limítrofe', badge: 'bg-amber-950/60 text-amber-300 border-amber-500/40', tone: 'borderline' };
+            return { label: 'Limítrofe', badge: 'bg-amber-950/60 text-amber-300 border-amber-500/40', tone: 'borderline', isImpaired: true };
         }
         if (z < -0.67) {
-            return { label: 'Médio Inferior', badge: 'bg-yellow-950/50 text-yellow-200 border-yellow-500/35', tone: 'low_avg' };
+            return { label: 'Médio Inferior', badge: 'bg-yellow-950/50 text-yellow-200 border-yellow-500/35', tone: 'low_avg', isImpaired: false };
         }
         if (z <= 0.67) {
-            return { label: 'Médio', badge: 'bg-emerald-950/50 text-emerald-300 border-emerald-500/35', tone: 'average' };
+            return { label: 'Médio', badge: 'bg-emerald-950/50 text-emerald-300 border-emerald-500/35', tone: 'average', isImpaired: false };
         }
         if (z <= 1.31) {
-            return { label: 'Médio Superior', badge: 'bg-cyan-950/50 text-cyan-300 border-cyan-500/35', tone: 'high_avg' };
+            return { label: 'Médio Superior', badge: 'bg-cyan-950/50 text-cyan-300 border-cyan-500/35', tone: 'high_avg', isImpaired: false };
         }
         if (z < 2.00) {
-            return { label: 'Superior', badge: 'bg-sky-950/60 text-sky-300 border-sky-400/40', tone: 'superior' };
+            return { label: 'Superior', badge: 'bg-sky-950/60 text-sky-300 border-sky-400/40', tone: 'superior', isImpaired: false };
         }
-        return { label: 'Muito Superior', badge: 'bg-indigo-950/60 text-indigo-300 border-indigo-400/40', tone: 'very_superior' };
+        return { label: 'Muito Superior', badge: 'bg-indigo-950/60 text-indigo-300 border-indigo-400/40', tone: 'very_superior', isImpaired: false };
     }
 
     /**
@@ -293,7 +293,7 @@
      */
     function buildMetricsFromZ(z, opts = {}) {
         if (!Number.isFinite(z)) return null;
-        const polarity = opts.polarity || 'SKILL'; // SKILL | SYMPTOM | SRS2
+        const polarity = opts.polarity || (opts.isSymptom ? (opts.symptomMode === 'SRS2' ? 'SRS2' : 'SYMPTOM') : 'SKILL'); // SKILL | SYMPTOM | SRS2
         const rxx = Number(opts.rxx) || 0.90;
         const pct = zToPercentile(z);
         const ep = zToEP(z);
@@ -5590,7 +5590,7 @@ ${bodyRowsHtml}
         const exPct = parseNumInput(ex.bdefsPct);
         if (exT !== null || exPct !== null) {
             const zEx = exT !== null ? tToZ(exT) : percentileToZ(exPct);
-            const mEx = buildMetricsFromZ(zEx, { rxx: 0.90, isSymptom: true, symptomMode: 'GENERAL' });
+            const mEx = buildMetricsFromZ(zEx, { rxx: 0.90, polarity: 'SYMPTOM', isSymptom: true, symptomMode: 'GENERAL' });
             if (mEx) {
                 bits.push(`funcionamento executivo ecológico na vida diária (${(ex.bdefsName || 'BDEFS/BRIEF').split('—')[0].trim()}) classificado em faixa ${mEx.classification.label} (Percentil ${mEx.pctFormatted})`);
             }
@@ -5842,7 +5842,7 @@ ${bodyRowsHtml}
         const bT = parseNumInput(ex.bdefsT);
         if (bPct !== null || bT !== null) {
             const zEx = bT !== null ? tToZ(bT) : percentileToZ(bPct);
-            const mEx = buildMetricsFromZ(zEx, { rxx: 0.90, isSymptom: true, symptomMode: 'GENERAL' });
+            const mEx = buildMetricsFromZ(zEx, { rxx: 0.90, polarity: 'SYMPTOM', isSymptom: true, symptomMode: 'GENERAL' });
             if (mEx) {
                 psychParagraphs.push(`Na avaliação ecológica das funções executivas em contexto cotidiano (${ex.bdefsName || 'BDEFS / BRIEF'}), observou-se escore T = ${fmtPlain(mEx.t, 0)} (Percentil ${mEx.pctFormatted}; faixa ${mEx.classification.label}).`);
             }
@@ -6238,7 +6238,7 @@ ${bodyRowsHtml}
         const bT = parseNumInput(ex.bdefsT);
         if (bPct !== null || bT !== null) {
             const z = bT !== null ? tToZ(bT) : percentileToZ(bPct);
-            const m = buildMetricsFromZ(z, { rxx: 0.90, isSymptom: true, symptomMode: 'GENERAL' });
+            const m = buildMetricsFromZ(z, { rxx: 0.90, polarity: 'SYMPTOM', isSymptom: true, symptomMode: 'GENERAL' });
             if (m) {
                 upsertReportRow({
                     uid: 'exec_bdefs', domain: 'Funções Executivas',

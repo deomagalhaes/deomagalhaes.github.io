@@ -2143,7 +2143,7 @@
         },
         {
             id: 'TRATAMENTO_FITOSSANITARIO_PREVENTIVO',
-            category: 'PODA_RAMIFICACAO',
+            category: 'FITOSSANIDADE',
             categoryBadge: 'bg-teal-500/15 text-teal-300 border-teal-500/30',
             title: 'Tratamento Fitossanitário Ecológico (Óleo de Neem & Calda)',
             subtitle: 'Blindagem preventiva contra ácaros, tripes, cochonilhas e pulgões ao entardecer',
@@ -2295,6 +2295,12 @@
         return null;
     }
 
+    function isAerialPruneLogType(tp) {
+        const low = String(tp || '').toLowerCase();
+        if (!low || low.includes('raíz') || low.includes('raiz')) return false;
+        return low.includes('poda') || low.includes('pinçagem') || low.includes('pinçamento') || low.includes('desfolha') || low.includes('selamento') || low.includes('desponte');
+    }
+
     function evaluateIdealProcedures(plantsList, targetDate = new Date()) {
         const moon = getMoonPhase(targetDate);
         const seasonInfo = getSeasonAndClimate(targetDate);
@@ -2384,7 +2390,7 @@
 
                 // 5. Ajuste Fisiológico Baseado no Histórico Real & Calendário Fitotécnico
                 if (proc.category === 'NUTRICAO') {
-                    if (isRecentlyRepotted && proc.id !== 'ADUBACAO_FOLIAR') {
+                    if (isRecentlyRepotted && proc.id !== 'ADUBACAO_FOLIAR_MICROS') {
                         // Proteção radicular: adubação sólida de solo nos primeiros 45 dias pós-transplante pode queimar radicelas novas
                         score -= 35;
                         historyDelta -= 35;
@@ -2410,10 +2416,8 @@
                 // Análise do Histórico de Podas Aéreas e Intervenções da Planta relativa à data-alvo simulada
                 const pruningLogs = (plant.logs || [])
                     .filter((lg) => {
-                        const low = String((lg && lg.type) || '').toLowerCase();
-                        if (!low || low.includes('raíz') || low.includes('raiz')) return false;
-                        if (lg.date && lg.date > targetISO) return false;
-                        return low.includes('poda') || low.includes('pinçagem') || low.includes('pinçamento') || low.includes('desfolha') || low.includes('selamento') || low.includes('desponte');
+                        if (!lg || (lg.date && lg.date > targetISO)) return false;
+                        return isAerialPruneLogType(lg.type);
                     })
                     .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
                 const lastPruningLogDate = pruningLogs.length > 0 ? pruningLogs[0].date : '';
@@ -2456,7 +2460,7 @@
                     if (proc.category === 'PODA_DRASTICA' || proc.category === 'DESFOLHA' || proc.id === 'ARAMACAO_ESTRUTURAL') {
                         score -= 45;
                         historyDelta -= 45;
-                    } else if (proc.id === 'ADUBACAO_FOLIAR') {
+                    } else if (proc.id === 'ADUBACAO_FOLIAR_MICROS') {
                         score += 12;
                         historyDelta += 12;
                     }
@@ -2782,7 +2786,7 @@
                     if (proc.category === 'TRANSPLANTE' || proc.category === 'RAIZES') {
                         score -= 22;
                         potDelta -= 22;
-                    } else if (proc.id === 'ADUBACAO_FOLIAR') {
+                    } else if (proc.id === 'ADUBACAO_FOLIAR_MICROS') {
                         score += 10;
                         potDelta += 10;
                     }
@@ -4627,7 +4631,7 @@
                 const low = String(lg.type || '').toLowerCase();
                 if (low.includes('adub')) monthFertCount++;
                 else if (low.includes('transplante') || low.includes('raiz') || low.includes('raíz')) monthRepotCount++;
-                else if (low.includes('poda') || low.includes('pinçagem') || low.includes('pinçamento') || low.includes('desfolha')) monthPruneCount++;
+                else if (isAerialPruneLogType(lg.type)) monthPruneCount++;
             });
         });
 
@@ -4943,8 +4947,10 @@
                 a.download = `roteiro-bonsai-${selectedCalendarYear}-${monthNumStr}.txt`;
                 document.body.appendChild(a);
                 a.click();
-                document.body.removeChild(a);
-                URL.revokeObjectURL(url);
+                setTimeout(() => {
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                }, 250);
                 C.toast(`Roteiro fitotécnico de ${cal.name}/${selectedCalendarYear} exportado!`, 'success');
             });
         }
@@ -5895,8 +5901,10 @@
                 a.download = `plano-fitotecnico-${targetISO}.txt`;
                 document.body.appendChild(a);
                 a.click();
-                document.body.removeChild(a);
-                URL.revokeObjectURL(url);
+                setTimeout(() => {
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                }, 250);
                 C.toast(`Plano com ${Math.min(40, filtered.length)} procedimento(s) exportado!`, 'success');
             };
         }
@@ -5904,7 +5912,8 @@
         const countEl = document.getElementById('procedure-match-count');
         if (countEl) {
             const uniquePlants = new Set(filtered.map(r => r.plant.id)).size;
-            countEl.textContent = `${filtered.length} intervenção(ões) em ${uniquePlants} planta(s)`;
+            const tripleCnt = filtered.filter(r => r.isTripleConfluence).length;
+            countEl.textContent = `${filtered.length} intervenção(ões) em ${uniquePlants} planta(s)${tripleCnt > 0 ? ` • ${tripleCnt} Confluência Tripla` : ''}`;
         }
 
         const listEl = document.getElementById('procedure-recommendations-list');
@@ -6174,11 +6183,7 @@
     function collectGlobalPruningTimeline(filterMode = 'PRUNING', searchQuery = '') {
         const C = global.VaultCore;
         const rows = [];
-        const isPruningType = (tp) => {
-            const low = String(tp || '').toLowerCase();
-            if (!low || low.includes('raíz') || low.includes('raiz')) return false;
-            return low.includes('poda') || low.includes('pinçagem') || low.includes('pinçamento') || low.includes('desfolha') || low.includes('selamento');
-        };
+        const isPruningType = isAerialPruneLogType;
         const isStructuralType = (tp) => {
             const low = String(tp || '').toLowerCase();
             return low.includes('arama') || low.includes('desaram') || low.includes('jin') || low.includes('shari') || low.includes('estrutura');
@@ -6532,15 +6537,9 @@
                 if (!pl || !Array.isArray(pl.logs) || !pl.logs[lIdx]) return;
                 const removed = pl.logs[lIdx];
                 pl.logs.splice(lIdx, 1);
-                const remLow = String((removed && removed.type) || '').toLowerCase();
-                if (remLow && !remLow.includes('raíz') && !remLow.includes('raiz') &&
-                    (remLow.includes('poda') || remLow.includes('pinçagem') || remLow.includes('pinçamento') || remLow.includes('desfolha'))) {
+                if (isAerialPruneLogType(removed && removed.type)) {
                     const remainingPrunes = pl.logs
-                        .filter(lg => {
-                            const t = String((lg && lg.type) || '').toLowerCase();
-                            return t && !t.includes('raíz') && !t.includes('raiz') &&
-                                (t.includes('poda') || t.includes('pinçagem') || t.includes('pinçamento') || t.includes('desfolha'));
-                        })
+                        .filter(lg => isAerialPruneLogType(lg && lg.type))
                         .map(lg => lg.date)
                         .filter(Boolean)
                         .sort();

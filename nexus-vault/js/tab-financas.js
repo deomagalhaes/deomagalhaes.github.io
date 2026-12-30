@@ -857,22 +857,24 @@
         const tiersLostUniform = Math.max(0, baseCoveredTiersCount - fullyCoveredTiersStressed);
         const tiersLostMixRF = Math.max(0, baseCoveredTiersCount - (portfolioStressedCascade.coveredTiersCount || 0));
 
-        // Simulação de Caixa Tático de Oportunidade aportado no fundo do choque
+        // Simulação de Caixa Tático de Oportunidade aportado no fundo do choque (sincronizada com recoverySeries.tactical)
         let monthsToRecoverWithTactical = null;
         let monthsSavedByTacticalCash = null;
         let portfolioMonthsToRecoverWithTactical = null;
         let portfolioMonthsSavedByTacticalCash = null;
         if (tacticalCashAmount > 0) {
-            let simTac = stressedPatrimony + tacticalEffectivePatrimonyAdded;
+            let simTacBase = stressedPatrimony;
+            let simTacTranche = tacticalEffectivePatrimonyAdded;
             let mTac = 0;
-            if (simTac < basePatrimony && effectiveAporte <= 0 && stressedMonthlyRate <= 0) {
+            if ((simTacBase + simTacTranche) < basePatrimony && effectiveAporte <= 0 && stressedMonthlyRate <= 0) {
                 mTac = null;
             } else {
-                while (simTac < basePatrimony && mTac < maxScan) {
-                    simTac = simTac * (1 + stressedMonthlyRate) + effectiveAporte;
+                while ((simTacBase + simTacTranche) < basePatrimony && mTac < maxScan) {
+                    simTacBase = simTacBase * (1 + stressedMonthlyRate) + effectiveAporte;
+                    simTacTranche = simTacTranche * (1 + tacticalMonthlyYieldRate);
                     mTac++;
                 }
-                if (simTac < basePatrimony && mTac >= maxScan) {
+                if ((simTacBase + simTacTranche) < basePatrimony && mTac >= maxScan) {
                     mTac = effectiveAporte > 0 ? Math.round(Math.max(0, basePatrimony - (stressedPatrimony + tacticalEffectivePatrimonyAdded)) / effectiveAporte) : null;
                 }
             }
@@ -881,16 +883,19 @@
                 monthsSavedByTacticalCash = Math.max(0, monthsToRecoverDynamic - mTac);
             }
 
-            let simTacMix = portfolioStressedPatrimony + tacticalEffectivePatrimonyAdded;
+            let simTacMixBase = portfolioStressedPatrimony;
+            let simTacMixTranche = tacticalEffectivePatrimonyAdded;
+            const mixTacticalYieldRate = Math.max(mixMonthlyRate, tacticalMonthlyYieldRate);
             let mTacMix = 0;
-            if (simTacMix < basePatrimony && effectiveAporte <= 0 && mixMonthlyRate <= 0) {
+            if ((simTacMixBase + simTacMixTranche) < basePatrimony && effectiveAporte <= 0 && mixMonthlyRate <= 0) {
                 mTacMix = null;
             } else {
-                while (simTacMix < basePatrimony && mTacMix < maxScan) {
-                    simTacMix = simTacMix * (1 + mixMonthlyRate) + effectiveAporte;
+                while ((simTacMixBase + simTacMixTranche) < basePatrimony && mTacMix < maxScan) {
+                    simTacMixBase = simTacMixBase * (1 + mixMonthlyRate) + effectiveAporte;
+                    simTacMixTranche = simTacMixTranche * (1 + mixTacticalYieldRate);
                     mTacMix++;
                 }
-                if (simTacMix < basePatrimony && mTacMix >= maxScan) {
+                if ((simTacMixBase + simTacMixTranche) < basePatrimony && mTacMix >= maxScan) {
                     mTacMix = effectiveAporte > 0 ? Math.round(Math.max(0, basePatrimony - (portfolioStressedPatrimony + tacticalEffectivePatrimonyAdded)) / effectiveAporte) : null;
                 }
             }
@@ -4451,6 +4456,44 @@
             formula: '∀i: Sessões_Restantes_i × Sessão_Líquida ≡ Passivo_Faltante_i',
             passed: Boolean(testCasc158),
             detail: `Validado em ${casc158.tiers.length} degraus @ R$ ${casc158.netPerSession.toFixed(2)}/sessão líquida.`
+        });
+
+        // 159. Consistência Exata entre Caixa Tático (monthsToRecoverWithTactical) e Curva SVG (recoverySeries.tactical)
+        const st159 = computeStressTest({
+            stressScenario: 'crash30',
+            currentPatrimony: 250000,
+            monthlyContribution: 4000,
+            realAnnualReturn: 7.5,
+            stressTacticalCash: 30000
+        });
+        const firstSeriesRecoverIdx = Array.isArray(st159.recoverySeries)
+            ? st159.recoverySeries.findIndex((pt) => pt.tactical >= st159.basePatrimony)
+            : -1;
+        const testSt159 = st159.monthsToRecoverWithTactical !== null &&
+            (firstSeriesRecoverIdx === -1 || st159.monthsToRecoverWithTactical === firstSeriesRecoverIdx);
+        tests.push({
+            name: 'Sincronia Estrita entre Caixa Tático e Curva SVG de Recomposição (−30%)',
+            formula: 'Mês_Recuperação_Tático ≡ min(m | Curva_Tática(m) ≥ Patrimônio_Base)',
+            passed: Boolean(testSt159),
+            detail: `Recuperação tática em ${st159.monthsToRecoverWithTactical}m (Curva SVG: ${firstSeriesRecoverIdx}m | Economia: ${st159.monthsSavedByTacticalCash}m).`
+        });
+
+        // 160. Multiplicador Yield-on-Cost no Alocador sob Desconto de Crise (−30%)
+        const normalAlloc160 = computeAporteByTickers([
+            { key: 'FII', name: 'FIIs', recommendedAporte: 2000 },
+            { key: 'Acoes', name: 'Ações', recommendedAporte: 2000 }
+        ], null, 2, { crisisDiscountPct: 0 });
+        const crisisAlloc160 = computeAporteByTickers([
+            { key: 'FII', name: 'FIIs', recommendedAporte: 2000 },
+            { key: 'Acoes', name: 'Ações', recommendedAporte: 2000 }
+        ], null, 2, { crisisDiscountPct: 30 });
+        const testCrisis160 = crisisAlloc160.estimatedMonthlyDividendAdded > normalAlloc160.estimatedMonthlyDividendAdded &&
+            crisisAlloc160.weightedYieldPct > normalAlloc160.weightedYieldPct;
+        tests.push({
+            name: 'Amplificação de Yield-on-Cost no Alocador por Ativo sob Queda de −30%',
+            formula: 'DY_Crise(−30%) > DY_Normal ∧ Provento_Mensal_Crise > Provento_Mensal_Normal',
+            passed: Boolean(testCrisis160),
+            detail: `DY médio: ${normalAlloc160.weightedYieldPct.toFixed(2)}% → ${crisisAlloc160.weightedYieldPct.toFixed(2)}% a.a. | Provento: +R$ ${normalAlloc160.estimatedMonthlyDividendAdded.toFixed(2)} → +R$ ${crisisAlloc160.estimatedMonthlyDividendAdded.toFixed(2)}/mês.`
         });
 
         const allPassed = tests.every(t => t.passed);
