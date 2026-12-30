@@ -6878,6 +6878,169 @@ const DEFAULT_MELODY_STUDIO_STATE = {
     comps: JSON.parse(JSON.stringify(MELODY_PRESETS))
 };
 
+// =========================================================================
+// FASE 35: LABORATÓRIO DE MÉTRICA POÉTICA CAIPIRA, REDONDILHA, RIMAS & PROSÓDIA
+// =========================================================================
+const POETIC_METRIC_FORMS = [
+    { id: 'redondilha_maior', label: 'Redondilha Maior (7 síl.)', short: '7 síl.', target: 7, accents: [3, 4, 7], desc: 'Forma rainha da moda de viola, cururu, toada e catira. Acentos típicos em 3ª/4ª e 7ª sílabas.' },
+    { id: 'redondilha_menor', label: 'Redondilha Menor (5 síl.)', short: '5 síl.', target: 5, accents: [2, 5], desc: 'Verso ágil de pagode, embolada e refrões curtos. Acentos em 2ª e 5ª sílabas.' },
+    { id: 'sextilha_6', label: 'Hexassílabo / Sexta (6 síl.)', short: '6 síl.', target: 6, accents: [3, 6], desc: 'Cantigas de roda e versos simétricos em 3/4 ou 6/8. Acentos em 3ª e 6ª sílabas.' },
+    { id: 'decassilabo_heroico', label: 'Decassílabo Heroico (10 síl.)', short: '10H', target: 10, accents: [6, 10], desc: 'Repente, romance e modas épicas de viola. Acentos clássicos na 6ª e 10ª sílabas.' },
+    { id: 'decassilabo_safico', label: 'Decassílabo Sáfico (10 síl.)', short: '10S', target: 10, accents: [4, 8, 10], desc: 'Martelo agalopado e trova serena. Acentos clássicos em 4ª, 8ª e 10ª sílabas.' }
+];
+
+const POETIC_RHYME_BANK = [
+    { key: 'ao', vowel: 'ão', label: '-ão / -ões', words: ['sertão', 'estradão', 'coração', 'canção', 'paixão', 'solidão', 'chão', 'mão', 'irmão', 'fogão', 'violão', 'portão', 'clarão', 'razão', 'saudação', 'serão', 'barracão', 'tropeirão', 'ribeirão'] },
+    { key: 'ola', vowel: 'oa', label: '-ola', words: ['viola', 'escola', 'bandola', 'gaiola', 'sacola', 'carola', 'consola', 'rebola', 'rola', 'espola', 'desenrola', 'farola'] },
+    { key: 'ar', vowel: 'a', label: '-ar', words: ['cantar', 'chorar', 'luar', 'olhar', 'sonhar', 'voltar', 'lembrar', 'chegar', 'amar', 'mar', 'lar', 'beira-mar', 'devagar', 'paladar', 'escutar', 'descansar', 'trabalhar', 'abraçar'] },
+    { key: 'or', vowel: 'o', label: '-or', words: ['amor', 'flor', 'dor', 'calor', 'sabor', 'esplendor', 'valor', 'senhor', 'cantador', 'trovador', 'rancor', 'favor', 'primor', 'ardor', 'louvor', 'temor', 'vapor'] },
+    { key: 'ada', vowel: 'aa', label: '-ada', words: ['estrada', 'madrugada', 'alvorada', 'jornada', 'morada', 'boiada', 'peãozada', 'tocada', 'passada', 'chegada', 'caminhada', 'cantada', 'encruzilhada', 'esperada', 'pousada', 'amada'] },
+    { key: 'ade', vowel: 'ae', label: '-ade', words: ['saudade', 'verdade', 'cidade', 'amizade', 'bondade', 'liberdade', 'eternidade', 'vontade', 'piedade', 'claridade', 'mocidade', 'felicidade', 'simplicidade'] },
+    { key: 'eira', vowel: 'ea', label: '-eira', words: ['porteira', 'ribeira', 'beira', 'poeira', 'roseira', 'mangueira', 'capoeira', 'fogueira', 'ladeira', 'primeira', 'parceira', 'feira', 'cachoeira', 'figueira', 'madeira', 'bandeira'] },
+    { key: 'eiro', vowel: 'eo', label: '-eiro', words: ['violeiro', 'tropeiro', 'boiadeiro', 'mineiro', 'companheiro', 'primeiro', 'terreiro', 'ribeiro', 'canteiro', 'pinheiro', 'cheiro', 'lajeiro', 'vaqueiro', 'estradeiro', 'ponteiro', 'derradeiro'] },
+    { key: 'erra', vowel: 'ea', label: '-erra', words: ['terra', 'serra', 'guerra', 'cerra', 'berra', 'encerra', 'desterra', 'aferra', 'enterra'] },
+    { key: 'inho', vowel: 'io', label: '-inho', words: ['caminho', 'ninho', 'sozinho', 'passarinho', 'carinho', 'espinho', 'moinho', 'cedinho', 'devagarinho', 'riachinho', 'vinho', 'vizinho', 'corpinho', 'mansinho'] },
+    { key: 'ina', vowel: 'ia', label: '-ina', words: ['turina', 'menina', 'colina', 'neblina', 'sina', 'ensina', 'serpentina', 'campina', 'retina', 'destina', 'matina', 'cortina', 'latina', 'fina', 'ilumina'] },
+    { key: 'ento', vowel: 'eo', label: '-ento', words: ['vento', 'sentimento', 'lamento', 'momento', 'pensamento', 'sofrimento', 'alento', 'sustento', 'acento'] },
+    { key: 'ente', vowel: 'ee', label: '-ente', words: ['gente', 'serpente', 'quente', 'nascente', 'corrente', 'presente', 'semente', 'valente', 'ardente', 'frente', 'mente', 'contente', 'diferente', 'eternamente', 'poente'] },
+    { key: 'eito', vowel: 'eo', label: '-eito', words: ['peito', 'jeito', 'feito', 'direito', 'respeito', 'defeito', 'estreito', 'leito', 'eito', 'satisfeito', 'perfeito', 'preceito'] },
+    { key: 'onte', vowel: 'oe', label: '-onte', words: ['monte', 'fonte', 'horizonte', 'ponte', 'fronte', 'conte', 'desponte', 'defronte', 'remonte'] },
+    { key: 'ida', vowel: 'ia', label: '-ida', words: ['vida', 'partida', 'despedida', 'ferida', 'lida', 'corrida', 'perdida', 'querida', 'subida', 'descida', 'medida', 'guarida', 'esquecida', 'acolhida'] },
+    { key: 'ura', vowel: 'ua', label: '-ura', words: ['ternura', 'altura', 'amargura', 'planura', 'ventura', 'candura', 'bravura', 'jura', 'pura', 'procura', 'cura', 'mistura', 'frescura'] },
+    { key: 'ia', vowel: 'ia', label: '-ia', words: ['alegria', 'harmonia', 'melodia', 'poesia', 'fantasia', 'folia', 'maria', 'seria', 'fria', 'dia', 'companhia', 'cantoria', 'bravia', 'bacia', 'ventania'] },
+    { key: 'ol', vowel: 'o', label: '-ol', words: ['sol', 'anzol', 'farol', 'arrebol', 'rouxinol', 'lençol'] },
+    { key: 'ul', vowel: 'u', label: '-ul', words: ['azul', 'sul'] },
+    { key: 'el', vowel: 'e', label: '-el / -éu', words: ['céu', 'véu', 'chapéu', 'troféu', 'papel', 'mel', 'fiel', 'anel', 'coronel', 'cordel'] },
+    { key: 'er', vowel: 'e', label: '-er', words: ['viver', 'querer', 'saber', 'dizer', 'fazer', 'correr', 'crescer', 'nascer', 'morrer', 'amanhecer', 'anoitecer', 'entender', 'esquecer', 'prazer'] },
+    { key: 'ez', vowel: 'e', label: '-ez / -ês', words: ['vez', 'fez', 'talvez', 'altivez', 'rapidez', 'lucidez', 'três', 'mês', 'freguês', 'francês'] },
+    { key: 'az', vowel: 'a', label: '-az / -ás', words: ['paz', 'rapaz', 'traz', 'capaz', 'faz', 'atrás', 'jamais', 'demais'] },
+    { key: 'om', vowel: 'o', label: '-om', words: ['som', 'tom', 'bom', 'dom', 'marrom'] },
+    { key: 'al', vowel: 'a', label: '-al', words: ['rural', 'quintal', 'portal', 'final', 'sinal', 'natural', 'cristal', 'vendaval', 'arraial', 'bananal', 'cafeeiral', 'pantanal', 'casal', 'ritual'] },
+    { key: 'oda', vowel: 'oa', label: '-oda', words: ['moda', 'roda', 'boda', 'toda', 'acomoda', 'incomoda'] },
+    { key: 'ode', vowel: 'oe', label: '-ode', words: ['pagode', 'pode', 'acode', 'sacode', 'bigode'] }
+];
+
+const POETIC_SYLLABLE_OVERRIDES = {
+    'viola': ['vi', 'o', 'la'], 'violeiro': ['vi', 'o', 'lei', 'ro'], 'violas': ['vi', 'o', 'las'],
+    'saudade': ['sau', 'da', 'de'], 'ponteio': ['pon', 'tei', 'o'], 'poeira': ['po', 'ei', 'ra'],
+    'toada': ['to', 'a', 'da'], 'boiada': ['boi', 'a', 'da'], 'boiadeiro': ['boi', 'a', 'dei', 'ro'],
+    'tropeiro': ['tro', 'pei', 'ro'], 'toeira': ['to', 'ei', 'ra'], 'turina': ['tu', 'ri', 'na'],
+    'poesia': ['po', 'e', 'si', 'a'], 'melodia': ['me', 'lo', 'di', 'a'], 'harmonia': ['har', 'mo', 'ni', 'a'],
+    'alegria': ['a', 'le', 'gri', 'a'], 'cantoria': ['can', 'to', 'ri', 'a'], 'riachinho': ['ri', 'a', 'chi', 'nho'],
+    'dia': ['di', 'a'], 'fria': ['fri', 'a'], 'rio': ['ri', 'o'], 'frio': ['fri', 'o'],
+    'lua': ['lu', 'a'], 'rua': ['ru', 'a'], 'sua': ['su', 'a'], 'tua': ['tu', 'a'],
+    'saude': ['sa', 'ú', 'de'], 'saúde': ['sa', 'ú', 'de'], 'raiz': ['ra', 'iz'], 'país': ['pa', 'ís']
+};
+
+const POETIC_STRESS_EXCEPTIONS = {
+    'agora': 1, 'saudade': 1, 'viola': 1, 'menino': 1, 'menina': 1, 'estrada': 1, 'porteira': 1,
+    'turina': 1, 'canotilho': 2, 'toeira': 1, 'prima': 0, 'folia': 2, 'poesia': 2, 'melodia': 2,
+    'harmonia': 2, 'alegria': 2, 'cantoria': 2, 'dia': 0, 'fria': 0, 'guia': 0, 'lua': 0,
+    'rua': 0, 'crua': 0, 'tua': 0, 'sua': 0, 'rio': 0, 'frio': 0, 'mio': 0, 'fio': 0,
+    'pai': 0, 'vai': 0, 'cai': 0, 'sai': 0, 'boi': 0, 'foi': 0, 'sou': 0, 'vou': 0,
+    'dou': 0, 'meu': 0, 'teu': 0, 'seu': 0, 'deu': 0, 'deus': 0, 'ceu': 0, 'veu': 0, 'noite': 0,
+    'tarde': 0, 'manha': 1, 'amanha': 2, 'voce': 1, 'aqui': 1, 'ali': 1, 'canta': 0, 'canto': 0,
+    'terra': 0, 'serra': 0, 'peito': 0, 'jeito': 0, 'feito': 0, 'vento': 0, 'tempo': 0,
+    'gente': 0, 'fonte': 0, 'monte': 0, 'ponte': 0, 'doce': 0, 'longe': 0, 'perto': 0,
+    'forte': 0, 'sorte': 0, 'norte': 0, 'morte': 0, 'cheio': 0, 'meio': 0, 'veio': 0,
+    'seio': 0, 'olho': 0, 'folha': 0, 'galho': 0, 'velho': 0, 'novo': 0, 'povo': 0,
+    'verde': 0, 'branco': 0, 'preto': 0, 'ouro': 0, 'prata': 0, 'rosa': 0, 'casa': 0,
+    'agua': 0, 'arvore': 0, 'passaro': 0, 'musica': 0, 'cantico': 0, 'lagrima': 0, 'ultimo': 0,
+    'sertao': 1, 'coracao': 2, 'estradao': 2, 'tropeiro': 1, 'pagode': 1,
+    'sereno': 1, 'saudoso': 1, 'ipe': 1, 'bem-te-vi': 2, 'cafe': 1, 'roda': 0, 'moda': 0, 'pinho': 0
+};
+
+const POETIC_PRESETS = [
+    {
+        id: 'po_estradao_red7',
+        title: 'Estradão em Redondilha Maior',
+        author: 'Original Didática • Moda de Viola',
+        formId: 'redondilha_maior',
+        elision: true,
+        rhythmTag: 'Cururu',
+        targetLineIdx: 0,
+        text: [
+            'Bate o vento lá na serra',
+            'Canta a viola de chão',
+            'Guarda saudade na terra',
+            'Dentro do meu coração',
+            '',
+            'Quando o ponteio desperta',
+            'Rola a turina pelo ar',
+            'Abre a porteira deserta',
+            'Chama o caboclo a cantar'
+        ].join('\n')
+    },
+    {
+        id: 'po_pagode_red5',
+        title: 'Pagode de Cinco Sílabas',
+        author: 'Original Didática • Pagode de Viola',
+        formId: 'redondilha_menor',
+        elision: true,
+        rhythmTag: 'Pagode',
+        targetLineIdx: 0,
+        text: [
+            'Pisa no pagode',
+            'Que a viola roda',
+            'Meu sertão sacode',
+            'Nessa nova moda',
+            '',
+            'Bate no compasso',
+            'No tampo de pinho',
+            'Gira nesse abraço',
+            'Segue meu caminho'
+        ].join('\n')
+    },
+    {
+        id: 'po_martelo_dec10',
+        title: 'Martelo em Decassílabo Sáfico',
+        author: 'Original Didática • Repente & Viola',
+        formId: 'decassilabo_safico',
+        elision: true,
+        rhythmTag: 'Toada',
+        targetLineIdx: 0,
+        text: [
+            'Quando o sol cai dourando a velha serra',
+            'Sobe a cantiga calma no estradão',
+            'Saudade viva mora nessa terra',
+            'Vibra no peito aberto do sertão'
+        ].join('\n')
+    },
+    {
+        id: 'po_toada_ipe',
+        title: 'Toada do Ipê (Estrofe & Refrão)',
+        author: 'Original Didática • Guarânia / Toada',
+        formId: 'redondilha_maior',
+        elision: true,
+        rhythmTag: 'Guarânia',
+        targetLineIdx: 0,
+        text: [
+            'Sob a copa desse ipê',
+            'Ouço o vento a suspirar',
+            'Tanta saudade em você',
+            'Que a viola vai contar',
+            '',
+            'Canta, canta, violeiro',
+            'Na varanda do sertão',
+            'Esse verso verdadeiro',
+            'Cura dor do coração'
+        ].join('\n')
+    }
+];
+
+const DEFAULT_PROSODY_LAB_STATE = {
+    activePoemId: 'po_estradao_red7',
+    subTab: 'scansion',          // 'scansion' | 'rhymes' | 'prosody'
+    rhymeQuery: 'sertão',
+    rhymeMode: 'both',           // 'consonant' | 'assonant' | 'both'
+    selectedVerseIdx: 0,
+    selectedSylIdx: 0,
+    melodyVerseIdx: 0,
+    audioVoiceMode: 'metric_plus_v1', // 'metric' | 'metric_plus_v1' | 'duet'
+    bpm: 88,
+    poems: JSON.parse(JSON.stringify(POETIC_PRESETS))
+};
+
 
 const DEFAULT_SOLFEGE_STATE = {
     subTab: 'interval', // 'interval' | 'dictation'
@@ -7274,7 +7437,8 @@ const CAIPIRA_DICTATION_PHRASES = [
         methodBuilder: JSON.parse(JSON.stringify(DEFAULT_METHOD_BUILDER_STATE)),
         wavStudio: JSON.parse(JSON.stringify(DEFAULT_WAV_STUDIO_STATE)),
         songArranger: JSON.parse(JSON.stringify(DEFAULT_ARRANGER_STATE)),
-        melodyStudio: JSON.parse(JSON.stringify(DEFAULT_MELODY_STUDIO_STATE))
+        melodyStudio: JSON.parse(JSON.stringify(DEFAULT_MELODY_STUDIO_STATE)),
+        prosodyLab: JSON.parse(JSON.stringify(DEFAULT_PROSODY_LAB_STATE))
     };
 
     // Estado do Web Audio API e Metrônomo Lookahead
@@ -7635,6 +7799,16 @@ const CAIPIRA_DICTATION_PHRASES = [
         timers: [],
         scheduledStepIdx: 0,
         liveStatus: 'Clique no plano melódico ou no braço SVG para compor. A 2ª voz estéreo é gerada automaticamente.'
+    };
+
+    // Fase 35: Variáveis de execução do Laboratório de Métrica Poética & Prosódia
+    let poAudioGraph = null;
+    let poRuntime = {
+        isPlaying: false,
+        activeStepIdx: -1,
+        rafId: null,
+        timers: [],
+        liveStatus: 'Escreva seus versos ou importe da Fase 34 / Caderno F27. O motor conta sílabas poéticas, rimas e casamentos tônicos.'
     };
 
     function ensureAudioContext() {
@@ -50746,6 +50920,1106 @@ function bindSolfegeEvents() {
         if (artistInp) artistInp.addEventListener('change', (e) => { comp.artist = (e.target.value || '').slice(0, 72); saveViolaState(); });
     }
 
+    // =========================================================================
+    // FASE 35: LABORATÓRIO DE MÉTRICA POÉTICA CAIPIRA, REDONDILHA, RIMAS & PROSÓDIA
+    // =========================================================================
+    function poNormalizePoem(raw, idx) {
+        const base = raw && typeof raw === 'object' ? raw : {};
+        const formOk = POETIC_METRIC_FORMS.some((f) => f.id === base.formId);
+        return {
+            id: String(base.id || (`po_${Date.now()}_${idx || 0}`)),
+            title: String(base.title || 'Poema Caipira').slice(0, 64),
+            author: String(base.author || 'Composição Autoral • Viola Studio').slice(0, 72),
+            formId: formOk ? base.formId : 'redondilha_maior',
+            elision: base.elision !== false,
+            rhythmTag: String(base.rhythmTag || 'Cururu').slice(0, 24),
+            targetLineIdx: Math.max(0, parseInt(base.targetLineIdx, 10) || 0),
+            text: String(base.text || '').slice(0, 4000)
+        };
+    }
+
+    function poEnsureState() {
+        if (!state.prosodyLab || typeof state.prosodyLab !== 'object') {
+            state.prosodyLab = JSON.parse(JSON.stringify(DEFAULT_PROSODY_LAB_STATE));
+        }
+        const st = state.prosodyLab;
+        if (!Array.isArray(st.poems) || st.poems.length === 0) {
+            st.poems = JSON.parse(JSON.stringify(POETIC_PRESETS));
+        }
+        st.poems = st.poems.map((p, i) => poNormalizePoem(p, i));
+        if (!st.poems.some((p) => p.id === st.activePoemId)) {
+            st.activePoemId = st.poems[0].id;
+        }
+        if (!['scansion', 'rhymes', 'prosody'].includes(st.subTab)) st.subTab = 'scansion';
+        if (!['consonant', 'assonant', 'both'].includes(st.rhymeMode)) st.rhymeMode = 'both';
+        if (!['metric', 'metric_plus_v1', 'duet'].includes(st.audioVoiceMode)) st.audioVoiceMode = 'metric_plus_v1';
+        st.rhymeQuery = String(st.rhymeQuery || 'sertão').slice(0, 32);
+        st.selectedVerseIdx = Math.max(0, parseInt(st.selectedVerseIdx, 10) || 0);
+        st.selectedSylIdx = Math.max(0, parseInt(st.selectedSylIdx, 10) || 0);
+        st.melodyVerseIdx = Math.max(0, parseInt(st.melodyVerseIdx, 10) || 0);
+        st.bpm = Math.max(52, Math.min(168, parseInt(st.bpm, 10) || 88));
+        return st;
+    }
+
+    function poGetActivePoem() {
+        const st = poEnsureState();
+        return st.poems.find((p) => p.id === st.activePoemId) || st.poems[0];
+    }
+
+    function poGetFormMeta(formId) {
+        return POETIC_METRIC_FORMS.find((f) => f.id === formId) || POETIC_METRIC_FORMS[0];
+    }
+
+    function poStripDiacritics(str) {
+        return String(str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function poIsVowelChar(ch) {
+        return /[aeiouáéíóúâêôãõàü]/i.test(ch || '');
+    }
+
+    function poIsAccentedChar(ch) {
+        return /[áéíóúâêôãõà]/i.test(ch || '');
+    }
+
+    function poSplitWordSyllables(rawWord) {
+        const clean = String(rawWord || '').toLowerCase().replace(/[^a-zà-üç-]/gi, '');
+        if (!clean) return [];
+        if (Object.prototype.hasOwnProperty.call(POETIC_SYLLABLE_OVERRIDES, clean)) {
+            return POETIC_SYLLABLE_OVERRIDES[clean].slice();
+        }
+        const plainOverrideKey = poStripDiacritics(clean);
+        if (Object.prototype.hasOwnProperty.call(POETIC_SYLLABLE_OVERRIDES, plainOverrideKey)) {
+            return POETIC_SYLLABLE_OVERRIDES[plainOverrideKey].slice();
+        }
+        if (clean.includes('-')) {
+            return clean.split('-').filter(Boolean).flatMap((part) => poSplitWordSyllables(part));
+        }
+        const lower = clean;
+        const len = lower.length;
+        const vowelGroups = [];
+        let i = 0;
+        while (i < len) {
+            if (poIsVowelChar(lower[i])) {
+                let start = i;
+                while (i < len && poIsVowelChar(lower[i])) {
+                    if (i > start) {
+                        const prev = lower[i - 1];
+                        const cur = lower[i];
+                        const prevPlain = poStripDiacritics(prev);
+                        const curPlain = poStripDiacritics(cur);
+                        const pair = lower.slice(i - 1, i + 1);
+                        const isHiatus = (
+                            (poIsAccentedChar(cur) && /[iu]/.test(curPlain)) ||
+                            (prevPlain === 'i' && curPlain === 'a' && i === len - 1) ||
+                            (prevPlain === 'o' && curPlain === 'e' && !lower.endsWith('oe') && !lower.endsWith('oes')) ||
+                            (prevPlain === 'a' && curPlain === 'a') ||
+                            (prevPlain === 'e' && curPlain === 'e') ||
+                            (prevPlain === 'o' && curPlain === 'o') ||
+                            (pair === 'au' && lower === 'saude')
+                        );
+                        const isDiphthong = !isHiatus && (
+                            /[aeiou][iu]/.test(prevPlain + curPlain) ||
+                            /[ãõ][eo]/.test(prev + cur) ||
+                            pair === 'ão' || pair === 'õe' || pair === 'ãi' ||
+                            (/[iu][aeo]/.test(prevPlain + curPlain) && !poIsAccentedChar(prev) && !poIsAccentedChar(cur))
+                        );
+                        if (!isDiphthong && !(prevPlain === 'u' && i >= 2 && /[qg]/.test(lower[i - 2]))) {
+                            vowelGroups.push({ start, end: i });
+                            start = i;
+                        }
+                    }
+                    i++;
+                }
+                vowelGroups.push({ start, end: i });
+            } else {
+                i++;
+            }
+        }
+        if (vowelGroups.length <= 1) return [lower];
+
+        const inseparable = new Set(['bl', 'br', 'cl', 'cr', 'dr', 'fl', 'fr', 'gl', 'gr', 'pl', 'pr', 'tr', 'vr', 'ch', 'lh', 'nh', 'qu', 'gu']);
+        const cuts = [];
+        for (let g = 0; g < vowelGroups.length - 1; g++) {
+            const cStart = vowelGroups[g].end;
+            const cEnd = vowelGroups[g + 1].start;
+            const cluster = lower.slice(cStart, cEnd);
+            if (cluster.length <= 1) {
+                cuts.push(cStart);
+            } else if (cluster.length === 2) {
+                cuts.push(inseparable.has(poStripDiacritics(cluster)) ? cStart : cStart + 1);
+            } else {
+                const lastTwo = poStripDiacritics(cluster.slice(-2));
+                cuts.push(inseparable.has(lastTwo) ? cEnd - 2 : cStart + (cluster.length - 1));
+            }
+        }
+
+        const out = [];
+        let cursor = 0;
+        cuts.forEach((cut) => {
+            out.push(lower.slice(cursor, cut));
+            cursor = cut;
+        });
+        out.push(lower.slice(cursor));
+        return out.filter(Boolean);
+    }
+
+    function poDetectWordStressIdx(word, syllables) {
+        if (!syllables || syllables.length <= 1) return 0;
+        const plainWord = poStripDiacritics(word).replace(/[^a-z-]/g, '');
+        if (Object.prototype.hasOwnProperty.call(POETIC_STRESS_EXCEPTIONS, plainWord)) {
+            return Math.min(syllables.length - 1, POETIC_STRESS_EXCEPTIONS[plainWord]);
+        }
+        const plainNoDash = plainWord.replace(/-/g, '');
+        if (Object.prototype.hasOwnProperty.call(POETIC_STRESS_EXCEPTIONS, plainNoDash)) {
+            return Math.min(syllables.length - 1, POETIC_STRESS_EXCEPTIONS[plainNoDash]);
+        }
+        const acuteIdx = syllables.findIndex((s) => /[áéíóúâêôà]/i.test(s));
+        if (acuteIdx >= 0) return acuteIdx;
+        const tildeIdx = syllables.findIndex((s) => /[ãõ]/i.test(s));
+        if (tildeIdx >= 0) return tildeIdx;
+        if (/(r|l|z|x|i|is|u|us|im|ins|um|uns|om|ons)$/i.test(plainNoDash)) {
+            return syllables.length - 1;
+        }
+        return Math.max(0, syllables.length - 2);
+    }
+
+    function poIsStressedMonosyllable(word) {
+        const w = String(word || '').toLowerCase().replace(/[^a-zà-üç]/gi, '');
+        if (!w) return false;
+        if (/[áéíóúâêôãõà]/i.test(w)) return true;
+        const unstressed = new Set(['o', 'a', 'os', 'as', 'e', 'em', 'de', 'do', 'da', 'dos', 'das', 'no', 'na', 'nos', 'nas', 'ao', 'aos', 'um', 'uma', 'que', 'se', 'me', 'te', 'lhe', 'nos', 'por', 'pra', 'pro', 'com', 'sem', 'mas', 'nem', 'ou', 'to', 'ta']);
+        return !unstressed.has(poStripDiacritics(w));
+    }
+
+    function poExtractRhymeKeys(rawWord) {
+        const clean = String(rawWord || '').toLowerCase().replace(/[^a-zà-üç-]/gi, '');
+        if (!clean) return { word: '', consonant: '', assonant: '' };
+        const syls = poSplitWordSyllables(clean);
+        const sIdx = poDetectWordStressIdx(clean, syls);
+        const tail = syls.slice(sIdx).join('');
+        const firstVowelIdx = tail.split('').findIndex((ch) => poIsVowelChar(ch));
+        const fromVowel = firstVowelIdx >= 0 ? tail.slice(firstVowelIdx) : tail;
+        const normCons = poStripDiacritics(fromVowel.replace(/ç/g, 's').replace(/ss/g, 's')).replace(/[^a-z]/g, '');
+        const assonant = fromVowel.split('').filter((ch) => poIsVowelChar(ch)).map((ch) => poStripDiacritics(ch)).join('');
+        const hasNasalAo = /ão|õe|ãe/i.test(fromVowel);
+        return {
+            word: clean,
+            consonant: hasNasalAo ? fromVowel.toLowerCase().replace(/[^a-zãõ]/g, '') : normCons,
+            assonant: hasNasalAo ? 'ao' : assonant
+        };
+    }
+
+    function poCanElide(prevSylObj, nextSylObj) {
+        if (!prevSylObj || !nextSylObj) return false;
+        if (prevSylObj.wordIdx === nextSylObj.wordIdx) return false;
+        if (prevSylObj.isStressed && prevSylObj.isWordEnd && prevSylObj.wordLen <= 2) return false;
+        const prevClean = prevSylObj.text.toLowerCase().replace(/[^a-zà-ü]/gi, '');
+        const nextClean = nextSylObj.text.toLowerCase().replace(/[^a-zà-ü]/gi, '');
+        if (!prevClean || !nextClean) return false;
+        const endsWithVowel = /[aeiouáéíóúâêôãõ]$/i.test(prevClean);
+        const startsWithVowelOrH = /^h?[aeiouáéíóúâêôãõ]/i.test(nextClean);
+        if (!endsWithVowel || !startsWithVowelOrH) return false;
+        if (prevSylObj.isStressed && nextSylObj.isStressed) return false;
+        return true;
+    }
+
+    function poScanVerse(lineText, formMeta, useElision) {
+        const raw = String(lineText || '').trim();
+        if (!raw) {
+            return { isBlank: true, raw: '', poeticCount: 0, grammaticalCount: 0, postTonicCount: 0, syllables: [], stressClass: '', status: 'blank', endRhyme: { word: '', consonant: '', assonant: '' }, stressedPositions: [], accentScore: 0 };
+        }
+        const words = raw.split(/\s+/).map((w) => w.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '')).filter(Boolean);
+        const rawSyls = [];
+        words.forEach((word, wIdx) => {
+            const parts = poSplitWordSyllables(word);
+            const sIdx = parts.length === 1 ? (poIsStressedMonosyllable(word) ? 0 : -1) : poDetectWordStressIdx(word, parts);
+            parts.forEach((p, pIdx) => {
+                rawSyls.push({
+                    text: p,
+                    word,
+                    wordIdx: wIdx,
+                    wordLen: word.length,
+                    isWordEnd: pIdx === parts.length - 1,
+                    isStressed: pIdx === sIdx,
+                    vowel: melExtractVowel(p),
+                    elided: false
+                });
+            });
+        });
+
+        const poeticSyls = [];
+        for (let i = 0; i < rawSyls.length; i++) {
+            const cur = Object.assign({}, rawSyls[i]);
+            if (useElision && poeticSyls.length > 0 && poCanElide(poeticSyls[poeticSyls.length - 1], cur)) {
+                const prev = poeticSyls[poeticSyls.length - 1];
+                prev.text = `${prev.text}‿${cur.text}`;
+                prev.isStressed = prev.isStressed || cur.isStressed;
+                prev.vowel = cur.isStressed ? cur.vowel : prev.vowel;
+                prev.elided = true;
+                prev.word = `${prev.word} ${cur.word}`;
+                prev.isWordEnd = cur.isWordEnd;
+            } else {
+                poeticSyls.push(cur);
+            }
+        }
+
+        let lastStressIdx = poeticSyls.length - 1;
+        for (let i = poeticSyls.length - 1; i >= 0; i--) {
+            if (poeticSyls[i].isStressed) { lastStressIdx = i; break; }
+        }
+        const poeticCount = poeticSyls.length > 0 ? lastStressIdx + 1 : 0;
+        const postTonicCount = Math.max(0, poeticSyls.length - poeticCount);
+        const stressClass = postTonicCount === 0 ? 'Oxítona' : (postTonicCount === 1 ? 'Paroxítona' : 'Proparoxítona');
+
+        poeticSyls.forEach((s, idx) => {
+            s.poeticNum = idx + 1;
+            s.isPostTonic = idx > lastStressIdx;
+            s.isTargetAccent = formMeta.accents.includes(idx + 1);
+        });
+
+        const stressedPositions = poeticSyls.filter((s) => s.isStressed && !s.isPostTonic).map((s) => s.poeticNum);
+        const accentHits = formMeta.accents.filter((a) => stressedPositions.includes(a)).length;
+        const accentScore = formMeta.accents.length > 0 ? Math.round((accentHits / formMeta.accents.length) * 100) : 100;
+
+        let status = 'ok';
+        if (poeticCount < formMeta.target) status = 'short';
+        else if (poeticCount > formMeta.target) status = 'long';
+
+        const lastWord = words[words.length - 1] || '';
+        const endRhyme = poExtractRhymeKeys(lastWord);
+
+        return {
+            isBlank: false,
+            raw,
+            words,
+            poeticCount,
+            grammaticalCount: rawSyls.length,
+            postTonicCount,
+            syllables: poeticSyls,
+            stressClass,
+            status,
+            diff: poeticCount - formMeta.target,
+            endRhyme,
+            stressedPositions,
+            accentScore
+        };
+    }
+
+    function poAnalyzeRhymeScheme(versesInStanza) {
+        const letters = 'ABCDEFGH';
+        const consMap = {};
+        const assMap = {};
+        let nextLetter = 0;
+        const assigned = versesInStanza.map((v) => {
+            const key = v.endRhyme.consonant;
+            if (!key) return { letter: '—', kind: 'none' };
+            if (Object.prototype.hasOwnProperty.call(consMap, key)) {
+                return { letter: consMap[key], kind: 'consonant' };
+            }
+            const aKey = v.endRhyme.assonant;
+            if (aKey && Object.prototype.hasOwnProperty.call(assMap, aKey)) {
+                return { letter: assMap[aKey].toLowerCase(), kind: 'assonant' };
+            }
+            const ch = letters[nextLetter % letters.length];
+            nextLetter++;
+            consMap[key] = ch;
+            if (aKey) assMap[aKey] = ch;
+            return { letter: ch, kind: 'consonant' };
+        });
+        const code = assigned.map((a) => a.letter).join('');
+        let formName = 'Livre';
+        if (code.toUpperCase() === 'ABAB') formName = 'Cruzada (ABAB)';
+        else if (code.toUpperCase() === 'AABB') formName = 'Emparelhada (AABB)';
+        else if (code.toUpperCase() === 'ABBA') formName = 'Interpolada (ABBA)';
+        else if (code.toUpperCase() === 'ABCB') formName = 'Popular Caipira (ABCB)';
+        else if (code.toUpperCase() === 'AAAA') formName = 'Monorrima (AAAA)';
+        return { assigned, code, formName };
+    }
+
+    function poScanPoem(poem) {
+        const p = poem || poGetActivePoem();
+        const formMeta = poGetFormMeta(p.formId);
+        const lines = String(p.text || '').split(/\r?\n/);
+        const stanzas = [];
+        let curStanza = [];
+        lines.forEach((ln) => {
+            const scanned = poScanVerse(ln, formMeta, p.elision !== false);
+            if (scanned.isBlank) {
+                if (curStanza.length > 0) { stanzas.push(curStanza); curStanza = []; }
+            } else {
+                curStanza.push(scanned);
+            }
+        });
+        if (curStanza.length > 0) stanzas.push(curStanza);
+
+        const allVerses = [];
+        stanzas.forEach((stz, sIdx) => {
+            const scheme = poAnalyzeRhymeScheme(stz);
+            stz.forEach((v, lIdx) => {
+                v.stanzaIdx = sIdx;
+                v.lineInStanza = lIdx;
+                v.globalIdx = allVerses.length;
+                v.rhymeLetter = scheme.assigned[lIdx].letter;
+                v.rhymeKind = scheme.assigned[lIdx].kind;
+                v.stanzaSchemeCode = scheme.code;
+                v.stanzaSchemeName = scheme.formName;
+                allVerses.push(v);
+            });
+        });
+
+        const okCount = allVerses.filter((v) => v.status === 'ok').length;
+        const avgAccent = allVerses.length > 0 ? Math.round(allVerses.reduce((a, b) => a + b.accentScore, 0) / allVerses.length) : 0;
+        return {
+            poem: p,
+            formMeta,
+            stanzas,
+            verses: allVerses,
+            okCount,
+            exactPct: allVerses.length > 0 ? Math.round((okCount / allVerses.length) * 100) : 0,
+            avgAccent
+        };
+    }
+
+    function poFindRhymesForWord(word, activePoem) {
+        const rk = poExtractRhymeKeys(word);
+        if (!rk.word) return { query: rk, consonant: [], assonant: [] };
+        const pool = new Set();
+        POETIC_RHYME_BANK.forEach((fam) => fam.words.forEach((w) => pool.add(w.toLowerCase())));
+        if (activePoem && activePoem.text) {
+            activePoem.text.split(/[\s,.;:!?()]+/).forEach((tok) => {
+                const c = tok.toLowerCase().replace(/[^a-zà-üç-]/gi, '');
+                if (c.length >= 2) pool.add(c);
+            });
+        }
+        const consonant = [];
+        const assonant = [];
+        const qNorm = poStripDiacritics(rk.word);
+        pool.forEach((cand) => {
+            if (poStripDiacritics(cand) === qNorm) return;
+            const ck = poExtractRhymeKeys(cand);
+            if (!ck.consonant) return;
+            if (ck.consonant === rk.consonant) consonant.push(cand);
+            else if (rk.assonant && ck.assonant === rk.assonant) assonant.push(cand);
+        });
+        return {
+            query: rk,
+            consonant: consonant.slice(0, 32),
+            assonant: assonant.slice(0, 28)
+        };
+    }
+
+    function poBuildProsodyReport(scan, melComp, melPlan, verseIdx) {
+        const activeVerse = scan.verses[Math.min(Math.max(0, verseIdx || 0), Math.max(0, scan.verses.length - 1))] || null;
+        if (!activeVerse || !melPlan || !Array.isArray(melPlan.resolvedSteps)) {
+            return { verse: activeVerse, rows: [], score: 0, strongHits: 0, clashes: 0, unmapped: 0 };
+        }
+        const spb = Math.max(2, (melComp && melComp.stepsPerBar) || 4);
+        const rows = [];
+        let sylPtr = 0;
+        let strongHits = 0;
+        let weakHits = 0;
+        let clashes = 0;
+
+        melPlan.resolvedSteps.forEach((rs) => {
+            if (rs.isRest || rs.isSustain) return;
+            const isStrongBeat = rs.beatInBar === 0 || (spb >= 4 && rs.beatInBar === 2) || rs.durSteps >= 2;
+            const syl = activeVerse.syllables[sylPtr] || null;
+            let status = 'empty';
+            let statusLabel = 'Sem sílaba';
+            if (syl) {
+                if (syl.isStressed && isStrongBeat) { status = 'ok_strong'; statusLabel = '✓ Tônica no forte'; strongHits++; }
+                else if (!syl.isStressed && !isStrongBeat) { status = 'ok_weak'; statusLabel = '• Átona no fraco'; weakHits++; }
+                else if (syl.isStressed && !isStrongBeat) { status = 'clash_stress_weak'; statusLabel = '⚠ Tônica em fraco'; clashes++; }
+                else { status = 'clash_weak_strong'; statusLabel = '⚠ Átona em forte'; clashes++; }
+                sylPtr++;
+            }
+            rows.push({
+                stepIdx: rs.idx,
+                barIdx: rs.barIdx,
+                beatInBar: rs.beatInBar,
+                chordSymbol: rs.chordSymbol,
+                melMidi: rs.melMidi,
+                v2Midi: rs.v2Midi,
+                isStrongBeat,
+                syl,
+                status,
+                statusLabel
+            });
+        });
+
+        const totalEvaluated = strongHits + weakHits + clashes;
+        const score = totalEvaluated > 0 ? Math.round(((strongHits * 1.0 + weakHits * 0.85) / totalEvaluated) * 100) : 0;
+        const unmapped = Math.max(0, activeVerse.syllables.length - sylPtr);
+        return { verse: activeVerse, rows, score, strongHits, weakHits, clashes, unmapped };
+    }
+
+    function ensureProsodyAudioGraph() {
+        const ctx = ensureAudioContext();
+        if (!ctx) return null;
+        if (poAudioGraph && poAudioGraph.ctx === ctx) return poAudioGraph;
+        const limiter = ctx.createDynamicsCompressor();
+        limiter.threshold.value = -4.0;
+        limiter.knee.value = 3.0;
+        limiter.ratio.value = 12.0;
+        limiter.attack.value = 0.002;
+        limiter.release.value = 0.09;
+        limiter.connect(ctx.destination);
+        const mkBus = (panVal, gVal) => {
+            const g = ctx.createGain();
+            g.gain.value = gVal;
+            const p = typeof ctx.createStereoPanner === 'function' ? ctx.createStereoPanner() : null;
+            if (p) { p.pan.value = panVal; g.connect(p); p.connect(limiter); }
+            else g.connect(limiter);
+            return { gain: g, pan: p, basePan: panVal };
+        };
+        poAudioGraph = {
+            ctx, limiter,
+            perc: mkBus(0.0, 0.72),
+            v1: mkBus(-0.30, 0.85),
+            v2: mkBus(0.30, 0.72)
+        };
+        return poAudioGraph;
+    }
+
+    function poSynthSyllablePulse(ctx, dest, startTime, isStressed, isStrongBeat) {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        if (isStressed) {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(isStrongBeat ? 195 : 240, startTime);
+            osc.frequency.exponentialRampToValueAtTime(isStrongBeat ? 78 : 110, startTime + 0.09);
+            g.gain.setValueAtTime(0.0001, startTime);
+            g.gain.linearRampToValueAtTime(0.45, startTime + 0.004);
+            g.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.11);
+        } else {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(isStrongBeat ? 420 : 640, startTime);
+            g.gain.setValueAtTime(0.0001, startTime);
+            g.gain.linearRampToValueAtTime(0.18, startTime + 0.003);
+            g.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.055);
+        }
+        osc.connect(g); g.connect(dest);
+        osc.start(startTime);
+        osc.stop(startTime + 0.13);
+    }
+
+    function stopProsodyLabAudio(silent) {
+        poRuntime.isPlaying = false;
+        poRuntime.activeStepIdx = -1;
+        if (poRuntime.rafId) { cancelAnimationFrame(poRuntime.rafId); poRuntime.rafId = null; }
+        (poRuntime.timers || []).forEach((id) => clearTimeout(id));
+        poRuntime.timers = [];
+        if (!silent && state.activeToolId === 'metrica-poetica') {
+            poRuntime.liveStatus = 'Leitura encerrada. Clique em qualquer sílaba ou verso para escandir e testar prosódia.';
+            renderProsodyLabSection();
+            if (state.displayMode === 'PROSODY_LAB') renderFretboardSVG();
+        }
+    }
+
+    function poStartPlayback() {
+        stopAllAudio();
+        const st = poEnsureState();
+        const scan = poScanPoem(poGetActivePoem());
+        const melComp = melGetActiveComp();
+        const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+        const melPlan = melBuildHarmonyPlan(melComp, inst);
+        const report = poBuildProsodyReport(scan, melComp, melPlan, st.melodyVerseIdx);
+        if (!report.verse || report.verse.syllables.length === 0) {
+            if (window.showToast) window.showToast('Escreva pelo menos 1 verso antes de ouvir.', 'error');
+            return;
+        }
+        const g = ensureProsodyAudioGraph();
+        if (!g) return;
+        if (g.ctx.state === 'suspended') g.ctx.resume().catch(() => {});
+        const panMul = state.isLeftHanded ? -1 : 1;
+        if (g.v1.pan) g.v1.pan.pan.value = g.v1.basePan * panMul;
+        if (g.v2.pan) g.v2.pan.pan.value = g.v2.basePan * panMul;
+
+        const stepSec = Math.max(0.18, 60 / (st.bpm * 2));
+        const t0 = g.ctx.currentTime + 0.04;
+        poRuntime.isPlaying = true;
+        poRuntime.liveStatus = `Recitando "${report.verse.raw}" (${report.verse.poeticCount} síl. • Prosódia ${report.score}%)...`;
+
+        const useVoice = st.audioVoiceMode === 'metric_plus_v1' || st.audioVoiceMode === 'duet';
+        const useDuet = st.audioVoiceMode === 'duet';
+        const items = st.subTab === 'prosody' && report.rows.length > 0
+            ? report.rows.filter((r) => r.syl)
+            : report.verse.syllables.map((s, idx) => ({
+                stepIdx: idx,
+                syl: s,
+                melMidi: 64 + (s.isStressed ? 4 : 0),
+                v2Midi: 60 + (s.isStressed ? 4 : 0),
+                isStrongBeat: s.isTargetAccent
+            }));
+
+        items.forEach((it, idx) => {
+            const ts = t0 + idx * stepSec;
+            poSynthSyllablePulse(g.ctx, g.perc.gain, ts, it.syl.isStressed, it.isStrongBeat);
+            if (useVoice) {
+                melSynthFormantVoice(g.ctx, g.v1.gain, it.melMidi || 64, ts, stepSec * 0.92, it.syl.vowel || 'a', it.syl.isStressed ? 0.90 : 0.65, false);
+            }
+            if (useDuet && it.v2Midi > 0) {
+                melSynthFormantVoice(g.ctx, g.v2.gain, it.v2Midi, ts, stepSec * 0.92, it.syl.vowel || 'a', it.syl.isStressed ? 0.78 : 0.56, true);
+            }
+            const timerId = setTimeout(() => {
+                if (!poRuntime.isPlaying) return;
+                poRuntime.activeStepIdx = it.stepIdx;
+                st.selectedSylIdx = idx;
+                const el = document.getElementById('po-live-status');
+                if (el) el.textContent = `Síl. ${idx + 1}: "${it.syl.text}"${it.syl.isStressed ? ' [TÔNICA]' : ''} • ${it.isStrongBeat ? 'Tempo Forte' : 'Tempo Fraco'}`;
+                if (state.displayMode === 'PROSODY_LAB') renderFretboardSVG();
+                document.querySelectorAll('[data-po-syl-chip]').forEach((chip) => {
+                    const ci = parseInt(chip.getAttribute('data-po-syl-chip'), 10);
+                    chip.classList.toggle('ring-2', ci === idx);
+                    chip.classList.toggle('ring-amber-400', ci === idx);
+                });
+            }, Math.max(0, (ts - g.ctx.currentTime) * 1000));
+            poRuntime.timers.push(timerId);
+        });
+
+        const endTimer = setTimeout(() => {
+            stopProsodyLabAudio(false);
+        }, Math.max(150, (items.length * stepSec + 0.12) * 1000));
+        poRuntime.timers.push(endTimer);
+        renderProsodyLabSection();
+    }
+
+    function poTogglePlayback() {
+        if (poRuntime.isPlaying) stopProsodyLabAudio(false);
+        else poStartPlayback();
+    }
+
+    function poImportFromMelodyStudio() {
+        const st = poEnsureState();
+        const comp = melGetActiveComp();
+        const syls = comp.steps.map((s) => String(s.lyric || '').trim()).filter(Boolean);
+        const spb = Math.max(2, comp.stepsPerBar || 4);
+        const grouped = [];
+        for (let i = 0; i < syls.length; i += spb) {
+            grouped.push(syls.slice(i, i + spb).join(' '));
+        }
+        const poem = poNormalizePoem({
+            id: 'po_mel_' + Date.now(),
+            title: `${comp.title} [Letra]`,
+            author: 'Importado da Composição Melódica (F34)',
+            formId: 'redondilha_maior',
+            elision: true,
+            rhythmTag: comp.timeSignature === '3/4' ? 'Guarânia' : 'Cururu',
+            text: grouped.length > 0 ? grouped.join('\n') : 'Canta minha viola\nNo som do meu sertão'
+        }, 0);
+        st.poems.unshift(poem);
+        st.activePoemId = poem.id;
+        st.melodyVerseIdx = 0;
+        st.selectedVerseIdx = 0;
+        saveViolaState();
+        renderProsodyLabSection();
+        if (state.displayMode === 'PROSODY_LAB') renderFretboardSVG();
+        if (window.showToast) window.showToast(`Sílabas trazidas da Fase 34 ("${comp.title}")!`);
+    }
+
+    function poImportFromSongbook() {
+        const st = poEnsureState();
+        const sb = state.songbook || DEFAULT_SONGBOOK_STATE;
+        const songs = (sb.songs && sb.songs.length > 0) ? sb.songs : DEFAULT_SONGBOOK_SONGS;
+        const song = songs.find((s) => s.id === sb.activeSongId) || songs[0];
+        if (!song) return;
+        const cleanLines = String(song.lyrics || '')
+            .split(/\r?\n/)
+            .map((ln) => ln.replace(/\{[^}]*\}/g, '').replace(/\[[^\]]*\]/g, '').trim())
+            .filter((ln, idx, arr) => ln.length > 0 || (idx > 0 && arr[idx - 1].length > 0))
+            .slice(0, 24)
+            .join('\n');
+        const poem = poNormalizePoem({
+            id: 'po_sb_' + Date.now(),
+            title: `${song.title} [Métrica]`,
+            author: song.artist || 'Caderno de Cifras • F27',
+            formId: 'redondilha_maior',
+            elision: true,
+            rhythmTag: song.rhythmTag || 'Cururu',
+            text: cleanLines || 'Quando o sol desponta\nCanta a viola azul'
+        }, 0);
+        st.poems.unshift(poem);
+        st.activePoemId = poem.id;
+        st.selectedVerseIdx = 0;
+        st.melodyVerseIdx = 0;
+        saveViolaState();
+        renderProsodyLabSection();
+        if (state.displayMode === 'PROSODY_LAB') renderFretboardSVG();
+        if (window.showToast) window.showToast(`Letra de "${song.title}" importada do Caderno (F27)!`);
+    }
+
+    function poApplyLyricsToMelodyStudio(openStudioAfter) {
+        const st = poEnsureState();
+        const scan = poScanPoem(poGetActivePoem());
+        const comp = melGetActiveComp();
+        const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+        const melPlan = melBuildHarmonyPlan(comp, inst);
+        const report = poBuildProsodyReport(scan, comp, melPlan, st.melodyVerseIdx);
+        let applied = 0;
+        report.rows.forEach((row) => {
+            if (row.syl && comp.steps[row.stepIdx]) {
+                comp.steps[row.stepIdx].lyric = row.syl.text.replace(/‿/g, '').slice(0, 10);
+                applied++;
+            }
+        });
+        saveViolaState();
+        if (openStudioAfter) {
+            stopProsodyLabAudio(true);
+            state.displayMode = 'MELODY_STUDIO';
+            state.activeCategoryId = 'ritmos';
+            state.activeToolId = 'composicao-melodica';
+            renderAll();
+            if (window.showToast) window.showToast(`${applied} sílabas enviadas para a Fase 34! Toque ▶ Ouvir Dueto.`);
+        } else {
+            renderProsodyLabSection();
+            if (window.showToast) window.showToast(`${applied} sílabas aplicadas à composição "${comp.title}" (Fase 34)!`);
+        }
+    }
+
+    function poExportToSongbook() {
+        stopProsodyLabAudio(true);
+        const poem = poGetActivePoem();
+        const scan = poScanPoem(poem);
+        const comp = melGetActiveComp();
+        const parsed = haParseProgressionInput(comp.chordsText || 'E | B7 | A | E');
+        const chords = parsed.chords.length > 0 ? parsed.chords.map((c) => c.symbol) : ['E', 'B7', 'A', 'E'];
+        const sb = state.songbook || DEFAULT_SONGBOOK_STATE;
+        if (!Array.isArray(sb.songs)) sb.songs = JSON.parse(JSON.stringify(DEFAULT_SONGBOOK_SONGS));
+
+        const linesOut = [`{section: ${poem.title.toUpperCase()} — ${scan.formMeta.short} (${scan.exactPct}% exato)}`];
+        scan.stanzas.forEach((stz, sIdx) => {
+            if (sIdx > 0) linesOut.push('', `{section: ESTROFE ${sIdx + 1} (${stz[0].stanzaSchemeCode})}`);
+            stz.forEach((v, lIdx) => {
+                const ch = chords[lIdx % chords.length];
+                linesOut.push(`[${ch}]${v.raw}`);
+            });
+        });
+
+        const newSong = {
+            id: 'sb_po_' + Date.now(),
+            title: `${poem.title}`,
+            artist: poem.author || 'Métrica Poética • Fase 35',
+            originalKey: NOTE_NAMES[comp.keyRootPc || 4] + (comp.keyMode === 'minor' ? 'm' : ''),
+            bpm: poEnsureState().bpm,
+            timeSignature: comp.timeSignature || '2/4',
+            rhythmTag: poem.rhythmTag || 'Cururu',
+            tags: ['poetica', scan.formMeta.id.replace(/_/g, '-'), 'fase-35'],
+            capo: 0,
+            notes: `Escansão: ${scan.formMeta.label}. Precisão: ${scan.exactPct}% (${scan.okCount}/${scan.verses.length} versos exatos). Esquema rímico: ${scan.stanzas.map((s) => s[0].stanzaSchemeCode).join(' / ')}.`,
+            updatedAt: new Date().toISOString(),
+            lyrics: linesOut.join('\n')
+        };
+        sb.songs.unshift(newSong);
+        sb.activeSongId = newSong.id;
+        sb.transposeSemi = 0;
+        state.songbook = sb;
+        state.displayMode = 'SONG_BOOK';
+        state.activeCategoryId = 'repertorio';
+        state.activeToolId = 'caderno-cifras';
+        saveViolaState();
+        renderAll();
+        if (window.showToast) window.showToast(`Cifra "${newSong.title}" criada no Caderno (Fase 27)!`);
+    }
+
+    function poExportToMethodBuilder() {
+        stopProsodyLabAudio(true);
+        const poem = poGetActivePoem();
+        const scan = poScanPoem(poem);
+        const comp = melGetActiveComp();
+        const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+        const parsed = haParseProgressionInput(comp.chordsText || 'E | B7 | A | E');
+        const uniqueChords = [];
+        parsed.chords.forEach((c) => { if (!uniqueChords.includes(c.symbol)) uniqueChords.push(c.symbol); });
+        if (uniqueChords.length === 0) uniqueChords.push('E', 'B7', 'A');
+
+        const scansionLines = scan.verses.slice(0, 16).map((v, i) => {
+            const sylStr = v.syllables.map((s) => s.isStressed ? `[${s.text.toUpperCase()}]` : s.text).join(' / ');
+            return `${i + 1}. (${v.poeticCount} síl. • ${v.rhymeLetter} • ${v.stressClass}) ${sylStr}`;
+        });
+        const report = poBuildProsodyReport(scan, comp, melBuildHarmonyPlan(comp, inst), poEnsureState().melodyVerseIdx);
+
+        const mbSt = mbEnsureState();
+        const doc = mbCreateDocObject('repertorio_roda', {
+            title: `Letra & Métrica • ${poem.title}`,
+            subtitle: `${scan.formMeta.label} • ${scan.exactPct}% métrica exata • Prosódia ${report.score}%`,
+            lessonLabel: 'Métrica Poética & Prosódia (Fase 35)',
+            instrumentId: inst.id,
+            keyLabel: `${NOTE_NAMES[comp.keyRootPc || 4]}${comp.keyMode === 'minor' ? 'm' : ''}`,
+            bpmLabel: `${poEnsureState().bpm} BPM`,
+            blocks: [
+                {
+                    id: mbUid('blk'),
+                    type: 'chord_grid',
+                    title: 'Acordes de Apoio da Moda',
+                    chordsText: uniqueChords.join(' '),
+                    cols: Math.min(5, Math.max(3, uniqueChords.length)),
+                    voicingIdx: 0,
+                    showNotes: true,
+                    showIntervalsLegend: true
+                },
+                {
+                    id: mbUid('blk'),
+                    type: 'biomech_notes',
+                    title: `Escansão Poética (${scan.formMeta.short}) & Esquema Rímico`,
+                    includePosture: true,
+                    body: scansionLines.join('\n'),
+                    weeklyGoal: `Meta: manter acentuação tônica natural nos tempos fortes (${state.isLeftHanded ? 'Canhoto' : 'Destro'}) — Prosódia atual: ${report.score}%.`
+                }
+            ]
+        });
+        mbSt.docs.unshift(doc);
+        mbSt.activeDocId = doc.id;
+        mbSt.inspectorTab = 'blocks';
+        state.activeCategoryId = 'repertorio';
+        state.activeToolId = 'apostilas-metodo';
+        saveViolaState();
+        renderAll();
+        if (window.showToast) window.showToast(`Apostila A4 "${doc.title}" criada na Fase 31!`);
+    }
+
+    function poRhymeBadgeClass(letter) {
+        const up = String(letter || '').toUpperCase();
+        const palette = {
+            A: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50',
+            B: 'bg-cyan-500/20 text-cyan-300 border-cyan-400/50',
+            C: 'bg-amber-500/20 text-amber-300 border-amber-400/50',
+            D: 'bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-400/50',
+            E: 'bg-rose-500/20 text-rose-300 border-rose-400/50'
+        };
+        return palette[up] || 'bg-slate-800 text-slate-300 border-slate-700';
+    }
+
+    function renderProsodyLabSection() {
+        const container = document.getElementById('viola-prosody-lab-container');
+        if (!container) return;
+        const st = poEnsureState();
+        const poem = poGetActivePoem();
+        const scan = poScanPoem(poem);
+        const comp = melGetActiveComp();
+        const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+        const melPlan = melBuildHarmonyPlan(comp, inst);
+        if (st.selectedVerseIdx >= scan.verses.length) st.selectedVerseIdx = Math.max(0, scan.verses.length - 1);
+        if (st.melodyVerseIdx >= scan.verses.length) st.melodyVerseIdx = Math.max(0, scan.verses.length - 1);
+        const report = poBuildProsodyReport(scan, comp, melPlan, st.melodyVerseIdx);
+
+        let bodyHtml = '';
+        if (st.subTab === 'scansion') {
+            const verseCards = scan.verses.map((v, vIdx) => {
+                const isSel = vIdx === st.selectedVerseIdx;
+                const statusBadge = v.status === 'ok'
+                    ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-bold">${v.poeticCount}/${scan.formMeta.target} ✓</span>`
+                    : (v.status === 'short'
+                        ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-amber-300 font-bold">${v.poeticCount}/${scan.formMeta.target} (−${Math.abs(v.diff)})</span>`
+                        : `<span class="px-1.5 py-0.5 rounded bg-rose-500/20 border border-rose-400/50 text-rose-300 font-bold">${v.poeticCount}/${scan.formMeta.target} (+${v.diff})</span>`);
+                const chips = v.syllables.map((s, sIdx) => {
+                    const cls = s.isPostTonic
+                        ? 'bg-slate-900/70 border-slate-800 text-slate-500 italic'
+                        : (s.isStressed
+                            ? 'bg-amber-500/25 border-amber-400 text-amber-100 font-bold'
+                            : (s.isTargetAccent
+                                ? 'bg-cyan-500/15 border-cyan-500/50 text-cyan-200'
+                                : 'bg-slate-900 border-slate-700/80 text-slate-300'));
+                    const isActiveSyl = isSel && st.selectedSylIdx === sIdx;
+                    return `<button type="button" data-po-pick-syl="${vIdx}_${sIdx}" data-po-syl-chip="${sIdx}" class="px-1.5 py-0.5 rounded border text-[10.5px] font-mono leading-tight ${cls} ${isActiveSyl ? 'ring-2 ring-amber-400' : ''}" title="Sílaba ${s.poeticNum}${s.isStressed ? ' (Tônica)' : ''}${s.isPostTonic ? ' (Pós-tônica não contada)' : ''}${s.elided ? ' (Sinalefa/Elisão)' : ''}">${sbEscapeHtml(s.text)}<sup class="ml-0.5 text-[8px] opacity-60">${s.isPostTonic ? '+' : s.poeticNum}</sup></button>`;
+                }).join('');
+                return `<div data-po-verse-row="${vIdx}" class="p-2 rounded-xl border ${isSel ? 'bg-slate-900/90 border-amber-500/45' : 'bg-[#090d16] border-slate-800'} space-y-1">
+                    <div class="flex flex-wrap items-center justify-between gap-1.5 text-[10px] font-mono">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <button type="button" data-po-select-verse="${vIdx}" class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-bold hover:text-white">v.${vIdx + 1}</button>
+                            ${statusBadge}
+                            <button type="button" data-po-rhyme-from="${sbEscapeHtml(v.endRhyme.word)}" class="px-1.5 py-0.5 rounded border font-bold ${poRhymeBadgeClass(v.rhymeLetter)}" title="Buscar rimas para '${sbEscapeHtml(v.endRhyme.word)}'">${v.rhymeLetter} · ${sbEscapeHtml(v.endRhyme.word || '—')}</button>
+                            <span class="text-slate-500 hidden sm:inline">${v.stressClass}</span>
+                        </div>
+                        <span class="text-slate-500">${v.stanzaSchemeCode} • Acentos ${v.accentScore}%</span>
+                    </div>
+                    <div class="flex flex-wrap gap-1">${chips}</div>
+                </div>`;
+            }).join('');
+
+            bodyHtml = `
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+                    <div class="lg:col-span-5 space-y-2">
+                        <div class="flex items-center justify-between text-[10px] font-mono text-slate-400">
+                            <span>LETRA (LINHA EM BRANCO SEPARA ESTROFES)</span>
+                            <label class="flex items-center gap-1 cursor-pointer text-amber-200"><input type="checkbox" id="po-toggle-elision" ${poem.elision ? 'checked' : ''} class="accent-amber-400">Sinalefa (‿)</label>
+                        </div>
+                        <textarea id="po-lyrics-textarea" rows="9" class="w-full p-2.5 rounded-xl bg-[#070b13] border border-slate-700 focus:border-amber-400 focus:outline-none text-xs font-mono text-slate-100 leading-relaxed resize-none">${sbEscapeHtml(poem.text)}</textarea>
+                        <div class="flex flex-wrap gap-1.5 text-[10px] font-mono">
+                            <button type="button" id="btn-po-pull-mel" class="h-7 px-2 rounded-lg bg-teal-500/15 hover:bg-teal-500/25 border border-teal-400/40 text-teal-200">← Fase 34</button>
+                            <button type="button" id="btn-po-pull-sb" class="h-7 px-2 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-200">← Caderno F27</button>
+                            <span class="ml-auto text-slate-500 self-center">${scan.stanzas.length} estrofe(s) • ${scan.verses.length} verso(s)</span>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-7 space-y-1.5 max-h-[268px] overflow-y-auto pr-1">${verseCards || '<div class="p-6 text-center text-xs font-mono text-slate-500">Digite um verso ao lado para ver a escansão em tempo real.</div>'}</div>
+                </div>
+            `;
+        } else if (st.subTab === 'rhymes') {
+            const res = poFindRhymesForWord(st.rhymeQuery, poem);
+            const showCons = st.rhymeMode === 'both' || st.rhymeMode === 'consonant';
+            const showAss = st.rhymeMode === 'both' || st.rhymeMode === 'assonant';
+            const quickEnds = [...new Set(scan.verses.map((v) => v.endRhyme.word).filter(Boolean))].slice(0, 8);
+            const consChips = res.consonant.map((w) => `<button type="button" data-po-insert-rhyme="${sbEscapeHtml(w)}" class="px-2 py-1 rounded-lg bg-emerald-500/12 hover:bg-emerald-500/25 border border-emerald-400/35 text-emerald-200 text-[11px] font-mono transition" title="Inserir no final do verso ${st.selectedVerseIdx + 1}">${sbEscapeHtml(w)}</button>`).join('');
+            const assChips = res.assonant.map((w) => `<button type="button" data-po-insert-rhyme="${sbEscapeHtml(w)}" class="px-2 py-1 rounded-lg bg-cyan-500/12 hover:bg-cyan-500/25 border border-cyan-400/35 text-cyan-200 text-[11px] font-mono transition" title="Inserir no final do verso ${st.selectedVerseIdx + 1}">${sbEscapeHtml(w)}</button>`).join('');
+            bodyHtml = `
+                <div class="space-y-2.5">
+                    <div class="flex flex-wrap items-center gap-2 text-[10.5px] font-mono">
+                        <input type="text" id="po-rhyme-input" value="${sbEscapeHtml(st.rhymeQuery)}" placeholder="Digite palavra (ex: sertão, viola, estrada)..." class="flex-1 min-w-[180px] h-8 px-2.5 rounded-lg bg-[#070b13] border border-slate-700 text-amber-200 font-bold">
+                        <button type="button" id="btn-po-rhyme-search" class="h-8 px-3 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold">Buscar</button>
+                        <select id="po-rhyme-mode" class="h-8 px-2 rounded-lg bg-[#070b13] border border-slate-700 text-slate-200">
+                            <option value="both" ${st.rhymeMode === 'both' ? 'selected' : ''}>Consoantes + Toantes</option>
+                            <option value="consonant" ${st.rhymeMode === 'consonant' ? 'selected' : ''}>Só Consoantes</option>
+                            <option value="assonant" ${st.rhymeMode === 'assonant' ? 'selected' : ''}>Só Toantes</option>
+                        </select>
+                        <span class="px-2 py-1 rounded bg-slate-900 border border-slate-800 text-slate-400">Terminação: <strong class="text-emerald-300">-${sbEscapeHtml(res.query.consonant || '—')}</strong> / toante <strong class="text-cyan-300">${sbEscapeHtml(res.query.assonant || '—')}</strong></span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
+                        <span class="text-slate-500">Finais do poema:</span>
+                        ${quickEnds.map((w) => `<button type="button" data-po-rhyme-from="${sbEscapeHtml(w)}" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200">${sbEscapeHtml(w)}</button>`).join('')}
+                        <span class="ml-auto text-slate-500">Clique numa rima p/ trocar o fim de v.${st.selectedVerseIdx + 1}</span>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[210px] overflow-y-auto pr-1">
+                        ${showCons ? `<div class="p-2.5 rounded-xl bg-[#090d16] border border-slate-800 space-y-2"><div class="text-[10px] font-mono font-bold text-emerald-300">RIMAS CONSOANTES / RICAS (${res.consonant.length})</div><div class="flex flex-wrap gap-1.5">${consChips || '<span class="text-[11px] font-mono text-slate-500">Nenhuma rima consoante exata neste léxico local. Tente outra palavra.</span>'}</div></div>` : ''}
+                        ${showAss ? `<div class="p-2.5 rounded-xl bg-[#090d16] border border-slate-800 space-y-2"><div class="text-[10px] font-mono font-bold text-cyan-300">RIMAS TOANTES / ASSONANTES (${res.assonant.length})</div><div class="flex flex-wrap gap-1.5">${assChips || '<span class="text-[11px] font-mono text-slate-500">Nenhuma rima toante adicional.</span>'}</div></div>` : ''}
+                    </div>
+                </div>
+            `;
+        } else {
+            const rowsHtml = report.rows.map((r) => {
+                const bg = r.status === 'ok_strong' ? 'bg-emerald-500/10' : (r.status === 'ok_weak' ? 'bg-cyan-500/[0.06]' : (r.status === 'empty' ? '' : 'bg-rose-500/12'));
+                const txtCls = r.status === 'ok_strong' ? 'text-emerald-300' : (r.status === 'ok_weak' ? 'text-cyan-300' : (r.status === 'empty' ? 'text-slate-500' : 'text-amber-300'));
+                return `<tr class="border-t border-slate-800/70 text-[10.5px] font-mono ${bg}">
+                    <td class="py-1 pl-1.5 text-slate-400">c.${r.barIdx + 1}.${r.beatInBar + 1}</td>
+                    <td class="py-1 text-amber-200 font-bold">${sbEscapeHtml(r.chordSymbol)}</td>
+                    <td class="py-1">${r.isStrongBeat ? '<span class="px-1 rounded bg-amber-500/20 text-amber-200 font-bold">FORTE</span>' : '<span class="text-slate-500">fraco</span>'}</td>
+                    <td class="py-1 text-emerald-300">${melMidiToLabel(r.melMidi)} / <span class="text-cyan-300">${melMidiToLabel(r.v2Midi)}</span></td>
+                    <td class="py-1 font-bold ${r.syl && r.syl.isStressed ? 'text-amber-200' : 'text-slate-200'}">${r.syl ? `${sbEscapeHtml(r.syl.text)}${r.syl.isStressed ? ' ★' : ''}` : '—'}</td>
+                    <td class="py-1 pr-1.5 text-right ${txtCls}">${r.statusLabel}</td>
+                </tr>`;
+            }).join('');
+            bodyHtml = `
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+                    <div class="lg:col-span-4 space-y-2 text-[10.5px] font-mono">
+                        <div class="p-2.5 rounded-xl bg-[#090d16] border border-slate-800 space-y-1.5">
+                            <div class="text-[9.5px] text-slate-500 uppercase">Composição Alvo (Fase 34)</div>
+                            <div class="font-bold text-teal-300 truncate">${sbEscapeHtml(comp.title)}</div>
+                            <div class="text-slate-400">${sbEscapeHtml(comp.chordsText)} • ${comp.timeSignature} • ${comp.bpm} BPM</div>
+                            <label class="block pt-1 space-y-0.5"><span class="text-slate-400">Verso para Casamento Tônico</span>
+                                <select id="po-mel-verse-select" class="w-full h-7 px-2 rounded bg-slate-950 border border-slate-700 text-slate-100">
+                                    ${scan.verses.map((v, i) => `<option value="${i}" ${i === st.melodyVerseIdx ? 'selected' : ''}>v.${i + 1} (${v.poeticCount} síl.) — ${sbEscapeHtml(v.raw.slice(0, 26))}</option>`).join('')}
+                                </select>
+                            </label>
+                        </div>
+                        <div class="grid grid-cols-3 gap-1.5 text-center">
+                            <div class="p-2 rounded-xl bg-[#090d16] border border-slate-800"><div class="text-[9px] text-slate-500">PROSÓDIA</div><div class="text-base font-bold text-emerald-300">${report.score}%</div></div>
+                            <div class="p-2 rounded-xl bg-[#090d16] border border-slate-800"><div class="text-[9px] text-slate-500">TÔNICAS OK</div><div class="text-base font-bold text-amber-300">${report.strongHits}</div></div>
+                            <div class="p-2 rounded-xl bg-[#090d16] border border-slate-800"><div class="text-[9px] text-slate-500">CHOQUES</div><div class="text-base font-bold ${report.clashes > 0 ? 'text-rose-300' : 'text-emerald-300'}">${report.clashes}</div></div>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" id="btn-po-apply-mel" class="flex-1 h-8 px-2 rounded-lg bg-teal-500/20 hover:bg-teal-500/30 border border-teal-400/50 text-teal-200 font-bold">Aplicar Letra F34</button>
+                            <button type="button" id="btn-po-open-mel" class="flex-1 h-8 px-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold">Abrir Fase 34 →</button>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-8 max-h-[240px] overflow-y-auto rounded-xl border border-slate-800 bg-[#090d16]">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="sticky top-0 bg-slate-950/95"><tr class="text-[9.5px] font-mono uppercase text-slate-500"><th class="py-1 pl-1.5">Comp.</th><th>Ac.</th><th>Pulso</th><th>1ª / 2ª Voz</th><th>Sílaba</th><th class="pr-1.5 text-right">Casamento</th></tr></thead>
+                            <tbody>${rowsHtml}</tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        container.innerHTML = `
+            <div class="bg-[#0f172a] border border-amber-500/30 rounded-2xl p-3.5 sm:p-4 space-y-2.5 shadow-2xl">
+                <!-- Cabeçalho & Transporte -->
+                <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2 pb-2 border-b border-slate-800">
+                    <div class="min-w-0 flex flex-wrap items-center gap-1.5">
+                        <i data-lucide="feather" class="w-4 h-4 text-amber-400 shrink-0"></i>
+                        <select id="po-select-poem" class="h-8 max-w-[235px] px-2 rounded-lg bg-[#090d16] border border-slate-700 text-xs font-bold text-slate-100">
+                            ${st.poems.map((p) => `<option value="${sbEscapeHtml(p.id)}" ${p.id === poem.id ? 'selected' : ''}>${sbEscapeHtml(p.title)}</option>`).join('')}
+                        </select>
+                        <span class="px-2 py-0.5 text-[10px] font-mono rounded bg-amber-500/15 text-amber-300 border border-amber-500/35">Fase 35</span>
+                        <span class="px-2 py-0.5 text-[10px] font-mono rounded bg-slate-900 text-emerald-300 border border-slate-700">${scan.exactPct}% Exato • Prosódia ${report.score}%</span>
+                        <button type="button" id="btn-po-new-poem" class="h-8 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10.5px] font-mono text-slate-200">+ Novo</button>
+                        <button type="button" id="btn-po-del-poem" class="h-8 px-2 rounded-lg bg-slate-800 hover:bg-rose-900/50 border border-slate-700 text-[10.5px] font-mono text-rose-300" title="Excluir poema">✕</button>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                        <label class="h-8 px-2 rounded-lg bg-[#090d16] border border-slate-800 flex items-center gap-1 text-[10.5px] font-mono text-slate-300">
+                            <span>BPM</span>
+                            <input type="number" id="po-bpm-input" min="52" max="168" value="${st.bpm}" class="w-11 bg-transparent text-amber-300 font-bold text-center focus:outline-none">
+                        </label>
+                        <select id="po-audio-mode" class="h-8 px-2 rounded-lg bg-[#090d16] border border-slate-700 text-[10.5px] font-mono text-slate-200">
+                            <option value="metric" ${st.audioVoiceMode === 'metric' ? 'selected' : ''}>Pulso Métrico</option>
+                            <option value="metric_plus_v1" ${st.audioVoiceMode === 'metric_plus_v1' ? 'selected' : ''}>Voz Guia 1ª</option>
+                            <option value="duet" ${st.audioVoiceMode === 'duet' ? 'selected' : ''}>Dueto 1ª+2ª</option>
+                        </select>
+                        <button type="button" id="btn-po-play" class="h-8 px-3 rounded-lg text-xs font-bold transition ${poRuntime.isPlaying ? 'bg-rose-600 hover:bg-rose-500 text-white' : 'bg-amber-500 hover:bg-amber-400 text-slate-950'}">${poRuntime.isPlaying ? '■ Parar' : '▶ Ouvir Verso'}</button>
+                        <button type="button" id="btn-po-export-sb" class="h-8 px-2 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 text-[10.5px] font-mono font-bold">→ Caderno F27</button>
+                        <button type="button" id="btn-po-export-mb" class="h-8 px-2 rounded-lg bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/50 text-violet-200 text-[10.5px] font-mono font-bold">→ Apostila F31</button>
+                    </div>
+                </div>
+
+                <!-- Forma Métrica & Sub-Abas -->
+                <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono">
+                    <div class="flex flex-wrap items-center gap-1">
+                        ${POETIC_METRIC_FORMS.map((f) => `<button type="button" data-po-form="${f.id}" title="${f.desc}" class="h-7 px-2 rounded-lg border font-semibold transition ${poem.formId === f.id ? 'bg-amber-500/25 border-amber-400 text-amber-200' : 'bg-[#090d16] border-slate-800 text-slate-400 hover:text-slate-200'}">${f.short}</button>`).join('')}
+                        <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-400 hidden md:inline">Acentos: ${scan.formMeta.accents.join('ª–')}ª</span>
+                    </div>
+                    <div class="inline-flex rounded-lg bg-[#090d16] border border-slate-800 p-0.5 shrink-0">
+                        <button type="button" data-po-subtab="scansion" class="px-2.5 py-1 text-[10.5px] font-mono rounded-md ${st.subTab === 'scansion' ? 'bg-amber-500 text-slate-950 font-bold' : 'text-slate-400 hover:text-slate-200'}">Escansão</button>
+                        <button type="button" data-po-subtab="rhymes" class="px-2.5 py-1 text-[10.5px] font-mono rounded-md ${st.subTab === 'rhymes' ? 'bg-emerald-500 text-slate-950 font-bold' : 'text-slate-400 hover:text-slate-200'}">Rimas</button>
+                        <button type="button" data-po-subtab="prosody" class="px-2.5 py-1 text-[10.5px] font-mono rounded-md ${st.subTab === 'prosody' ? 'bg-teal-500 text-slate-950 font-bold' : 'text-slate-400 hover:text-slate-200'}">Prosódia F34</button>
+                    </div>
+                </div>
+
+                <div id="po-live-status" class="text-[10px] font-mono text-slate-400 truncate">${sbEscapeHtml(poRuntime.liveStatus)} • Braço ${state.isLeftHanded ? 'Canhoto' : 'Destro'}</div>
+
+                ${bodyHtml}
+            </div>
+        `;
+        if (window.VaultCore && window.VaultCore.refreshIcons) window.VaultCore.refreshIcons();
+        bindProsodyLabEvents();
+    }
+
+    function bindProsodyLabEvents() {
+        const st = poEnsureState();
+        const poem = poGetActivePoem();
+
+        const selPoem = document.getElementById('po-select-poem');
+        if (selPoem) selPoem.addEventListener('change', (e) => {
+            stopProsodyLabAudio(true);
+            st.activePoemId = e.target.value;
+            st.selectedVerseIdx = 0; st.melodyVerseIdx = 0; st.selectedSylIdx = 0;
+            saveViolaState(); renderProsodyLabSection();
+            if (state.displayMode === 'PROSODY_LAB') renderFretboardSVG();
+        });
+
+        const btnNew = document.getElementById('btn-po-new-poem');
+        if (btnNew) btnNew.addEventListener('click', () => {
+            stopProsodyLabAudio(true);
+            const np = poNormalizePoem({
+                id: 'po_usr_' + Date.now(),
+                title: `Poema Caipira #${st.poems.length + 1}`,
+                author: 'Composição Autoral • Viola Studio',
+                formId: 'redondilha_maior',
+                elision: true,
+                text: 'Escreve o verso aqui\nNo compasso da viola\nQue o sertão canta e sorri\nQuando a lua desenrola'
+            }, 0);
+            st.poems.unshift(np); st.activePoemId = np.id; st.selectedVerseIdx = 0; st.melodyVerseIdx = 0;
+            saveViolaState(); renderProsodyLabSection();
+        });
+
+        const btnDel = document.getElementById('btn-po-del-poem');
+        if (btnDel) btnDel.addEventListener('click', () => {
+            if (st.poems.length <= 1) { if (window.showToast) window.showToast('Mantenha ao menos 1 poema.', 'error'); return; }
+            stopProsodyLabAudio(true);
+            st.poems = st.poems.filter((p) => p.id !== poem.id);
+            st.activePoemId = st.poems[0].id; st.selectedVerseIdx = 0; st.melodyVerseIdx = 0;
+            saveViolaState(); renderProsodyLabSection();
+        });
+
+        const bpmInp = document.getElementById('po-bpm-input');
+        if (bpmInp) bpmInp.addEventListener('change', (e) => { st.bpm = Math.max(52, Math.min(168, parseInt(e.target.value, 10) || 88)); saveViolaState(); });
+        const modeSel = document.getElementById('po-audio-mode');
+        if (modeSel) modeSel.addEventListener('change', (e) => { st.audioVoiceMode = e.target.value; saveViolaState(); });
+
+        const btnPlay = document.getElementById('btn-po-play');
+        if (btnPlay) btnPlay.addEventListener('click', poTogglePlayback);
+        const btnSb = document.getElementById('btn-po-export-sb');
+        if (btnSb) btnSb.addEventListener('click', poExportToSongbook);
+        const btnMb = document.getElementById('btn-po-export-mb');
+        if (btnMb) btnMb.addEventListener('click', poExportToMethodBuilder);
+
+        document.querySelectorAll('[data-po-form]').forEach((btn) => {
+            btn.addEventListener('click', () => { poem.formId = btn.getAttribute('data-po-form'); saveViolaState(); renderProsodyLabSection(); });
+        });
+        document.querySelectorAll('[data-po-subtab]').forEach((btn) => {
+            btn.addEventListener('click', () => { st.subTab = btn.getAttribute('data-po-subtab'); saveViolaState(); renderProsodyLabSection(); if (state.displayMode === 'PROSODY_LAB') renderFretboardSVG(); });
+        });
+
+        const ta = document.getElementById('po-lyrics-textarea');
+        if (ta) ta.addEventListener('input', (e) => { poem.text = String(e.target.value || '').slice(0, 4000); saveViolaState(); });
+        if (ta) ta.addEventListener('blur', () => { renderProsodyLabSection(); if (state.displayMode === 'PROSODY_LAB') renderFretboardSVG(); });
+        const chkEl = document.getElementById('po-toggle-elision');
+        if (chkEl) chkEl.addEventListener('change', (e) => { poem.elision = Boolean(e.target.checked); saveViolaState(); renderProsodyLabSection(); });
+
+        const btnPullMel = document.getElementById('btn-po-pull-mel');
+        if (btnPullMel) btnPullMel.addEventListener('click', poImportFromMelodyStudio);
+        const btnPullSb = document.getElementById('btn-po-pull-sb');
+        if (btnPullSb) btnPullSb.addEventListener('click', poImportFromSongbook);
+
+        document.querySelectorAll('[data-po-select-verse]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const vi = parseInt(btn.getAttribute('data-po-select-verse'), 10) || 0;
+                st.selectedVerseIdx = vi; st.melodyVerseIdx = vi; st.selectedSylIdx = 0;
+                saveViolaState(); renderProsodyLabSection();
+                if (state.displayMode === 'PROSODY_LAB') renderFretboardSVG();
+            });
+        });
+
+        document.querySelectorAll('[data-po-pick-syl]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const [vS, sS] = btn.getAttribute('data-po-pick-syl').split('_');
+                st.selectedVerseIdx = parseInt(vS, 10) || 0;
+                st.melodyVerseIdx = st.selectedVerseIdx;
+                st.selectedSylIdx = parseInt(sS, 10) || 0;
+                saveViolaState(); renderProsodyLabSection();
+                if (state.displayMode === 'PROSODY_LAB') renderFretboardSVG();
+            });
+        });
+
+        document.querySelectorAll('[data-po-rhyme-from]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                st.rhymeQuery = btn.getAttribute('data-po-rhyme-from') || 'sertão';
+                st.subTab = 'rhymes';
+                saveViolaState(); renderProsodyLabSection();
+            });
+        });
+
+        const rhInp = document.getElementById('po-rhyme-input');
+        const btnRhSearch = document.getElementById('btn-po-rhyme-search');
+        if (btnRhSearch && rhInp) btnRhSearch.addEventListener('click', () => { st.rhymeQuery = (rhInp.value || 'sertão').trim(); saveViolaState(); renderProsodyLabSection(); });
+        if (rhInp) rhInp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { st.rhymeQuery = (rhInp.value || 'sertão').trim(); saveViolaState(); renderProsodyLabSection(); } });
+        const rhMode = document.getElementById('po-rhyme-mode');
+        if (rhMode) rhMode.addEventListener('change', (e) => { st.rhymeMode = e.target.value; saveViolaState(); renderProsodyLabSection(); });
+
+        document.querySelectorAll('[data-po-insert-rhyme]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const newWord = btn.getAttribute('data-po-insert-rhyme') || '';
+                if (!newWord) return;
+                const lines = String(poem.text || '').split(/\r?\n/);
+                let seen = 0;
+                for (let i = 0; i < lines.length; i++) {
+                    if (!lines[i].trim()) continue;
+                    if (seen === st.selectedVerseIdx) {
+                        lines[i] = lines[i].trim().replace(/[^\s]+$/, newWord);
+                        break;
+                    }
+                    seen++;
+                }
+                poem.text = lines.join('\n');
+                saveViolaState();
+                st.subTab = 'scansion';
+                renderProsodyLabSection();
+                if (window.showToast) window.showToast(`Rima "${newWord}" aplicada no verso ${st.selectedVerseIdx + 1}!`);
+            });
+        });
+
+        const melVSel = document.getElementById('po-mel-verse-select');
+        if (melVSel) melVSel.addEventListener('change', (e) => {
+            st.melodyVerseIdx = parseInt(e.target.value, 10) || 0;
+            st.selectedVerseIdx = st.melodyVerseIdx;
+            saveViolaState(); renderProsodyLabSection();
+            if (state.displayMode === 'PROSODY_LAB') renderFretboardSVG();
+        });
+
+        const btnApplyMel = document.getElementById('btn-po-apply-mel');
+        if (btnApplyMel) btnApplyMel.addEventListener('click', () => poApplyLyricsToMelodyStudio(false));
+        const btnOpenMel = document.getElementById('btn-po-open-mel');
+        if (btnOpenMel) btnOpenMel.addEventListener('click', () => poApplyLyricsToMelodyStudio(true));
+    }
+
     let tunerOsc = null;
     let tunerGain = null;
     let activeTunerCourse = null;
@@ -54022,6 +55296,46 @@ function bindSolfegeEvents() {
                         }
                     }
                 }
+            } else if (state.displayMode === 'PROSODY_LAB') {
+                // FASE 35: Projeta a sílaba/acorde ativo da prosódia no braço SVG (tônica âmbar, átona ciano, 2ª voz esmeralda)
+                const poSt = poEnsureState();
+                const poScan = poScanPoem(poGetActivePoem());
+                const poComp = melGetActiveComp();
+                const poPlan = melBuildHarmonyPlan(poComp, inst);
+                const poRep = poBuildProsodyReport(poScan, poComp, poPlan, poSt.melodyVerseIdx);
+                const sylRows = poRep.rows.filter((r) => r.syl);
+                const activeRow = poRep.rows.find((r) => r.stepIdx === poRuntime.activeStepIdx)
+                    || sylRows[Math.min(poSt.selectedSylIdx, Math.max(0, sylRows.length - 1))]
+                    || poRep.rows[0];
+                if (activeRow) {
+                    const cShape = resolveStageChordVoicings(activeRow.chordSymbol, inst)[0] || [];
+                    cShape.forEach((f, cIdx) => {
+                        if (f >= 0 && f <= maxFret) {
+                            const pc = (inst.courses[cIdx].pitchClass + f) % 12;
+                            activeMarkers.push({ courseIdx: cIdx, fret: f, label: NOTE_NAMES[pc], sub: 'Ac.', color: '#f59e0b', opacity: '0.26' });
+                        }
+                    });
+                    const mPos = melMapDuadToInstrument(activeRow.melMidi, activeRow.v2Midi, inst);
+                    if (mPos.v2 && mPos.v2.f <= maxFret) {
+                        const pc2 = (inst.courses[mPos.v2.c].pitchClass + mPos.v2.f) % 12;
+                        activeMarkers.push({ courseIdx: mPos.v2.c, fret: mPos.v2.f, label: NOTE_NAMES[pc2], sub: '2ª', color: '#10b981', stroke: '#ffffff', strokeWidth: 2.0, opacity: '0.92' });
+                    }
+                    if (mPos.v1 && mPos.v1.f <= maxFret) {
+                        const pc1 = (inst.courses[mPos.v1.c].pitchClass + mPos.v1.f) % 12;
+                        const isClash = activeRow.status && activeRow.status.startsWith('clash_');
+                        const isStressed = Boolean(activeRow.syl && activeRow.syl.isStressed);
+                        activeMarkers.push({
+                            courseIdx: mPos.v1.c,
+                            fret: mPos.v1.f,
+                            label: activeRow.syl ? activeRow.syl.text.replace(/‿/g, '').slice(0, 3) : NOTE_NAMES[pc1],
+                            sub: isClash ? '⚠' : (isStressed ? '★' : '•'),
+                            color: isClash ? '#f43f5e' : (isStressed ? '#f59e0b' : '#06b6d4'),
+                            stroke: '#ffffff',
+                            strokeWidth: isStressed ? 3.2 : 2.2,
+                            opacity: '1'
+                        });
+                    }
+                }
             }
 
         // Construção SVG
@@ -54029,7 +55343,7 @@ function bindSolfegeEvents() {
         let capoDeadZoneSvg = '';
         let capoClampSvg = '';
         const capoK = state.capoDuo.capoFret || 0;
-        if (capoK > 0 && capoK <= maxFret && state.displayMode !== 'IMPROVISO' && state.displayMode !== 'EXPRESSIVE' && state.displayMode !== 'RASQUEADO' && state.displayMode !== 'BAIXARIA' && state.displayMode !== 'ARPEJO' && state.displayMode !== 'RHYTHM' && state.displayMode !== 'SONG_BOOK' && state.displayMode !== 'HARMONY_ANALYZER' && state.displayMode !== 'REHARM_LAB' && state.displayMode !== 'ARRANGER' && state.displayMode !== 'MELODY_STUDIO') {
+        if (capoK > 0 && capoK <= maxFret && state.displayMode !== 'IMPROVISO' && state.displayMode !== 'EXPRESSIVE' && state.displayMode !== 'RASQUEADO' && state.displayMode !== 'BAIXARIA' && state.displayMode !== 'ARPEJO' && state.displayMode !== 'RHYTHM' && state.displayMode !== 'SONG_BOOK' && state.displayMode !== 'HARMONY_ANALYZER' && state.displayMode !== 'REHARM_LAB' && state.displayMode !== 'ARRANGER' && state.displayMode !== 'MELODY_STUDIO' && state.displayMode !== 'PROSODY_LAB') {
             const fretX = getFretLineX(capoK);
             let deadX, deadW, clampX, knobX;
 
@@ -54604,7 +55918,7 @@ function bindSolfegeEvents() {
                     melHandleFretboardClick(cIdx, f);
                     return;
                 }
-                if (state.displayMode === 'SONG_BOOK' || state.displayMode === 'HARMONY_ANALYZER' || state.displayMode === 'REHARM_LAB' || state.displayMode === 'ARRANGER') {
+                if (state.displayMode === 'SONG_BOOK' || state.displayMode === 'HARMONY_ANALYZER' || state.displayMode === 'REHARM_LAB' || state.displayMode === 'ARRANGER' || state.displayMode === 'PROSODY_LAB') {
                     playCourseAtFret(cIdx, f, 0);
                     flashFretCell(cIdx, f, 0);
                     return;
@@ -55461,6 +56775,17 @@ function bindSolfegeEvents() {
             } else {
                 state.melodyStudio = JSON.parse(JSON.stringify(DEFAULT_MELODY_STUDIO_STATE));
             }
+
+            if (saved.prosodyLab && typeof saved.prosodyLab === 'object') {
+                const poList = Array.isArray(saved.prosodyLab.poems) && saved.prosodyLab.poems.length > 0
+                    ? saved.prosodyLab.poems.filter((p) => p && typeof p === 'object' && typeof p.text === 'string').slice(0, 30)
+                    : JSON.parse(JSON.stringify(POETIC_PRESETS));
+                state.prosodyLab = Object.assign({}, DEFAULT_PROSODY_LAB_STATE, saved.prosodyLab, {
+                    poems: poList.length > 0 ? poList : JSON.parse(JSON.stringify(POETIC_PRESETS))
+                });
+            } else {
+                state.prosodyLab = JSON.parse(JSON.stringify(DEFAULT_PROSODY_LAB_STATE));
+            }
         }
     }
 
@@ -55674,11 +56999,16 @@ function bindSolfegeEvents() {
                 comps: copy.melodyStudio.comps.slice(0, 30)
             });
         }
+        if (copy.prosodyLab && Array.isArray(copy.prosodyLab.poems)) {
+            copy.prosodyLab = Object.assign({}, copy.prosodyLab, {
+                poems: copy.prosodyLab.poems.slice(0, 30)
+            });
+        }
         C.store.set(C.STORAGE_KEYS.VIOLA, copy);
     }
 
     // =========================================================================
-    // ARQUITETURA DE ESTAÇÕES & MODO FOCO SEM ROLAGEM (36 FERRAMENTAS / 5 ESTAÇÕES)
+    // ARQUITETURA DE ESTAÇÕES & MODO FOCO SEM ROLAGEM (37 FERRAMENTAS / 5 ESTAÇÕES)
     // =========================================================================
     const VIOLA_STUDIO_CATEGORIES = [
         {
@@ -55988,7 +57318,18 @@ function bindSolfegeEvents() {
             desc: 'Síntese vocal com formantes F1/F2, 12 intervalos do sertão e ditado melódico com 10 clássicos.'
         },
 
-        // 4. RITMOS, MODOS & IMPROVISO (8)
+        // 4. RITMOS, MODOS & IMPROVISO (9)
+        {
+            id: 'metrica-poetica',
+            categoryId: 'ritmos',
+            title: 'Laboratório de Métrica Poética Caipira, Rimas & Prosódia',
+            shortTitle: 'Métrica & Rimas',
+            badge: 'Fase 35',
+            icon: 'feather',
+            fretboardMode: 'PROSODY_LAB',
+            defaultShowFretboard: true,
+            desc: 'Escansão em português (redondilha 5/7, decassílabo heroico/sáfico, sinalefa ‿), dicionário local de rimas consoantes/toantes, alinhamento tônico com a Fase 34 e exportação para Caderno F27 e Apostila F31.'
+        },
         {
             id: 'composicao-melodica',
             categoryId: 'ritmos',
@@ -56164,7 +57505,8 @@ function bindSolfegeEvents() {
         HARMONY_ANALYZER: 'harmonia-funcional',
         REHARM_LAB: 'reharmonizacao',
         ARRANGER: 'arranjador-modas',
-        MELODY_STUDIO: 'composicao-melodica'
+        MELODY_STUDIO: 'composicao-melodica',
+        PROSODY_LAB: 'metrica-poetica'
     };
 
     let lastSyncedDisplayMode = null;
@@ -56291,6 +57633,9 @@ function bindSolfegeEvents() {
                 break;
             case 'composicao-melodica':
                 renderMelodyStudioSection();
+                break;
+            case 'metrica-poetica':
+                renderProsodyLabSection();
                 break;
         }
     }
@@ -56693,6 +58038,7 @@ function bindSolfegeEvents() {
                                     <button type="button" id="btn-viola-mode-reharm" class="px-2 py-0.5 text-[11px] font-mono rounded font-semibold transition text-slate-400 hover:text-slate-200">✨ Reharm</button>
                                     <button type="button" id="btn-viola-mode-arranger" class="px-2 py-0.5 text-[11px] font-mono rounded font-semibold transition text-slate-400 hover:text-slate-200">🎬 Arranjador</button>
                                     <button type="button" id="btn-viola-mode-melody" class="px-2 py-0.5 text-[11px] font-mono rounded font-semibold transition text-slate-400 hover:text-slate-200">🎙️ Melodia 2V</button>
+                                    <button type="button" id="btn-viola-mode-prosody" class="px-2 py-0.5 text-[11px] font-mono rounded font-semibold transition text-slate-400 hover:text-slate-200">✍️ Métrica</button>
                                 </div>
                             </div>
                             ${isStandalonePage ? `
@@ -57113,6 +58459,11 @@ function bindSolfegeEvents() {
                     <div data-viola-tool-panel="composicao-melodica">
                         <div id="viola-melody-studio-container" class="space-y-3"></div>
                     </div>
+
+                    <!-- [37] Laboratório de Métrica Poética Caipira, Redondilha, Rimas & Prosódia Melódica (Fase 35) -->
+                    <div data-viola-tool-panel="metrica-poetica">
+                        <div id="viola-prosody-lab-container" class="space-y-3"></div>
+                    </div>
                 </div>
 
                 <!-- 3. MODAL DE CATÁLOGO RÁPIDO DAS ${VIOLA_STUDIO_TOOLS.length} FERRAMENTAS (Ctrl+K) -->
@@ -57241,7 +58592,8 @@ function bindSolfegeEvents() {
             { id: 'btn-viola-mode-harmony', mode: 'HARMONY_ANALYZER', activeClass: 'bg-fuchsia-500 text-white shadow' },
             { id: 'btn-viola-mode-reharm', mode: 'REHARM_LAB', activeClass: 'bg-amber-500 text-slate-950 shadow' },
             { id: 'btn-viola-mode-arranger', mode: 'ARRANGER', activeClass: 'bg-emerald-500 text-slate-950 shadow' },
-            { id: 'btn-viola-mode-melody', mode: 'MELODY_STUDIO', activeClass: 'bg-teal-500 text-slate-950 shadow' }
+            { id: 'btn-viola-mode-melody', mode: 'MELODY_STUDIO', activeClass: 'bg-teal-500 text-slate-950 shadow' },
+            { id: 'btn-viola-mode-prosody', mode: 'PROSODY_LAB', activeClass: 'bg-amber-500 text-slate-950 shadow' }
         ];
 
         modeButtons.forEach((b) => {
@@ -57301,6 +58653,7 @@ function bindSolfegeEvents() {
         stopWavStudioAudio();
         stopArrangerAudio(true);
         stopMelodyStudioAudio(true);
+        stopProsodyLabAudio(true);
     }
 
     function bindEvents() {
@@ -57492,7 +58845,8 @@ function bindSolfegeEvents() {
             { id: 'btn-viola-mode-harmony', mode: 'HARMONY_ANALYZER' },
             { id: 'btn-viola-mode-reharm', mode: 'REHARM_LAB' },
             { id: 'btn-viola-mode-arranger', mode: 'ARRANGER' },
-            { id: 'btn-viola-mode-melody', mode: 'MELODY_STUDIO' }
+            { id: 'btn-viola-mode-melody', mode: 'MELODY_STUDIO' },
+            { id: 'btn-viola-mode-prosody', mode: 'PROSODY_LAB' }
         ];
 
         modeList.forEach((item) => {
@@ -57933,6 +59287,12 @@ function bindSolfegeEvents() {
                 melTogglePlayback();
                 return;
             }
+            if (state.activeToolId === 'metrica-poetica' && k === ' ') {
+                e.preventDefault();
+                if (tag === 'button' && e.target && typeof e.target.blur === 'function') e.target.blur();
+                poTogglePlayback();
+                return;
+            }
             if (state.activeToolId === 'pratica-espacada') {
                 if (k === ' ') {
                     e.preventDefault();
@@ -58069,6 +59429,7 @@ function bindSolfegeEvents() {
         renderWavStudioSection();
         renderArrangerSection();
         renderMelodyStudioSection();
+        renderProsodyLabSection();
         renderMetronomeControls();
     }
 

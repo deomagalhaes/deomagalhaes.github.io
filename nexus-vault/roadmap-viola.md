@@ -7,12 +7,12 @@ Este documento registra o backlog de projetos, histórico de implementações e 
 
 ---
 
-## 🎯 Projeto Prioritário Atual: Fase 35 — Laboratório de Métrica Poética Caipira, Redondilha, Rimas & Prosódia Melódica
+## 🎯 Projeto Prioritário Atual: Fase 36 — Exportador & Importador Universal `.MID` (SMF Tipo 1) & `.MusicXML`
 
 - **Status:** ⏳ Próximo na esteira diária
 - **Objetivos Técnicos:**
-  1. Analisador de escansão poética em português (redondilha maior de 7 sílabas, menor de 5 sílabas, decassílabo de repente/galope), dicionário local de rimas consoantes/toantes e detecção de acentuação tônica.
-  2. Alinhamento automático de sílabas tônicas com os tempos fortes da **Composição Melódica & 2ª Voz (Fase 34)** e envio direto da letra cifrada para o **Caderno de Cifras (Fase 27)** e **Apostilas A4 (Fase 31)**.
+  1. Serializador zero-dependências de **Standard MIDI File (`.mid` SMF Tipo 1)** com trilhas separadas (1ª Voz, 2ª Voz, Viola, Baixaria/Arpejo, Percussão e Meta-eventos de BPM/Compasso/Letra) e gerador **`.musicxml`** válido para importação direta em MuseScore, Finale, Guitar Pro e DAWs.
+  2. Exportação unificada das ferramentas **Composição Melódica & 2ª Voz (F34)**, **Arranjador Multi-Cenas (F33)**, **Tablaturas (F7)**, **Baixarias (F24)** e **Arpejos P-I-M-A (F25)**, preservando letras/sílabas da **Fase 35** como eventos `Lyric` MIDI/XML e importador básico `.mid` para edição no Piano-Roll da Fase 34.
   3. Persistência 100% local (`dm_vault_viola`), integrado às 5 Estações de Trabalho em Modo Foco sem rolagem externa e compatível com **Canhoto/Destro**.
 ---
 
@@ -84,12 +84,32 @@ O agente autônomo selecionará diariamente o próximo projeto prioritário dest
     - Linha do tempo multi-seções (*Intro*, *Estrofe A*, *Refrão B*, *Ponte/Solo*, *Final*) com voltas **1ª/2ª vez**, transições (*Corte*, *Tampo/Repique*, *Caminhada de Baixo*, *Swell*), 5 camadas integradas (Rasqueado F23, Arpejo P-I-M-A F25, Baixarias F24, Smart Reharm F29 e Looper 4P F21), reprodução Web Audio sincronizada ao braço SVG (**Canhoto/Destro**), 5ª origem no Estúdio Offline `.WAV` (Fase 32 — 6 stems em motor PCM rápido) e exportação direta para o Caderno de Cifras (Fase 27).
 32. **[x] Studio de Composição Melódica, Harmonização em Terças/Sextas & Voz Guia (2ª Voz) (Fase 34 Concluída):**
     - Editor melódico *piano-roll* diatônico com geração automática de 2ª voz caipira (`3ª ↓`, `6ª ↓`, `3ª ↑`, movimento contrário anti-choque e híbrida raiz), guia vocal em formantes estéreo (`F1/F2/F3`), mapeamento duado no braço SVG (**Canhoto/Destro**), 6ª origem no Estúdio `.WAV` (Fase 32) e pontes para Arranjador (F33), Caderno (F27), Tablaturas (F7) e Apostilas (F31).
-33. **[ ] Laboratório de Métrica Poética Caipira, Redondilha, Rimas & Prosódia Melódica (Fase 35):**
-    - Escansão silábica, dicionário local de rimas, casamento tônico com a melodia da Fase 34 e exportação para Caderno (F27) e Apostilas (F31).
+33. **[x] Laboratório de Métrica Poética Caipira, Redondilha, Rimas & Prosódia Melódica (Fase 35 Concluída):**
+    - Escansão silábica em português com sinalefa (`‿`), overrides de hiatos caipiras, classificação rímica fonética (consoantes/toantes), dicionário local de 28 famílias sertanejas, casamento tônico com os tempos fortes da Fase 34, síntese Web Audio de pulso métrico/formantes, braço SVG (`PROSODY_LAB` Canhoto/Destro) e pontes para Fase 34, Caderno (F27) e Apostila A4 (F31).
+34. **[ ] Exportador & Importador Universal `.MID` (SMF Tipo 1) & `.MusicXML` (Fase 36):**
+    - Serializador MIDI/MusicXML zero-dependências para F7, F24, F25, F33 e F34 com letras da Fase 35 e ponte com DAWs/MuseScore/Guitar Pro.
 
 ---
 
 ## 📝 Histórico de Implementações Diárias
+
+- **30/12/2026 — Sessão 35** (Fase 35 Concluída):
+  - **Laboratório de Métrica Poética Caipira, Redondilha, Rimas & Prosódia Melódica (`/viola/index.html` + `nexus-vault/js/tab-viola.js`)**:
+    - **Motor de Escansão Poética em Português (`POETIC_METRIC_FORMS`, `POETIC_SYLLABLE_OVERRIDES`, `POETIC_STRESS_EXCEPTIONS`, `poSplitWordSyllables`, `poDetectWordStressIdx`, `poCanElide`, `poScanVerse`, `poScanPoem`)**:
+      - Suporte a **5 formas métricas canônicas**: *Redondilha Maior (7 síl.)*, *Redondilha Menor (5 síl.)*, *Hexassílabo / Sexta (6 síl.)*, *Decassílabo Heroico (10H)* e *Decassílabo Sáfico (10S)* com verificação de acentos internos clássicos.
+      - Separação silábica em português com tabela de overrides para hiatos típicos do cancioneiro caipira (*vi-o-la*, *vi-o-lei-ro*, *pon-tei-o*, *po-ei-ra*, *to-a-da*, *boi-a-da*, *turina*, *toeira*, *saúde*, *raiz*), **sinalefa/elisão vocálica (`‿`)** opcional em tempo real e contagem portuguesa até a última sílaba tônica (exibindo pós-tônicas finais como `+` esmaecidas e classificando *Oxítona*, *Paroxítona* e *Proparoxítona*).
+    - **Esquema Rímico Fonético & Dicionário Local Caipira (`POETIC_RHYME_BANK`, `poExtractRhymeKeys`, `poAnalyzeRhymeScheme`, `poFindRhymesForWord`)**:
+      - Normalização fonética (`ç`/`ss` → `s` e preservação nasal `-ão`/`-õe`) permitindo identificar corretamente rimas como *compasso ↔ abraço* (`A/A`) e *violeiro ↔ verdadeiro* (`A/A`).
+      - Classificação automática de estrofes (`ABAB`, `AABB`, `ABBA`, `ABCB`, `AAAA`) com badges cromáticos e **28 famílias lexicais caipiras** para consulta de rimas **consoantes** e **toantes** (incluindo vocabulário do próprio poema), com substituição em 1 clique no final do verso selecionado.
+    - **Prosódia Melódica, Síntese Web Audio & Braço SVG Canhoto/Destro (`poBuildProsodyReport`, `ensureProsodyAudioGraph`, `poStartPlayback`, `stopProsodyLabAudio`)**:
+      - Matriz sílaba × tempo forte alinhando automaticamente o verso selecionado aos passos ativos de `state.melodyStudio` (**Fase 34**), calculando o índice de prosódia (`%`), tônicas em tempos fortes e choques prosódicos (`⚠ Tônica em fraco` / `⚠ Átona em forte`).
+      - Síntese **Web Audio API pura** com limiter (`−4 dB`) em 3 modos (*Pulso Métrico*, *Voz Guia 1ª* e *Dueto 1ª+2ª* reaproveitando os formantes `F1/F2/F3` da Fase 34) e pan estéreo espelhado para **Canhoto/Destro**.
+      - Novo modo no braço SVG (`displayMode: 'PROSODY_LAB'`) destacando a sílaba ativa (tônica em âmbar `★`, átona em ciano `•`, choque em rosa `⚠`), 2ª voz em esmeralda e notas do acorde em âmbar translúcido, com espelhamento nativo **Canhoto ↔ Destro**.
+    - **4 Presets 100% Exatos, Pontes Bidirecionais & Integração (`/viola/index.html`)**:
+      - 4 presets literários validados com **100% de métrica exata e esquema `ABAB`**: *Estradão em Redondilha Maior (7 síl.)*, *Pagode de Cinco Sílabas (5 síl.)*, *Martelo em Decassílabo Sáfico (10 síl.)* e *Toada do Ipê (7 síl.)*, além de CRUD (`+ Novo`, excluir) e atalho `[Espaço]`.
+      - Pontes em 1 clique: **`← Fase 34`**, **`← Caderno F27`**, **`Aplicar Letra F34` / `Abrir Fase 34 →`**, **`→ Caderno F27`** (ChordPro com acordes da Fase 34 distribuídos pelos versos) e **`→ Apostila F31`** (folha A4 com escansão, acordes e checklist postural).
+      - Registrada como recurso **#37** (`metrica-poetica`) na **Estação 4 (*Ritmos, Modos & Improviso*, agora com 9 ferramentas; `37` recursos totais)**, botão rápido na Visão Geral (`Métrica & Rimas`), persistência sanitizada em `dm_vault_viola` (`state.prosodyLab`) e parada limpa em `stopAllAudio()`.
+      - **Validação E2E em Chrome Headless + CDP (perfil limpo, zero erros JS):** `toolsCount = 37`, `ritmosCount = 9`, `bodyOverflowY = hidden`, `hasNaNOrUndef = false`, `svgDots = 88`, espelhamento `Canhoto ↔ Destro` (`x1: 989 ↔ x2: 91`), 28/28 versos exatos nos 4 presets com rimas `ABAB` confirmadas (*compasso/abraço* e *violeiro/verdadeiro* em `A/A`), `rhymeConsCount = 19`, `prosodyRows = 14`, CRUD `4 → 5 → 4`, pontes **Caderno F27**, **Apostila F31** e **Aplicar F34** aprovadas. `nexus-vault/index.html` permaneceu intacto.
 
 - **29/12/2026 — Sessão 34** (Fase 34 Concluída):
   - **Studio de Composição Melódica, Harmonização em Terças/Sextas & Voz Guia (2ª Voz) (`/viola/index.html` + `nexus-vault/js/tab-viola.js`)**:
