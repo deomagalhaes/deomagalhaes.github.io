@@ -1167,7 +1167,7 @@
             shortDesc: 'Da janela de tolerância e sensibilização central à adicção à adrenalina, congelamento mascarado, anestesia afetiva e auto-sabotagem.',
             subtitle: 'Uma cartografia do sistema nervoso autônomo quando o organismo esquece como sair do modo de guerra e passa a estranhar a própria paz.',
             coverImage: 'assets/imagens/hero-6.jpg',
-            estimatedTime: '75 min de leitura total',
+            estimatedTime: '84 min de leitura total',
             clinicalRationale: 'Muitas pessoas oscilam entre viver aceleradas em estado de emergência e colapsar em apatia silenciosa — sem perceber que ambos os polos pertencem à mesma desregulação autonômica. Esta trilha começa apresentando o mapa da Janela de Tolerância, investiga a falha do filtro talâmico na hipervigilância e a dependência de adrenalina, revela o congelamento funcional por trás da alta produtividade, analisa a anestesia afetiva e encerra explicando por que o cérebro traumatizado teme a serenidade.',
             steps: [
                 {
@@ -1295,7 +1295,7 @@
             shortDesc: 'Da dor do status relativo e fenômeno do impostor ao cinismo defensivo, devaneio compensatório, nostalgia e tolerância ao silêncio.',
             subtitle: 'Uma investigação sobre como o cérebro fabrica ilusões de insuficiência ou fugas temporais — e como reconquistar enraizamento no presente.',
             coverImage: 'assets/imagens/hero-9.jpg',
-            estimatedTime: '75 min de leitura total',
+            estimatedTime: '84 min de leitura total',
             clinicalRationale: 'Quando o valor próprio depende de rankings externos e o presente parece árido ou ameaçador, o cérebro recorre a defesas identitárias e temporais: compara-se compulsivamente, desconfia das próprias conquistas, blinda-se no cinismo ou refugia-se na fantasia e no passado idealizado. Esta trilha desmonta cada uma dessas fugas até devolver ao leitor a capacidade contemplativa de habitar o silêncio e a realidade imperfeita.',
             steps: [
                 {
@@ -1352,7 +1352,15 @@
                     title: 'A Neurobiologia da Nostalgia Melancólica e da Fixação no Passado',
                     url: 'artigos/a-neurobiologia-da-nostalgia-melancolica-e-fixacao-no-passado.html',
                     summary: 'Como a memória episódica edita lembranças antigas para produzir conforto regressivo e como transformar saudade em impulso para o presente.',
-                    bridgeNote: 'Encerramos a trilha enfrentando o teste mais honesto da presença: sustentar o tédio e o silêncio interior sem anestesia digital.'
+                    bridgeNote: 'Se na nostalgia o cérebro idealiza o passado para fugir do risco presente, na desconexão temporal ele trata o próprio Eu Futuro como um estranho.'
+                },
+                {
+                    role: 'Continuidade Temporal',
+                    readTime: '9 min',
+                    title: 'A Neurobiologia da Desconexão com o Eu Futuro e do Desconto Temporal',
+                    url: 'artigos/a-neurobiologia-da-desconexao-com-o-eu-futuro.html',
+                    summary: 'Como o mPFC rostral (Hershfield) desacopla do porvir, o circuito beta vence a rede delta (McClure; Ainslie) e a procrastinação terceiriza ônus afetivos ao amanhã.',
+                    bridgeNote: 'Reconciliados passado e futuro em uma mesma história de cuidado, encerramos enfrentando o teste mais honesto da presença: sustentar o tédio e o silêncio interior sem anestesia digital.'
                 },
                 {
                     role: 'Tolerância ao Silêncio',
@@ -1397,6 +1405,20 @@
                     title: 'Matriz de Desarme do Holofote e Soberania Presencial (Dia 85)',
                     desc: 'Exercite o giro da atenção para o ambiente vivo, descentralização egocêntrica e espontaneidade diante do olhar alheio.',
                     url: 'jogos/jogo-calibracao-atencional-efeito-holofote.html',
+                    cta: 'Iniciar Prática →'
+                },
+                {
+                    type: 'Escala Psicométrica',
+                    title: 'Escala de Desconexão com o Eu Futuro e Desconto Temporal (EDEF-DT / T-87)',
+                    desc: 'Mapeie desacoplamento do mPFC (Hershfield), captura pelo circuito beta (McClure; Ainslie), terceirização afetiva (Sirois) e cuidado temporal (Parfit; Heidegger).',
+                    url: 'testes/teste-desconexao-eu-futuro-desconto-temporal.html',
+                    cta: 'Realizar Escala →'
+                },
+                {
+                    type: 'Treino Neurocognitivo',
+                    title: 'Matriz de Ponte Temporal e Aliança com o Eu Futuro (Dia 86)',
+                    desc: 'Treine pré-compromissos da Rede Delta, neutralize iscas imediatas do Circuito Beta e fortaleça a unidade biográfica com seu Eu Futuro.',
+                    url: 'jogos/jogo-ponte-temporal-eu-futuro.html',
                     cta: 'Iniciar Prática →'
                 },
                 {

@@ -20,6 +20,112 @@
 
 window.SESSAO_CATALOGO_EXTRA = [
     {
+        id: "EDEF_DT",
+        code: "T-87",
+        shortTitle: "EDEF-DT (Eu Futuro & Desconto Temporal)",
+        fullTitle: "Escala Multidimensional de Desconexão com o Eu Futuro, Desconto Intertemporal e Miopia de Consequências (EDEF-DT / T-87)",
+        cardDescription: "20 itens (4 dimensões). Desacoplamento identitário do Eu Futuro no mPFC/rACC (Hershfield et al.), captura pelo circuito beta e desconto hiperbólico (McClure; Ainslie), terceirização afetiva para o amanhã (Sirois & Pychyl) e fragmentação da temporalidade (Parfit; Heidegger; Sêneca).",
+        category: "Regulação & Estresse",
+        icon: "clock",
+        accentColor: "teal",
+        protocolPrefix: "DM-EFDT-",
+        instruction: "Leia cada afirmação abaixo e assinale o quanto ela reflete sua experiência recente diante de <strong>decisões que envolvem escolher entre alívio ou prazer imediato hoje e consequências para o seu futuro</strong>.",
+        options: [
+            { value: 1, label: "Discordo Totalmente", desc: "Não reflete" },
+            { value: 2, label: "Discordo Parcialmente", desc: "Pouco frequente" },
+            { value: 3, label: "Concordo Parcialmente", desc: "Frequente" },
+            { value: 4, label: "Concordo Totalmente", desc: "Reflete muito" }
+        ],
+        subscales: [
+            {
+                id: "desacoplamento_eu_futuro",
+                label: "Desacoplamento Identitário com o Eu Futuro (Ersner-Hershfield et al.; Hershfield)",
+                desc: "Distanciamento emocional e neural no mPFC/rACC que faz o próprio eu de meses ou anos adiante parecer um estranho abstrato.",
+                color: "bg-teal-600"
+            },
+            {
+                id: "captura_desconto_hiperbolico",
+                label: "Captura Pelo Circuito Beta e Desconto Hiperbólico (McClure et al.; Ainslie)",
+                desc: "Predomínio do estriado ventral e mOFC sobre a rede frontoparietal delta, desvalorizando benefícios futuros diante de recompensas imediatas.",
+                color: "bg-amber-600"
+            },
+            {
+                id: "terceirizacao_afetiva_amanha",
+                label: "Terceirização Afetiva Para o Eu de Amanhã (Sirois & Pychyl)",
+                desc: "Uso da procrastinação e da evitação como reparo imediato de humor, transferindo ônus emocional e prazos apertados para o próprio futuro.",
+                color: "bg-sky-600"
+            },
+            {
+                id: "fragmentacao_temporal_cuidado",
+                label: "Fragmentação da Temporalidade e Cuidado de Si (Parfit; Heidegger; Sêneca)",
+                desc: "Perda da unidade biográfica entre passado, presente e porvir (Sorge), tratando o próprio futuro como terreno alheio sem pacto de cuidado.",
+                color: "bg-rose-600"
+            }
+        ],
+        items: [
+            { id: 1, text: "Quando tento me imaginar daqui a cinco ou dez anos, a sensação é nebulosa e distante, quase como pensar em um personagem ou pessoa desconhecida.", domain: "desacoplamento_eu_futuro", domainLabel: "Desacoplamento Eu Futuro", reverse: false },
+            { id: 2, text: "Tenho pouca empatia afetiva por quem eu serei no próximo mês ou ano; as necessidades dessa minha versão futura parecem irreais perto do que sinto hoje.", domain: "desacoplamento_eu_futuro", domainLabel: "Desacoplamento Eu Futuro", reverse: false },
+            { id: 3, text: "Ao decidir entre descansar, economizar ou cuidar da saúde hoje, sinto que estou fazendo um favor para 'outra pessoa' — e não para mim mesmo(a).", domain: "desacoplamento_eu_futuro", domainLabel: "Desacoplamento Eu Futuro", reverse: false },
+            { id: 4, text: "Frequentemente olho para decisões que tomei há poucas semanas ou dias e me irrito com meu 'eu passado' como se fosse alguém estranho que me meteu em apuros.", domain: "desacoplamento_eu_futuro", domainLabel: "Desacoplamento Eu Futuro", reverse: false },
+            { id: 5, text: "Tenho dificuldade em visualizar de forma concreta e sensorial como estará minha rotina, saúde ou tranquilidade caso eu mantenha meus hábitos atuais.", domain: "desacoplamento_eu_futuro", domainLabel: "Desacoplamento Eu Futuro", reverse: false },
+
+            { id: 6, text: "Entre um alívio ou prazer pequeno imediato e um benefício muito maior que exige espera, quase sempre cedo ao que está disponível agora.", domain: "captura_desconto_hiperbolico", domainLabel: "Captura Beta / Desconto", reverse: false },
+            { id: 7, text: "Faço planos racionais excelentes para a semana seguinte quando estou descansado(a), mas abandono tudo no instante em que a recompensa imediata aparece na minha frente.", domain: "captura_desconto_hiperbolico", domainLabel: "Captura Beta / Desconto", reverse: false },
+            { id: 8, text: "Compro por impulso, troco horas preciosas de sono por telas ou assumo compromissos futuros apenas pela sensação boa de resolver ou obter algo na hora.", domain: "captura_desconto_hiperbolico", domainLabel: "Captura Beta / Desconto", reverse: false },
+            { id: 9, text: "Quando estou cansado(a) ou emocionalmente sobrecarregado(a), minha capacidade de pesar as consequências da próxima semana praticamente desaparece.", domain: "captura_desconto_hiperbolico", domainLabel: "Captura Beta / Desconto", reverse: false },
+            { id: 10, text: "Evito criar barreiras prévias ou regras de pré-compromisso porque gosto de acreditar que 'na hora H' vou ter força de vontade suficiente para resistir.", domain: "captura_desconto_hiperbolico", domainLabel: "Captura Beta / Desconto", reverse: false },
+
+            { id: 11, text: "Quando uma tarefa desperta tédio, dúvida ou insegurança, prefiro me distrair imediatamente e deixar o problema para o meu eu de amanhã resolver.", domain: "terceirizacao_afetiva_amanha", domainLabel: "Terceirização Afetiva", reverse: false },
+            { id: 12, text: "Tenho o hábito de aceitar pedidos, reuniões ou prazos extras que parecem leves hoje — e depois entro em pânico quando a data se aproxima de verdade.", domain: "terceirizacao_afetiva_amanha", domainLabel: "Terceirização Afetiva", reverse: false },
+            { id: 13, text: "Digo a mim mesmo(a) 'amanhã eu vou estar mais disposto(a) e focado(a)', mesmo sabendo por experiência que o eu de amanhã estará ainda mais pressionado.", domain: "terceirizacao_afetiva_amanha", domainLabel: "Terceirização Afetiva", reverse: false },
+            { id: 14, text: "Minha rotina costuma funcionar em ciclos repetidos de fuga momentânea seguidos de correria desesperada para apagar incêndios criados por mim mesmo(a).", domain: "terceirizacao_afetiva_amanha", domainLabel: "Terceirização Afetiva", reverse: false },
+            { id: 15, text: "Mesmo quando sei que um atraso vai prejudicar minha saúde financeira, acadêmica, clínica ou profissional, o alívio imediato de 'deixar para depois' vence.", domain: "terceirizacao_afetiva_amanha", domainLabel: "Terceirização Afetiva", reverse: false },
+
+            { id: 16, text: "Sinto que vivo em uma sequência fragmentada de 'agoras' desconectados, sem um fio condutor claro entre quem fui, quem sou e quem estou construindo ser.", domain: "fragmentacao_temporal_cuidado", domainLabel: "Fragmentação Temporal", reverse: false },
+            { id: 17, text: "Raramente faço pequenos gestos preventivos (organizar o dia seguinte, preparar algo com antecedência, poupar energia) pensando com carinho no meu eu de amanhã.", domain: "fragmentacao_temporal_cuidado", domainLabel: "Fragmentação Temporal", reverse: false },
+            { id: 18, text: "Cuidar de metas de médio e longo prazo parece uma violência ou sacrifício árido contra minha liberdade no presente, em vez de cuidado com minha própria vida.", domain: "fragmentacao_temporal_cuidado", domainLabel: "Fragmentação Temporal", reverse: false },
+            { id: 19, text: "A desconexão com as consequências futuras das minhas escolhas já me trouxe prejuízos sérios em saúde física, finanças, vínculos ou trajetória profissional.", domain: "fragmentacao_temporal_cuidado", domainLabel: "Fragmentação Temporal", reverse: false, critical: true },
+            { id: 20, text: "Vivo adiando decisões essenciais ('quando sobrar tempo eu começo') e, ao mesmo tempo, sinto que o tempo está escorrendo sem construir o que importa para mim.", domain: "fragmentacao_temporal_cuidado", domainLabel: "Fragmentação Temporal", reverse: false }
+        ],
+        cutoffs: [
+            {
+                max: 35,
+                label: "Continuidade Temporal Integrada e Aliança com o Eu Futuro",
+                badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-300",
+                summary: "Vínculo afetivo claro com o eu futuro no mPFC/rACC, equilíbrio entre recompensas imediatas e rede delta e gestos cotidianos de cuidado intertemporal."
+            },
+            {
+                max: 52,
+                label: "Desconto Temporal Situacional Sob Fadiga ou Tédio",
+                badgeClass: "bg-yellow-100 text-yellow-800 border-yellow-300",
+                summary: "Sob cansaço ou diante de desconforto emocional, o circuito beta tende a vencer o planejamento, empurrando pendências para o eu de amanhã."
+            },
+            {
+                max: 68,
+                label: "Ciclo Ativo de Desconexão Temporal e Terceirização Afetiva",
+                badgeClass: "bg-orange-100 text-orange-800 border-orange-300",
+                summary: "Distanciamento significativo entre eu presente e eu futuro, terceirização recorrente do desconforto e reversões frequentes de preferência entre plano e ação."
+            },
+            {
+                max: 80,
+                label: "Ruptura Severa de Continuidade Temporal e Miopia de Consequências",
+                badgeClass: "bg-red-100 text-red-800 border-red-300",
+                summary: "Futuro percebido como terreno estranho e desconectado, com predomínio intenso de impulsividade ou evitação imediata e prejuízos concretos acumulados. Recomenda-se avaliação clínica/neuropsicológica."
+            }
+        ],
+        references: [
+            "Ainslie, G. (2001). <em>Breakdown of Will</em>. Cambridge University Press.",
+            "Ersner-Hershfield, H., Wimmer, G. E., &amp; Knutson, B. (2009). Saving for the future self: neural measures of future self-continuity predict temporal discounting. <em>Social Cognitive and Affective Neuroscience</em>, 4(1), 85-92.",
+            "Heidegger, M. (2012). <em>Ser e Tempo</em>. Editora da Unicamp / Vozes.",
+            "Hershfield, H. E. (2011). Future self-continuity: how conceptions of the future self transform intertemporal choice. <em>Annals of the New York Academy of Sciences</em>, 1235(1), 30-43.",
+            "Hershfield, H. E. et al. (2011). Increasing saving behavior through age-progressed renderings of the future self. <em>Journal of Marketing Research</em>, 48(SPL), S23-S37.",
+            "McClure, S. M., Laibson, D. I., Loewenstein, G., &amp; Cohen, J. D. (2004). Separate neural systems value immediate and delayed monetary rewards. <em>Science</em>, 306(5695), 503-507.",
+            "Parfit, D. (1984). <em>Reasons and Persons</em>. Oxford University Press.",
+            "Sêneca, L. A. (2006). <em>Sobre a Brevidade da Vida</em>. Nova Alexandria.",
+            "Sirois, F. M., &amp; Pychyl, T. A. (2013). Procrastination and the priority of short-term mood regulation: consequences for future self. <em>Social and Personality Psychology Compass</em>, 7(2), 115-127."
+        ]
+    },
+    {
         id: "EMEH_VS",
         code: "T-86",
         shortTitle: "EMEH-VS (Efeito Holofote & Vigilância Social)",
