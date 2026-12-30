@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <!-- Google Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-9X4VW4FNZZ"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-9X4VW4FNZZ');
+    </script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Escala Multidimensional de Efeito Holofote, Hiperconsciência Social e Vigilância do Olhar Alheio (EMEH-VS / T-86) – Deo Magalhães</title>
+    <meta name="description" content="Avalie ancoragem egocêntrica e superestimação de visibilidade (Gilovich; Epley), alarme do sociômetro e ativação mPFC (Somerville; Leary), atenção autofocada (Clark & Wells) e captura pelo olhar alheio (Sartre; Marco Aurélio) (T-86).">
+
+    <link rel="icon" href="/assets/favicon2.png" type="image/png">
+    <link rel="stylesheet" href="/assets/style.css">
+
+    <style>
+        .quiz-container {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 32px;
+            margin: 30px 0;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e2e8f0;
+        }
+
+        .test-intro-box {
+            background: #f8fafc;
+            border-left: 4px solid #005f73;
+            padding: 20px;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 30px;
+            font-size: 0.95em;
+            line-height: 1.65;
+            color: #334155;
+        }
+
+        .dimension-header-box {
+            margin: 30px 0 20px 0;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #005f73;
+        }
+
+        .dimension-header-box h3 {
+            color: #005f73;
+            margin: 0;
+            font-size: 1.15em;
+        }
+
+        .dimension-header-box p {
+            color: #64748b;
+            font-size: 0.85em;
+            margin: 4px 0 0 0;
+        }
+
+        .question-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 18px;
+            transition: all 0.2s ease;
+        }
+
+        .question-card:hover {
+            border-color: #0a9396;
+            box-shadow: 0 2px 8px rgba(10, 147, 150, 0.08);
+        }
+
+        .question-text {
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 14px;
+            font-size: 1.02em;
+            line-height: 1.5;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #f1f5f9;
+            padding: 10px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9em;
+            color: #475569;
+            transition: all 0.15s ease;
+            user-select: none;
+        }
+
+        .option-label:hover {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+
+        .option-label input[type="radio"]:checked + span {
+            font-weight: 700;
+            color: #005f73;
+        }
+
+        .btn-submit-test {
+            display: block;
+            width: 100%;
+            background: #005f73;
+            color: #ffffff;
+            font-size: 1.1em;
+            font-weight: 700;
+            padding: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 35px;
+            transition: background 0.2s ease;
+        }
+
+        .btn-submit-test:hover {
+            background: #0a9396;
+        }
+
+        .result-container {
+            display: none;
+            margin-top: 40px;
+            padding: 30px;
+            background: #f8fafc;
+            border-radius: 12px;
+            border: 1px solid #cbd5e1;
+        }
+
+        .result-score-banner {
+            text-align: center;
+            padding: 24px;
+            border-radius: 10px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 30px;
+        }
+
+        .result-score-num {
+            font-size: 2.8em;
+            font-weight: 800;
+            color: #005f73;
+            margin: 10px 0;
+        }
+
+        .result-level-title {
+            font-size: 1.35em;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .dimension-scores-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .dimension-card {
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .dimension-card h4 {
+            color: #005f73;
+            margin-bottom: 10px;
+            font-size: 1em;
+        }
+
+        .progress-bar-bg {
+            background: #e2e8f0;
+            height: 12px;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            border-radius: 6px;
+            transition: width 0.5s ease;
+        }
+
+        .score-legend-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85em;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        .clinical-notes-card {
+            background: #ffffff;
+            padding: 24px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 24px;
+        }
+
+        .clinical-notes-card h4 {
+            color: #005f73;
+            margin-bottom: 12px;
+            font-size: 1.1em;
+        }
+
+        .action-cta-box {
+            background: linear-gradient(135deg, #005f73, #0a9396);
+            color: #ffffff;
+            padding: 26px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .action-cta-box h3 {
+            margin-bottom: 10px;
+            font-size: 1.25em;
+        }
+
+        .action-cta-box p {
+            margin-bottom: 18px;
+            opacity: 0.95;
+            font-size: 0.95em;
+        }
+
+        .btn-cta-white {
+            display: inline-block;
+            background: #ffffff;
+            color: #005f73;
+            font-weight: 700;
+            padding: 12px 26px;
+            border-radius: 6px;
+            text-decoration: none;
+            transition: transform 0.2s ease;
+        }
+
+        .btn-cta-white:hover {
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Bar -->
+    <div class="top-bar">
+        <div class="container top-bar-content">
+            <div class="top-bar-left">
+                <a href="https://wa.me/5535933003807" target="_blank" title="WhatsApp"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg></a>
+                <a href="mailto:contato@deomagalhaes.com.br" title="E-mail"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg></a>
+            </div>
+            <div class="top-bar-right">
+                <a href="https://instagram.com/deomagalhaesneuro" target="_blank" title="Instagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg></a>
+                <a href="https://maps.app.goo.gl/RzFpdi8WWzzNNHM96" target="_blank" title="Localização"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Header Canônico -->
+    <header id="main-header">
+        <div class="header-content container">
+            <a href="/index.html" class="logo-container">
+                <img src="/assets/logo-deo.png" alt="Logotipo Deo Magalhães">
+                <div class="logo-text">
+                    <span class="name">Deo Magalhães</span>
+                    <span class="subtitle">Neurociência e Comportamento</span>
+                </div>
+            </a>
+            <button class="mobile-menu-btn" aria-label="Abrir menu">☰</button>
+            <nav id="main-nav">
+                <a href="/index.html">Home</a>
+                <a href="/sobre.html">Sobre</a>
+                <a href="/servicos.html">Serviços</a>
+                <a href="/agendamento.html">Agendamento</a>
+                <a href="/artigos.html">Artigos</a>
+                <a href="/testes.html" class="active">Testes</a>
+                <a href="/jogos.html">Jogos</a>
+                <a href="/recursos.html">Recursos</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <div class="container article-container">
+            <header class="article-header">
+                <h1>Escala Multidimensional de Efeito Holofote, Hiperconsciência Social e Vigilância do Olhar Alheio (EMEH-VS / T-86)</h1>
+                <p class="article-author-date">Por Deo Magalhães - Neuropsicólogo e Neurocientista (CRP 04/42784) - Instrumento Psicométrico Autoaplicável</p>
+            </header>
+
+            <div class="quiz-container">
+                <div class="test-intro-box">
+                    <strong>Instruções e Privacidade:</strong> Este instrumento avalia quatro dimensões da exposição percebida em contextos sociais: <strong>Ancoragem Egocêntrica e Superestimação da Visibilidade</strong> (Gilovich, Medvec &amp; Savitsky; Epley et al.), <strong>Alarme do Sociômetro e Ativação Corticolímbica Sob Observação</strong> (Somerville et al.; Leary et al.), <strong>Atenção Autofocada e Auto-Objetificação</strong> (Clark &amp; Wells; Fredrickson &amp; Roberts) e <strong>Inibição da Espontaneidade e Captura Pelo Olhar</strong> (Savitsky et al.; Sartre; Marco Aurélio; Epicteto).<br><br>
+                    🔒 <strong>100% Privado:</strong> Suas respostas são calculadas inteiramente no seu navegador e não são enviadas para nenhum servidor.
+                </div>
+
+                <form id="emehvsForm" onsubmit="calculateEmehvs(event)">
+                    <!-- Dimensão 1 -->
+                    <div class="dimension-header-box">
+                        <h3>1. Ancoragem Egocêntrica e Superestimação da Visibilidade (Gilovich, Medvec &amp; Savitsky; Epley et al.)</h3>
+                        <p>Tendência a supor que pequenos deslizes, roupas, hesitações ou detalhes pessoais são imediatamente percebidos e lembrados pela maioria das pessoas ao redor.</p>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-text">1. Quando cometo um pequeno deslize em público (tropeçar, gaguejar uma palavra ou derrubar algo), sinto que quase todos no ambiente perceberam e comentaram mentalmente.</div>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q1" value="1" required><span>Discordo Totalmente (1)</span></label>
+                            <label class="option-label"><input type="radio" name="q1" value="2"><span>Discordo Parcialmente (2)</span></label>
+                            <label class="option-label"><input type="radio" name="q1" value="3"><span>Concordo Parcialmente (3)</span></label>
+                            <label class="option-label"><input type="radio" name="q1" value="4"><span>Concordo Totalmente (4)</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-text">2. Se estou com uma espinha, mancha discreta na roupa ou cabelo diferente, passo horas convencido(a) de que esse detalhe é o ponto mais visível para quem conversa comigo.</div>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q2" value="1" required><span>Discordo Totalmente (1)</span></label>
+                            <label class="option-label"><input type="radio" name="q2" value="2"><span>Discordo Parcialmente (2)</span></label>
+                            <label class="option-label"><input type="radio" name="q2" value="3"><span>Concordo Parcialmente (3)</span></label>
+                            <label class="option-label"><input type="radio" name="q2" value="4"><span>Concordo Totalmente (4)</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-text">3. Ao chegar um pouco atrasado(a) ou entrar sozinho(a) em uma sala já cheia, sinto um desconforto intenso como se um holofote estivesse aceso diretamente sobre mim.</div>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q3" value="1" required><span>Discordo Totalmente (1)</span></label>
+                            <label class="option-label"><input type="radio" name="q3" value="2"><span>Discordo Parcialmente (2)</span></label>
+                            <label class="option-label"><input type="radio" name="q3" value="3"><span>Concordo Parcialmente (3)</span></label>
+                            <label class="option-label"><input type="radio" name="q3" value="4"><span>Concordo Totalmente (4)</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-text">4. Acredito que as pessoas guardam na memória minhas falhas de fala ou momentos constrangedores por muito mais tempo do que eu mesmo(a) guardo os dos outros.</div>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q4" value="1" required><span>Discordo Totalmente (1)</span></label>
+                            <label class="option-label"><input type="radio" name="q4" value="2"><span>Discordo Parcialmente (2)</span></label>
+                            <label class="option-label"><input type="radio" name="q4" value="3"><span>Concordo Parcialmente (3)</span></label>
+                            <label class="option-label"><input type="radio" name="q4" value="4"><span>Concordo Totalmente (4)</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-text">5. Tenho dificuldade em acreditar genuinamente que a maioria dos colegas ou desconhecidos está distraída com os próprios problemas e mal repara no que faço.</div>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q5" value="1" required><span>Discordo Totalmente (1)</span></label>
+                            <label class="option-label"><input type="radio" name="q5" value="2"><span>Discordo Parcialmente (2)</span></label>
+                            <label class="option-label"><input type="radio" name="q5" value="3"><span>Concordo Parcialmente (3)</span></label>
+                            <label class="option-label"><input type="radio" name="q5" value="4"><span>Concordo Totalmente (4)</span></label>
+                        </div>
+                    </div>
+
+                    <!-- Dimensão 2 -->
+                    <div class="dimension-header-box">
+                        <h3>2. Alarme do Sociômetro e Ativação Corticolímbica Sob Observação (Somerville et al.; Leary et al.)</h3>
+                        <p>Reatividade autonômica e descarga emocional imediata diante da simples percepção de estar sendo olhado ou avaliado, mesmo sem crítica explícita.</p>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-text">6. Apenas saber que alguém está me observando executar uma tarefa simples (assinar um papel, digitar, caminhar ou comer) já altera minha coordenação e acelera meu corpo.</div>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q6" value="1" required><span>Discordo Totalmente (1)</span></label>
+                            <label class="option-label"><input type="radio" name="q6" value="2"><span>Discordo Parcialmente (2)</span></label>
+                            <label class="option-label"><input type="radio" name="q6" value="3"><span>Concordo Parcialmente (3)</span></label>
+                            <label class="option-label"><input type="radio" name="q6" value="4"><span>Concordo Totalmente (4)</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-text">7. Quando noto olhares em minha direção em um ambiente social, sinto instantaneamente calor no rosto, aperto no peito ou tensão nos ombros antes mesmo de saber o motivo.</div>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q7" value="1" required><span>Discordo Totalmente (1)</span></label>
+                            <label class="option-label"><input type="radio" name="q7" value="2"><span>Discordo Parcialmente (2)</span></label>
+                            <label class="option-label"><input type="radio" name="q7" value="3"><span>Concordo Parcialmente (3)</span></label>
+                            <label class="option-label"><input type="radio" name="q7" value="4"><span>Concordo Totalmente (4)</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-text">8. Meu senso de valor pessoal cai rapidamente se percebo que não causei uma impressão impecável ou se noto indiferença em um grupo.</div>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q8" value="1" required><span>Discordo Totalmente (1)</span></label>
+                            <label class="option-label"><input type="radio" name="q8" value="2"><span>Discordo Parcialmente (2)</span></label>
+                            <label class="option-label"><input type="radio" name="q8" value="3"><span>Concordo Parcialmente (3)</span></label>
+                            <label class="option-label"><input type="radio" name="q8" value="4"><span>Concordo Totalmente (4)</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-text">9. Em reuniões, aulas ou chamadas de vídeo, a sensação de estar exposto(a) me gera mais cansaço mental do que o esforço técnico do próprio trabalho.</div>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q9" value="1" required><span>Discordo Totalmente (1)</span></label>
+                            <label class="option-label"><input type="radio" name="q9" value="2"><span>Discordo Parcialmente (2)</span></label>
+                            <label class="option-label"><input type="radio" name="q9" value="3"><span>Concordo Parcialmente (3)</span></label>
+                            <label class="option-label"><input type="radio" name="q9" value="4"><span>Concordo Totalmente (4)</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-text">10. Mesmo quando ninguém emite qualquer crítica, minha mente interpreta a presença silenciosa de observadores como julgamento severo em potencial.</div>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q10" value="1" required><span>Discordo Totalmente (1)</span></label>
+                            <label class="option-label"><input type="radio" name="q10" value="2"><span>Discordo Parcialmente (2)</span></label>
+                            <label class="option-label"><input type="radio" name="q10" value="3"><span>Concordo Parcialmente (3)</span></label>
+                            <label class="option-label"><input type="radio" name="q10" value="4"><span>Concordo Totalmente (4)</span></label>
+                        </div>
+                    </div>
+
+                    <!-- Dimensão 3 -->
+                    <div class="dimension-header-box">
+                        <h3>3. Atenção Autofocada e Auto-Objetificação (Clark &amp; Wells; Fredrickson &amp; Roberts)</h3>
+                        <p>Deslocamento do foco do ambiente externo para o monitoramento contínuo da própria imagem, voz e postura, drenando a memória de trabalho.</p>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-text">11. Durante conversas ou apresentações, fico me observando "de fora", monitorando o som da minha voz, a posição das mãos ou minha expressão facial.</div>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q11" value="1" required><span>Discordo Totalmente (1)</span></label>
+                            <label class="option-label"><input type="radio" name="q11" value="2"><span>Discordo Parcialmente (2)</span></label>
+                            <label class="option-label"><input type="radio" name="q11" value="3"><span>Concordo Parcialmente (3)</span></label>
+                            <label class="option-label"><input type="radio" name="q11" value="4"><span>Concordo Totalmente (4)</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-text">12. Muitas vezes perco o fio da conversa ou esqueço o que ia dizer porque metade da minha mente estava ocupada checando como eu estava parecendo para os outros.</div>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q12" value="1" required><span>Discordo Totalmente (1)</span></label>
+                            <label class="option-label"><input type="radio" name="q12" value="2"><span>Discordo Parcialmente (2)</span></label>
+                            <label class="option-label"><input type="radio" name="q12" value="3"><span>Concordo Parcialmente (3)</span></label>
+                            <label class="option-label"><input type="radio" name="q12" value="4"><span>Concordo Totalmente (4)</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-text">13. Ensaio mentalmente frases inteiras antes de falar em grupo por medo de soar confuso(a), inadequado(a) ou pouco inteligente.</div>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q13" value="1" required><span>Discordo Totalmente (1)</span></label>
+                            <label class="option-label"><input type="radio" name="q13" value="2"><span>Discordo Parcialmente (2)</span></label>
+                            <label class="option-label"><input type="radio" name="q13" value="3"><span>Concordo Parcialmente (3)</span></label>
+                            <label class="option-label"><input type="radio" name="q13" value="4"><span>Concordo Totalmente (4)</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-text">14. Uso estratégias discretas de camuflagem (cruzar os braços, segurar um copo, olhar o celular ou falar baixo) para tentar "sumir" do radar alheio.</div>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q14" value="1" required><span>Discordo Totalmente (1)</span></label>
+                            <label class="option-label"><input type="radio" name="q14" value="2"><span>Discordo Parcialmente (2)</span></label>
+                            <label class="option-label"><input type="radio" name="q14" value="3"><span>Concordo Parcialmente (3)</span></label>
+                            <label class="option-label"><input type="radio" name="q14" value="4"><span>Concordo Totalmente (4)</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-text">15. Quando sinto ansiedade física por dentro (coração rápido ou rubor), presumo que isso está escancaradamente visível no meu rosto para todo mundo.</div>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q15" value="1" required><span>Discordo Totalmente (1)</span></label>
+                            <label class="option-label"><input type="radio" name="q15" value="2"><span>Discordo Parcialmente (2)</span></label>
+                            <label class="option-label"><input type="radio" name="q15" value="3"><span>Concordo Parcialmente (3)</span></label>
+                            <label class="option-label"><input type="radio" name="q15" value="4"><span>Concordo Totalmente (4)</span></label>
+                        </div>
+                    </div>
+
+                    <!-- Dimensão 4 -->
+                    <div class="dimension-header-box">
+                        <h3>4. Inibição da Espontaneidade e Captura Pelo Olhar (Savitsky et al.; Sartre; Marco Aurélio; Epicteto)</h3>
+                        <p>Paralisia da ação autêntica, renúncia a oportunidades e submissão do bem-estar à opinião presumida de uma plateia externa.</p>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-text">16. Deixo de fazer perguntas, defender minhas ideias ou participar de atividades que gostaria apenas para não correr o risco de parecer ridículo(a) ou errar em público.</div>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q16" value="1" required><span>Discordo Totalmente (1)</span></label>
+                            <label class="option-label"><input type="radio" name="q16" value="2"><span>Discordo Parcialmente (2)</span></label>
+                            <label class="option-label"><input type="radio" name="q16" value="3"><span>Concordo Parcialmente (3)</span></label>
+                            <label class="option-label"><input type="radio" name="q16" value="4"><span>Concordo Totalmente (4)</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-text">17. Sinto que o julgamento presumido de estranhos ou conhecidos tem mais poder sobre minha paz mental do que minha própria avaliação honesta sobre minhas intenções.</div>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q17" value="1" required><span>Discordo Totalmente (1)</span></label>
+                            <label class="option-label"><input type="radio" name="q17" value="2"><span>Discordo Parcialmente (2)</span></label>
+                            <label class="option-label"><input type="radio" name="q17" value="3"><span>Concordo Parcialmente (3)</span></label>
+                            <label class="option-label"><input type="radio" name="q17" value="4"><span>Concordo Totalmente (4)</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-text">18. Mesmo quando estou sozinho(a) ou fazendo algo livre, às vezes me pego ajustando meu comportamento como se houvesse uma câmera ou plateia invisível avaliando.</div>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q18" value="1" required><span>Discordo Totalmente (1)</span></label>
+                            <label class="option-label"><input type="radio" name="q18" value="2"><span>Discordo Parcialmente (2)</span></label>
+                            <label class="option-label"><input type="radio" name="q18" value="3"><span>Concordo Parcialmente (3)</span></label>
+                            <label class="option-label"><input type="radio" name="q18" value="4"><span>Concordo Totalmente (4)</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-text">19. O medo de exposição e de ser observado(a) errando já me levou a evitar oportunidades importantes de trabalho, estudo, lazer ou convivência social.</div>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q19" value="1" required><span>Discordo Totalmente (1)</span></label>
+                            <label class="option-label"><input type="radio" name="q19" value="2"><span>Discordo Parcialmente (2)</span></label>
+                            <label class="option-label"><input type="radio" name="q19" value="3"><span>Concordo Parcialmente (3)</span></label>
+                            <label class="option-label"><input type="radio" name="q19" value="4"><span>Concordo Totalmente (4)</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-text">20. Quando cometo uma pequena imperfeição diante de alguém, sinto necessidade urgente de me justificar em excesso para "limpar" minha imagem na mente do outro.</div>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q20" value="1" required><span>Discordo Totalmente (1)</span></label>
+                            <label class="option-label"><input type="radio" name="q20" value="2"><span>Discordo Parcialmente (2)</span></label>
+                            <label class="option-label"><input type="radio" name="q20" value="3"><span>Concordo Parcialmente (3)</span></label>
+                            <label class="option-label"><input type="radio" name="q20" value="4"><span>Concordo Totalmente (4)</span></label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-submit-test">Calcular Meu Perfil na Escala EMEH-VS (T-86)</button>
+                </form>
+
+                <!-- Devolutiva Clínica do Teste -->
+                <div id="resultContainer" class="result-container">
+                    <div class="result-score-banner">
+                        <div style="font-size: 0.85em; text-transform: uppercase; letter-spacing: 1px; color: #64748b; font-weight: 700;">Seu Resultado Global na Escala EMEH-VS</div>
+                        <div id="scoreNumber" class="result-score-num">-- / 80</div>
+                        <div id="levelTitle" class="result-level-title">Calculando...</div>
+                        <p id="levelDesc" style="color: #475569; max-width: 650px; margin: 0 auto; line-height: 1.6; font-size: 0.95em;"></p>
+                    </div>
+
+                    <h3 style="color: #005f73; margin-bottom: 18px;">Mapeamento Dimensional do Efeito Holofote e Vigilância Social</h3>
+                    <div class="dimension-scores-grid">
+                        <div class="dimension-card">
+                            <h4>1. Ancoragem Egocêntrica</h4>
+                            <div class="progress-bar-bg"><div id="dim1Bar" class="progress-bar-fill" style="width: 0%;"></div></div>
+                            <div class="score-legend-row"><span id="dim1Score">0/20</span><span id="dim1Desc">--</span></div>
+                        </div>
+                        <div class="dimension-card">
+                            <h4>2. Alarme do Sociômetro</h4>
+                            <div class="progress-bar-bg"><div id="dim2Bar" class="progress-bar-fill" style="width: 0%;"></div></div>
+                            <div class="score-legend-row"><span id="dim2Score">0/20</span><span id="dim2Desc">--</span></div>
+                        </div>
+                        <div class="dimension-card">
+                            <h4>3. Atenção Autofocada</h4>
+                            <div class="progress-bar-bg"><div id="dim3Bar" class="progress-bar-fill" style="width: 0%;"></div></div>
+                            <div class="score-legend-row"><span id="dim3Score">0/20</span><span id="dim3Desc">--</span></div>
+                        </div>
+                        <div class="dimension-card">
+                            <h4>4. Captura Pelo Olhar</h4>
+                            <div class="progress-bar-bg"><div id="dim4Bar" class="progress-bar-fill" style="width: 0%;"></div></div>
+                            <div class="score-legend-row"><span id="dim4Score">0/20</span><span id="dim4Desc">--</span></div>
+                        </div>
+                    </div>
+
+                    <div class="clinical-notes-card">
+                        <h4>Diretrizes Clínicas e Neuropsicológicas (Da Vigilância de Plateia à Soberania Presencial)</h4>
+                        <div id="clinicalAdviceText" style="color: #334155; font-size: 0.95em; line-height: 1.7;"></div>
+                    </div>
+
+                    <div class="action-cta-box">
+                        <h3>Quer Desligar o Holofote Imaginário e Recuperar a Espontaneidade Social?</h3>
+                        <p>A psicoterapia baseada em evidências (TCC de Clark &amp; Wells para atenção autofocada, treino de descentralização egocêntrica, exposição a micro-imperfeições e psicologia existencial) ajuda seu sistema nervoso a habitar espaços sociais com leveza e presença real.</p>
+                        <a href="/agendamento.html" class="btn-cta-white">Agendar Avaliação Clínica com Deo Magalhães</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Rodapé Canônico Obrigatório -->
+    <footer class="main-footer">
+        <div class="container footer-grid">
+            <div class="footer-column">
+                <h4>Contato</h4>
+                <ul>
+                    <li><a href="https://wa.me/5535933003807" target="_blank">(35) 9 3300-3807</a></li>
+                    <li><a href="mailto:contato@deomagalhaes.com.br">contato@deomagalhaes.com.br</a></li>
+                    <li><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg> Guaranésia, MG</li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h4>Informações Profissionais</h4>
+                <ul>
+                    <li>CRP 04/42784</li>
+                    <li>Neuropsicólogo Clínico</li>
+                    <li>Especialista em Neurociências</li>
+                    <li>Membro da SBNp</li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h4>Redes Sociais</h4>
+                <ul>
+                    <li><a href="https://instagram.com/deomagalhaesneuro" target="_blank"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg> @deomagalhaesneuro</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="container">
+                <p>&copy; 2026 Deo Magalhães - Neuropsicólogo CRP 04/42784. Todos os direitos reservados.</p>
+                <p>Desenvolvido com tecnologia moderna para melhor experiência do usuário.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/assets/script.js"></script>
+    <script>
+        function calculateEmehvs(event) {
+            event.preventDefault();
+
+            const form = document.getElementById('emehvsForm');
+            let d1 = 0, d2 = 0, d3 = 0, d4 = 0;
+
+            for (let i = 1; i <= 5; i++) d1 += parseInt(form[`q${i}`].value, 10);
+            for (let i = 6; i <= 10; i++) d2 += parseInt(form[`q${i}`].value, 10);
+            for (let i = 11; i <= 15; i++) d3 += parseInt(form[`q${i}`].value, 10);
+            for (let i = 16; i <= 20; i++) d4 += parseInt(form[`q${i}`].value, 10);
+
+            const globalScore = d1 + d2 + d3 + d4;
+
+            const scoreNumber = document.getElementById('scoreNumber');
+            const levelTitle = document.getElementById('levelTitle');
+            const levelDesc = document.getElementById('levelDesc');
+            const clinicalAdviceText = document.getElementById('clinicalAdviceText');
+
+            scoreNumber.textContent = `${globalScore} / 80`;
+
+            if (globalScore <= 35) {
+                levelTitle.textContent = "Presença Espontânea e Calibração Social Lúcida";
+                levelTitle.style.color = "#0a9396";
+                levelDesc.textContent = "Você tende a situar pequenos erros em proporção realista, mantém o foco voltado para fora durante conversas e preserva autonomia diante do olhar alheio.";
+                clinicalAdviceText.innerHTML = "<ul><li><strong>Ajuste Egocêntrico Preservado (Gilovich; Epley et al.):</strong> Boa percepção de que a atenção dos outros está naturalmente dividida com demandas próprias.</li><li><strong>Atenção Externa Ativa (Clark &amp; Wells):</strong> Baixo consumo de memória de trabalho em automonitoramento estético ou vocal.</li><li><strong>Manutenção:</strong> Continue cultivando espontaneidade e tolerância leve a micro-imperfeições cotidianas.</li></ul>";
+            } else if (globalScore <= 52) {
+                levelTitle.textContent = "Efeito Holofote Situacional Sob Exposição ou Pressão";
+                levelTitle.style.color = "#ee9b00";
+                levelDesc.textContent = "Em apresentações, entradas tardias ou após pequenos deslizes, sua mente tende a ampliar a visibilidade percebida e acionar monitoramento interno temporário.";
+                clinicalAdviceText.innerHTML = "<ul><li><strong>Descentralização da Âncora (Gilovich):</strong> Lembre que, estatisticamente, menos de um quarto dos presentes registra detalhes que parecem gigantes para você por dentro.</li><li><strong>Giro de Atenção Externa (Clark &amp; Wells):</strong> Transfira o foco da sua sensação corporal para a voz e as reações reais do interlocutor.</li><li><strong>Treino Recomendado:</strong> Experimente o jogo Dia 85 (Matriz de Desarme do Holofote) para exercitar atenção externa e soberania presencial.</li></ul>";
+            } else if (globalScore <= 68) {
+                levelTitle.textContent = "Ciclo Ativo de Hiperconsciência Social e Auto-Objetificação";
+                levelTitle.style.color = "#ca6702";
+                levelDesc.textContent = "A sensação de estar sob observação recruta com frequência o eixo mPFC–dACC, reduzindo a fluência da memória de trabalho e gerando comportamentos discretos de evitação ou camuflagem.";
+                clinicalAdviceText.innerHTML = "<ul><li><strong>Custo Executivo da Dupla Tarefa (Somerville et al.; Fredrickson):</strong> Vigiar a própria imagem enquanto tenta conversar ou trabalhar produz exatamente a rigidez e o cansaço que você teme.</li><li><strong>Sociômetro Hipercalibrado (Leary et al.):</strong> Sinais neutros de plateia são lidos como risco imediato de desaprovação.</li><li><strong>Intervenção Clínica:</strong> Pratique micro-exposições a pequenas imperfeições sem justificativas excessivas (Savitsky et al.) e avalie acompanhamento clínico em TCC.</li></ul>";
+            } else {
+                levelTitle.textContent = "Efeito Holofote Severo e Paralisia Pelo Olhar do Outro";
+                levelTitle.style.color = "#9b2226";
+                levelDesc.textContent = "Estado persistente de vigilância sob o olhar externo, com intensa atenção autofocada, sofrimento autonômico diante de exposição e renúncia recorrente a oportunidades importantes.";
+                clinicalAdviceText.innerHTML = "<ul><li><strong>Captura Pelo Olhar e Esgotamento Pré-Frontal (Sartre; Clark &amp; Wells):</strong> A consciência opera quase continuamente como objeto julgado por uma plateia interna rígida, restringindo liberdade e presença.</li><li><strong>Impacto Funcional Significativo:</strong> O medo de parecer inadequado(a) ou errar em público já limita escolhas profissionais, acadêmicas ou afetivas.</li><li><strong>Avaliação Especializada Recomendada:</strong> Recomenda-se avaliação psicológica/neuropsicológica e psicoterapia estruturada (modelo cognitivo de Clark &amp; Wells, exposição gradual e abordagem existencial) para recuperar autonomia presencial.</li></ul>";
+            }
+
+            updateBar('dim1Bar', 'dim1Score', 'dim1Desc', d1, 20, d1 > 14 ? "#9b2226" : d1 > 10 ? "#ee9b00" : "#0a9396", "Ancoragem Egocêntrica");
+            updateBar('dim2Bar', 'dim2Score', 'dim2Desc', d2, 20, d2 > 14 ? "#9b2226" : d2 > 10 ? "#ee9b00" : "#0a9396", "Alarme Sociômetro");
+            updateBar('dim3Bar', 'dim3Score', 'dim3Desc', d3, 20, d3 > 14 ? "#9b2226" : d3 > 10 ? "#ee9b00" : "#0a9396", "Atenção Autofocada");
+            updateBar('dim4Bar', 'dim4Score', 'dim4Desc', d4, 20, d4 > 14 ? "#9b2226" : d4 > 10 ? "#ee9b00" : "#0a9396", "Captura Pelo Olhar");
+
+            const rc = document.getElementById('resultContainer');
+            rc.style.display = 'block';
+            rc.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function updateBar(barId, scoreId, descId, val, max, color, label) {
+            const pct = Math.round((val / max) * 100);
+            const bar = document.getElementById(barId);
+            bar.style.width = pct + '%';
+            bar.style.backgroundColor = color;
+            document.getElementById(scoreId).textContent = `${val} / ${max} (${pct}%)`;
+            document.getElementById(descId).textContent = `${label}: ${pct < 45 ? 'Baixo' : pct < 70 ? 'Moderado' : 'Elevado'}.`;
+        }
+    </script>
+</body>
+</html>
