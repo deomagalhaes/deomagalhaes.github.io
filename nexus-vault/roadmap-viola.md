@@ -7,13 +7,13 @@ Este documento registra o backlog de projetos, histórico de implementações e 
 
 ---
 
-## 🎯 Projeto Prioritário Atual: Fase 36 — Exportador & Importador Universal `.MID` (SMF Tipo 1) & `.MusicXML`
+## 🎯 Projeto Prioritário Atual: Fase 37 — Importador `.MusicXML`, Leitor de Pauta Vetorial Sincronizado & Play-Along
 
 - **Status:** ⏳ Próximo na esteira diária
 - **Objetivos Técnicos:**
-  1. Serializador zero-dependências de **Standard MIDI File (`.mid` SMF Tipo 1)** com trilhas separadas (1ª Voz, 2ª Voz, Viola, Baixaria/Arpejo, Percussão e Meta-eventos de BPM/Compasso/Letra) e gerador **`.musicxml`** válido para importação direta em MuseScore, Finale, Guitar Pro e DAWs.
-  2. Exportação unificada das ferramentas **Composição Melódica & 2ª Voz (F34)**, **Arranjador Multi-Cenas (F33)**, **Tablaturas (F7)**, **Baixarias (F24)** e **Arpejos P-I-M-A (F25)**, preservando letras/sílabas da **Fase 35** como eventos `Lyric` MIDI/XML e importador básico `.mid` para edição no Piano-Roll da Fase 34.
-  3. Persistência 100% local (`dm_vault_viola`), integrado às 5 Estações de Trabalho em Modo Foco sem rolagem externa e compatível com **Canhoto/Destro**.
+  1. Parser zero-dependências de arquivos **`.musicxml` / `.xml`** (`score-partwise`) via `DOMParser` nativo, reconstruindo compassos, armaduras de clave, fórmulas de compasso, acordes `<harmony>`, letras `<lyric>` e digitações `<technical><string>/<fret>`.
+  2. Leitor vetorial SVG de pauta + tablatura sincronizada com cursor em tempo real, modo Play-Along com controle de andamento (`50%–125%`), loop A-B de compassos, destaque dinâmico no braço SVG (**Canhoto/Destro**) e ponte direta para **Editor de Tablaturas (F7)**, **Composição Melódica (F34)** e **Caderno de Cifras (F27)**.
+  3. Persistência 100% local (`dm_vault_viola`), integrado às 5 Estações de Trabalho em Modo Foco sem rolagem externa e síntese Web Audio API pura.
 ---
 
 ## 📋 Backlog de Inovações Futuras (Projetos Proativos)
@@ -86,12 +86,28 @@ O agente autônomo selecionará diariamente o próximo projeto prioritário dest
     - Editor melódico *piano-roll* diatônico com geração automática de 2ª voz caipira (`3ª ↓`, `6ª ↓`, `3ª ↑`, movimento contrário anti-choque e híbrida raiz), guia vocal em formantes estéreo (`F1/F2/F3`), mapeamento duado no braço SVG (**Canhoto/Destro**), 6ª origem no Estúdio `.WAV` (Fase 32) e pontes para Arranjador (F33), Caderno (F27), Tablaturas (F7) e Apostilas (F31).
 33. **[x] Laboratório de Métrica Poética Caipira, Redondilha, Rimas & Prosódia Melódica (Fase 35 Concluída):**
     - Escansão silábica em português com sinalefa (`‿`), overrides de hiatos caipiras, classificação rímica fonética (consoantes/toantes), dicionário local de 28 famílias sertanejas, casamento tônico com os tempos fortes da Fase 34, síntese Web Audio de pulso métrico/formantes, braço SVG (`PROSODY_LAB` Canhoto/Destro) e pontes para Fase 34, Caderno (F27) e Apostila A4 (F31).
-34. **[ ] Exportador & Importador Universal `.MID` (SMF Tipo 1) & `.MusicXML` (Fase 36):**
-    - Serializador MIDI/MusicXML zero-dependências para F7, F24, F25, F33 e F34 com letras da Fase 35 e ponte com DAWs/MuseScore/Guitar Pro.
+34. **[x] Exportador & Importador Universal `.MID` (SMF Tipo 1) & `.MusicXML` (Fase 36 Concluída):**
+    - Serializador zero-dependências SMF Tipo 1 (`.mid`) e `.musicxml` 3.1 para F7, F24, F25, F33 e F34 com letras/sílabas da Fase 35, pan Canhoto/Destro, Piano-Roll Canvas 2D, empacotamento `.ZIP` e importador `.mid` (SMF 0/1) com ponte para Fase 34 e Tab F7.
+35. **[ ] Importador `.MusicXML`, Leitor de Pauta Vetorial Sincronizado & Play-Along (Fase 37):**
+    - Parser `DOMParser` de arquivos `.musicxml`, pauta/TAB SVG sincronizada com loop A-B, andamento didático e pontes com F7, F27 e F34.
 
 ---
 
 ## 📝 Histórico de Implementações Diárias
+
+- **31/12/2026 — Sessão 36** (Fase 36 Concluída):
+  - **Exportador & Importador Universal `.MID` (SMF Tipo 1) & `.MusicXML` (`/viola/index.html` + `nexus-vault/js/tab-viola.js`)**:
+    - **Representação Intermediária Unificada & 5 Origens Integradas (`MIDI_XML_SOURCES`, `mxBuildScoreFromSource`, `mxGetProsodySyllablesPool`)**:
+      - Normalização musical determinística (`PPQ = 480`, `divisions = 12`) reunindo **Composição & 2ª Voz (F34)**, **Arranjador Multi-Cenas (F33)**, **Editor de Tablaturas (F7 — compatível com os formatos `notes[]` e `frets[]`)**, **Baixarias & Contraponto (F24)** e **Arpejos P-I-M-A (F25)**, com overlay opcional de letras/sílabas da **Fase 35** (`Letras F35`), acordes/marcadores, oitavas dos pares 3–5 da viola e clique guia no Canal 10.
+    - **Serializador Binário `.MID` SMF Tipo 1 & Parser `.MID` SMF 0/1 Zero-Dependências (`mxEncodeMidiSMF1`, `mxParseMidiBytes`, `mxWriteVLQ`, `mxReadVLQ`)**:
+      - Geração `MThd` formato `1` com trilha condutora (`FF 03` nome, `FF 58` compasso, `FF 59` armadura de clave, `FF 51` BPM + mudanças de tempo de cena e `FF 06` marcadores de acorde) e `MTrk` independentes por voz com `CC7`, `CC10` (espelhado em **Canhoto/Destro**), `Program Change`, `FF 05` **Lyric UTF-8** e ordenação `Note Off` antes de `Note On` no mesmo tick.
+      - Importador local completo (`MThd`/`MTrk`, *running status*, *SysEx* seguro, fila FIFO para notas sobrepostas, leitura de `FF 05`/`51`/`58`/`59`), botão **`↻ Round-trip (Auto-Teste)`** e pontes em 1 clique **`→ Editar na Fase 34`**, **`→ Enviar p/ Tab F7`** e **`↓ Converter p/ .MusicXML`**.
+    - **Gerador `.MusicXML` 3.1 Válido & Auditoria de Compassos (`mxEncodeMusicXML`, `mxDecomposeDuration`, `mxChordToHarmonyXml`)**:
+      - Emissão completa `score-partwise` 3.1 com `<divisions>12</divisions>`, `<key><fifths>`, `<time>`, `<clef>`, `<staff-details><staff-tuning>` + `<technical><string>/<fret>` para cordas/pares, `<harmony>` (com inversões `<bass>`), `<lyric>`, `<tie>`/`<tied>`, `<time-modification>` (tercinas exatas), `<unpitched>` para percussão e garantia matemática de soma exata por compasso (`100%` validado).
+    - **Prévia Web Audio API, Piano-Roll Canvas 2D, `.ZIP` & Integração às 5 Estações (`/viola/index.html`)**:
+      - Piano-Roll multitrilha em Canvas 2D clicável para *scrubbing*, síntese **Web Audio API pura** com limiter (`−4 dB`), formantes vocais (1ª/2ª voz) e cordas dedilhadas com pan espelhado **Canhoto/Destro**, exportação `.ZIP` (`.mid` + `.musicxml` + `relatorio-midi-xml.txt` reusando `wavBuildZipBlob`) e parada limpa em `stopAllAudio()`.
+      - Registrada como recurso **#38** (`midi-musicxml`) na **Estação 5 (*Lutheria, Acústica & Palco*, agora com 6 ferramentas; `38` recursos totais)**, botão rápido na Visão Geral (`MIDI & MusicXML`), atalhos **`→ .MID/XML`** em **F7, F24, F25, F33, F34 e F35**, atalho `[Espaço]` e persistência sanitizada em `dm_vault_viola` (`state.midiXml`).
+      - **Validação E2E em Chrome Headless + CDP (perfil limpo, zero erros JS):** `toolsCount = 38`, `lutheriaCount = 6`, `bodyOverflowY = hidden`, `hasNaNOrUndef = false`, `hasRawLatex = false`, `canvasOk = true`, espelhamento `Canhoto ↔ Destro` (`R34,L34 ↔ L34,R34`), `inspectorOk = true`, `roundtripOk = true`, ponte **`→ Fase 34`** (`4 → 5` composições), **6/6 pontes** confirmadas (`f7`–`f35`), **100% XML válido via `DOMParser` e 100% compassos exatos** nas 5 origens (`melodia`: `1028 B`, `4` partes/`5` trilhas, `28` `<lyric>`, `4` `<harmony>`; `arranjador`: `8231 B`, `29` comp., `25` `<harmony>`; `tab`: `666 B`, `8` `<lyric>`; `baixaria`: `838 B`, `16` `<lyric>`; `arpejo`: `683 B`, `4` `<lyric>`). `nexus-vault/index.html` permaneceu intacto.
 
 - **30/12/2026 — Sessão 35** (Fase 35 Concluída):
   - **Laboratório de Métrica Poética Caipira, Redondilha, Rimas & Prosódia Melódica (`/viola/index.html` + `nexus-vault/js/tab-viola.js`)**:

@@ -7041,6 +7041,46 @@ const DEFAULT_PROSODY_LAB_STATE = {
     poems: JSON.parse(JSON.stringify(POETIC_PRESETS))
 };
 
+// =========================================================================
+// FASE 36: EXPORTADOR & IMPORTADOR UNIVERSAL .MID (SMF TIPO 1) & .MUSICXML
+// =========================================================================
+const MIDI_XML_SOURCES = [
+    { id: 'melodia', label: 'Composição & 2ª Voz', short: 'Melodia F34', phase: 'Fase 34', icon: 'mic-2' },
+    { id: 'arranjador', label: 'Arranjador Multi-Cenas', short: 'Arranjo F33', phase: 'Fase 33', icon: 'list-music' },
+    { id: 'tab', label: 'Editor de Tablaturas', short: 'Tab F7', phase: 'Fase 7', icon: 'file-spreadsheet' },
+    { id: 'baixaria', label: 'Baixarias & Contraponto', short: 'Baixaria F24', phase: 'Fase 24', icon: 'git-branch' },
+    { id: 'arpejo', label: 'Arpejos P-I-M-A', short: 'Arpejo F25', phase: 'Fase 25', icon: 'feather' }
+];
+
+const MIDI_GM_PROGRAM_NAMES = {
+    0: 'Piano Acústico',
+    24: 'Violão Nylon',
+    25: 'Viola / Aço',
+    26: 'Guitarra Jazz',
+    32: 'Baixo Acústico',
+    33: 'Baixo Dedo',
+    40: 'Violino / Rabeca',
+    52: 'Coral Aah (1ª Voz)',
+    53: 'Voz Ooh (2ª Voz)',
+    54: 'Voz Sintética',
+    73: 'Flauta'
+};
+
+const DEFAULT_MIDI_XML_STATE = {
+    sourceId: 'melodia',            // 'melodia' | 'arranjador' | 'tab' | 'baixaria' | 'arpejo' | 'imported'
+    subTab: 'export',               // 'export' | 'import' | 'inspector'
+    attachProsodyLyrics: true,      // Injeta letras/sílabas da Fase 35 quando compatível
+    includeChordMarkers: true,      // Meta 0x06 + <harmony> no MusicXML
+    includeOctaveStrings: true,     // Emite oitava superior dos pares 3-5 na viola
+    includeClickTrack: false,       // Pulso guia no canal 10 (GM Drums)
+    includeTabTuningXml: true,      // Inclui <staff-details><staff-tuning> + <technical>
+    mirrorPanForLefty: true,        // Espelha pan estéreo em Canhoto/Destro
+    mutedTrackIds: {},
+    soloTrackId: '',
+    lastImportedSummary: null,      // Metadados leves do último .MID importado
+    lastImportSelectedTrackIdx: -1
+};
+
 
 const DEFAULT_SOLFEGE_STATE = {
     subTab: 'interval', // 'interval' | 'dictation'
@@ -7438,7 +7478,8 @@ const CAIPIRA_DICTATION_PHRASES = [
         wavStudio: JSON.parse(JSON.stringify(DEFAULT_WAV_STUDIO_STATE)),
         songArranger: JSON.parse(JSON.stringify(DEFAULT_ARRANGER_STATE)),
         melodyStudio: JSON.parse(JSON.stringify(DEFAULT_MELODY_STUDIO_STATE)),
-        prosodyLab: JSON.parse(JSON.stringify(DEFAULT_PROSODY_LAB_STATE))
+        prosodyLab: JSON.parse(JSON.stringify(DEFAULT_PROSODY_LAB_STATE)),
+        midiXml: JSON.parse(JSON.stringify(DEFAULT_MIDI_XML_STATE))
     };
 
     // Estado do Web Audio API e Metrônomo Lookahead
@@ -7809,6 +7850,22 @@ const CAIPIRA_DICTATION_PHRASES = [
         rafId: null,
         timers: [],
         liveStatus: 'Escreva seus versos ou importe da Fase 34 / Caderno F27. O motor conta sílabas poéticas, rimas e casamentos tônicos.'
+    };
+
+    // Fase 36: Variáveis de execução do Exportador & Importador Universal .MID / .MusicXML
+    let mxAudioGraph = null;
+    let mxRuntime = {
+        isPlaying: false,
+        playheadSec: 0,
+        startCtxTime: 0,
+        totalSec: 1,
+        rafId: null,
+        timers: [],
+        importedScore: null,
+        lastMidiMeta: null,
+        lastXmlText: '',
+        lastXmlAudit: null,
+        liveStatus: 'Selecione uma origem (F7, F24, F25, F33 ou F34) ou importe um arquivo .MID para editar na Fase 34.'
     };
 
     function ensureAudioContext() {
@@ -10514,6 +10571,11 @@ const CAIPIRA_DICTATION_PHRASES = [
                             <span class="hidden sm:inline">→ Partitura</span>
                         </button>
 
+                        <button type="button" id="btn-viola-tab-export-midxml" title="Exportar esta tablatura em .MID (SMF1) ou .MusicXML (Fase 36)" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-200 font-mono text-xs font-semibold flex items-center gap-1.5 transition">
+                            <i data-lucide="file-code-2" class="w-3.5 h-3.5"></i>
+                            <span class="hidden sm:inline">→ .MID/XML</span>
+                        </button>
+
                         <button type="button" id="btn-viola-tab-export-diagram" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-emerald-600/15 hover:bg-emerald-600/25 border border-emerald-500/40 text-emerald-300 font-mono text-xs font-semibold flex items-center gap-1.5 transition">
                             <i data-lucide="image" class="w-3.5 h-3.5"></i>
                             <span>Canvas HD / PDF</span>
@@ -10773,6 +10835,9 @@ const CAIPIRA_DICTATION_PHRASES = [
 
         const toRhythmBtn = document.getElementById('btn-viola-tab-to-rhythm');
         if (toRhythmBtn) toRhythmBtn.addEventListener('click', importTabEditorToRhythmLab);
+
+        const toMidXmlBtn = document.getElementById('btn-viola-tab-export-midxml');
+        if (toMidXmlBtn) toMidXmlBtn.addEventListener('click', () => { stopTabEditorPlayback(); openMidiXmlWithSource('tab'); });
 
         const exportDiagramBtn = document.getElementById('btn-viola-tab-export-diagram');
         if (exportDiagramBtn) exportDiagramBtn.addEventListener('click', openTabExportDiagramModal);
@@ -31990,6 +32055,10 @@ function bindSolfegeEvents() {
                             <i data-lucide="hard-drive-download" class="w-3.5 h-3.5 text-cyan-300"></i>
                             <span>→ .WAV</span>
                         </button>
+                        <button type="button" id="btn-baixaria-export-midxml" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-200 text-xs font-semibold flex items-center gap-1.5 transition">
+                            <i data-lucide="file-code-2" class="w-3.5 h-3.5 text-sky-300"></i>
+                            <span>→ .MID/XML</span>
+                        </button>
                     </div>
                 </div>
 
@@ -32271,6 +32340,8 @@ function bindSolfegeEvents() {
         if (expLoopBtn) expLoopBtn.addEventListener('click', exportBaixariaToLooper);
         const expBxWavBtn = document.getElementById('btn-baixaria-export-wav');
         if (expBxWavBtn) expBxWavBtn.addEventListener('click', () => { stopBaixariaLab(); openWavStudioWithSource('baixaria'); });
+        const expBxMidBtn = document.getElementById('btn-baixaria-export-midxml');
+        if (expBxMidBtn) expBxMidBtn.addEventListener('click', () => { stopBaixariaLab(); openMidiXmlWithSource('baixaria'); });
 
         document.querySelectorAll('[data-baixaria-style]').forEach((btn) => {
             btn.addEventListener('click', () => {
@@ -33526,6 +33597,10 @@ function bindSolfegeEvents() {
                             <i data-lucide="hard-drive-download" class="w-3.5 h-3.5 text-cyan-300"></i>
                             <span>→ .WAV</span>
                         </button>
+                        <button type="button" id="btn-arpejo-export-midxml" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-200 text-xs font-semibold flex items-center gap-1.5 transition">
+                            <i data-lucide="file-code-2" class="w-3.5 h-3.5 text-sky-300"></i>
+                            <span>→ .MID/XML</span>
+                        </button>
                     </div>
                 </div>
 
@@ -33918,6 +33993,8 @@ function bindSolfegeEvents() {
         if (expLoopBtn) expLoopBtn.addEventListener('click', exportArpejoToLooper);
         const expArpWavBtn = document.getElementById('btn-arpejo-export-wav');
         if (expArpWavBtn) expArpWavBtn.addEventListener('click', () => { stopArpejoLab(); openWavStudioWithSource('arpejo'); });
+        const expArpMidBtn = document.getElementById('btn-arpejo-export-midxml');
+        if (expArpMidBtn) expArpMidBtn.addEventListener('click', () => { stopArpejoLab(); openMidiXmlWithSource('arpejo'); });
 
         document.querySelectorAll('[data-arpejo-pattern]').forEach((btn) => {
             btn.addEventListener('click', () => {
@@ -49311,6 +49388,7 @@ function bindSolfegeEvents() {
                         <button type="button" id="btn-arr-loop-mode" class="h-8 px-2.5 rounded-lg border text-[10.5px] font-mono font-semibold transition ${st.loopMode === 'section' ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200' : 'bg-[#090d16] border-slate-700 text-slate-300'}">${st.loopMode === 'section' ? '↺ Loop Cena' : '⇄ Música Toda'}</button>
                         <button type="button" id="btn-arr-play" class="h-8 px-3.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition ${arrRuntime.isPlaying ? 'bg-rose-600 hover:bg-rose-500 text-white' : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'}">${arrRuntime.isPlaying ? '■ Parar' : '▶ Tocar Arranjo'}</button>
                         <button type="button" id="btn-arr-export-wav" class="h-8 px-2.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/50 text-cyan-200 text-[10.5px] font-mono font-bold">→ .WAV</button>
+                        <button type="button" id="btn-arr-export-midxml" class="h-8 px-2.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-sky-200 text-[10.5px] font-mono font-bold">→ .MID/XML</button>
                         <button type="button" id="btn-arr-export-sb" class="h-8 px-2.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-[10.5px] font-mono font-bold">→ Caderno</button>
                     </div>
                 </div>
@@ -49440,6 +49518,11 @@ function bindSolfegeEvents() {
         if (btnExpWav) btnExpWav.addEventListener('click', () => {
             stopArrangerAudio(true);
             openWavStudioWithSource('arranjador');
+        });
+        const btnExpMidXml = document.getElementById('btn-arr-export-midxml');
+        if (btnExpMidXml) btnExpMidXml.addEventListener('click', () => {
+            stopArrangerAudio(true);
+            openMidiXmlWithSource('arranjador');
         });
 
         const btnExpSb = document.getElementById('btn-arr-export-sb');
@@ -50706,6 +50789,7 @@ function bindSolfegeEvents() {
                         <button type="button" id="btn-mel-export-tab" class="h-8 px-2 rounded-lg bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/50 text-violet-200 text-[10.5px] font-mono font-bold">→ Tab F7</button>
                         <button type="button" id="btn-mel-export-mb" class="h-8 px-2 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-[10.5px] font-mono font-bold">→ Apostila</button>
                         <button type="button" id="btn-mel-export-wav" class="h-8 px-2 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/50 text-cyan-200 text-[10.5px] font-mono font-bold">→ .WAV</button>
+                        <button type="button" id="btn-mel-export-midxml" class="h-8 px-2 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-sky-200 text-[10.5px] font-mono font-bold">→ .MID/XML</button>
                     </div>
                 </div>
 
@@ -50793,6 +50877,8 @@ function bindSolfegeEvents() {
         if (btnMb) btnMb.addEventListener('click', melExportToMethodBuilder);
         const btnWav = document.getElementById('btn-mel-export-wav');
         if (btnWav) btnWav.addEventListener('click', () => openWavStudioWithSource('melodia'));
+        const btnMelMid = document.getElementById('btn-mel-export-midxml');
+        if (btnMelMid) btnMelMid.addEventListener('click', () => { stopMelodyStudioAudio(true); openMidiXmlWithSource('melodia'); });
 
         document.querySelectorAll('[data-mel-hmode]').forEach((btn) => {
             btn.addEventListener('click', () => {
@@ -51857,6 +51943,7 @@ function bindSolfegeEvents() {
                         <button type="button" id="btn-po-play" class="h-8 px-3 rounded-lg text-xs font-bold transition ${poRuntime.isPlaying ? 'bg-rose-600 hover:bg-rose-500 text-white' : 'bg-amber-500 hover:bg-amber-400 text-slate-950'}">${poRuntime.isPlaying ? '■ Parar' : '▶ Ouvir Verso'}</button>
                         <button type="button" id="btn-po-export-sb" class="h-8 px-2 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 text-[10.5px] font-mono font-bold">→ Caderno F27</button>
                         <button type="button" id="btn-po-export-mb" class="h-8 px-2 rounded-lg bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/50 text-violet-200 text-[10.5px] font-mono font-bold">→ Apostila F31</button>
+                        <button type="button" id="btn-po-export-midxml" class="h-8 px-2 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-sky-200 text-[10.5px] font-mono font-bold">→ .MID/XML</button>
                     </div>
                 </div>
 
@@ -51930,6 +52017,8 @@ function bindSolfegeEvents() {
         if (btnSb) btnSb.addEventListener('click', poExportToSongbook);
         const btnMb = document.getElementById('btn-po-export-mb');
         if (btnMb) btnMb.addEventListener('click', poExportToMethodBuilder);
+        const btnPoMid = document.getElementById('btn-po-export-midxml');
+        if (btnPoMid) btnPoMid.addEventListener('click', () => { stopProsodyLabAudio(true); const mxSt = mxEnsureState(); mxSt.attachProsodyLyrics = true; openMidiXmlWithSource('melodia'); });
 
         document.querySelectorAll('[data-po-form]').forEach((btn) => {
             btn.addEventListener('click', () => { poem.formId = btn.getAttribute('data-po-form'); saveViolaState(); renderProsodyLabSection(); });
@@ -52018,6 +52107,1791 @@ function bindSolfegeEvents() {
         if (btnApplyMel) btnApplyMel.addEventListener('click', () => poApplyLyricsToMelodyStudio(false));
         const btnOpenMel = document.getElementById('btn-po-open-mel');
         if (btnOpenMel) btnOpenMel.addEventListener('click', () => poApplyLyricsToMelodyStudio(true));
+    }
+
+    // =========================================================================
+    // MOTOR FASE 36: EXPORTADOR & IMPORTADOR UNIVERSAL .MID (SMF1) & .MUSICXML
+    // =========================================================================
+    const MX_PPQ = 480;
+    const MX_XML_DIVS = 12; // 12 divisões por semínima (suporta 1/2, 1/4, 1/8, 1/16, tercina exata e pontuadas)
+
+    function mxEnsureState() {
+        if (!state.midiXml || typeof state.midiXml !== 'object') {
+            state.midiXml = JSON.parse(JSON.stringify(DEFAULT_MIDI_XML_STATE));
+        }
+        const st = state.midiXml;
+        const validSources = MIDI_XML_SOURCES.map((s) => s.id).concat(['imported']);
+        if (!validSources.includes(st.sourceId)) st.sourceId = 'melodia';
+        if (st.sourceId === 'imported' && !mxRuntime.importedScore) st.sourceId = 'melodia';
+        if (!['export', 'import', 'inspector'].includes(st.subTab)) st.subTab = 'export';
+        st.attachProsodyLyrics = st.attachProsodyLyrics !== false;
+        st.includeChordMarkers = st.includeChordMarkers !== false;
+        st.includeOctaveStrings = st.includeOctaveStrings !== false;
+        st.includeClickTrack = Boolean(st.includeClickTrack);
+        st.includeTabTuningXml = st.includeTabTuningXml !== false;
+        st.mirrorPanForLefty = st.mirrorPanForLefty !== false;
+        if (!st.mutedTrackIds || typeof st.mutedTrackIds !== 'object') st.mutedTrackIds = {};
+        st.soloTrackId = typeof st.soloTrackId === 'string' ? st.soloTrackId : '';
+        return st;
+    }
+
+    function openMidiXmlWithSource(sourceId) {
+        stopMidiXmlAudio(true);
+        const st = mxEnsureState();
+        if (MIDI_XML_SOURCES.some((s) => s.id === sourceId) || (sourceId === 'imported' && mxRuntime.importedScore)) {
+            st.sourceId = sourceId;
+        }
+        st.subTab = 'export';
+        saveViolaState();
+        setActiveViolaTool('midi-musicxml');
+    }
+
+    function mxEscapeXml(str) {
+        return String(str == null ? '' : str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&apos;');
+    }
+
+    function mxSafeFilename(str) {
+        return String(str || 'viola-studio')
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-+|-+$/g, '')
+            .slice(0, 48) || 'viola-studio';
+    }
+
+    function mxKeyToFifths(rootPc, mode) {
+        const pc = ((parseInt(rootPc, 10) || 0) % 12 + 12) % 12;
+        const majMap = { 0: 0, 7: 1, 2: 2, 9: 3, 4: 4, 11: 5, 6: 6, 1: -5, 8: -4, 3: -3, 10: -2, 5: -1 };
+        const minMap = { 9: 0, 4: 1, 11: 2, 6: 3, 1: 4, 8: 5, 3: 6, 10: -5, 5: -4, 0: -3, 7: -2, 2: -1 };
+        return mode === 'minor' ? (minMap[pc] ?? 0) : (majMap[pc] ?? 0);
+    }
+
+    function mxFifthsToKey(fifths, mode) {
+        const f = Math.max(-7, Math.min(7, parseInt(fifths, 10) || 0));
+        const m = mode === 'minor' ? 'minor' : 'major';
+        const majRoot = (((f * 7) % 12) + 12) % 12;
+        const rootPc = m === 'minor' ? (majRoot + 9) % 12 : majRoot;
+        return { rootPc, mode: m };
+    }
+
+    function mxParseTimeSig(str) {
+        const m = String(str || '2/4').match(/(\d+)\s*\/\s*(\d+)/);
+        const num = m ? Math.max(1, Math.min(12, parseInt(m[1], 10) || 2)) : 2;
+        const den = m ? ([2, 4, 8, 16].includes(parseInt(m[2], 10)) ? parseInt(m[2], 10) : 4) : 4;
+        return { num, den, label: `${num}/${den}` };
+    }
+
+    function mxGetMeasureTicks(timeNum, timeDen, ppq) {
+        return Math.max(ppq / 2, Math.round(ppq * timeNum * (4 / timeDen)));
+    }
+
+    function mxEffectivePan(basePan, st) {
+        const mul = (st.mirrorPanForLefty && state.isLeftHanded) ? -1 : 1;
+        return Math.max(-1, Math.min(1, (basePan || 0) * mul));
+    }
+
+    function mxMidiPitchToXmlSpelling(midi, fifths) {
+        const m = Math.max(0, Math.min(127, Math.round(midi)));
+        const pc = m % 12;
+        const octave = Math.floor(m / 12) - 1;
+        const sharps = [
+            { step: 'C', alter: 0 }, { step: 'C', alter: 1 }, { step: 'D', alter: 0 }, { step: 'D', alter: 1 },
+            { step: 'E', alter: 0 }, { step: 'F', alter: 0 }, { step: 'F', alter: 1 }, { step: 'G', alter: 0 },
+            { step: 'G', alter: 1 }, { step: 'A', alter: 0 }, { step: 'A', alter: 1 }, { step: 'B', alter: 0 }
+        ];
+        const flats = [
+            { step: 'C', alter: 0 }, { step: 'D', alter: -1 }, { step: 'D', alter: 0 }, { step: 'E', alter: -1 },
+            { step: 'E', alter: 0 }, { step: 'F', alter: 0 }, { step: 'G', alter: -1 }, { step: 'G', alter: 0 },
+            { step: 'A', alter: -1 }, { step: 'A', alter: 0 }, { step: 'B', alter: -1 }, { step: 'B', alter: 0 }
+        ];
+        const sp = fifths < 0 ? flats[pc] : sharps[pc];
+        return { step: sp.step, alter: sp.alter, octave };
+    }
+
+    function mxGetProsodySyllablesPool() {
+        try {
+            const poem = poGetActivePoem();
+            if (!poem) return [];
+            const scan = poScanPoem(poem);
+            const out = [];
+            (scan.verses || []).forEach((v) => {
+                (v.syllables || []).forEach((s) => {
+                    const txt = String(s.text || '').replace(/‿/g, '').trim();
+                    if (txt) out.push(txt);
+                });
+            });
+            return out;
+        } catch (_) {
+            return [];
+        }
+    }
+
+    function mxBuildScoreFromSource(sourceId) {
+        const st = mxEnsureState();
+        const sid = sourceId || st.sourceId || 'melodia';
+        if (sid === 'imported' && mxRuntime.importedScore) {
+            return mxRuntime.importedScore;
+        }
+        const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+        const tracks = [];
+        const chordMarkers = [];
+        let title = 'Obra Viola Studio';
+        let artist = 'Viola Studio • Fase 36';
+        let bpm = 92;
+        let timeSig = mxParseTimeSig('2/4');
+        let keyRootPc = 4;
+        let keyMode = 'major';
+        let lyricsAttached = false;
+        let tempoChanges = [];
+
+        if (sid === 'melodia') {
+            const comp = melGetActiveComp();
+            const plan = melBuildHarmonyPlan(comp, inst);
+            title = comp.title || 'Composição Caipira';
+            artist = comp.artist || 'Viola Studio • Fase 34';
+            bpm = Math.max(40, Math.min(220, comp.bpm || 92));
+            timeSig = mxParseTimeSig(comp.timeSignature || '2/4');
+            keyRootPc = plan.keyRootPc;
+            keyMode = plan.keyMode;
+
+            const spb = Math.max(2, comp.stepsPerBar || 4);
+            const measTicks = mxGetMeasureTicks(timeSig.num, timeSig.den, MX_PPQ);
+            const stepTicks = Math.max(60, Math.round(measTicks / spb));
+            const prosodyPool = st.attachProsodyLyrics ? mxGetProsodySyllablesPool() : [];
+            let pIdx = 0;
+
+            const v1Notes = [];
+            const v2Notes = [];
+            const violaNotes = [];
+            const bassNotes = [];
+            const percNotes = [];
+
+            plan.bars.forEach((bar, bIdx) => {
+                const bt = bIdx * measTicks;
+                chordMarkers.push({ tick: bt, measure: bIdx + 1, symbol: bar.symbol });
+                const voicing = (resolveStageChordVoicings(bar.symbol, inst)[0] || []).slice();
+                const played = [];
+                for (let c = inst.courses.length - 1; c >= 0; c--) {
+                    if (typeof voicing[c] === 'number' && voicing[c] >= 0) {
+                        played.push({ c, f: voicing[c], midi: inst.courses[c].midi[0] + voicing[c] });
+                    }
+                }
+                const pulses = Math.max(2, Math.min(4, spb === 3 ? 3 : 2));
+                const pulseTicks = Math.max(120, Math.round(measTicks / pulses));
+                for (let p = 0; p < pulses; p++) {
+                    const pt = bt + p * pulseTicks;
+                    const subset = p === 0 ? played : played.slice(0, Math.min(3, played.length));
+                    subset.forEach((n, ni) => {
+                        violaNotes.push({
+                            startTick: pt + ni * 12,
+                            durTicks: Math.max(120, pulseTicks - 24),
+                            midi: n.midi,
+                            velocity: p === 0 ? 84 : 62,
+                            lyric: '',
+                            chordSymbol: p === 0 && ni === 0 ? bar.symbol : '',
+                            courseIdx: n.c,
+                            fret: n.f
+                        });
+                    });
+                }
+                if (bar.rootPc !== undefined) {
+                    let bMidi = 36 + ((bar.rootPc % 12) + 12) % 12;
+                    if (bMidi < 40) bMidi += 12;
+                    bassNotes.push({
+                        startTick: bt,
+                        durTicks: Math.max(240, Math.round(measTicks * 0.85)),
+                        midi: bMidi,
+                        velocity: 88,
+                        lyric: '',
+                        chordSymbol: '',
+                        courseIdx: inst.courses.length - 1,
+                        fret: Math.max(0, bMidi - inst.courses[inst.courses.length - 1].midi[0])
+                    });
+                }
+            });
+
+            plan.resolvedSteps.forEach((rs, idx) => {
+                const t = rs.barIdx * measTicks + rs.beatInBar * stepTicks;
+                if (st.includeClickTrack) {
+                    percNotes.push({
+                        startTick: t,
+                        durTicks: 120,
+                        midi: rs.beatInBar === 0 ? 37 : 42,
+                        velocity: rs.beatInBar === 0 ? 88 : 54,
+                        lyric: '',
+                        chordSymbol: ''
+                    });
+                }
+                if (rs.isRest || rs.isSustain) return;
+                let syl = String(rs.lyric || '').trim();
+                if (st.attachProsodyLyrics && prosodyPool.length > 0 && pIdx < prosodyPool.length) {
+                    syl = prosodyPool[pIdx];
+                    pIdx++;
+                    lyricsAttached = true;
+                } else if (syl) {
+                    lyricsAttached = true;
+                }
+                const durTicks = Math.max(120, rs.durSteps * stepTicks - 18);
+                v1Notes.push({
+                    startTick: t,
+                    durTicks,
+                    midi: rs.melMidi,
+                    velocity: 108,
+                    lyric: syl,
+                    chordSymbol: idx % spb === 0 ? rs.chordSymbol : '',
+                    courseIdx: rs.posV1 ? rs.posV1.c : undefined,
+                    fret: rs.posV1 ? rs.posV1.f : undefined
+                });
+                if (rs.v2Midi > 0) {
+                    v2Notes.push({
+                        startTick: t,
+                        durTicks,
+                        midi: rs.v2Midi,
+                        velocity: 92,
+                        lyric: syl,
+                        chordSymbol: '',
+                        courseIdx: rs.posV2 ? rs.posV2.c : undefined,
+                        fret: rs.posV2 ? rs.posV2.f : undefined
+                    });
+                }
+            });
+
+            tracks.push({ id: 'mx_v1', name: '1ª Voz Guia', shortName: '1ª Voz', role: 'voz1', midiChannel: 0, gmProgram: 52, isPerc: false, color: '#10b981', basePan: -0.34, clef: 'treble', isTabCapable: false, notes: v1Notes });
+            if (v2Notes.length > 0) tracks.push({ id: 'mx_v2', name: '2ª Voz Caipira', shortName: '2ª Voz', role: 'voz2', midiChannel: 1, gmProgram: 53, isPerc: false, color: '#06b6d4', basePan: 0.34, clef: 'treble', isTabCapable: false, notes: v2Notes });
+            tracks.push({ id: 'mx_viola', name: `${inst.shortName} (Base)`, shortName: 'Viola', role: 'viola', midiChannel: 2, gmProgram: inst.isPaired ? 25 : 24, isPerc: false, color: '#f59e0b', basePan: 0.0, clef: 'treble', isTabCapable: true, notes: violaNotes });
+            tracks.push({ id: 'mx_bass', name: 'Baixo Guia', shortName: 'Baixo', role: 'baixaria', midiChannel: 3, gmProgram: 32, isPerc: false, color: '#a855f7', basePan: -0.1, clef: 'bass', isTabCapable: false, notes: bassNotes });
+            if (percNotes.length > 0) tracks.push({ id: 'mx_perc', name: 'Pulso & Percussão', shortName: 'Perc.', role: 'perc', midiChannel: 9, gmProgram: 0, isPerc: true, color: '#f43f5e', basePan: 0.0, clef: 'percussion', isTabCapable: false, notes: percNotes });
+        } else if (sid === 'arranjador') {
+            const song = arrGetActiveSong();
+            const comp = arrCompileSong(song, inst, { loopSectionOnly: false, includeClick: st.includeClickTrack });
+            title = song.title || 'Arranjo Multi-Cenas';
+            artist = song.artist || 'Viola Studio • Fase 33';
+            bpm = Math.max(40, Math.min(220, song.bpm || 92));
+            timeSig = mxParseTimeSig(song.defaultTimeSig || '2/4');
+            keyRootPc = comp.keyInfo.rootPc;
+            keyMode = comp.keyInfo.mode === 'minor' ? 'minor' : 'major';
+
+            const secToTick = (s) => Math.max(0, Math.round(s * (bpm / 60) * MX_PPQ));
+            const measTicks = mxGetMeasureTicks(timeSig.num, timeSig.den, MX_PPQ);
+            (comp.chordsTimeline || []).forEach((ct) => {
+                const tk = secToTick(ct.startSec);
+                chordMarkers.push({ tick: tk, measure: Math.floor(tk / measTicks) + 1, symbol: ct.symbol });
+            });
+            (comp.sectionsMeta || []).forEach((sm, si) => {
+                const secObj = song.sections[si];
+                if (secObj && sm.effBpm && sm.effBpm !== bpm) {
+                    tempoChanges.push({ tick: secToTick(sm.startSec), bpm: sm.effBpm });
+                }
+            });
+
+            const buckets = {
+                arr_rasqueado: { name: 'Rasqueado & Levada', shortName: 'Rasq.', role: 'rasq', midiChannel: 0, gmProgram: 25, isPerc: false, color: '#f59e0b', basePan: -0.22, clef: 'treble', isTabCapable: false, notes: [] },
+                arr_arpejo: { name: 'Arpejo P-I-M-A', shortName: 'Arpejo', role: 'arpejo', midiChannel: 1, gmProgram: 24, isPerc: false, color: '#10b981', basePan: 0.25, clef: 'treble', isTabCapable: false, notes: [] },
+                arr_baixaria: { name: 'Baixarias & Bordões', shortName: 'Baixaria', role: 'baixaria', midiChannel: 2, gmProgram: 32, isPerc: false, color: '#06b6d4', basePan: -0.08, clef: 'bass', isTabCapable: false, notes: [] },
+                arr_looper: { name: 'Looper 4P Overlay', shortName: 'Looper', role: 'looper', midiChannel: 3, gmProgram: 25, isPerc: false, color: '#a855f7', basePan: 0.12, clef: 'treble', isTabCapable: false, notes: [] },
+                arr_perc_trans: { name: 'Percussão & Transições', shortName: 'Perc.', role: 'perc', midiChannel: 9, gmProgram: 0, isPerc: true, color: '#f43f5e', basePan: 0.0, clef: 'percussion', isTabCapable: false, notes: [] },
+                pulse_click: { name: 'Pulso Guia', shortName: 'Clique', role: 'perc', midiChannel: 9, gmProgram: 0, isPerc: true, color: '#64748b', basePan: 0.0, clef: 'percussion', isTabCapable: false, notes: [] }
+            };
+
+            (comp.events || []).forEach((ev) => {
+                const bk = buckets[ev.stemId];
+                if (!bk) return;
+                const tk = secToTick(ev.timeSec);
+                if (ev.kind === 'note' && isFinite(ev.midi)) {
+                    bk.notes.push({
+                        startTick: tk,
+                        durTicks: Math.max(80, secToTick(ev.durSec || 0.35)),
+                        midi: Math.max(24, Math.min(108, Math.round(ev.midi))),
+                        velocity: Math.max(20, Math.min(127, Math.round((ev.vel || 0.7) * 116))),
+                        lyric: '',
+                        chordSymbol: ''
+                    });
+                } else if (ev.kind === 'perc') {
+                    const pMidi = ev.percKind === 'rim' ? 37 : (ev.percKind === 'chock' ? 42 : 38);
+                    bk.notes.push({ startTick: tk, durTicks: 100, midi: pMidi, velocity: Math.max(24, Math.min(127, Math.round((ev.vel || 0.75) * 115))), lyric: '', chordSymbol: '' });
+                } else if (ev.kind === 'click' && st.includeClickTrack) {
+                    bk.notes.push({ startTick: tk, durTicks: 90, midi: ev.isDownbeat ? 37 : 42, velocity: ev.isDownbeat ? 82 : 48, lyric: '', chordSymbol: '' });
+                }
+            });
+
+            Object.keys(buckets).forEach((k) => {
+                if (buckets[k].notes.length > 0) tracks.push(Object.assign({ id: k }, buckets[k]));
+            });
+        } else if (sid === 'tab') {
+            const proj = getActiveTabProject();
+            const tabInst = INSTRUMENTS[proj.instrumentId || state.instrumentId] || inst;
+            title = proj.title || 'Tablatura Caipira';
+            artist = proj.author || 'Viola Studio • Fase 7';
+            bpm = Math.max(40, Math.min(220, proj.bpm || 96));
+            timeSig = mxParseTimeSig(proj.timeSignature || '2/4');
+            const kParsed = haParseChordToken(String(proj.key || 'E').split(/\s+/)[0]);
+            if (kParsed) {
+                keyRootPc = kParsed.rootPc;
+                keyMode = kParsed.broad === 'min' ? 'minor' : 'major';
+            }
+
+            const tabNotes = [];
+            const octNotes = [];
+            const percNotes = [];
+            let tickCursor = 0;
+            const secToTick = (d) => Math.max(60, Math.round((d || 0.25) * (96 / 60) * MX_PPQ));
+
+            (proj.steps || []).forEach((step, idx) => {
+                const durTicks = secToTick(step.d || step.dur || 0.25);
+                const rh = String(step.rh || step.tech || '').toLowerCase();
+                if (step.chord) {
+                    chordMarkers.push({ tick: tickCursor, measure: step.measure || (Math.floor(idx / 4) + 1), symbol: step.chord });
+                }
+                if (rh === 'tap') {
+                    percNotes.push({ startTick: tickCursor, durTicks: 120, midi: 38, velocity: 98, lyric: '', chordSymbol: '' });
+                } else {
+                    // Normaliza os 2 formatos de step do Tab Editor (notes[] ou frets[])
+                    let rawNotes = [];
+                    if (Array.isArray(step.notes) && step.notes.length > 0) {
+                        rawNotes = step.notes.filter((n) => n && typeof n.c === 'number' && typeof n.f === 'number' && n.f >= 0);
+                    } else if (Array.isArray(step.frets)) {
+                        step.frets.forEach((f, c) => {
+                            if (typeof f === 'number' && f >= 0) rawNotes.push({ c, f });
+                        });
+                    }
+                    rawNotes.forEach((rn, ni) => {
+                        const course = tabInst.courses[rn.c];
+                        if (!course) return;
+                        const baseMidi = course.midi[0] + rn.f;
+                        const strumOff = rh === 'rasq' ? ni * 16 : 0;
+                        tabNotes.push({
+                            startTick: tickCursor + strumOff,
+                            durTicks: Math.max(90, durTicks - strumOff - 12),
+                            midi: baseMidi,
+                            velocity: rh === 'rasq' ? 96 : 102,
+                            lyric: ni === 0 ? String(step.ann || step.label || '').slice(0, 14) : '',
+                            chordSymbol: ni === 0 ? (step.chord || '') : '',
+                            courseIdx: rn.c,
+                            fret: rn.f
+                        });
+                        if (st.includeOctaveStrings && tabInst.isPaired && course.midi.length === 2) {
+                            octNotes.push({
+                                startTick: tickCursor + strumOff + 6,
+                                durTicks: Math.max(90, durTicks - strumOff - 18),
+                                midi: course.midi[1] + rn.f,
+                                velocity: 72,
+                                lyric: '',
+                                chordSymbol: '',
+                                courseIdx: rn.c,
+                                fret: rn.f
+                            });
+                        }
+                    });
+                }
+                if (st.includeClickTrack && idx % 2 === 0) {
+                    percNotes.push({ startTick: tickCursor, durTicks: 90, midi: idx % 4 === 0 ? 37 : 42, velocity: idx % 4 === 0 ? 80 : 48, lyric: '', chordSymbol: '' });
+                }
+                tickCursor += durTicks;
+            });
+
+            tracks.push({ id: 'tab_main', name: `${tabInst.shortName} (Principal)`, shortName: 'Tab', role: 'viola', midiChannel: 0, gmProgram: tabInst.isPaired ? 25 : 24, isPerc: false, color: '#a855f7', basePan: -0.15, clef: 'treble', isTabCapable: true, notes: tabNotes });
+            if (octNotes.length > 0) tracks.push({ id: 'tab_oct', name: 'Pares Oitavados (+8ª)', shortName: 'Oitavas', role: 'viola', midiChannel: 1, gmProgram: 25, isPerc: false, color: '#06b6d4', basePan: 0.25, clef: 'treble', isTabCapable: true, notes: octNotes });
+            if (percNotes.length > 0) tracks.push({ id: 'tab_perc', name: 'Tampo & Pulso', shortName: 'Tampo', role: 'perc', midiChannel: 9, gmProgram: 0, isPerc: true, color: '#f43f5e', basePan: 0.0, clef: 'percussion', isTabCapable: false, notes: percNotes });
+        } else if (sid === 'baixaria') {
+            const arr = getActiveBaixariaArrangement();
+            const bxSt = state.baixariaLab || DEFAULT_BAIXARIA_STATE;
+            const styleMeta = BAIXARIA_STYLES_CATALOG[bxSt.styleId] || BAIXARIA_STYLES_CATALOG.modao_seresta;
+            title = `Baixaria • ${arr.activeData.title} (${styleMeta.shortLabel})`;
+            artist = 'Viola Studio • Fase 24';
+            bpm = Math.max(40, Math.min(220, bxSt.bpm || 92));
+            timeSig = mxParseTimeSig(arr.activeData.timeSignature || '2/4');
+            const kObj = HARMONIC_KEYS.find((k) => k.id === arr.activeData.keyId) || HARMONIC_KEYS[0];
+            keyRootPc = kObj.root;
+            keyMode = kObj.mode;
+
+            const bassNotes = [];
+            const cantNotes = [];
+            const compNotes = [];
+            const percNotes = [];
+            let tickCursor = 0;
+
+            (arr.steps || []).forEach((step, idx) => {
+                const durTicks = Math.max(120, Math.round((step.dBeats || 0.5) * MX_PPQ));
+                const isNewBar = idx === 0 || arr.steps[idx - 1].barIdx !== step.barIdx;
+                if (isNewBar) chordMarkers.push({ tick: tickCursor, measure: step.measure, symbol: step.chordWithBass || step.chord });
+                const course = arr.inst.courses[step.c];
+                if (course) {
+                    bassNotes.push({
+                        startTick: tickCursor,
+                        durTicks: Math.max(120, durTicks - 12),
+                        midi: course.midi[0] + step.f,
+                        velocity: 106,
+                        lyric: step.role || '',
+                        chordSymbol: isNewBar ? (step.chordWithBass || step.chord) : '',
+                        courseIdx: step.c,
+                        fret: step.f
+                    });
+                    if (st.includeOctaveStrings && arr.inst.isPaired && course.midi.length === 2) {
+                        cantNotes.push({
+                            startTick: tickCursor + 8,
+                            durTicks: Math.max(100, durTicks - 20),
+                            midi: course.midi[1] + step.f,
+                            velocity: 78,
+                            lyric: '',
+                            chordSymbol: '',
+                            courseIdx: step.c,
+                            fret: step.f
+                        });
+                    }
+                }
+                if (Array.isArray(step.harmonyNotes)) {
+                    step.harmonyNotes.forEach((hn, hi) => {
+                        const hc = arr.inst.courses[hn.c];
+                        if (!hc) return;
+                        compNotes.push({
+                            startTick: tickCursor + hi * 10,
+                            durTicks: Math.max(120, durTicks * 2 - 20),
+                            midi: hc.midi[0] + hn.f,
+                            velocity: 66,
+                            lyric: '',
+                            chordSymbol: '',
+                            courseIdx: hn.c,
+                            fret: hn.f
+                        });
+                    });
+                }
+                if (st.includeClickTrack && isNewBar) {
+                    percNotes.push({ startTick: tickCursor, durTicks: 100, midi: 37, velocity: 82, lyric: '', chordSymbol: '' });
+                }
+                tickCursor += durTicks;
+            });
+
+            tracks.push({ id: 'bx_bordao', name: 'Baixaria (Bordões)', shortName: 'Bordão', role: 'baixaria', midiChannel: 0, gmProgram: 32, isPerc: false, color: '#06b6d4', basePan: -0.2, clef: 'bass', isTabCapable: true, notes: bassNotes });
+            if (cantNotes.length > 0) tracks.push({ id: 'bx_cant', name: 'Cantadeira (+8ª)', shortName: 'Cantad.', role: 'viola', midiChannel: 1, gmProgram: 25, isPerc: false, color: '#10b981', basePan: 0.25, clef: 'treble', isTabCapable: true, notes: cantNotes });
+            if (compNotes.length > 0) tracks.push({ id: 'bx_comp', name: 'Apoio Harmônico', shortName: 'Apoio', role: 'viola', midiChannel: 2, gmProgram: 24, isPerc: false, color: '#f59e0b', basePan: 0.05, clef: 'treble', isTabCapable: true, notes: compNotes });
+            if (percNotes.length > 0) tracks.push({ id: 'bx_perc', name: 'Pulso Guia', shortName: 'Clique', role: 'perc', midiChannel: 9, gmProgram: 0, isPerc: true, color: '#64748b', basePan: 0.0, clef: 'percussion', isTabCapable: false, notes: percNotes });
+        } else if (sid === 'arpejo') {
+            const seq = getActiveArpejoSequence();
+            const arpSt = state.arpejoLab || DEFAULT_ARPEJO_STATE;
+            title = `Arpejo • ${seq.pattern.shortLabel} (${seq.activeData.title})`;
+            artist = 'Viola Studio • Fase 25';
+            bpm = Math.max(40, Math.min(220, arpSt.bpm || seq.pattern.defaultBpm || 84));
+            timeSig = mxParseTimeSig(seq.pattern.timeSignature || '4/4');
+            const kObj = HARMONIC_KEYS.find((k) => k.id === seq.activeData.keyId) || HARMONIC_KEYS[0];
+            keyRootPc = kObj.root;
+            keyMode = kObj.mode;
+
+            const measTicks = mxGetMeasureTicks(timeSig.num, timeSig.den, MX_PPQ);
+            const stepsPerBar = Math.max(1, getActiveArpejoPatternSteps().length);
+            const stepTicks = Math.max(90, Math.round(measTicks / stepsPerBar));
+            const thumbNotes = [];
+            const fingerNotes = [];
+            const percNotes = [];
+
+            (seq.steps || []).forEach((step, idx) => {
+                const tk = step.barIdx * measTicks + step.patIdx * stepTicks;
+                const isNewBar = idx === 0 || seq.steps[idx - 1].barIdx !== step.barIdx;
+                if (isNewBar) chordMarkers.push({ tick: tk, measure: step.measure, symbol: step.chord });
+                (step.events || []).forEach((ev) => {
+                    const course = seq.inst.courses[ev.c];
+                    if (!course) return;
+                    const noteObj = {
+                        startTick: tk,
+                        durTicks: Math.max(140, Math.round(stepTicks * 1.9)),
+                        midi: ev.midi,
+                        velocity: ev.isMelodyNote ? 112 : (ev.isThumb ? 96 : 82),
+                        lyric: ev.isMelodyNote ? '★' : '',
+                        chordSymbol: isNewBar && ev.isThumb ? step.chord : '',
+                        courseIdx: ev.c,
+                        fret: ev.f
+                    };
+                    if (ev.isThumb) thumbNotes.push(noteObj);
+                    else fingerNotes.push(noteObj);
+                    if (st.includeOctaveStrings && seq.inst.isPaired && course.midi.length === 2) {
+                        const octObj = Object.assign({}, noteObj, { midi: course.midi[1] + ev.f, velocity: Math.round(noteObj.velocity * 0.7), lyric: '' });
+                        if (ev.isThumb) thumbNotes.push(octObj);
+                        else fingerNotes.push(octObj);
+                    }
+                });
+                if (st.includeClickTrack && isNewBar) {
+                    percNotes.push({ startTick: tk, durTicks: 100, midi: 37, velocity: 82, lyric: '', chordSymbol: '' });
+                }
+            });
+
+            tracks.push({ id: 'arp_thumb', name: 'Polegar (p — Bordões)', shortName: 'Polegar', role: 'baixaria', midiChannel: 0, gmProgram: 24, isPerc: false, color: '#f59e0b', basePan: -0.25, clef: 'bass', isTabCapable: true, notes: thumbNotes });
+            tracks.push({ id: 'arp_fingers', name: 'Dedos (i-m-a)', shortName: 'Dedos', role: 'arpejo', midiChannel: 1, gmProgram: 25, isPerc: false, color: '#10b981', basePan: 0.25, clef: 'treble', isTabCapable: true, notes: fingerNotes });
+            if (percNotes.length > 0) tracks.push({ id: 'arp_perc', name: 'Pulso Guia', shortName: 'Clique', role: 'perc', midiChannel: 9, gmProgram: 0, isPerc: true, color: '#64748b', basePan: 0.0, clef: 'percussion', isTabCapable: false, notes: percNotes });
+        }
+
+        const fifths = mxKeyToFifths(keyRootPc, keyMode);
+        const measTicks = mxGetMeasureTicks(timeSig.num, timeSig.den, MX_PPQ);
+        let maxTick = measTicks;
+        tracks.forEach((tr) => tr.notes.forEach((n) => {
+            if (n.startTick + n.durTicks > maxTick) maxTick = n.startTick + n.durTicks;
+        }));
+        const totalMeasures = Math.max(1, Math.ceil(maxTick / measTicks));
+        const totalTicks = totalMeasures * measTicks;
+        const totalSec = Math.max(1, (totalTicks / MX_PPQ) * (60 / bpm));
+
+        return {
+            sourceId: sid,
+            title,
+            artist,
+            keyRootPc,
+            keyMode,
+            fifths,
+            bpm,
+            timeNum: timeSig.num,
+            timeDen: timeSig.den,
+            timeSignature: timeSig.label,
+            ppq: MX_PPQ,
+            totalTicks,
+            totalMeasures,
+            totalSec,
+            instId: inst.id,
+            instShortName: inst.shortName,
+            isPaired: Boolean(inst.isPaired),
+            lyricsAttached,
+            tempoChanges,
+            tracks,
+            chordMarkers
+        };
+    }
+
+    function mxWriteVLQ(arr, value) {
+        let v = Math.max(0, Math.round(value || 0));
+        const bytes = [v & 0x7f];
+        while ((v >>= 7) > 0) {
+            bytes.push((v & 0x7f) | 0x80);
+        }
+        for (let i = bytes.length - 1; i >= 0; i--) arr.push(bytes[i]);
+    }
+
+    function mxWriteU16BE(arr, val) {
+        arr.push((val >> 8) & 0xff, val & 0xff);
+    }
+
+    function mxWriteU32BE(arr, val) {
+        arr.push((val >>> 24) & 0xff, (val >>> 16) & 0xff, (val >>> 8) & 0xff, val & 0xff);
+    }
+
+    function mxWriteAscii(arr, str) {
+        for (let i = 0; i < str.length; i++) arr.push(str.charCodeAt(i) & 0x7f);
+    }
+
+    function mxBuildTrackChunk(events) {
+        const body = [];
+        events.sort((a, b) => (a.tick - b.tick) || (a.prio - b.prio));
+        let lastTick = 0;
+        events.forEach((ev) => {
+            const delta = Math.max(0, ev.tick - lastTick);
+            mxWriteVLQ(body, delta);
+            for (let i = 0; i < ev.bytes.length; i++) body.push(ev.bytes[i]);
+            lastTick = Math.max(lastTick, ev.tick);
+        });
+        mxWriteVLQ(body, 0);
+        body.push(0xff, 0x2f, 0x00); // End of Track
+        const chunk = [];
+        mxWriteAscii(chunk, 'MTrk');
+        mxWriteU32BE(chunk, body.length);
+        return chunk.concat(body);
+    }
+
+    function mxGetAudibleTracks(score, st) {
+        const hasSolo = Boolean(st.soloTrackId && score.tracks.some((t) => t.id === st.soloTrackId));
+        return score.tracks.filter((tr) => {
+            if (hasSolo) return tr.id === st.soloTrackId;
+            return !st.mutedTrackIds[tr.id];
+        });
+    }
+
+    function mxEncodeMidiSMF1(score, st) {
+        const enc = new TextEncoder();
+        const ppq = score.ppq || MX_PPQ;
+        const activeTracks = mxGetAudibleTracks(score, st);
+        const allOut = [];
+
+        // Header MThd (Formato 1 = multipista síncrono)
+        mxWriteAscii(allOut, 'MThd');
+        mxWriteU32BE(allOut, 6);
+        mxWriteU16BE(allOut, 1);
+        mxWriteU16BE(allOut, 1 + activeTracks.length);
+        mxWriteU16BE(allOut, ppq);
+
+        // Track 0: Conductor / Meta-eventos globais
+        const metaEvs = [];
+        const nameBytes = Array.from(enc.encode(String(score.title || 'Viola Studio').slice(0, 64)));
+        metaEvs.push({ tick: 0, prio: 0, bytes: [0xff, 0x03, ...(() => { const tmp = []; mxWriteVLQ(tmp, nameBytes.length); return tmp; })(), ...nameBytes] });
+        const denPow = Math.max(0, Math.round(Math.log2(score.timeDen || 4)));
+        metaEvs.push({ tick: 0, prio: 0, bytes: [0xff, 0x58, 0x04, score.timeNum & 0xff, denPow & 0xff, 24, 8] });
+        const sfByte = ((score.fifths % 256) + 256) % 256;
+        metaEvs.push({ tick: 0, prio: 0, bytes: [0xff, 0x59, 0x02, sfByte, score.keyMode === 'minor' ? 1 : 0] });
+        const uspq = Math.max(100000, Math.min(2000000, Math.round(60000000 / Math.max(30, score.bpm || 92))));
+        metaEvs.push({ tick: 0, prio: 0, bytes: [0xff, 0x51, 0x03, (uspq >> 16) & 0xff, (uspq >> 8) & 0xff, uspq & 0xff] });
+
+        (score.tempoChanges || []).forEach((tc) => {
+            const u = Math.max(100000, Math.min(2000000, Math.round(60000000 / Math.max(30, tc.bpm || score.bpm))));
+            metaEvs.push({ tick: Math.max(0, Math.round(tc.tick)), prio: 0, bytes: [0xff, 0x51, 0x03, (u >> 16) & 0xff, (u >> 8) & 0xff, u & 0xff] });
+        });
+
+        let markerCount = 0;
+        if (st.includeChordMarkers) {
+            (score.chordMarkers || []).forEach((cm) => {
+                const cb = Array.from(enc.encode(String(cm.symbol || '').slice(0, 24)));
+                if (cb.length === 0) return;
+                const lenArr = []; mxWriteVLQ(lenArr, cb.length);
+                metaEvs.push({ tick: Math.max(0, Math.round(cm.tick)), prio: 1, bytes: [0xff, 0x06, ...lenArr, ...cb] });
+                markerCount++;
+            });
+        }
+
+        const chunk0 = mxBuildTrackChunk(metaEvs);
+        chunk0.forEach((b) => allOut.push(b));
+
+        // Tracks Musicais
+        let totalNotes = 0;
+        let totalLyrics = 0;
+        const trackReport = [];
+
+        activeTracks.forEach((tr, tIdx) => {
+            const ch = tr.isPerc ? 9 : Math.max(0, Math.min(15, tr.midiChannel >= 0 && tr.midiChannel !== 9 ? tr.midiChannel : (tIdx >= 9 ? tIdx + 1 : tIdx)));
+            const evs = [];
+            const tnBytes = Array.from(enc.encode(String(tr.name || `Pista ${tIdx + 1}`).slice(0, 48)));
+            const tnLen = []; mxWriteVLQ(tnLen, tnBytes.length);
+            evs.push({ tick: 0, prio: 0, bytes: [0xff, 0x03, ...tnLen, ...tnBytes] });
+
+            const panEff = mxEffectivePan(tr.basePan, st);
+            const cc10 = Math.max(0, Math.min(127, Math.round(64 + panEff * 63)));
+            evs.push({ tick: 0, prio: 1, bytes: [0xb0 | ch, 0x07, 108] });
+            evs.push({ tick: 0, prio: 1, bytes: [0xb0 | ch, 0x0a, cc10] });
+            if (!tr.isPerc) {
+                evs.push({ tick: 0, prio: 1, bytes: [0xc0 | ch, Math.max(0, Math.min(127, tr.gmProgram || 25))] });
+            }
+
+            let trLyrics = 0;
+            (tr.notes || []).forEach((n) => {
+                const startTick = Math.max(0, Math.round(n.startTick || 0));
+                const endTick = startTick + Math.max(20, Math.round(n.durTicks || 120));
+                const pitch = Math.max(0, Math.min(127, Math.round(n.midi)));
+                const vel = Math.max(1, Math.min(127, Math.round(n.velocity || 92)));
+                if (n.lyric) {
+                    const lb = Array.from(enc.encode(String(n.lyric).slice(0, 32)));
+                    if (lb.length > 0) {
+                        const lLen = []; mxWriteVLQ(lLen, lb.length);
+                        evs.push({ tick: startTick, prio: 3, bytes: [0xff, 0x05, ...lLen, ...lb] });
+                        trLyrics++;
+                        totalLyrics++;
+                    }
+                }
+                evs.push({ tick: startTick, prio: 4, bytes: [0x90 | ch, pitch, vel] });
+                evs.push({ tick: endTick, prio: 2, bytes: [0x80 | ch, pitch, 0x00] });
+                totalNotes++;
+            });
+
+            const trChunk = mxBuildTrackChunk(evs);
+            trChunk.forEach((b) => allOut.push(b));
+            trackReport.push({ name: tr.name, channel: ch + 1, program: tr.gmProgram, isPerc: tr.isPerc, panCc: cc10, notes: tr.notes.length, lyrics: trLyrics, bytes: trChunk.length });
+        });
+
+        const bytes = new Uint8Array(allOut);
+        const blob = new Blob([bytes], { type: 'audio/midi' });
+        const meta = { format: 1, ppq, trackCount: 1 + activeTracks.length, musicTracks: activeTracks.length, totalNotes, totalLyrics, markerCount, sizeBytes: bytes.length, trackReport };
+        mxRuntime.lastMidiMeta = meta;
+        return { bytes, blob, meta };
+    }
+
+    function mxReadVLQ(bytes, posObj, limit) {
+        let val = 0;
+        let count = 0;
+        while (posObj.pos < limit && count < 4) {
+            const b = bytes[posObj.pos++];
+            val = (val << 7) | (b & 0x7f);
+            count++;
+            if ((b & 0x80) === 0) break;
+        }
+        return val;
+    }
+
+    function mxReadU16BE(bytes, off) { return (bytes[off] << 8) | bytes[off + 1]; }
+    function mxReadU32BE(bytes, off) { return ((bytes[off] << 24) >>> 0) + (bytes[off + 1] << 16) + (bytes[off + 2] << 8) + bytes[off + 3]; }
+
+    function mxParseMidiBytes(inputBuffer) {
+        const bytes = inputBuffer instanceof Uint8Array ? inputBuffer : new Uint8Array(inputBuffer);
+        if (bytes.length < 14) throw new Error('Arquivo .MID muito pequeno ou corrompido.');
+        const magic = String.fromCharCode(bytes[0], bytes[1], bytes[2], bytes[3]);
+        if (magic !== 'MThd') throw new Error('Cabeçalho MThd inválido — não é um Standard MIDI File.');
+        const hdrLen = mxReadU32BE(bytes, 4);
+        const format = mxReadU16BE(bytes, 8);
+        const ntrks = mxReadU16BE(bytes, 10);
+        const rawDiv = mxReadU16BE(bytes, 12);
+        const ppq = (rawDiv & 0x8000) ? 480 : Math.max(48, rawDiv || 480);
+        const dec = new TextDecoder('utf-8', { fatal: false });
+
+        let pos = 8 + hdrLen;
+        let bpm = 96;
+        let timeNum = 4;
+        let timeDen = 4;
+        let fifths = 0;
+        let keyMode = 'major';
+        let title = 'MIDI Importado';
+        const tempoChanges = [];
+        const parsedTracks = [];
+        const colors = ['#10b981', '#06b6d4', '#f59e0b', '#a855f7', '#f43f5e', '#38bdf8', '#eab308', '#ec4899'];
+
+        for (let t = 0; t < ntrks && pos + 8 <= bytes.length; t++) {
+            const trMagic = String.fromCharCode(bytes[pos], bytes[pos + 1], bytes[pos + 2], bytes[pos + 3]);
+            const trLen = mxReadU32BE(bytes, pos + 4);
+            const trStart = pos + 8;
+            const trEnd = Math.min(bytes.length, trStart + trLen);
+            pos = trEnd;
+            if (trMagic !== 'MTrk') continue;
+
+            const cur = { pos: trStart };
+            let tick = 0;
+            let runStatus = 0;
+            let trName = '';
+            let gmProgram = 25;
+            let channelUsed = 0;
+            let panNorm = 0;
+            let hasCh9 = false;
+            const openNotes = new Map();
+            const notes = [];
+            const lyrics = [];
+
+            let safety = 0;
+            while (cur.pos < trEnd && safety < 250000) {
+                safety++;
+                const delta = mxReadVLQ(bytes, cur, trEnd);
+                tick += delta;
+                if (cur.pos >= trEnd) break;
+
+                let status = bytes[cur.pos];
+                if (status < 0x80) {
+                    status = runStatus;
+                } else {
+                    cur.pos++;
+                    if (status < 0xf0) runStatus = status;
+                }
+
+                if (status === 0xff) {
+                    if (cur.pos >= trEnd) break;
+                    const metaType = bytes[cur.pos++];
+                    const mLen = mxReadVLQ(bytes, cur, trEnd);
+                    const mStart = cur.pos;
+                    const mEnd = Math.min(trEnd, mStart + mLen);
+                    const slice = bytes.subarray(mStart, mEnd);
+                    cur.pos = mEnd;
+                    if (metaType === 0x2f) break;
+                    if (metaType === 0x03) {
+                        const txt = dec.decode(slice).trim();
+                        if (txt) { if (!trName) trName = txt; if (t === 0 && format === 1) title = txt; }
+                    } else if (metaType === 0x05) {
+                        const lyr = dec.decode(slice).trim();
+                        if (lyr) lyrics.push({ tick, text: lyr });
+                    } else if (metaType === 0x51 && slice.length >= 3) {
+                        const uspq = (slice[0] << 16) | (slice[1] << 8) | slice[2];
+                        if (uspq > 0) {
+                            const nbpm = Math.max(30, Math.min(240, Math.round(60000000 / uspq)));
+                            if (tempoChanges.length === 0) bpm = nbpm;
+                            tempoChanges.push({ tick, bpm: nbpm });
+                        }
+                    } else if (metaType === 0x58 && slice.length >= 2) {
+                        timeNum = Math.max(1, Math.min(12, slice[0] || 4));
+                        timeDen = Math.pow(2, Math.max(0, Math.min(4, slice[1] || 2)));
+                    } else if (metaType === 0x59 && slice.length >= 2) {
+                        fifths = slice[0] > 127 ? slice[0] - 256 : slice[0];
+                        keyMode = slice[1] === 1 ? 'minor' : 'major';
+                    }
+                } else if (status === 0xf0 || status === 0xf7) {
+                    runStatus = 0;
+                    const sLen = mxReadVLQ(bytes, cur, trEnd);
+                    cur.pos = Math.min(trEnd, cur.pos + sLen);
+                } else {
+                    const type = status & 0xf0;
+                    const ch = status & 0x0f;
+                    if (ch === 9) hasCh9 = true;
+                    channelUsed = ch;
+                    if (type === 0xc0 || type === 0xd0) {
+                        if (cur.pos >= trEnd) break;
+                        const d1 = bytes[cur.pos++];
+                        if (type === 0xc0 && ch !== 9) gmProgram = d1;
+                    } else {
+                        if (cur.pos + 1 >= trEnd) break;
+                        const d1 = bytes[cur.pos++];
+                        const d2 = bytes[cur.pos++];
+                        if (type === 0x90 && d2 > 0) {
+                            const k = `${ch}_${d1}`;
+                            if (!openNotes.has(k)) openNotes.set(k, []);
+                            openNotes.get(k).push({ startTick: tick, velocity: d2, midi: d1, ch });
+                        } else if (type === 0x80 || (type === 0x90 && d2 === 0)) {
+                            const k = `${ch}_${d1}`;
+                            const q = openNotes.get(k);
+                            if (q && q.length > 0) {
+                                const on = q.shift();
+                                notes.push({ startTick: on.startTick, durTicks: Math.max(30, tick - on.startTick), midi: on.midi, velocity: on.velocity, lyric: '', chordSymbol: '' });
+                            }
+                        } else if (type === 0xb0 && d1 === 0x0a) {
+                            panNorm = Math.max(-1, Math.min(1, (d2 - 64) / 63));
+                        }
+                    }
+                }
+            }
+
+            // Fecha notas pendentes no fim da trilha
+            openNotes.forEach((q) => q.forEach((on) => {
+                notes.push({ startTick: on.startTick, durTicks: Math.max(120, Math.round(ppq / 2)), midi: on.midi, velocity: on.velocity, lyric: '', chordSymbol: '' });
+            }));
+
+            notes.sort((a, b) => a.startTick - b.startTick || b.midi - a.midi);
+            // Associa letras FF 05 às notas mais próximas
+            lyrics.forEach((ly) => {
+                let best = null;
+                let bestDist = ppq / 4;
+                for (let i = 0; i < notes.length; i++) {
+                    const d = Math.abs(notes[i].startTick - ly.tick);
+                    if (d <= bestDist && !notes[i].lyric) { bestDist = d; best = notes[i]; }
+                }
+                if (best) best.lyric = ly.text;
+            });
+
+            if (notes.length > 0) {
+                const isPerc = hasCh9 && notes.every(() => channelUsed === 9);
+                parsedTracks.push({
+                    id: `imp_t_${parsedTracks.length}`,
+                    name: trName || (isPerc ? 'Percussão (Ch 10)' : `${MIDI_GM_PROGRAM_NAMES[gmProgram] || 'Pista'} #${parsedTracks.length + 1}`),
+                    shortName: (trName || `P${parsedTracks.length + 1}`).slice(0, 10),
+                    role: isPerc ? 'perc' : (gmProgram === 32 || gmProgram === 33 ? 'baixaria' : 'viola'),
+                    midiChannel: channelUsed,
+                    gmProgram,
+                    isPerc,
+                    color: colors[parsedTracks.length % colors.length],
+                    basePan: panNorm,
+                    clef: isPerc ? 'percussion' : (gmProgram === 32 || gmProgram === 33 ? 'bass' : 'treble'),
+                    isTabCapable: false,
+                    notes
+                });
+            }
+        }
+
+        if (parsedTracks.length === 0) throw new Error('Nenhuma nota MIDI encontrada neste arquivo.');
+        const keyInfo = mxFifthsToKey(fifths, keyMode);
+        const measTicks = mxGetMeasureTicks(timeNum, timeDen, ppq);
+        let maxTick = measTicks;
+        parsedTracks.forEach((tr) => tr.notes.forEach((n) => {
+            if (n.startTick + n.durTicks > maxTick) maxTick = n.startTick + n.durTicks;
+        }));
+        const totalMeasures = Math.max(1, Math.ceil(maxTick / measTicks));
+        const totalTicks = totalMeasures * measTicks;
+        const totalSec = Math.max(1, (totalTicks / ppq) * (60 / bpm));
+
+        return {
+            sourceId: 'imported',
+            title,
+            artist: `SMF Tipo ${format} Importado`,
+            keyRootPc: keyInfo.rootPc,
+            keyMode: keyInfo.mode,
+            fifths,
+            bpm,
+            timeNum,
+            timeDen,
+            timeSignature: `${timeNum}/${timeDen}`,
+            ppq,
+            totalTicks,
+            totalMeasures,
+            totalSec,
+            instId: state.instrumentId,
+            instShortName: (INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e).shortName,
+            isPaired: Boolean((INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e).isPaired),
+            lyricsAttached: parsedTracks.some((tr) => tr.notes.some((n) => n.lyric)),
+            tempoChanges,
+            tracks: parsedTracks,
+            chordMarkers: []
+        };
+    }
+
+    function mxDecomposeDuration(divUnits) {
+        const remTable = [
+            { d: 48, type: 'whole', dots: 0 },
+            { d: 36, type: 'half', dots: 1 },
+            { d: 24, type: 'half', dots: 0 },
+            { d: 18, type: 'quarter', dots: 1 },
+            { d: 12, type: 'quarter', dots: 0 },
+            { d: 9, type: 'eighth', dots: 1 },
+            { d: 8, type: 'quarter', dots: 0, tuplet: true },
+            { d: 6, type: 'eighth', dots: 0 },
+            { d: 4, type: 'eighth', dots: 0, tuplet: true },
+            { d: 3, type: '16th', dots: 0 },
+            { d: 2, type: '16th', dots: 0, tuplet: true },
+            { d: 1, type: '32nd', dots: 0 }
+        ];
+        const out = [];
+        let rem = Math.max(0, Math.round(divUnits));
+        while (rem > 0) {
+            const pick = remTable.find((x) => x.d <= rem) || remTable[remTable.length - 1];
+            out.push(pick);
+            rem -= pick.d;
+        }
+        return out;
+    }
+
+    function mxChordToHarmonyXml(symbol, fifths) {
+        const parsed = haParseChordToken(symbol);
+        if (!parsed) return '';
+        const sp = mxMidiPitchToXmlSpelling(60 + parsed.rootPc, fifths);
+        let kind = 'major';
+        let kindText = '';
+        if (parsed.qual === 'min') { kind = 'minor'; kindText = 'm'; }
+        else if (parsed.qual === 'dom7') { kind = 'dominant'; kindText = '7'; }
+        else if (parsed.qual === 'maj7') { kind = 'major-seventh'; kindText = '7M'; }
+        else if (parsed.qual === 'min7') { kind = 'minor-seventh'; kindText = 'm7'; }
+        else if (parsed.qual === 'dim') { kind = 'diminished'; kindText = '°'; }
+        else if (parsed.qual === 'm7b5') { kind = 'half-diminished'; kindText = 'm7♭5'; }
+        else if (parsed.broad === 'aug') { kind = 'augmented'; kindText = '+'; }
+        else if (parsed.broad === 'sus') { kind = /2/.test(symbol) ? 'suspended-second' : 'suspended-fourth'; kindText = /2/.test(symbol) ? 'sus2' : 'sus4'; }
+        let bassXml = '';
+        if (typeof parsed.bassPc === 'number' && parsed.bassPc >= 0 && parsed.bassPc !== parsed.rootPc) {
+            const bp = mxMidiPitchToXmlSpelling(48 + parsed.bassPc, fifths);
+            bassXml = `<bass><bass-step>${bp.step}</bass-step>${bp.alter ? `<bass-alter>${bp.alter}</bass-alter>` : ''}</bass>`;
+        }
+        return `<harmony><root><root-step>${sp.step}</root-step>${sp.alter ? `<root-alter>${sp.alter}</root-alter>` : ''}</root><kind text="${mxEscapeXml(kindText)}">${kind}</kind>${bassXml}</harmony>`;
+    }
+
+    function mxEncodeMusicXML(score, st) {
+        const activeTracks = mxGetAudibleTracks(score, st);
+        const ppq = score.ppq || MX_PPQ;
+        const scale = MX_XML_DIVS / ppq;
+        const measDivs = Math.max(12, Math.round(MX_XML_DIVS * score.timeNum * (4 / score.timeDen)));
+        const totalMeasures = Math.max(1, score.totalMeasures);
+        const inst = INSTRUMENTS[score.instId] || INSTRUMENTS.viola_cebolao_e;
+
+        const lines = [];
+        lines.push('<?xml version="1.0" encoding="UTF-8"?>');
+        lines.push('<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">');
+        lines.push('<score-partwise version="3.1">');
+        lines.push(`  <work><work-title>${mxEscapeXml(score.title)}</work-title></work>`);
+        lines.push('  <identification>');
+        lines.push(`    <creator type="composer">${mxEscapeXml(score.artist || 'Viola Studio')}</creator>`);
+        lines.push(`    <encoding><software>Viola Studio (Fase 36)</software><supports element="accidental" type="yes"/><supports element="stem" type="yes"/></encoding>`);
+        lines.push('  </identification>');
+        lines.push('  <part-list>');
+        activeTracks.forEach((tr, i) => {
+            const pid = `P${i + 1}`;
+            const ch1 = tr.isPerc ? 10 : (Math.max(0, Math.min(15, tr.midiChannel !== 9 ? tr.midiChannel : (i >= 9 ? i + 1 : i))) + 1);
+            const panVal = Math.round(mxEffectivePan(tr.basePan, st) * 90);
+            lines.push(`    <score-part id="${pid}">`);
+            lines.push(`      <part-name>${mxEscapeXml(tr.name)}</part-name>`);
+            lines.push(`      <part-abbreviation>${mxEscapeXml(tr.shortName || tr.name.slice(0, 6))}</part-abbreviation>`);
+            lines.push(`      <midi-instrument id="${pid}-I1"><midi-channel>${ch1}</midi-channel>${tr.isPerc ? '' : `<midi-program>${Math.max(1, Math.min(128, (tr.gmProgram || 24) + 1))}</midi-program>`}<volume>80</volume><pan>${panVal}</pan></midi-instrument>`);
+            lines.push('    </score-part>');
+        });
+        lines.push('  </part-list>');
+
+        let measuresValidated = 0;
+        let measuresExactSum = 0;
+        let lyricNodes = 0;
+
+        activeTracks.forEach((tr, pIdx) => {
+            const pid = `P${pIdx + 1}`;
+            lines.push(`  <part id="${pid}">`);
+            const segs = [];
+            (tr.notes || []).forEach((n) => {
+                const sDiv = Math.max(0, Math.round((n.startTick || 0) * scale));
+                const dDiv = Math.max(1, Math.round((n.durTicks || 120) * scale));
+                const eDiv = sDiv + dDiv;
+                segs.push({ sDiv, eDiv, midi: n.midi, lyric: n.lyric || '', courseIdx: n.courseIdx, fret: n.fret });
+            });
+
+            for (let m = 0; m < totalMeasures; m++) {
+                const mStart = m * measDivs;
+                const mEnd = mStart + measDivs;
+                let sumCheck = 0;
+                lines.push(`    <measure number="${m + 1}">`);
+
+                if (m === 0) {
+                    const clefSign = tr.clef === 'percussion' ? 'percussion' : (tr.clef === 'bass' ? 'F' : 'G');
+                    const clefLine = tr.clef === 'percussion' ? '2' : (tr.clef === 'bass' ? '4' : '2');
+                    lines.push('      <attributes>');
+                    lines.push(`        <divisions>${MX_XML_DIVS}</divisions>`);
+                    lines.push(`        <key><fifths>${score.fifths}</fifths><mode>${score.keyMode}</mode></key>`);
+                    lines.push(`        <time><beats>${score.timeNum}</beats><beat-type>${score.timeDen}</beat-type></time>`);
+                    lines.push(`        <clef><sign>${clefSign}</sign><line>${clefLine}</line></clef>`);
+                    if (st.includeTabTuningXml && tr.isTabCapable) {
+                        const cCount = inst.courses.length;
+                        lines.push(`        <staff-details><staff-lines>${cCount}</staff-lines>`);
+                        for (let ci = cCount - 1; ci >= 0; ci--) {
+                            const lineNum = cCount - ci;
+                            const sp = mxMidiPitchToXmlSpelling(inst.courses[ci].midi[0], score.fifths);
+                            lines.push(`          <staff-tuning line="${lineNum}"><tuning-step>${sp.step}</tuning-step>${sp.alter ? `<tuning-alter>${sp.alter}</tuning-alter>` : ''}<tuning-octave>${sp.octave}</tuning-octave></staff-tuning>`);
+                        }
+                        lines.push('        </staff-details>');
+                    }
+                    lines.push('      </attributes>');
+                    lines.push(`      <direction placement="above"><sound tempo="${Math.round(score.bpm)}"/></direction>`);
+                }
+
+                // Acordes <harmony> na 1ª pista melódica/principal
+                const barChords = (pIdx === 0 && st.includeChordMarkers)
+                    ? (score.chordMarkers || []).filter((cm) => {
+                        const ct = Math.round(cm.tick * scale);
+                        return ct >= mStart && ct < mEnd;
+                    })
+                    : [];
+                if (barChords.length > 0 && Math.round(barChords[0].tick * scale) <= mStart) {
+                    const hXml = mxChordToHarmonyXml(barChords[0].symbol, score.fifths);
+                    if (hXml) lines.push(`      ${hXml}`);
+                }
+
+                // Coleta fatias dentro do compasso
+                const localMap = new Map();
+                segs.forEach((sg) => {
+                    if (sg.eDiv <= mStart || sg.sDiv >= mEnd) return;
+                    const clStart = Math.max(mStart, sg.sDiv);
+                    const clEnd = Math.min(mEnd, sg.eDiv);
+                    if (clEnd <= clStart) return;
+                    const tieStop = sg.sDiv < mStart;
+                    const tieStart = sg.eDiv > mEnd;
+                    if (!localMap.has(clStart)) localMap.set(clStart, []);
+                    localMap.get(clStart).push({ endDiv: clEnd, midi: sg.midi, lyric: tieStop ? '' : sg.lyric, tieStart, tieStop, courseIdx: sg.courseIdx, fret: sg.fret });
+                });
+
+                const onsets = Array.from(localMap.keys()).sort((a, b) => a - b);
+                let cursor = mStart;
+
+                onsets.forEach((onDiv, oi) => {
+                    if (onDiv > cursor) {
+                        mxDecomposeDuration(onDiv - cursor).forEach((pc) => {
+                            sumCheck += pc.d;
+                            lines.push(`      <note><rest/><duration>${pc.d}</duration><type>${pc.type}</type>${pc.dots ? '<dot/>' : ''}${pc.tuplet ? '<time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes></time-modification>' : ''}</note>`);
+                        });
+                        cursor = onDiv;
+                    }
+                    const nextOn = oi + 1 < onsets.length ? onsets[oi + 1] : mEnd;
+                    const grp = localMap.get(onDiv);
+                    const grpEnd = Math.min(nextOn, Math.max(...grp.map((g) => g.endDiv)));
+                    const grpDur = Math.max(1, grpEnd - cursor);
+                    const pieces = mxDecomposeDuration(grpDur);
+
+                    pieces.forEach((pc, pi) => {
+                        sumCheck += pc.d;
+                        const pTieStart = pi < pieces.length - 1;
+                        const pTieStop = pi > 0;
+                        grp.forEach((nt, ni) => {
+                            const isChord = ni > 0;
+                            const pitchXml = tr.isPerc
+                                ? `<unpitched><display-step>${nt.midi === 37 ? 'C' : (nt.midi === 42 ? 'G' : 'E')}</display-step><display-octave>${nt.midi === 42 ? 5 : (nt.midi === 37 ? 5 : 4)}</display-octave></unpitched>`
+                                : (() => {
+                                    const sp = mxMidiPitchToXmlSpelling(nt.midi, score.fifths);
+                                    return `<pitch><step>${sp.step}</step>${sp.alter ? `<alter>${sp.alter}</alter>` : ''}<octave>${sp.octave}</octave></pitch>`;
+                                })();
+                            const tStop = pTieStop || (pi === 0 && nt.tieStop);
+                            const tStart = pTieStart || (pi === pieces.length - 1 && nt.tieStart);
+                            const tieTags = `${tStop ? '<tie type="stop"/>' : ''}${tStart ? '<tie type="start"/>' : ''}`;
+                            const techXml = (st.includeTabTuningXml && tr.isTabCapable && typeof nt.courseIdx === 'number' && typeof nt.fret === 'number')
+                                ? `<technical><string>${nt.courseIdx + 1}</string><fret>${nt.fret}</fret></technical>`
+                                : '';
+                            const notsInner = `${tStop ? '<tied type="stop"/>' : ''}${tStart ? '<tied type="start"/>' : ''}${techXml}`;
+                            const lyrXml = (pi === 0 && ni === 0 && nt.lyric) ? (() => { lyricNodes++; return `<lyric number="1"><syllabic>single</syllabic><text>${mxEscapeXml(nt.lyric)}</text></lyric>`; })() : '';
+                            lines.push(`      <note>${isChord ? '<chord/>' : ''}${pitchXml}<duration>${pc.d}</duration>${tieTags}<type>${pc.type}</type>${pc.dots ? '<dot/>' : ''}${pc.tuplet ? '<time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes></time-modification>' : ''}${notsInner ? `<notations>${notsInner}</notations>` : ''}${lyrXml}</note>`);
+                        });
+                    });
+                    cursor = grpEnd;
+                });
+
+                if (cursor < mEnd) {
+                    mxDecomposeDuration(mEnd - cursor).forEach((pc) => {
+                        sumCheck += pc.d;
+                        lines.push(`      <note><rest/><duration>${pc.d}</duration><type>${pc.type}</type>${pc.dots ? '<dot/>' : ''}${pc.tuplet ? '<time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes></time-modification>' : ''}</note>`);
+                    });
+                }
+
+                measuresValidated++;
+                if (sumCheck === measDivs) measuresExactSum++;
+                lines.push('    </measure>');
+            }
+            lines.push('  </part>');
+        });
+
+        lines.push('</score-partwise>');
+        const xml = lines.join('\n');
+        const blob = new Blob([xml], { type: 'application/vnd.recordare.musicxml+xml;charset=utf-8' });
+        const audit = { partCount: activeTracks.length, measureCount: totalMeasures, measuresValidated, measuresExactSum, lyricNodes, sizeBytes: new TextEncoder().encode(xml).length, exactPct: measuresValidated > 0 ? Math.round((measuresExactSum / measuresValidated) * 100) : 100 };
+        mxRuntime.lastXmlText = xml;
+        mxRuntime.lastXmlAudit = audit;
+        return { xml, blob, audit };
+    }
+
+    function mxDownloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1200);
+    }
+
+    function mxTriggerExport(kind) {
+        const st = mxEnsureState();
+        const score = mxBuildScoreFromSource(st.sourceId);
+        const baseName = mxSafeFilename(score.title);
+        if (kind === 'mid') {
+            const res = mxEncodeMidiSMF1(score, st);
+            mxDownloadBlob(res.blob, `${baseName}.mid`);
+            if (window.showToast) window.showToast(`.MID SMF1 exportado (${res.meta.trackCount} trilhas • ${(res.meta.sizeBytes / 1024).toFixed(1)} KB)!`);
+            renderMidiXmlSection();
+        } else if (kind === 'xml') {
+            const res = mxEncodeMusicXML(score, st);
+            mxDownloadBlob(res.blob, `${baseName}.musicxml`);
+            if (window.showToast) window.showToast(`.MusicXML exportado (${res.audit.partCount} partes • ${res.audit.exactPct}% compassos exatos)!`);
+            renderMidiXmlSection();
+        } else if (kind === 'zip') {
+            const mid = mxEncodeMidiSMF1(score, st);
+            const xml = mxEncodeMusicXML(score, st);
+            const orientLabel = state.isLeftHanded ? 'Canhoto (Pan espelhado)' : 'Destro (Pan padrão)';
+            const reportTxt = [
+                'VIOLA STUDIO — RELATÓRIO DE EXPORTAÇÃO MIDI / MUSICXML (FASE 36)',
+                `Título: ${score.title}`,
+                `Autor/Origem: ${score.artist} (${score.sourceId})`,
+                `Instrumento: ${score.instShortName} • Orientação: ${orientLabel}`,
+                `Tonalidade: ${NOTE_NAMES[score.keyRootPc]}${score.keyMode === 'minor' ? 'm' : ''} (fifths=${score.fifths}) | BPM: ${score.bpm} | Compasso: ${score.timeSignature}`,
+                `MIDI SMF Tipo 1: ${mid.meta.trackCount} trilhas • ${mid.meta.totalNotes} notas • ${mid.meta.totalLyrics} letras • ${mid.meta.sizeBytes} bytes`,
+                `MusicXML 3.1: ${xml.audit.partCount} partes • ${xml.audit.measureCount} compassos • ${xml.audit.exactPct}% exatos • ${xml.audit.lyricNodes} <lyric>`
+            ].join('\n');
+            const zipBlob = wavBuildZipBlob([
+                { name: `${baseName}.mid`, data: mid.bytes },
+                { name: `${baseName}.musicxml`, data: xml.xml },
+                { name: 'relatorio-midi-xml.txt', data: reportTxt }
+            ]);
+            mxDownloadBlob(zipBlob, `${baseName}-midi-xml.zip`);
+            if (window.showToast) window.showToast('Pacote .ZIP (.mid + .musicxml + relatório) exportado!');
+            renderMidiXmlSection();
+        }
+    }
+
+    function ensureMidiXmlAudioGraph() {
+        const ctx = ensureAudioContext();
+        if (!ctx) return null;
+        if (mxAudioGraph && mxAudioGraph.ctx === ctx) return mxAudioGraph;
+        const limiter = ctx.createDynamicsCompressor();
+        limiter.threshold.value = -4.0;
+        limiter.knee.value = 3.0;
+        limiter.ratio.value = 12.0;
+        limiter.attack.value = 0.002;
+        limiter.release.value = 0.09;
+        limiter.connect(ctx.destination);
+        mxAudioGraph = { ctx, limiter };
+        return mxAudioGraph;
+    }
+
+    function stopMidiXmlAudio(silent) {
+        mxRuntime.isPlaying = false;
+        if (mxRuntime.rafId) { cancelAnimationFrame(mxRuntime.rafId); mxRuntime.rafId = null; }
+        (mxRuntime.timers || []).forEach((t) => clearTimeout(t));
+        mxRuntime.timers = [];
+        mxRuntime.playheadSec = 0;
+        if (!silent && state.activeToolId === 'midi-musicxml') {
+            mxRuntime.liveStatus = 'Prévia encerrada. Clique em qualquer compasso do Piano-Roll para ouvir ou exporte .MID / .MusicXML.';
+            renderMidiXmlSection();
+        }
+    }
+
+    function mxDrawPianoRollCanvas(score, st, playheadSec) {
+        const cv = document.getElementById('mx-pianoroll-canvas');
+        if (!cv || !score) return;
+        const ctx = cv.getContext('2d');
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const cssW = Math.max(300, cv.clientWidth || 760);
+        const cssH = Math.max(120, cv.clientHeight || 152);
+        cv.width = Math.round(cssW * dpr);
+        cv.height = Math.round(cssH * dpr);
+        ctx.scale(dpr, dpr);
+
+        ctx.fillStyle = '#070b13';
+        ctx.fillRect(0, 0, cssW, cssH);
+
+        const activeTracks = mxGetAudibleTracks(score, st);
+        let minM = 999; let maxM = 0;
+        activeTracks.forEach((tr) => {
+            if (tr.isPerc) return;
+            tr.notes.forEach((n) => { if (n.midi < minM) minM = n.midi; if (n.midi > maxM) maxM = n.midi; });
+        });
+        if (minM > maxM) { minM = 48; maxM = 76; }
+        minM = Math.max(24, minM - 2);
+        maxM = Math.min(96, maxM + 2);
+        const pitchSpan = Math.max(12, maxM - minM + 1);
+        const totalTicks = Math.max(1, score.totalTicks);
+        const measTicks = mxGetMeasureTicks(score.timeNum, score.timeDen, score.ppq || MX_PPQ);
+
+        // Linhas horizontais sutis
+        ctx.strokeStyle = 'rgba(51,65,85,0.28)';
+        ctx.lineWidth = 1;
+        for (let i = 0; i <= 4; i++) {
+            const y = 20 + (i / 4) * (cssH - 28);
+            ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(cssW, y); ctx.stroke();
+        }
+        // Barras de compasso e acordes
+        ctx.font = '10px "JetBrains Mono", monospace';
+        for (let m = 0; m <= score.totalMeasures; m++) {
+            const x = (m * measTicks / totalTicks) * cssW;
+            ctx.strokeStyle = 'rgba(100,116,139,0.38)';
+            ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, cssH); ctx.stroke();
+            if (m < score.totalMeasures) {
+                ctx.fillStyle = '#64748b';
+                ctx.fillText(`c.${m + 1}`, x + 3, 11);
+            }
+        }
+        (score.chordMarkers || []).forEach((cm) => {
+            const x = (cm.tick / totalTicks) * cssW;
+            ctx.fillStyle = '#fcd34d';
+            ctx.fillText(String(cm.symbol || '').slice(0, 8), x + 22, 11);
+        });
+
+        // Notas por trilha
+        const plotH = cssH - 26;
+        activeTracks.forEach((tr) => {
+            ctx.fillStyle = tr.color || '#10b981';
+            (tr.notes || []).forEach((n) => {
+                const x = (n.startTick / totalTicks) * cssW;
+                const w = Math.max(3, ((n.durTicks || 120) / totalTicks) * cssW - 1);
+                const y = tr.isPerc
+                    ? (cssH - 10)
+                    : (20 + (1 - (n.midi - minM) / pitchSpan) * plotH);
+                const h = tr.isPerc ? 5 : Math.max(4, Math.min(8, plotH / pitchSpan));
+                ctx.globalAlpha = tr.isPerc ? 0.65 : 0.88;
+                ctx.fillRect(x, y - h * 0.5, w, h);
+                if (n.lyric && w >= 10) {
+                    ctx.globalAlpha = 0.92;
+                    ctx.fillStyle = '#fef3c7';
+                    ctx.fillText(String(n.lyric).slice(0, 5), x, Math.max(19, y - 5));
+                    ctx.fillStyle = tr.color || '#10b981';
+                }
+            });
+        });
+        ctx.globalAlpha = 1;
+
+        // Playhead
+        if (playheadSec > 0 && score.totalSec > 0) {
+            const px = Math.min(cssW - 1, (playheadSec / score.totalSec) * cssW);
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, cssH); ctx.stroke();
+        }
+    }
+
+    function mxStartPlayback(offsetSec) {
+        stopAllAudio();
+        const st = mxEnsureState();
+        const score = mxBuildScoreFromSource(st.sourceId);
+        const activeTracks = mxGetAudibleTracks(score, st);
+        if (activeTracks.length === 0) {
+            if (window.showToast) window.showToast('Ative ao menos 1 trilha para ouvir.', 'error');
+            return;
+        }
+        const g = ensureMidiXmlAudioGraph();
+        if (!g) return;
+        if (g.ctx.state === 'suspended') g.ctx.resume().catch(() => {});
+
+        const startOff = Math.max(0, Math.min(score.totalSec - 0.1, offsetSec || 0));
+        const tickToSec = (tk) => (tk / (score.ppq || MX_PPQ)) * (60 / (score.bpm || 92));
+        const t0 = g.ctx.currentTime + 0.04;
+        mxRuntime.isPlaying = true;
+        mxRuntime.totalSec = score.totalSec;
+        mxRuntime.startCtxTime = t0 - startOff;
+        mxRuntime.playheadSec = startOff;
+        mxRuntime.liveStatus = `Tocando prévia "${score.title}" (${activeTracks.length} trilhas • ${state.isLeftHanded ? 'Pan Canhoto' : 'Pan Destro'})...`;
+
+        activeTracks.forEach((tr) => {
+            const pan = typeof g.ctx.createStereoPanner === 'function' ? g.ctx.createStereoPanner() : null;
+            const bus = g.ctx.createGain();
+            bus.gain.value = tr.role === 'perc' ? 0.45 : (tr.role === 'viola' ? 0.42 : 0.62);
+            if (pan) { pan.pan.value = mxEffectivePan(tr.basePan, st); bus.connect(pan); pan.connect(g.limiter); }
+            else bus.connect(g.limiter);
+
+            (tr.notes || []).slice(0, 600).forEach((n) => {
+                const nt = tickToSec(n.startTick);
+                if (nt + 0.01 < startOff) return;
+                const when = t0 + (nt - startOff);
+                const dur = Math.max(0.12, Math.min(1.6, tickToSec(n.durTicks || 120)));
+                const vel = Math.max(0.12, Math.min(1.0, (n.velocity || 90) / 127));
+                if (tr.isPerc) {
+                    const osc = g.ctx.createOscillator();
+                    const eg = g.ctx.createGain();
+                    osc.frequency.setValueAtTime(n.midi === 37 ? 1120 : (n.midi === 42 ? 780 : 210), when);
+                    eg.gain.setValueAtTime(0.0001, when);
+                    eg.gain.linearRampToValueAtTime(0.32 * vel, when + 0.003);
+                    eg.gain.exponentialRampToValueAtTime(0.0001, when + 0.055);
+                    osc.connect(eg); eg.connect(bus);
+                    osc.start(when); osc.stop(when + 0.06);
+                } else if (tr.role === 'voz1' || tr.role === 'voz2') {
+                    melSynthFormantVoice(g.ctx, bus, n.midi, when, dur, melExtractVowel(n.lyric), vel * 0.78, tr.role === 'voz2');
+                } else {
+                    const timbre = tr.role === 'baixaria' ? 'violao_nylon' : 'viola_brilhante';
+                    wavSynthStringNote(g.ctx, bus, n.midi, when, dur, timbre, vel * 0.72, 0);
+                }
+            });
+        });
+
+        const endMs = Math.max(200, (score.totalSec - startOff + 0.12) * 1000);
+        mxRuntime.timers.push(setTimeout(() => stopMidiXmlAudio(false), endMs));
+        renderMidiXmlSection();
+
+        const tickUi = () => {
+            if (!mxRuntime.isPlaying) return;
+            mxRuntime.playheadSec = Math.max(0, g.ctx.currentTime - mxRuntime.startCtxTime);
+            mxDrawPianoRollCanvas(score, st, mxRuntime.playheadSec);
+            const timeEl = document.getElementById('mx-play-time');
+            if (timeEl) timeEl.textContent = `${Math.min(score.totalSec, mxRuntime.playheadSec).toFixed(1)}s / ${score.totalSec.toFixed(1)}s`;
+            mxRuntime.rafId = requestAnimationFrame(tickUi);
+        };
+        mxRuntime.rafId = requestAnimationFrame(tickUi);
+    }
+
+    function mxTogglePlayback() {
+        if (mxRuntime.isPlaying) stopMidiXmlAudio(false);
+        else mxStartPlayback(0);
+    }
+
+    function mxSendImportedToMelodyStudio(trackIdx) {
+        const score = mxRuntime.importedScore;
+        if (!score || !score.tracks || score.tracks.length === 0) {
+            if (window.showToast) window.showToast('Importe um arquivo .MID primeiro.', 'error');
+            return;
+        }
+        const safeIdx = Math.max(0, Math.min(score.tracks.length - 1, trackIdx || 0));
+        const tr = score.tracks[safeIdx];
+        if (!tr || tr.notes.length === 0) return;
+
+        const spb = score.timeNum === 3 || score.timeNum === 6 ? 3 : 4;
+        const measTicks = mxGetMeasureTicks(score.timeNum, score.timeDen, score.ppq || MX_PPQ);
+        const stepTicks = Math.max(60, Math.round(measTicks / spb));
+        const barCount = Math.max(2, Math.min(8, Math.ceil(score.totalTicks / measTicks)));
+        const totalSteps = barCount * spb;
+        const steps = Array.from({ length: totalSteps }, () => ({ midi: -1, dur: 1, lyric: '', v2Manual: null }));
+
+        tr.notes.forEach((n) => {
+            const slot = Math.floor((n.startTick + stepTicks * 0.35) / stepTicks);
+            if (slot >= 0 && slot < totalSteps) {
+                if (steps[slot].midi < 0 || n.midi > steps[slot].midi) {
+                    steps[slot].midi = Math.max(40, Math.min(86, n.midi));
+                    steps[slot].lyric = String(n.lyric || '').slice(0, 8);
+                }
+            }
+        });
+
+        const keyRoot = NOTE_NAMES[score.keyRootPc] || 'E';
+        const chordSym = `${keyRoot}${score.keyMode === 'minor' ? 'm' : ''}`;
+        const domSym = `${NOTE_NAMES[(score.keyRootPc + 7) % 12]}7`;
+        const subSym = `${NOTE_NAMES[(score.keyRootPc + 5) % 12]}`;
+        const barChords = [];
+        for (let b = 0; b < barCount; b++) {
+            barChords.push(b === barCount - 2 ? domSym : (b === barCount - 1 ? chordSym : (b % 3 === 2 ? subSym : chordSym)));
+        }
+
+        const melSt = melEnsureState();
+        const nc = melNormalizeComp({
+            id: 'mel_mid_' + Date.now(),
+            title: `${score.title} [MIDI]`,
+            artist: `Importado de ${tr.name} (Fase 36)`,
+            keyRootPc: score.keyRootPc,
+            keyMode: score.keyMode,
+            bpm: score.bpm,
+            timeSignature: ['2/4', '3/4', '4/4', '6/8'].includes(score.timeSignature) ? score.timeSignature : '2/4',
+            stepsPerBar: spb,
+            chordsText: barChords.join(' | '),
+            harmonyMode: 'thirds_below',
+            notes: `Importado do arquivo .MID (pista "${tr.name}").`,
+            steps
+        }, 0);
+        melSt.comps.unshift(nc);
+        melSt.activeCompId = nc.id;
+        melSt.cursorStepIdx = 0;
+        saveViolaState();
+        setActiveViolaTool('composicao-melodica');
+        if (window.showToast) window.showToast(`Pista "${tr.name}" enviada para a Fase 34 (Piano-Roll)!`);
+    }
+
+    function mxSendImportedToTabEditor(trackIdx) {
+        const score = mxRuntime.importedScore;
+        if (!score || !score.tracks || score.tracks.length === 0) return;
+        const safeIdx = Math.max(0, Math.min(score.tracks.length - 1, trackIdx || 0));
+        const tr = score.tracks[safeIdx];
+        const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+        const grouped = new Map();
+        (tr.notes || []).slice(0, 64).forEach((n) => {
+            const qTick = Math.round(n.startTick / 120) * 120;
+            if (!grouped.has(qTick)) grouped.set(qTick, []);
+            grouped.get(qTick).push(n);
+        });
+        const measTicks = mxGetMeasureTicks(score.timeNum, score.timeDen, score.ppq || MX_PPQ);
+        const tabSteps = Array.from(grouped.keys()).sort((a, b) => a - b).map((tk) => {
+            const gNotes = grouped.get(tk);
+            const mapped = [];
+            gNotes.forEach((gn) => {
+                const pos = melMapSingleMidiToFret(gn.midi, inst);
+                if (pos && !mapped.some((x) => x.c === pos.c)) mapped.push({ c: pos.c, f: pos.f });
+            });
+            return {
+                measure: Math.floor(tk / measTicks) + 1,
+                beat: `${Math.floor((tk % measTicks) / MX_PPQ) + 1}`,
+                notes: mapped,
+                d: 0.25,
+                rh: mapped.length >= 2 ? 'p+i' : 'i',
+                lh: mapped.map((x) => x.f).join('-') || '—',
+                chord: '',
+                ann: gNotes[0].lyric || ''
+            };
+        });
+        if (!state.tabEditor) state.tabEditor = JSON.parse(JSON.stringify(DEFAULT_TAB_EDITOR_STATE));
+        const proj = {
+            id: 'tab_mid_' + Date.now(),
+            title: `${score.title} [MIDI]`,
+            author: `Importado de ${tr.name} • Fase 36`,
+            instrumentId: inst.id,
+            timeSignature: score.timeSignature,
+            bpm: score.bpm,
+            key: `${NOTE_NAMES[score.keyRootPc]}${score.keyMode === 'minor' ? 'm' : ''}`,
+            updatedAt: new Date().toISOString(),
+            steps: tabSteps
+        };
+        state.tabEditor.projects.unshift(proj);
+        state.tabEditor.activeProjectId = proj.id;
+        state.tabEditor.currentStepIdx = 0;
+        state.displayMode = 'TAB_EDITOR';
+        saveViolaState();
+        setActiveViolaTool('editor-tab');
+        if (window.showToast) window.showToast(`Pista "${tr.name}" convertida para o Editor de Tablaturas (F7)!`);
+    }
+
+    function mxPickBestMelodyTrackIdx(score) {
+        if (!score || !score.tracks || score.tracks.length === 0) return 0;
+        let bestIdx = 0;
+        let bestScore = -1;
+        score.tracks.forEach((tr, i) => {
+            if (tr.isPerc) return;
+            const sc = tr.notes.length + tr.notes.filter((n) => n.lyric).length * 4;
+            if (sc > bestScore) { bestScore = sc; bestIdx = i; }
+        });
+        return bestIdx;
+    }
+
+    function renderMidiXmlSection() {
+        const container = document.getElementById('viola-midi-xml-container');
+        if (!container) return;
+        const st = mxEnsureState();
+        const score = mxBuildScoreFromSource(st.sourceId);
+        const midiRes = mxEncodeMidiSMF1(score, st);
+        const xmlRes = mxEncodeMusicXML(score, st);
+        const panLabel = (st.mirrorPanForLefty && state.isLeftHanded) ? 'Canhoto (Espelhado)' : 'Destro (Padrão)';
+        const hasSolo = Boolean(st.soloTrackId && score.tracks.some((t) => t.id === st.soloTrackId));
+
+        const srcBtns = MIDI_XML_SOURCES.map((s) => `
+            <button type="button" data-mx-source="${s.id}" class="h-7 px-2 rounded-lg border text-[10.5px] font-mono flex items-center gap-1 transition ${st.sourceId === s.id ? 'bg-sky-500/25 border-sky-400 text-sky-200 font-bold' : 'bg-[#090d16] border-slate-800 text-slate-400 hover:text-slate-200'}">
+                <i data-lucide="${s.icon}" class="w-3 h-3"></i><span>${s.short}</span>
+            </button>`).join('') + (mxRuntime.importedScore ? `
+            <button type="button" data-mx-source="imported" class="h-7 px-2 rounded-lg border text-[10.5px] font-mono flex items-center gap-1 transition ${st.sourceId === 'imported' ? 'bg-amber-500/25 border-amber-400 text-amber-200 font-bold' : 'bg-[#090d16] border-slate-800 text-amber-300/80'}">
+                <span>★ Importado</span>
+            </button>` : '');
+
+        let bodyHtml = '';
+        if (st.subTab === 'export') {
+            const tracksHtml = score.tracks.map((tr) => {
+                const isMuted = Boolean(st.mutedTrackIds[tr.id]);
+                const isSolo = st.soloTrackId === tr.id;
+                const audible = hasSolo ? isSolo : !isMuted;
+                const effPan = mxEffectivePan(tr.basePan, st);
+                const panTag = Math.abs(effPan) < 0.05 ? 'C' : (effPan < 0 ? `L${Math.round(Math.abs(effPan) * 100)}` : `R${Math.round(effPan * 100)}`);
+                const lyrCnt = tr.notes.filter((n) => n.lyric).length;
+                return `<div class="rounded-lg border px-2.5 py-1.5 flex items-center gap-2 text-[11px] font-mono transition ${audible ? 'bg-[#090d16] border-slate-800' : 'bg-[#070b12]/60 border-slate-800/40 opacity-55'}">
+                    <span class="w-2 h-5 rounded-full shrink-0" style="background:${tr.color}"></span>
+                    <div class="min-w-0 flex-1">
+                        <div class="font-bold text-slate-100 truncate">${sbEscapeHtml(tr.name)}</div>
+                        <div class="text-[9.5px] text-slate-400">Ch ${tr.midiChannel + 1} • ${tr.isPerc ? 'GM Perc.' : (MIDI_GM_PROGRAM_NAMES[tr.gmProgram] || `GM ${tr.gmProgram}`)} • ${tr.notes.length} notas${lyrCnt ? ` • ${lyrCnt} síl.` : ''}</div>
+                    </div>
+                    <span class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-[9.5px] text-cyan-300 shrink-0">${panTag}</span>
+                    <button type="button" data-mx-mute="${sbEscapeHtml(tr.id)}" class="w-6 h-6 rounded border text-[9.5px] font-bold ${isMuted ? 'bg-rose-500/25 border-rose-400 text-rose-200' : 'bg-slate-900 border-slate-700 text-slate-400'}">M</button>
+                    <button type="button" data-mx-solo="${sbEscapeHtml(tr.id)}" class="w-6 h-6 rounded border text-[9.5px] font-bold ${isSolo ? 'bg-amber-500/25 border-amber-400 text-amber-200' : 'bg-slate-900 border-slate-700 text-slate-400'}">S</button>
+                </div>`;
+            }).join('');
+
+            bodyHtml = `
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5">
+                    <div class="lg:col-span-5 space-y-1.5">
+                        <div class="flex items-center justify-between text-[10px] font-mono text-slate-400">
+                            <span>TRILHAS (${midiRes.meta.musicTracks}/${score.tracks.length} ATIVAS)</span>
+                            <span>Pan: ${panLabel}</span>
+                        </div>
+                        <div class="space-y-1 max-h-[154px] overflow-y-auto pr-1">${tracksHtml}</div>
+                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-[10px] font-mono text-slate-300">
+                            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="mx-chk-lyrics" ${st.attachProsodyLyrics ? 'checked' : ''} class="accent-amber-400">Letras F35</label>
+                            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="mx-chk-chords" ${st.includeChordMarkers ? 'checked' : ''} class="accent-sky-400">Acordes/Marc.</label>
+                            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="mx-chk-octaves" ${st.includeOctaveStrings ? 'checked' : ''} class="accent-emerald-400">Oitavas Viola</label>
+                            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="mx-chk-click" ${st.includeClickTrack ? 'checked' : ''} class="accent-rose-400">Clique Ch10</label>
+                            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="mx-chk-tuning" ${st.includeTabTuningXml ? 'checked' : ''} class="accent-violet-400">Tuning XML</label>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-7 space-y-1.5">
+                        <div class="flex items-center justify-between text-[10px] font-mono text-slate-400">
+                            <span>PIANO-ROLL MULTITRILHA (CLIQUE P/ OUVIR • ${score.totalMeasures} COMP.)</span>
+                            <span id="mx-play-time" class="text-amber-300">${mxRuntime.playheadSec.toFixed(1)}s / ${score.totalSec.toFixed(1)}s</span>
+                        </div>
+                        <canvas id="mx-pianoroll-canvas" class="w-full h-[152px] rounded-xl border border-slate-800 cursor-pointer block"></canvas>
+                        <div class="grid grid-cols-3 gap-1.5 text-[10px] font-mono">
+                            <div class="px-2 py-1 rounded-lg bg-[#090d16] border border-slate-800 flex items-center justify-between"><span class="text-slate-400">.MID SMF1</span><strong class="text-sky-300">${(midiRes.meta.sizeBytes / 1024).toFixed(1)} KB</strong></div>
+                            <div class="px-2 py-1 rounded-lg bg-[#090d16] border border-slate-800 flex items-center justify-between"><span class="text-slate-400">.MusicXML</span><strong class="text-emerald-300">${xmlRes.audit.exactPct}% exato</strong></div>
+                            <div class="px-2 py-1 rounded-lg bg-[#090d16] border border-slate-800 flex items-center justify-between"><span class="text-slate-400">Letras</span><strong class="text-amber-300">${midiRes.meta.totalLyrics} ev.</strong></div>
+                        </div>
+                    </div>
+                </div>`;
+        } else if (st.subTab === 'import') {
+            const imp = mxRuntime.importedScore;
+            const selIdx = imp ? Math.max(0, Math.min(imp.tracks.length - 1, st.lastImportSelectedTrackIdx >= 0 ? st.lastImportSelectedTrackIdx : mxPickBestMelodyTrackIdx(imp))) : 0;
+            const impRows = imp ? imp.tracks.map((tr, i) => {
+                const lyrC = tr.notes.filter((n) => n.lyric).length;
+                const minP = Math.min(...tr.notes.map((n) => n.midi));
+                const maxP = Math.max(...tr.notes.map((n) => n.midi));
+                return `<tr class="border-t border-slate-800/70 text-[10.5px] font-mono ${i === selIdx ? 'bg-amber-500/10' : ''}">
+                    <td class="py-1 pr-2"><input type="radio" name="mx-imp-tr" value="${i}" data-mx-pick-imp="${i}" ${i === selIdx ? 'checked' : ''} class="accent-amber-400"></td>
+                    <td class="py-1 pr-2 font-bold text-slate-100">${sbEscapeHtml(tr.name)}</td>
+                    <td class="py-1 pr-2 text-slate-400">Ch ${tr.midiChannel + 1}</td>
+                    <td class="py-1 pr-2 text-sky-300">${tr.notes.length}</td>
+                    <td class="py-1 pr-2 text-emerald-300">${tr.isPerc ? 'Perc.' : `${melMidiToLabel(minP)}–${melMidiToLabel(maxP)}`}</td>
+                    <td class="py-1 text-right text-amber-300">${lyrC}</td>
+                </tr>`;
+            }).join('') : '';
+
+            bodyHtml = `
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5">
+                    <div class="lg:col-span-5 rounded-xl border border-dashed border-sky-500/45 bg-[#090d16] p-3 flex flex-col justify-between gap-2">
+                        <div class="space-y-1">
+                            <div class="text-xs font-bold text-sky-200 font-mono">Importador Universal .MID (SMF 0 / 1)</div>
+                            <p class="text-[11px] text-slate-400 leading-relaxed">Leia qualquer arquivo <strong>.mid</strong> localmente (running status, meta-eventos de tempo/compasso/tom e letras UTF-8) e envie a pista melódica para o Piano-Roll da <strong>Fase 34</strong> ou <strong>Tablatura F7</strong>.</p>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" id="btn-mx-open-file" class="h-8 px-3 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold">↑ Abrir Arquivo .MID</button>
+                            <button type="button" id="btn-mx-roundtrip-test" class="h-8 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-200 text-[10.5px] font-mono">↻ Round-trip (Auto-Teste)</button>
+                            <input type="file" id="mx-file-input" accept=".mid,.midi,audio/midi" class="hidden">
+                        </div>
+                    </div>
+                    <div class="lg:col-span-7 rounded-xl border border-slate-800 bg-[#090d16] p-2.5 space-y-2">
+                        ${imp ? `
+                            <div class="flex flex-wrap items-center justify-between gap-1 text-[10px] font-mono">
+                                <span class="text-emerald-300 font-bold">✓ ${sbEscapeHtml(imp.title)} • ${imp.bpm} BPM • ${imp.timeSignature} • ${imp.tracks.length} trilhas</span>
+                                <span class="text-slate-400">Tom: ${NOTE_NAMES[imp.keyRootPc]}${imp.keyMode === 'minor' ? 'm' : ''}</span>
+                            </div>
+                            <div class="max-h-[112px] overflow-y-auto pr-1">
+                                <table class="w-full text-left border-collapse">
+                                    <thead><tr class="text-[9.5px] font-mono uppercase text-slate-500"><th></th><th>Pista</th><th>Ch</th><th>Notas</th><th>Faixa</th><th class="text-right">Síl.</th></tr></thead>
+                                    <tbody>${impRows}</tbody>
+                                </table>
+                            </div>
+                            <div class="flex flex-wrap gap-1.5">
+                                <button type="button" id="btn-mx-send-f34" class="h-7 px-2.5 rounded-lg bg-teal-500/20 hover:bg-teal-500/30 border border-teal-400/50 text-teal-200 text-[10.5px] font-mono font-bold">→ Editar na Fase 34</button>
+                                <button type="button" id="btn-mx-send-f7" class="h-7 px-2.5 rounded-lg bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/50 text-violet-200 text-[10.5px] font-mono font-bold">→ Enviar p/ Tab F7</button>
+                                <button type="button" id="btn-mx-imp-to-xml" class="h-7 px-2.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 text-[10.5px] font-mono font-bold">↓ Converter p/ .MusicXML</button>
+                            </div>` : `<div class="h-[138px] flex items-center justify-center text-xs font-mono text-slate-500 text-center">Nenhum arquivo .MID carregado ainda.<br>Use "Abrir Arquivo .MID" ou "Round-trip (Auto-Teste)".</div>`}
+                    </div>
+                </div>`;
+        } else {
+            const trRows = midiRes.meta.trackReport.map((tr) => `
+                <tr class="border-t border-slate-800/70 text-[10px] font-mono">
+                    <td class="py-1 pr-2 text-slate-100 font-bold truncate">${sbEscapeHtml(tr.name)}</td>
+                    <td class="py-1 pr-2 text-sky-300">Ch ${tr.channel}</td>
+                    <td class="py-1 pr-2 text-cyan-300">${tr.panCc}</td>
+                    <td class="py-1 pr-2 text-emerald-300">${tr.notes}</td>
+                    <td class="py-1 pr-2 text-amber-300">${tr.lyrics}</td>
+                    <td class="py-1 text-right text-slate-400">${tr.bytes} B</td>
+                </tr>`).join('');
+            const xmlSnippet = xmlRes.xml.split('\n').slice(0, 42).join('\n');
+            bodyHtml = `
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5">
+                    <div class="lg:col-span-5 rounded-xl border border-slate-800 bg-[#090d16] p-2.5 space-y-1.5">
+                        <div class="text-[10px] font-mono text-sky-300 font-bold">ESTRUTURA BINÁRIA SMF TIPO 1 (MThd + MTrk)</div>
+                        <div class="text-[10px] font-mono text-slate-400">PPQ: <strong class="text-slate-200">${midiRes.meta.ppq}</strong> • Compassos XML exatos: <strong class="text-emerald-300">${xmlRes.audit.measuresExactSum}/${xmlRes.audit.measuresValidated}</strong> • Bytes: <strong class="text-amber-300">${midiRes.meta.sizeBytes}</strong></div>
+                        <div class="max-h-[146px] overflow-y-auto pr-1">
+                            <table class="w-full text-left border-collapse">
+                                <thead><tr class="text-[9px] font-mono uppercase text-slate-500"><th>Pista</th><th>Ch</th><th>CC10</th><th>Notas</th><th>Lyr</th><th class="text-right">Bytes</th></tr></thead>
+                                <tbody>${trRows}</tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-7 rounded-xl border border-slate-800 bg-[#070b13] p-2.5 space-y-1.5">
+                        <div class="flex items-center justify-between text-[10px] font-mono">
+                            <span class="text-emerald-300 font-bold">PRÉVIA .MUSICXML 3.1 (${xmlRes.audit.sizeBytes} bytes)</span>
+                            <button type="button" id="btn-mx-copy-xml" class="h-6 px-2 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[9.5px]">Copiar XML</button>
+                        </div>
+                        <pre class="max-h-[150px] overflow-auto text-[9.5px] font-mono text-slate-300 leading-snug whitespace-pre">${sbEscapeHtml(xmlSnippet)}</pre>
+                    </div>
+                </div>`;
+        }
+
+        container.innerHTML = `
+            <div class="bg-[#0f172a] border border-sky-500/30 rounded-2xl p-3.5 sm:p-4 space-y-2.5 shadow-2xl">
+                <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2 pb-2 border-b border-slate-800">
+                    <div class="min-w-0 flex flex-wrap items-center gap-1.5">
+                        <i data-lucide="file-code-2" class="w-4 h-4 text-sky-400 shrink-0"></i>
+                        <span class="font-bold text-xs sm:text-sm text-slate-100 truncate max-w-[230px]">${sbEscapeHtml(score.title)}</span>
+                        <span class="px-2 py-0.5 text-[10px] font-mono rounded bg-sky-500/15 text-sky-300 border border-sky-500/35">Fase 36</span>
+                        <span class="px-2 py-0.5 text-[10px] font-mono rounded bg-slate-900 text-amber-300 border border-slate-700">${NOTE_NAMES[score.keyRootPc]}${score.keyMode === 'minor' ? 'm' : ''} • ${score.bpm} BPM • ${score.timeSignature}</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                        <button type="button" id="btn-mx-play" class="h-8 px-3 rounded-lg text-xs font-bold transition ${mxRuntime.isPlaying ? 'bg-rose-600 hover:bg-rose-500 text-white' : 'bg-amber-500 hover:bg-amber-400 text-slate-950'}">${mxRuntime.isPlaying ? '■ Parar' : '▶ Ouvir'}</button>
+                        <button type="button" id="btn-mx-dl-mid" class="h-8 px-2.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-sky-200 text-[10.5px] font-mono font-bold">↓ .MID SMF1</button>
+                        <button type="button" id="btn-mx-dl-xml" class="h-8 px-2.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 text-[10.5px] font-mono font-bold">↓ .MusicXML</button>
+                        <button type="button" id="btn-mx-dl-zip" class="h-8 px-2.5 rounded-lg bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/50 text-violet-200 text-[10.5px] font-mono font-bold">↓ .ZIP</button>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-1">${srcBtns}</div>
+                    <div class="inline-flex rounded-lg bg-[#090d16] border border-slate-800 p-0.5 shrink-0">
+                        <button type="button" data-mx-subtab="export" class="px-2.5 py-1 text-[10.5px] font-mono rounded-md ${st.subTab === 'export' ? 'bg-sky-500 text-slate-950 font-bold' : 'text-slate-400 hover:text-slate-200'}">Exportar &amp; Trilhas</button>
+                        <button type="button" data-mx-subtab="import" class="px-2.5 py-1 text-[10.5px] font-mono rounded-md ${st.subTab === 'import' ? 'bg-amber-500 text-slate-950 font-bold' : 'text-slate-400 hover:text-slate-200'}">Importar .MID</button>
+                        <button type="button" data-mx-subtab="inspector" class="px-2.5 py-1 text-[10.5px] font-mono rounded-md ${st.subTab === 'inspector' ? 'bg-emerald-500 text-slate-950 font-bold' : 'text-slate-400 hover:text-slate-200'}">Inspetor &amp; XML</button>
+                    </div>
+                </div>
+
+                <div id="mx-live-status" class="text-[10px] font-mono text-slate-400 truncate">${sbEscapeHtml(mxRuntime.liveStatus)} • ${score.isPaired ? 'Viola Pares' : 'Violão 6c'} • ${panLabel}</div>
+                ${bodyHtml}
+            </div>
+        `;
+        if (window.VaultCore && window.VaultCore.refreshIcons) window.VaultCore.refreshIcons();
+        if (st.subTab === 'export') {
+            mxDrawPianoRollCanvas(score, st, mxRuntime.playheadSec);
+        }
+        bindMidiXmlEvents();
+    }
+
+    function bindMidiXmlEvents() {
+        const st = mxEnsureState();
+        document.querySelectorAll('[data-mx-source]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                stopMidiXmlAudio(true);
+                st.sourceId = btn.getAttribute('data-mx-source');
+                st.mutedTrackIds = {};
+                st.soloTrackId = '';
+                saveViolaState(); renderMidiXmlSection();
+            });
+        });
+        document.querySelectorAll('[data-mx-subtab]').forEach((btn) => {
+            btn.addEventListener('click', () => { st.subTab = btn.getAttribute('data-mx-subtab'); saveViolaState(); renderMidiXmlSection(); });
+        });
+        const btnPlay = document.getElementById('btn-mx-play');
+        if (btnPlay) btnPlay.addEventListener('click', mxTogglePlayback);
+        const btnMid = document.getElementById('btn-mx-dl-mid');
+        if (btnMid) btnMid.addEventListener('click', () => mxTriggerExport('mid'));
+        const btnXml = document.getElementById('btn-mx-dl-xml');
+        if (btnXml) btnXml.addEventListener('click', () => mxTriggerExport('xml'));
+        const btnZip = document.getElementById('btn-mx-dl-zip');
+        if (btnZip) btnZip.addEventListener('click', () => mxTriggerExport('zip'));
+
+        const bindChk = (id, key) => {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener('change', (e) => { st[key] = Boolean(e.target.checked); saveViolaState(); renderMidiXmlSection(); });
+        };
+        bindChk('mx-chk-lyrics', 'attachProsodyLyrics');
+        bindChk('mx-chk-chords', 'includeChordMarkers');
+        bindChk('mx-chk-octaves', 'includeOctaveStrings');
+        bindChk('mx-chk-click', 'includeClickTrack');
+        bindChk('mx-chk-tuning', 'includeTabTuningXml');
+
+        document.querySelectorAll('[data-mx-mute]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const tid = btn.getAttribute('data-mx-mute');
+                st.mutedTrackIds[tid] = !st.mutedTrackIds[tid];
+                saveViolaState(); renderMidiXmlSection();
+            });
+        });
+        document.querySelectorAll('[data-mx-solo]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const tid = btn.getAttribute('data-mx-solo');
+                st.soloTrackId = st.soloTrackId === tid ? '' : tid;
+                saveViolaState(); renderMidiXmlSection();
+            });
+        });
+
+        const cv = document.getElementById('mx-pianoroll-canvas');
+        if (cv) cv.addEventListener('click', (e) => {
+            const rect = cv.getBoundingClientRect();
+            const frac = Math.max(0, Math.min(0.98, (e.clientX - rect.left) / Math.max(1, rect.width)));
+            const score = mxBuildScoreFromSource(st.sourceId);
+            mxStartPlayback(frac * score.totalSec);
+        });
+
+        const btnOpenFile = document.getElementById('btn-mx-open-file');
+        const fileInput = document.getElementById('mx-file-input');
+        if (btnOpenFile && fileInput) {
+            btnOpenFile.addEventListener('click', () => { fileInput.value = ''; fileInput.click(); });
+            fileInput.addEventListener('change', (e) => {
+                const f = e.target.files && e.target.files[0];
+                if (!f) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    try {
+                        const parsed = mxParseMidiBytes(ev.target.result);
+                        parsed.title = f.name.replace(/\.(mid|midi)$/i, '') || parsed.title;
+                        mxRuntime.importedScore = parsed;
+                        st.lastImportSelectedTrackIdx = mxPickBestMelodyTrackIdx(parsed);
+                        st.lastImportedSummary = { title: parsed.title, bpm: parsed.bpm, timeSignature: parsed.timeSignature, tracks: parsed.tracks.length };
+                        mxRuntime.liveStatus = `Arquivo "${f.name}" lido (${parsed.tracks.length} trilhas • ${parsed.bpm} BPM).`;
+                        saveViolaState(); renderMidiXmlSection();
+                        if (window.showToast) window.showToast(`.MID "${f.name}" importado com sucesso!`);
+                    } catch (err) {
+                        if (window.showToast) window.showToast(`Erro ao ler .MID: ${err.message}`, 'error');
+                    }
+                };
+                reader.readAsArrayBuffer(f);
+            });
+        }
+
+        const btnRt = document.getElementById('btn-mx-roundtrip-test');
+        if (btnRt) btnRt.addEventListener('click', () => {
+            try {
+                const src = mxBuildScoreFromSource(st.sourceId === 'imported' ? 'melodia' : st.sourceId);
+                const encoded = mxEncodeMidiSMF1(src, st);
+                const parsed = mxParseMidiBytes(encoded.bytes);
+                parsed.title = `${src.title} [Round-Trip]`;
+                mxRuntime.importedScore = parsed;
+                st.lastImportSelectedTrackIdx = mxPickBestMelodyTrackIdx(parsed);
+                st.lastImportedSummary = { title: parsed.title, bpm: parsed.bpm, timeSignature: parsed.timeSignature, tracks: parsed.tracks.length };
+                mxRuntime.liveStatus = `Auto-teste SMF1 aprovado: ${encoded.meta.sizeBytes} B → ${parsed.tracks.length} trilhas recuperadas!`;
+                saveViolaState(); renderMidiXmlSection();
+                if (window.showToast) window.showToast('Round-trip .MID SMF1 concluído e validado!');
+            } catch (err) {
+                if (window.showToast) window.showToast(`Falha no round-trip: ${err.message}`, 'error');
+            }
+        });
+
+        document.querySelectorAll('[data-mx-pick-imp]').forEach((el) => {
+            el.addEventListener('change', () => {
+                st.lastImportSelectedTrackIdx = parseInt(el.getAttribute('data-mx-pick-imp'), 10) || 0;
+                saveViolaState(); renderMidiXmlSection();
+            });
+        });
+
+        const btnF34 = document.getElementById('btn-mx-send-f34');
+        if (btnF34) btnF34.addEventListener('click', () => mxSendImportedToMelodyStudio(st.lastImportSelectedTrackIdx >= 0 ? st.lastImportSelectedTrackIdx : 0));
+        const btnF7 = document.getElementById('btn-mx-send-f7');
+        if (btnF7) btnF7.addEventListener('click', () => mxSendImportedToTabEditor(st.lastImportSelectedTrackIdx >= 0 ? st.lastImportSelectedTrackIdx : 0));
+        const btnImpXml = document.getElementById('btn-mx-imp-to-xml');
+        if (btnImpXml) btnImpXml.addEventListener('click', () => {
+            if (!mxRuntime.importedScore) return;
+            const prev = st.sourceId;
+            st.sourceId = 'imported';
+            mxTriggerExport('xml');
+            st.sourceId = prev;
+        });
+
+        const btnCopyXml = document.getElementById('btn-mx-copy-xml');
+        if (btnCopyXml) btnCopyXml.addEventListener('click', () => {
+            const text = mxRuntime.lastXmlText || mxEncodeMusicXML(mxBuildScoreFromSource(st.sourceId), st).xml;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => {
+                    if (window.showToast) window.showToast('MusicXML copiado para a área de transferência!');
+                }).catch(() => {});
+            }
+        });
     }
 
     let tunerOsc = null;
@@ -56786,6 +58660,16 @@ function bindSolfegeEvents() {
             } else {
                 state.prosodyLab = JSON.parse(JSON.stringify(DEFAULT_PROSODY_LAB_STATE));
             }
+
+            if (saved.midiXml && typeof saved.midiXml === 'object') {
+                state.midiXml = Object.assign({}, DEFAULT_MIDI_XML_STATE, saved.midiXml, {
+                    mutedTrackIds: (saved.midiXml.mutedTrackIds && typeof saved.midiXml.mutedTrackIds === 'object') ? saved.midiXml.mutedTrackIds : {},
+                    soloTrackId: typeof saved.midiXml.soloTrackId === 'string' ? saved.midiXml.soloTrackId : '',
+                    sourceId: saved.midiXml.sourceId === 'imported' ? 'melodia' : (saved.midiXml.sourceId || 'melodia')
+                });
+            } else {
+                state.midiXml = JSON.parse(JSON.stringify(DEFAULT_MIDI_XML_STATE));
+            }
         }
     }
 
@@ -57004,11 +58888,16 @@ function bindSolfegeEvents() {
                 poems: copy.prosodyLab.poems.slice(0, 30)
             });
         }
+        if (copy.midiXml) {
+            copy.midiXml = Object.assign({}, copy.midiXml, {
+                sourceId: copy.midiXml.sourceId === 'imported' ? 'melodia' : copy.midiXml.sourceId
+            });
+        }
         C.store.set(C.STORAGE_KEYS.VIOLA, copy);
     }
 
     // =========================================================================
-    // ARQUITETURA DE ESTAÇÕES & MODO FOCO SEM ROLAGEM (37 FERRAMENTAS / 5 ESTAÇÕES)
+    // ARQUITETURA DE ESTAÇÕES & MODO FOCO SEM ROLAGEM (38 FERRAMENTAS / 5 ESTAÇÕES)
     // =========================================================================
     const VIOLA_STUDIO_CATEGORIES = [
         {
@@ -57419,7 +59308,7 @@ function bindSolfegeEvents() {
             desc: 'Modos Lídio, Mixolídio, Dórico e Nordestino mapeados no braço com 5 exercícios guiados por modo.'
         },
 
-        // 5. LUTHERIA, ACÚSTICA & PALCO (5)
+        // 5. LUTHERIA, ACÚSTICA & PALCO (6)
         {
             id: 'tensao-acao',
             categoryId: 'lutheria',
@@ -57474,6 +59363,17 @@ function bindSolfegeEvents() {
             fretboardMode: null,
             defaultShowFretboard: false,
             desc: 'Renderização OfflineAudioContext (44.1/48 kHz PCM 16/24-bit) de Looper, Reharm, Baixarias e Arpejos em Mix Master ou Stems .ZIP com EQ 3 bandas, Reverb IR e Limiter −1 dBTP.'
+        },
+        {
+            id: 'midi-musicxml',
+            categoryId: 'lutheria',
+            title: 'Exportador & Importador Universal .MID (SMF Tipo 1) & .MusicXML',
+            shortTitle: 'MIDI & MusicXML',
+            badge: 'Fase 36',
+            icon: 'file-code-2',
+            fretboardMode: null,
+            defaultShowFretboard: false,
+            desc: 'Serializador zero-dependências SMF Tipo 1 (.mid) e MusicXML 3.1 para F7, F24, F25, F33 e F34 com letras/sílabas da Fase 35, pan Canhoto/Destro, Piano-Roll e importador .mid.'
         }
     ];
 
@@ -57636,6 +59536,9 @@ function bindSolfegeEvents() {
                 break;
             case 'metrica-poetica':
                 renderProsodyLabSection();
+                break;
+            case 'midi-musicxml':
+                renderMidiXmlSection();
                 break;
         }
     }
@@ -58464,6 +60367,11 @@ function bindSolfegeEvents() {
                     <div data-viola-tool-panel="metrica-poetica">
                         <div id="viola-prosody-lab-container" class="space-y-3"></div>
                     </div>
+
+                    <!-- [38] Exportador & Importador Universal .MID (SMF Tipo 1) & .MusicXML (Fase 36) -->
+                    <div data-viola-tool-panel="midi-musicxml">
+                        <div id="viola-midi-xml-container" class="space-y-3"></div>
+                    </div>
                 </div>
 
                 <!-- 3. MODAL DE CATÁLOGO RÁPIDO DAS ${VIOLA_STUDIO_TOOLS.length} FERRAMENTAS (Ctrl+K) -->
@@ -58654,6 +60562,7 @@ function bindSolfegeEvents() {
         stopArrangerAudio(true);
         stopMelodyStudioAudio(true);
         stopProsodyLabAudio(true);
+        stopMidiXmlAudio(true);
     }
 
     function bindEvents() {
@@ -59293,6 +61202,12 @@ function bindSolfegeEvents() {
                 poTogglePlayback();
                 return;
             }
+            if (state.activeToolId === 'midi-musicxml' && k === ' ') {
+                e.preventDefault();
+                if (tag === 'button' && e.target && typeof e.target.blur === 'function') e.target.blur();
+                mxTogglePlayback();
+                return;
+            }
             if (state.activeToolId === 'pratica-espacada') {
                 if (k === ' ') {
                     e.preventDefault();
@@ -59430,6 +61345,7 @@ function bindSolfegeEvents() {
         renderArrangerSection();
         renderMelodyStudioSection();
         renderProsodyLabSection();
+        renderMidiXmlSection();
         renderMetronomeControls();
     }
 
