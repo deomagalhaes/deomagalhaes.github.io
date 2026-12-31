@@ -867,8 +867,8 @@
             shortDesc: 'Do viés de negatividade, catastrofização e pensamento dicotômico à autoilusão, hiper-racionalização e liberdade metacognitiva.',
             subtitle: 'Entenda como a mente cria armadilhas sofisticadas para evitar erro e incerteza — e como observar seus pensamentos sem ficar aprisionado por eles.',
             coverImage: 'assets/imagens/hero-8.jpg',
-            estimatedTime: '94 min de leitura total',
-            clinicalRationale: 'Quanto maior a inteligência analítica, mais convincentes tendem a ser as armadilhas cognitivas que usamos para escapar da vulnerabilidade. Esta trilha mapeia nove mecanismos de aprisionamento mental: parte do viés evolutivo de negatividade e da simulação catastrófica de ameaças, expõe a rigidez binária do pensamento tudo-ou-nada sob estresse, revela o tunelamento executivo gerado pela mentalidade de escassez, avança para a paralisia decisória movida pelo arrependimento antecipado, revela como a dissonância cognitiva e a hiper-racionalização mascaram a dor corporal, analisa a autópsia social após conversas e culmina na desfusão cognitiva e na metacognição.',
+            estimatedTime: '103 min de leitura total',
+            clinicalRationale: 'Quanto maior a inteligência analítica, mais convincentes tendem a ser as armadilhas cognitivas que usamos para escapar da vulnerabilidade. Esta trilha mapeia mecanismos profundos de aprisionamento mental: parte do viés evolutivo de negatividade e da simulação catastrófica de ameaças, expõe a rigidez binária do pensamento tudo-ou-nada sob estresse, revela o tunelamento executivo gerado pela mentalidade de escassez, avança para a paralisia decisória movida pelo arrependimento antecipado, revela como a dissonância cognitiva e a crença rígida no mundo justo mascaram a vulnerabilidade através da autoilusão ou autoculpabilização, analisa a hiper-racionalização e a autópsia social e culmina na desfusão cognitiva e na metacognição.',
             steps: [
                 {
                     role: 'Assimetria da Ameaça',
@@ -916,7 +916,15 @@
                     title: 'A Neurobiologia da Dissonância Cognitiva e da Autoilusão Defensiva',
                     url: 'artigos/a-neurobiologia-da-dissonancia-cognitiva-e-autoilusao-defensiva.html',
                     summary: 'Por que o córtex cingulado anterior reescreve fatos e cria narrativas convenientes para proteger a coerência da identidade.',
-                    bridgeNote: 'Em perfis altamente analíticos, essa defesa frequentemente assume a forma de explicar perfeitamente a própria dor sem jamais senti-la.'
+                    bridgeNote: 'Da mesma forma que reescrevemos escolhas para proteger a coerência interna, diante de perdas aleatórias ou injustiças o cérebro pode sacrificar a própria inocência para salvar a ilusão de um mundo previsível.'
+                },
+                {
+                    role: 'Mundo Justo & Autoculpa',
+                    readTime: '9 min',
+                    title: 'A Neurobiologia da Crença no Mundo Justo e da Autoculpabilização Pelo Infortúnio',
+                    url: 'artigos/a-neurobiologia-da-crenca-no-mundo-justo-e-autoculpabilizacao.html',
+                    summary: 'Como o pacto do mundo justo (Lerner), o estriado em busca de controle ilusório (Leotti & Delgado; Friston) e a culpa caractereológica (Janoff-Bulman; Neiman; Camus) fabricam autoacusação diante do acaso.',
+                    bridgeNote: 'Em perfis altamente analíticos, essas defesas contra a impotência frequentemente assumem a forma de explicar perfeitamente a própria dor sem jamais senti-la.'
                 },
                 {
                     role: 'Escudo Intelectual',
@@ -1049,6 +1057,20 @@
                     title: 'Matriz de Autonomia Epistêmica e Desarme do Reasseguramento (Dia 82)',
                     desc: 'Treine o atraso deliberado diante da dúvida, proteja a metaconfiança mnêmica e alcance a soberania na incerteza.',
                     url: 'jogos/jogo-autonomia-epistemica-reasseguramento.html',
+                    cta: 'Iniciar Prática →'
+                },
+                {
+                    type: 'Escala Psicométrica',
+                    title: 'Escala de Crença no Mundo Justo e Autoculpabilização (EMCMJ-AI / T-88)',
+                    desc: 'Avalie pacto do mundo justo (Lerner), autoculpa como controle ilusório (Leotti & Delgado), culpa caractereológica (Janoff-Bulman; Young) e intolerância ao acaso.',
+                    url: 'testes/teste-crenca-mundo-justo-autoculpabilizacao.html',
+                    cta: 'Realizar Escala →'
+                },
+                {
+                    type: 'Treino Neurocognitivo',
+                    title: 'Matriz de Discriminação Causal e Desarme da Autoculpa (Dia 87)',
+                    desc: 'Separe alcance técnico real, ação de terceiros e contingência sem recorrer ao tribunal interno do mundo justo.',
+                    url: 'jogos/jogo-discriminacao-causal-desarme-autoculpa.html',
                     cta: 'Iniciar Prática →'
                 }
             ]

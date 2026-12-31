@@ -24,6 +24,7 @@ Acesse a aplicação visual interativa diretamente no navegador:
 
 | Data | Artigo / Tema Base | Arquivo | Status |
 |---|---|---|---|
+| **31/12/2026** | **A Neurobiologia da Crença no Mundo Justo e da Autoculpabilização Pelo Infortúnio** | [social/2026-12-31-crenca-mundo-justo-autoculpabilizacao.md](2026-12-31-crenca-mundo-justo-autoculpabilizacao.md) | ✅ Pronto para postar |
 | **30/12/2026** | **A Neurobiologia da Desconexão com o Eu Futuro e do Desconto Temporal** | [social/2026-12-30-desconexao-eu-futuro-desconto-temporal.md](2026-12-30-desconexao-eu-futuro-desconto-temporal.md) | ✅ Pronto para postar |
 | **30/12/2026** | **A Neurobiologia do Efeito Holofote e da Vigilância do Olhar Alheio** | [social/2026-12-30-efeito-holofote-vigilancia-social.md](2026-12-30-efeito-holofote-vigilancia-social.md) | ✅ Pronto para postar |
 | **29/12/2026** | **A Neurobiologia do Viés de Atribuição Hostil e da Leitura Defensiva de Sinais Ambíguos** | [social/2026-12-29-vies-de-atribuicao-hostil-leitura-defensiva.md](2026-12-29-vies-de-atribuicao-hostil-leitura-defensiva.md) | ✅ Pronto para postar |

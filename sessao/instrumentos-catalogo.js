@@ -20,6 +20,114 @@
 
 window.SESSAO_CATALOGO_EXTRA = [
     {
+        id: "EMCMJ_AI",
+        code: "T-88",
+        shortTitle: "EMCMJ-AI (Mundo Justo & Autoculpa)",
+        fullTitle: "Escala Multidimensional de Crença no Mundo Justo, Ilusão de Controle e Autoculpabilização Pelo Infortúnio (EMCMJ-AI / T-88)",
+        cardDescription: "20 itens (4 dimensões). Pacto do mundo justo e contabilidade retributiva (Lerner), autoculpa como anestésico de controle ilusório no estriado (Leotti & Delgado), culpa caractereológica e postura punitiva (Janoff-Bulman; Young; Zahn) e intolerância ao acaso (Friston; Neiman; Camus; Nietzsche).",
+        category: "Regulação & Estresse",
+        icon: "scale",
+        accentColor: "teal",
+        protocolPrefix: "DM-MJAI-",
+        instruction: "Leia cada afirmação abaixo e assinale o quanto ela reflete sua experiência recente diante de <strong>perdas inesperadas, injustiças ou acontecimentos dolorosos sem explicação simples</strong>.",
+        options: [
+            { value: 1, label: "Discordo Totalmente", desc: "Não reflete" },
+            { value: 2, label: "Discordo Parcialmente", desc: "Pouco frequente" },
+            { value: 3, label: "Concordo Parcialmente", desc: "Frequente" },
+            { value: 4, label: "Concordo Totalmente", desc: "Reflete muito" }
+        ],
+        subscales: [
+            {
+                id: "pacto_mundo_justo",
+                label: "Pacto do Mundo Justo e Contabilidade Retributiva (Melvin Lerner)",
+                desc: "Expectativa implícita de que o esforço correto e a boa conduta garantem imunidade contra perdas, injustiças e acontecimentos dolorosos.",
+                color: "bg-teal-600"
+            },
+            {
+                id: "autoculpa_controle_ilusorio",
+                label: "Autoculpa Como Anestésico de Controle Ilusório (Leotti & Delgado; Janoff-Bulman)",
+                desc: "Recrutamento defensivo da culpa ('eu deveria ter previsto') para evitar o desamparo de admitir falta de controle sobre o acontecimento.",
+                color: "bg-amber-600"
+            },
+            {
+                id: "culpa_caractereologica_punicao",
+                label: "Culpa Caractereológica e Esquema de Punição (Janoff-Bulman; Young; Zahn et al.)",
+                desc: "Conversão de reveses contextuais em sentença global sobre defeito pessoal ou merecimento de sofrimento (tribunal interno implacável).",
+                color: "bg-sky-600"
+            },
+            {
+                id: "intolerancia_acaso_contingencia",
+                label: "Intolerância ao Acaso e Luto da Invulnerabilidade (Friston; Neiman; Camus; Nietzsche)",
+                desc: "Angústia preditiva diante do sofrimento sem autor e dificuldade em sustentar lucidez e ação sob um mundo contingente.",
+                color: "bg-rose-600"
+            }
+        ],
+        items: [
+            { id: 1, text: "No fundo, sinto que se eu fizer tudo certo, for cuidadoso(a) e agir com integridade, a vida não deveria permitir que coisas injustas ou dolorosas me atinjam.", domain: "pacto_mundo_justo", domainLabel: "Pacto Mundo Justo", reverse: false },
+            { id: 2, text: "Quando enfrento um revés sério apesar de ter me esforçado honestamente, fico profundamente indignado(a) como se um contrato tácito tivesse sido quebrado.", domain: "pacto_mundo_justo", domainLabel: "Pacto Mundo Justo", reverse: false },
+            { id: 3, text: "Costumo acreditar que quase tudo o que acontece às pessoas — inclusive crises graves — decorre de algum descuido, escolha errada ou merecimento anterior.", domain: "pacto_mundo_justo", domainLabel: "Pacto Mundo Justo", reverse: false },
+            { id: 4, text: "Quando vejo alguém passar por um infortúnio repentino, minha mente rapidamente procura o que aquela pessoa deixou de prevenir para sentir que comigo seria diferente.", domain: "pacto_mundo_justo", domainLabel: "Pacto Mundo Justo", reverse: false },
+            { id: 5, text: "Tenho dificuldade em aceitar que esforço intenso e boas intenções possam resultar em fracasso ou perda sem nenhuma falha moral envolvida.", domain: "pacto_mundo_justo", domainLabel: "Pacto Mundo Justo", reverse: false },
+
+            { id: 6, text: "Logo após um problema inesperado ou injustiça sofrida, minha mente busca obsessivamente algum detalhe em que 'eu deveria ter feito diferente', mesmo sem base realista.", domain: "autoculpa_controle_ilusorio", domainLabel: "Controle Ilusório", reverse: false },
+            { id: 7, text: "Estranhamente, sinto um alívio momentâneo ou sensação de ordem quando concluo que 'a culpa foi minha', pois isso me faz acreditar que posso evitar no futuro.", domain: "autoculpa_controle_ilusorio", domainLabel: "Controle Ilusório", reverse: false },
+            { id: 8, text: "Costumo assumir responsabilidade por erros de terceiros, atrasos externos ou imprevistos apenas para manter a sensação de que a situação depende das minhas mãos.", domain: "autoculpa_controle_ilusorio", domainLabel: "Controle Ilusório", reverse: false },
+            { id: 9, text: "Julgo minhas decisões passadas com base no desfecho posterior ('se deu errado depois, é porque fui imprudente'), ignorando o que era possível saber na hora.", domain: "autoculpa_controle_ilusorio", domainLabel: "Controle Ilusório", reverse: false },
+            { id: 10, text: "Acredito que, se eu aumentar ainda mais minha vigilância, perfeição ou planejamento, conseguirei blindar minha vida contra perdas imprevistas.", domain: "autoculpa_controle_ilusorio", domainLabel: "Controle Ilusório", reverse: false },
+
+            { id: 11, text: "Quando algo dá errado na minha vida afetiva, profissional ou de saúde, surge rapidamente o pensamento de que 'isso acontece porque há algo errado comigo'.", domain: "culpa_caractereologica_punicao", domainLabel: "Culpa Caractereológica", reverse: false },
+            { id: 12, text: "Sinto que, após uma falha ou perda, mereço carregar desconforto, privação ou autocrítica pesada como forma de 'pagar' pelo ocorrido.", domain: "culpa_caractereologica_punicao", domainLabel: "Culpa Caractereológica", reverse: false },
+            { id: 13, text: "Mesmo quando pessoas próximas me asseguram que não tive culpa por uma situação difícil, uma voz interna insiste que estou tentando me isentar sem merecer.", domain: "culpa_caractereologica_punicao", domainLabel: "Culpa Caractereológica", reverse: false },
+            { id: 14, text: "Tenho dificuldade em diferenciar 'eu cometi um erro humano específico' de 'eu sou defeituoso(a) ou culpado(a) pelo que sofro'.", domain: "culpa_caractereologica_punicao", domainLabel: "Culpa Caractereológica", reverse: false },
+            { id: 15, text: "O peso da autoacusação após perdas ou frustrações já me levou a quadros intensos de vergonha, paralisia ou desânimo persistente.", domain: "culpa_caractereologica_punicao", domainLabel: "Culpa Caractereológica", reverse: false, critical: true },
+
+            { id: 16, text: "A ideia de que uma dor profunda ou perda possa acontecer simplesmente por acaso, sem lição oculta nem culpado evidente, me provoca forte inquietação.", domain: "intolerancia_acaso_contingencia", domainLabel: "Intolerância ao Acaso", reverse: false },
+            { id: 17, text: "Fico remoendo o passado por semanas tentando descobrir 'o porquê exato' de algo ruim ter acontecido, porque aceitar que 'simplesmente aconteceu' parece insuportável.", domain: "intolerancia_acaso_contingencia", domainLabel: "Intolerância ao Acaso", reverse: false },
+            { id: 18, text: "Quando percebo que não controlo todos os riscos ao meu redor, sinto que me esforçar e me cuidar perde parte do sentido.", domain: "intolerancia_acaso_contingencia", domainLabel: "Intolerância ao Acaso", reverse: false },
+            { id: 19, text: "Quando outras pessoas são injustas ou falham comigo, frequentemente acabo invertendo a história na minha cabeça para acreditar que 'eu dei margem ou provoquei aquilo'.", domain: "intolerancia_acaso_contingencia", domainLabel: "Intolerância ao Acaso", reverse: false },
+            { id: 20, text: "Tenho dificuldade em olhar para uma ferida ou perda real com acolhimento simples, sem inventar uma justificativa moral sobre 'o que eu tinha que aprender ou pagar'.", domain: "intolerancia_acaso_contingencia", domainLabel: "Intolerância ao Acaso", reverse: false }
+        ],
+        cutoffs: [
+            {
+                max: 35,
+                label: "Discriminação Causal Lúcida e Aceitação da Contingência",
+                badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-300",
+                summary: "Diferencia responsabilidade contextual de acaso e ações de terceiros, sem converter infortúnios imprevisíveis em prova de defeito ou punição moral."
+            },
+            {
+                max: 52,
+                label: "Viés Situacional de Mundo Justo e Autoculpa Sob Incerteza",
+                badgeClass: "bg-yellow-100 text-yellow-800 border-yellow-300",
+                summary: "Diante de perdas inesperadas ou injustiças, o cérebro tende a buscar erros retrospectivos para restaurar sensação de controle e previsibilidade."
+            },
+            {
+                max: 68,
+                label: "Pacto Retributivo Ativo e Autoculpabilização Defensiva",
+                badgeClass: "bg-orange-100 text-orange-800 border-orange-300",
+                summary: "Forte adesão implícita à crença no mundo justo, convertendo reveses contextuais em culpa retrospectiva, hipervigilância preventiva e autoacusação injusta."
+            },
+            {
+                max: 80,
+                label: "Tribunal Interno Implacável e Fusão Severa Com Culpa Punitiva",
+                badgeClass: "bg-red-100 text-red-800 border-red-300",
+                summary: "A psique prefere declarar-se culpada ou defeituosa a encarar o acaso, acumulando vergonha tóxica e desgaste emocional severo. Recomenda-se avaliação e psicoterapia estruturada."
+            }
+        ],
+        references: [
+            "Camus, A. (2018). <em>O Mito de Sísifo</em>. Record.",
+            "Friston, K. (2010). The free-energy principle: a unified brain theory? <em>Nature Reviews Neuroscience</em>, 11(2), 127-138.",
+            "Janoff-Bulman, R. (1979). Characterological versus behavioral self-blame: inquiries into depression and rape. <em>Journal of Personality and Social Psychology</em>, 37(10), 1798-1809.",
+            "Janoff-Bulman, R. (1992). <em>Shattered Assumptions: Towards a New Psychology of Trauma</em>. Free Press.",
+            "Leotti, L. A., &amp; Delgado, M. R. (2011). The inherent reward of choice. <em>Psychological Science</em>, 22(10), 1310-1318.",
+            "Lerner, M. J. (1980). <em>The Belief in a Just World: A Fundamental Delusion</em>. Plenum Press.",
+            "Neiman, S. (2003). <em>O Mal no Pensamento Moderno</em>. DIFEL.",
+            "Nietzsche, F. (2009). <em>Genealogia da Moral</em>. Companhia das Letras.",
+            "Weil, S. (1993). <em>A Gravidade e a Graça</em>. Martins Fontes.",
+            "Young, J. E., Klosko, J. S., &amp; Weishaar, M. E. (2008). <em>Terapia do Esquema</em>. Artmed.",
+            "Zahn, R. et al. (2009). The neural basis of human social values: evidence from functional MRI. <em>Cerebral Cortex</em>, 19(2), 276-283."
+        ]
+    },
+    {
         id: "EDEF_DT",
         code: "T-87",
         shortTitle: "EDEF-DT (Eu Futuro & Desconto Temporal)",
