@@ -639,7 +639,7 @@
             shortDesc: 'Um diálogo entre Bauman, Byung-Chul Han, psicologia existencial e Viktor Frankl para atravessar o vazio contemporâneo.',
             subtitle: 'Quando o mal-estar não é apenas um desequilíbrio individual, mas o sintoma de uma cultura hiperprodutiva carente de significado.',
             coverImage: 'assets/imagens/hero-14.jpg',
-            estimatedTime: '87 min de leitura total',
+            estimatedTime: '96 min de leitura total',
             clinicalRationale: 'Nem toda angústia deve ser medicalizada ou tratada como defeito cognitivo: muitas vezes ela é a resposta lúcida de uma consciência diante da aceleração vazia. Esta trilha articula o diagnóstico sociológico contemporâneo (a liquidez dos vínculos em Bauman, a autoexploração em Byung-Chul Han, a indústria da insatisfação e a sociedade paliativa) com a resposta clínica da Psicologia Existencial e da Logoterapia de Viktor Frankl.',
             steps: [
                 {
@@ -696,6 +696,14 @@
                     title: 'Psicologia Existencial e os Dados da Existência: Liberdade, Finitude, Isolamento e Sentido',
                     url: 'artigos/psicologia-existencial-dados-da-existencia.html',
                     summary: 'Como encarar com coragem os quatro pilares inevitáveis da condição humana transforma angústia difusa em presença autêntica.',
+                    bridgeNote: 'Entre esses quatro pilares, a consciência da própria mortalidade aciona mecanismos neurais profundos de defesa simbólica investigados pela Neurociência Existencial.'
+                },
+                {
+                    role: 'Neurociência da Finitude',
+                    readTime: '9 min',
+                    title: 'A Neurobiologia da Ansiedade da Finitude e da Gestão do Terror Existencial',
+                    url: 'artigos/a-neurobiologia-da-ansiedade-da-finitude-e-gestao-do-terror.html',
+                    summary: 'Como a saliência da mortalidade ativa a amígdala, a ínsula e o dACC (Quirin et al.), ergue projetos de imortalidade simbólica (Becker; TMT) e encontra saída lúcida em Yalom, Epicuro, Sêneca, Montaigne e Heidegger.',
                     bridgeNote: 'Quando esse chamado existencial encontra barreiras invisíveis de pertencimento familiar, prosperar pode paradoxalmente gerar culpa.'
                 },
                 {
@@ -778,6 +786,20 @@
                     title: 'Matriz de Soberania do Repouso e Desarme da Produtividade Compulsiva (Dia 83)',
                     desc: 'Proteja pausas legítimas, pratique o desapego psicológico do trabalho e alcance a scholé sem culpa produtiva.',
                     url: 'jogos/jogo-soberania-repouso-produtividade-compulsiva.html',
+                    cta: 'Iniciar Prática →'
+                },
+                {
+                    type: 'Escala Psicométrica',
+                    title: 'Escala de Ansiedade da Finitude e Gestão do Terror (EMAF-GT / T-89)',
+                    desc: 'Avalie saliência da mortalidade, blindagem cultural, projetos de imortalidade simbólica e fuga da autenticidade finita.',
+                    url: 'testes/teste-ansiedade-finitude-gestao-terror.html',
+                    cta: 'Realizar Escala →'
+                },
+                {
+                    type: 'Treino Neurocognitivo',
+                    title: 'Matriz de Lúcida Finitude e Desarme do Terror Existencial (Dia 88)',
+                    desc: 'Consolide clareza de valores (Ser-para-a-Morte), evite iscas de imortalidade simbólica e alcance a vida autêntica.',
+                    url: 'jogos/jogo-lucida-finitude-desarme-terror.html',
                     cta: 'Iniciar Prática →'
                 }
             ]

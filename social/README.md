@@ -24,6 +24,7 @@ Acesse a aplicação visual interativa diretamente no navegador:
 
 | Data | Artigo / Tema Base | Arquivo | Status |
 |---|---|---|---|
+| **31/12/2026** | **A Neurobiologia da Ansiedade da Finitude e da Gestão do Terror Existencial** | [social/2026-12-31-ansiedade-finitude-gestao-do-terror.md](2026-12-31-ansiedade-finitude-gestao-do-terror.md) | ✅ Pronto para postar |
 | **31/12/2026** | **A Neurobiologia da Crença no Mundo Justo e da Autoculpabilização Pelo Infortúnio** | [social/2026-12-31-crenca-mundo-justo-autoculpabilizacao.md](2026-12-31-crenca-mundo-justo-autoculpabilizacao.md) | ✅ Pronto para postar |
 | **30/12/2026** | **A Neurobiologia da Desconexão com o Eu Futuro e do Desconto Temporal** | [social/2026-12-30-desconexao-eu-futuro-desconto-temporal.md](2026-12-30-desconexao-eu-futuro-desconto-temporal.md) | ✅ Pronto para postar |
 | **30/12/2026** | **A Neurobiologia do Efeito Holofote e da Vigilância do Olhar Alheio** | [social/2026-12-30-efeito-holofote-vigilancia-social.md](2026-12-30-efeito-holofote-vigilancia-social.md) | ✅ Pronto para postar |

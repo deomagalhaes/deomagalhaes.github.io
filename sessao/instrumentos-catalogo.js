@@ -20,6 +20,116 @@
 
 window.SESSAO_CATALOGO_EXTRA = [
     {
+        id: "EMAF_GT",
+        code: "T-89",
+        shortTitle: "EMAF-GT (Finitude & Gestão do Terror)",
+        fullTitle: "Escala Multidimensional de Ansiedade da Finitude, Gestão do Terror e Defesas Simbólicas (EMAF-GT / T-89)",
+        cardDescription: "20 itens (4 dimensões). Saliência da mortalidade na amígdala/ínsula/dACC (Quirin et al.; Klackl et al.), blindagem cultural (Greenberg, Pyszczynski & Solomon; Luo et al.), imortalidade simbólica (Ernest Becker; Yalom) e fuga da autenticidade finita (Heidegger; Sêneca; Montaigne; Epicuro).",
+        category: "Regulação & Estresse",
+        icon: "compass",
+        accentColor: "teal",
+        protocolPrefix: "DM-AFGT-",
+        instruction: "Leia cada afirmação abaixo e assinale o quanto ela reflete sua experiência recente diante da <strong>consciência do tempo limitado, do envelhecimento e da própria finitude</strong>.",
+        options: [
+            { value: 1, label: "Discordo Totalmente", desc: "Não reflete" },
+            { value: 2, label: "Discordo Parcialmente", desc: "Pouco frequente" },
+            { value: 3, label: "Concordo Parcialmente", desc: "Frequente" },
+            { value: 4, label: "Concordo Totalmente", desc: "Reflete muito" }
+        ],
+        subscales: [
+            {
+                id: "saliencia_mortalidade_alarme",
+                label: "Saliência da Mortalidade e Alarme Somático de Finitude (Quirin et al.; Klackl et al.)",
+                desc: "Reatividade visceral da amígdala, ínsula e dACC diante de lembretes de envelhecimento, vulnerabilidade física e passagem do tempo.",
+                color: "bg-teal-600"
+            },
+            {
+                id: "blindagem_cultural_visao_mundo",
+                label: "Blindagem Cultural e Rigidez de Visão de Mundo (Greenberg, Pyszczynski & Solomon; Luo et al.)",
+                desc: "Endurecimento defensivo das próprias certezas morais, culturais ou grupais quando a segurança existencial é ameaçada.",
+                color: "bg-amber-600"
+            },
+            {
+                id: "imortalidade_simbolica_status",
+                label: "Projetos de Imortalidade Simbólica e Autoestima Contingente (Ernest Becker; Yalom)",
+                desc: "Busca compensatória por status, consumo, perfeição ou legado grandioso para anestesiar o medo da insignificância e do desaparecimento.",
+                color: "bg-sky-600"
+            },
+            {
+                id: "evitacao_temporal_autenticidade",
+                label: "Evitação Temporal e Fuga da Autenticidade Finita (Heidegger; Sêneca; Montaigne; Epicuro)",
+                desc: "Adiamento crônico de decisões essenciais no piloto automático do impessoal (Das Man), transformando o medo da morte em medo de viver inteiro.",
+                color: "bg-rose-600"
+            }
+        ],
+        items: [
+            { id: 1, text: "Lembretes cotidianos sobre envelhecimento, fragilidade do corpo ou passagem irreversível dos anos despertam em mim um aperto visceral ou inquietação difícil de nomear.", domain: "saliencia_mortalidade_alarme", domainLabel: "Saliência da Mortalidade", reverse: false },
+            { id: 2, text: "Quando entro em contato com notícias de adoecimento ou perda, sinto impulso rápido de me distrair com telas, trabalho ou tarefas para afastar a sensação de vulnerabilidade.", domain: "saliencia_mortalidade_alarme", domainLabel: "Saliência da Mortalidade", reverse: false },
+            { id: 3, text: "Tenho dificuldade em conversar serenamente sobre finitude, testamento, limites da vida ou envelhecimento sem sentir tensão ou desconforto físico imediato.", domain: "saliencia_mortalidade_alarme", domainLabel: "Saliência da Mortalidade", reverse: false },
+            { id: 4, text: "À noite ou em momentos de silêncio prolongado, a consciência de que o tempo não volta e de que tudo é transitório costuma provocar sobressalto emocional.", domain: "saliencia_mortalidade_alarme", domainLabel: "Saliência da Mortalidade", reverse: false },
+            { id: 5, text: "Sinto uma sensação persistente de que o relógio está correndo rápido demais contra mim, mesmo quando não há nenhuma urgência prática imediata.", domain: "saliencia_mortalidade_alarme", domainLabel: "Saliência da Mortalidade", reverse: false },
+
+            { id: 6, text: "Em momentos de crise, insegurança ou medo de perdas, torno-me visivelmente mais rígido(a) para defender minhas opiniões morais, políticas ou culturais contra quem discorda.", domain: "blindagem_cultural_visao_mundo", domainLabel: "Blindagem Cultural", reverse: false },
+            { id: 7, text: "Pessoas que vivem valores radicalmente diferentes dos meus frequentemente me causam incômodo desproporcional, como se ameaçassem a ordem que dá sentido à minha vida.", domain: "blindagem_cultural_visao_mundo", domainLabel: "Blindagem Cultural", reverse: false },
+            { id: 8, text: "Quando me sinto emocionalmente ameaçado(a) ou vulnerável, sinto menos paciência e menos empatia por pessoas que pertencem a grupos ou visões externas às minhas.", domain: "blindagem_cultural_visao_mundo", domainLabel: "Blindagem Cultural", reverse: false },
+            { id: 9, text: "Preciso sentir que o meu grupo, crença ou modo de vida possui respostas definitivas e duradouras, pois admitir que tudo pode ser provisório me desorganiza.", domain: "blindagem_cultural_visao_mundo", domainLabel: "Blindagem Cultural", reverse: false },
+            { id: 10, text: "Quando alguém questiona profundamente uma certeza importante para mim, reajo defendendo meu 'mapa de mundo' como se minha própria sobrevivência estivesse em jogo.", domain: "blindagem_cultural_visao_mundo", domainLabel: "Blindagem Cultural", reverse: false },
+
+            { id: 11, text: "Carrego uma pressão silenciosa para realizar algo grande, memorável ou reconhecido, pois a ideia de levar uma vida simples e ser esquecido(a) parece angustiante.", domain: "imortalidade_simbolica_status", domainLabel: "Imortalidade Simbólica", reverse: false },
+            { id: 12, text: "Em períodos em que me sinto inseguro(a) com a saúde, a idade ou a fragilidade da vida, aumenta meu impulso por comprar, exibir conquistas ou buscar validação externa.", domain: "imortalidade_simbolica_status", domainLabel: "Imortalidade Simbólica", reverse: false },
+            { id: 13, text: "No fundo, sinto que se eu me tornar indispensável, brilhante ou extremamente produtivo(a), estarei de algum modo protegido(a) contra a fragilidade comum humana.", domain: "imortalidade_simbolica_status", domainLabel: "Imortalidade Simbólica", reverse: false },
+            { id: 14, text: "Minha autoestima despenca rapidamente quando não estou deixando uma marca visível, acumulando resultados ou recebendo provas de que sou especial.", domain: "imortalidade_simbolica_status", domainLabel: "Imortalidade Simbólica", reverse: false },
+            { id: 15, text: "O medo oculto da insignificância, da velhice ou do fim já me levou a episódios intensos de pânico existencial, exaustão compulsiva ou sensação de vazio paralisante.", domain: "imortalidade_simbolica_status", domainLabel: "Imortalidade Simbólica", reverse: false, critical: true },
+
+            { id: 16, text: "Adio conversas honestas, projetos significativos e mudanças importantes como se eu tivesse todo o tempo do mundo disponível pela frente.", domain: "evitacao_temporal_autenticidade", domainLabel: "Evitação Temporal", reverse: false },
+            { id: 17, text: "Frequentemente evito me entregar por completo a relações ou escolhas profundas porque sei que tudo o que amo ou construo pode acabar um dia.", domain: "evitacao_temporal_autenticidade", domainLabel: "Evitação Temporal", reverse: false },
+            { id: 18, text: "Vivo boa parte das semanas no piloto automático das expectativas comuns, evitando perguntar se esse ritmo honra quem eu realmente quero ser antes do meu fim.", domain: "evitacao_temporal_autenticidade", domainLabel: "Evitação Temporal", reverse: false },
+            { id: 19, text: "Tenho dificuldade em saborear um momento simples de hoje porque minha mente está sempre tentando estender o tempo ou garantir o próximo marco futuro.", domain: "evitacao_temporal_autenticidade", domainLabel: "Evitação Temporal", reverse: false },
+            { id: 20, text: "Sinto que a finitude retira o valor das coisas cotidianas em vez de torná-las mais preciosas e dignas de atenção imediata.", domain: "evitacao_temporal_autenticidade", domainLabel: "Evitação Temporal", reverse: false }
+        ],
+        cutoffs: [
+            {
+                max: 35,
+                label: "Lúcida Aceitação da Finitude e Presença Autêntica",
+                badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-300",
+                summary: "Integra a consciência do tempo limitado como bússola de valores concretos, sem erguer muralhas ideológicas rígidas ou projetos exaustivos de imortalidade simbólica."
+            },
+            {
+                max: 52,
+                label: "Defesas Simbólicas Situacionais Sob Saliência da Mortalidade",
+                badgeClass: "bg-yellow-100 text-yellow-800 border-yellow-300",
+                summary: "Em fases de estresse, adoecimento ou pressão temporal, o cérebro tende a recorrer a distrações rápidas, defesa de certezas ou busca de validação."
+            },
+            {
+                max: 68,
+                label: "Gestão Defensiva do Terror Ativa e Fuga da Finitude",
+                badgeClass: "bg-orange-100 text-orange-800 border-orange-300",
+                summary: "Forte ativação dos mecanismos da Teoria da Gestão do Terror: pressa crônica, rigidez de visão de mundo e projetos compensatórios de status drenam a vitalidade."
+            },
+            {
+                max: 80,
+                label: "Pânico Existencial Latente e Blindagem Simbólica Severa",
+                badgeClass: "bg-red-100 text-red-800 border-red-300",
+                summary: "Estado intenso de ansiedade da finitude, com alto custo em rigidez defensiva, busca compulsiva por relevância ou congelamento diante do tempo. Recomenda-se psicoterapia estruturada."
+            }
+        ],
+        references: [
+            "Becker, E. (2007). <em>A Negação da Morte</em>. Record. (Original publicado em 1973).",
+            "Epicuro (2002). <em>Carta sobre a Felicidade (a Meneceu)</em>. Editora UNESP.",
+            "Frankl, V. E. (2008). <em>Em Busca de Sentido</em>. Vozes.",
+            "Greenberg, J., Pyszczynski, T., &amp; Solomon, S. (1986). The causes and consequences of a need for self-esteem: a terror management theory. In <em>Public Self and Private Self</em> (pp. 189-212). Springer.",
+            "Hayes, S. C. (2019). <em>A Liberated Mind</em>. Avery.",
+            "Heidegger, M. (2005). <em>Ser e Tempo</em>. Vozes.",
+            "Klackl, J., Jonas, E., &amp; Kronbichler, M. (2014). Existential neuroscience: neurophysiological correlates of proximal and distal defenses against mortality. <em>Social Cognitive and Affective Neuroscience</em>, 9(9), 1421-1427.",
+            "Luo, S. et al. (2014). Mortality salience reduces neural responses to racial in-group vs. out-group pain. <em>Social Cognitive and Affective Neuroscience</em>, 9(11), 1762-1770.",
+            "Montaigne, M. (2000). <em>Os Ensaios: Livro I</em>. Martins Fontes.",
+            "Pyszczynski, T., Greenberg, J., &amp; Solomon, S. (1999). A dual-process model of defense against conscious and unconscious death-related thoughts. <em>Psychological Review</em>, 106(4), 835-845.",
+            "Quirin, M. et al. (2012). Existential neuroscience: a functional magnetic resonance imaging investigation of neural responses to reminders of one's mortality. <em>Social Cognitive and Affective Neuroscience</em>, 7(2), 193-198.",
+            "Sêneca, L. A. (2006). <em>Sobre a Brevidade da Vida</em>. Nova Alexandria.",
+            "Yalom, I. D. (2008). <em>De Frente para o Sol: Como Superar o Terror da Morte</em>. Agir."
+        ]
+    },
+    {
         id: "EMCMJ_AI",
         code: "T-88",
         shortTitle: "EMCMJ-AI (Mundo Justo & Autoculpa)",
