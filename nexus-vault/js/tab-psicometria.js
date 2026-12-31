@@ -1459,8 +1459,10 @@
         if (sel) {
             sel.innerHTML = appState.protocols.map((p) => {
                 const count = (p.report && Array.isArray(p.report.rows)) ? p.report.rows.length : 0;
+                const pAge = calcChronologicalAge(p.birthDate, p.evalDate);
+                const ageTag = pAge ? ` • ${pAge.years}a ${pAge.months}m` : '';
                 const selected = p.id === prot.id ? 'selected' : '';
-                return `<option value="${C.esc(p.id)}" ${selected}>${C.esc(p.code)} (${count} med.)</option>`;
+                return `<option value="${C.esc(p.id)}" ${selected}>${C.esc(p.code)} (${count} med.${ageTag})</option>`;
             }).join('');
         }
 
@@ -1755,6 +1757,19 @@
             return;
         }
 
+        const hasLiveWasi = Boolean(wasiEval.qit4 && wasiEval.qit4.metrics);
+        const hasLiveFdt = Boolean(fdtEval.inibicao && fdtEval.inibicao.metrics);
+        const hasLiveSrs = Boolean(srsEval.totalObj && srsEval.totalObj.t !== null);
+        const hasLiveBpa = Boolean(bpaEval.ag && bpaEval.ag.metrics);
+        const hasLiveRavlt = Boolean(ravltEval.total !== null);
+        const unsyncedCount = [
+            hasLiveWasi && wRows.length === 0,
+            hasLiveFdt && fdtRows.length === 0,
+            hasLiveSrs && srsRows.length === 0,
+            hasLiveBpa && bpaRows.length === 0,
+            hasLiveRavlt && ravltRows.length === 0
+        ].filter(Boolean).length;
+
         bar.className = 'bg-[#090d16] border border-slate-800 rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-mono no-print';
         bar.innerHTML = `
             <div class="flex items-center gap-1.5 text-slate-400">
@@ -1767,8 +1782,8 @@
                         ${C.esc(c.label)}
                     </button>
                 `).join('')}
-                <button type="button" id="btn-psy-quick-sync-abnt" class="px-2.5 py-1 rounded-md text-[11px] font-bold border bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border-cyan-500/35 transition" title="Sincronizar todos os instrumentos preenchidos para a Tabela ABNT">
-                    ↻ Sync ABNT
+                <button type="button" id="btn-psy-quick-sync-abnt" class="px-2.5 py-1 rounded-md text-[11px] font-bold border ${unsyncedCount > 0 ? 'bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border-amber-400/50 animate-pulse' : 'bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border-cyan-500/35'} transition" title="Sincronizar todos os instrumentos preenchidos para a Tabela ABNT">
+                    ${unsyncedCount > 0 ? `↻ Sync ABNT (${unsyncedCount} pendente${unsyncedCount > 1 ? 's' : ''})` : '↻ Sync ABNT'}
                 </button>
                 <button type="button" data-kpi-subtab="laudo" class="px-2.5 py-1 rounded-md text-[11px] font-bold border bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border-amber-500/35 transition" title="Abrir Tabela ABNT e Redação de Laudo">
                     → Laudo ABNT

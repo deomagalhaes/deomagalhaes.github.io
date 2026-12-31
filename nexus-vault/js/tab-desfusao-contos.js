@@ -71,6 +71,7 @@
             if (inp) draft[k] = inp.value;
         });
         draft.editingRecordId = editingRecordId || null;
+        draft.savedAt = new Date().toISOString();
         const sliders = ['df-autonomic-slider', 'df-autonomic-post-slider', 'df-loss-slider', 'df-esc-slider', 'df-effort-slider', 'df-gain-slider'];
         sliders.forEach((k) => {
             const s = document.getElementById(k);
@@ -621,8 +622,9 @@
         document.getElementById('df-autonomic-hint').textContent = st.latency;
 
         const netAdvantage = (gain + loss + esc) - effort;
+        const strategicRoi = gain - effort;
         const netBadge = document.getElementById('df-net-score-badge');
-        netBadge.textContent = `Vantagem Estratégica: ${netAdvantage >= 0 ? '+' : ''}${netAdvantage} pts`;
+        netBadge.textContent = `Vantagem: ${netAdvantage >= 0 ? '+' : ''}${netAdvantage} pts • ROI (G−E): ${strategicRoi >= 0 ? '+' : ''}${strategicRoi}`;
 
         const readinessEl = document.getElementById('df-verdict-readiness-alert');
         if (readinessEl) {
@@ -1132,10 +1134,10 @@
                     chk.checked = dists.includes(chk.value);
                 });
 
-                updateDesfusaoLiveMetrics();
-                saveDesfusaoDraft();
                 editingRecordId = target.id;
                 syncEditModeUI();
+                updateDesfusaoLiveMetrics();
+                saveDesfusaoDraft();
 
                 const f = document.getElementById('desfusao-form');
                 if (f) f.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1798,6 +1800,18 @@
                 });
             }
             updateDesfusaoLiveMetrics();
+            const badge = document.getElementById('df-draft-status-badge');
+            const hasRestoredText = Boolean(
+                (savedDraft['df-strict-fact'] && savedDraft['df-strict-fact'].trim()) ||
+                (savedDraft['df-emotional-reading'] && savedDraft['df-emotional-reading'].trim()) ||
+                (savedDraft['df-do-action'] && savedDraft['df-do-action'].trim())
+            );
+            if (badge && hasRestoredText) {
+                const timeTxt = savedDraft.savedAt
+                    ? new Date(savedDraft.savedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+                    : 'local';
+                badge.textContent = `✓ Rascunho restaurado (${timeTxt})`;
+            }
         }
 
         const draftInputs = ['df-trigger-category', 'df-core-value', 'df-act-technique', 'df-strict-fact', 'df-emotional-reading', 'df-impulsive-text', 'df-strategic-text', 'df-do-action', 'df-dont-action', 'df-history-filter', 'df-history-distortion-filter', 'df-history-search'];

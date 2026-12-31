@@ -2302,6 +2302,7 @@
     }
 
     function evaluateIdealProcedures(plantsList, targetDate = new Date()) {
+        const C = global.VaultCore;
         const moon = getMoonPhase(targetDate);
         const seasonInfo = getSeasonAndClimate(targetDate);
         const targetMonthIdx = targetDate.getMonth();
@@ -2847,6 +2848,12 @@
                     if (hasDoubleShockRisk) {
                         physiologicalLockWarning = `Trava de Duplo Choque: poda drástica há ${daysSinceLastDrastic}d + transplante recente (${daysSinceLastRepot}d). Priorizar apenas hidratação e recuperação foliar.`;
                     }
+                    let wiringTensionWarning = null;
+                    if (wiringDiffAtTarget !== null && wiringDiffAtTarget <= 10 && proc.id !== 'DESARAME_SEGURANCA') {
+                        wiringTensionWarning = wiringDiffAtTarget <= 0
+                            ? `Alerta de Arame Vencido (${Math.abs(wiringDiffAtTarget)}d): inspecionar urgência de desarame para evitar cicatriz permanente na casca.`
+                            : `Janela de Desarame Próxima (${wiringDiffAtTarget}d): monitorar espessamento cambial sob o arame.`;
+                    }
 
                     const isTripleConfluence = moonDelta >= 20 && seasonDelta >= 20 && speciesDelta >= 15;
                     let guideTip = null;
@@ -2881,6 +2888,13 @@
                         sapBleedWarning,
                         sunburnWarning,
                         physiologicalLockWarning,
+                        wiringTensionWarning,
+                        physiologyMeta: {
+                            daysSinceLastPrune: daysSinceLastPrune < 999 ? daysSinceLastPrune : null,
+                            daysSinceLastDrastic: daysSinceLastDrastic < 999 ? daysSinceLastDrastic : null,
+                            daysSinceLastRepot,
+                            wiringDiffAtTarget
+                        },
                         whyNow: `${moon.phaseName} (${moon.illumination}% iluminada • ${moon.phaseGroup}) + ${seasonInfo.season}: ${proc.biologicalNote}${pruneContext}${repotContext}${scheduledMatchNote}${moonShiftNote}`
                     });
                 }
@@ -4646,6 +4660,14 @@
                 </div>
                 <div class="flex items-center gap-2 flex-wrap">
                     <span class="text-[11px] text-slate-400">${cal.name} / ${selectedCalendarYear} • <strong class="text-emerald-300">${cal.season}</strong></span>
+                    ${(() => {
+                        const totalP = plants.length || 1;
+                        const okFert = plants.filter(pl => !computePlantMetrics(pl).isFertOverdue).length;
+                        const okRepot = plants.filter(pl => !computePlantMetrics(pl).isRepotOverdue).length;
+                        const fertPct = Math.round((okFert / totalP) * 100);
+                        const repotPct = Math.round((okRepot / totalP) * 100);
+                        return `<span class="px-2 py-0.5 rounded bg-[#090d16] border border-slate-800 text-[10px] text-slate-300" title="Saúde fitotécnica do acervo">Adubação em dia: <strong class="text-emerald-300">${fertPct}%</strong> • Transplantes em dia: <strong class="text-cyan-300">${repotPct}%</strong></span>`;
+                    })()}
                     <button type="button" id="btn-export-seasonal-month" class="px-2.5 py-1 rounded-lg bg-[#090d16] hover:bg-slate-800 border border-amber-500/35 text-amber-200 text-[11px] transition" title="Baixar roteiro fitotécnico de ${cal.name}/${selectedCalendarYear} (.txt)">
                         Exportar Roteiro do Mês
                     </button>
@@ -4663,13 +4685,13 @@
                             <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border ${cal.seasonBadgeCls}">${cal.season}</span>
                         </div>
                         <p class="text-xs text-slate-300 mt-2 italic">${cal.climateNotice}</p>
-                        ${isCurrentMonth ? (() => {
+                        ${(() => {
                             const todayMoon = getMoonPhase(nowDate);
                             const cycPct = Math.min(100, Math.round((todayMoon.moonAge / 29.53) * 100));
                             return `
                                 <div class="mt-2.5 p-2 rounded-lg bg-[#0f172a] border border-slate-800 space-y-1 text-[10px] font-mono">
                                     <div class="flex items-center justify-between">
-                                        <span class="text-amber-300 font-bold">Hoje: ${todayMoon.phaseName} (${todayMoon.illumination}%)</span>
+                                        <span class="text-amber-300 font-bold">${isCurrentMonth ? 'Hoje' : 'Ref. Hoje'}: ${todayMoon.phaseName} (${todayMoon.illumination}%)</span>
                                         <span class="text-cyan-300">Próx.: ${todayMoon.nextPhaseName} em +${todayMoon.daysToNextPhase}d</span>
                                     </div>
                                     <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
@@ -4677,7 +4699,7 @@
                                     </div>
                                 </div>
                             `;
-                        })() : ''}
+                        })()}
                     </div>
 
                     <div class="mt-3 pt-3 border-t border-slate-800 space-y-2">
@@ -5991,6 +6013,13 @@
                                 <p><strong class="text-slate-400">Vaso Atual:</strong> ${C.esc(p.pot)}</p>
                                 <p><strong class="text-slate-400">Último Transplante:</strong> ${C.formatDateBR(p.lastRepot)}</p>
                                 <p><strong class="text-slate-400">Última Adubação:</strong> ${C.formatDateBR(p.lastFertilization)}</p>
+                                ${rec.physiologyMeta ? `
+                                    <div class="flex flex-wrap gap-1 pt-1 text-[10px] font-mono">
+                                        ${rec.physiologyMeta.daysSinceLastPrune !== null ? `<span class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-emerald-300">Poda há ${rec.physiologyMeta.daysSinceLastPrune}d</span>` : ''}
+                                        ${rec.physiologyMeta.daysSinceLastRepot !== null ? `<span class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-cyan-300">Transpl. há ${rec.physiologyMeta.daysSinceLastRepot}d</span>` : ''}
+                                        ${rec.physiologyMeta.wiringDiffAtTarget !== null ? `<span class="px-1.5 py-0.5 rounded bg-slate-900 border ${rec.physiologyMeta.wiringDiffAtTarget <= 7 ? 'border-amber-500/40 text-amber-300' : 'border-slate-700 text-slate-300'}">Arame: ${rec.physiologyMeta.wiringDiffAtTarget <= 0 ? `venc. ${Math.abs(rec.physiologyMeta.wiringDiffAtTarget)}d` : `${rec.physiologyMeta.wiringDiffAtTarget}d`}</span>` : ''}
+                                    </div>
+                                ` : ''}
                             </div>
                         </div>
 
@@ -6033,6 +6062,12 @@
                                     <div class="mt-2 p-2.5 rounded-lg bg-rose-950/50 border border-rose-500/50 text-xs text-rose-200 flex items-start gap-2">
                                         <i data-lucide="shield-alert" class="w-4 h-4 text-rose-400 shrink-0 mt-0.5"></i>
                                         <span>${C.esc(rec.physiologicalLockWarning)}</span>
+                                    </div>
+                                ` : ''}
+                                ${rec.wiringTensionWarning ? `
+                                    <div class="mt-2 p-2.5 rounded-lg bg-amber-950/35 border border-amber-500/40 text-xs text-amber-200 flex items-start gap-2">
+                                        <i data-lucide="circle-dot" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
+                                        <span>${C.esc(rec.wiringTensionWarning)}</span>
                                     </div>
                                 ` : ''}
                             </div>
@@ -6432,7 +6467,12 @@
                 saveData(false);
                 renderAll();
                 renderPruneHistoryModal(currentPruneHistoryFilter);
-                C.toast(`${pType} registrada em ${target.id} (${C.formatDateBR(pDate)})!`, 'success', 2200);
+                const repotDiffCheck = target.lastRepot ? daysBetweenISO(target.lastRepot, pDate) : null;
+                if (pType.toLowerCase().includes('drástica') && repotDiffCheck !== null && repotDiffCheck >= 0 && repotDiffCheck < 60) {
+                    C.toast(`${pType} registrada! ⚠ Atenção: transplante recente há ${repotDiffCheck}d — manter sob sombra parcial e hidratação foliar.`, 'warning', 3800);
+                } else {
+                    C.toast(`${pType} registrada em ${target.id} (${C.formatDateBR(pDate)})!`, 'success', 2200);
+                }
             };
         }
 

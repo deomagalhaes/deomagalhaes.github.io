@@ -1541,7 +1541,7 @@
                         ${[
                             { label: 'Composição Atual', field: 'currentPct' },
                             { label: 'Pós-Aporte Hoje', field: 'postPct' },
-                            { label: 'Meta Alvo (%)', field: 'targetPct' }
+                            { label: 'Meta Alvo (%)', field: 'normalizedTargetPct' }
                         ].map((row) => {
                             const barColors = { FII: 'bg-cyan-500', RF: 'bg-emerald-500', Acoes: 'bg-amber-500', Global: 'bg-purple-500' };
                             return `
@@ -1709,7 +1709,11 @@
                                 <span class="text-emerald-200">
                                     📈 <strong>Impacto na Liberdade Clínica:</strong> Executando este aporte de <strong>${C.formatBRL(tickerData.totalSpent)}</strong> (${C.formatNum(tickerData.portfolioUtilizationPct || 0, 1)}% alocado), sua renda passiva sobe <strong class="text-emerald-300">+${C.formatBRL(tickerData.estimatedMonthlyDividendAdded || 0)}/mês</strong>${tickerData.estimatedSessionsBought ? ` (compra perpétua de <strong class="text-cyan-300">+${C.formatNum(tickerData.estimatedSessionsBought, 2)} sessões/mês</strong>` : ''}${tickerData.estimatedEffectiveHoursBought ? ` / +${C.formatNum(tickerData.estimatedEffectiveHoursBought, 2)}h totais` : ''}${tickerData.estimatedSessionsBought ? ')' : ''}.
                                 </span>
-                                <span class="text-slate-400">Anualizado: <strong class="text-amber-300">+${C.formatBRL(tickerData.estimatedAnnualDividendAdded || 0)}/ano</strong></span>
+                                <div class="flex flex-wrap items-center gap-2 text-slate-400">
+                                    ${tickerData.topIncomeDriver ? `<span class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-200">★ Motor: <strong>${C.esc(tickerData.topIncomeDriver.ticker)}</strong> (+${C.formatBRL(tickerData.topIncomeDriver.estimatedMonthlyDiv)}/m)</span>` : ''}
+                                    ${tickerData.bazinTotalEvaluated > 0 ? `<span class="px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/30 text-amber-200">Bazin: ${tickerData.bazinEligibleCount}/${tickerData.bazinTotalEvaluated} abaixo do teto${tickerData.avgBazinMarginPct !== null ? ` (${tickerData.avgBazinMarginPct >= 0 ? '+' : ''}${C.formatNum(tickerData.avgBazinMarginPct, 1)}%)` : ''}</span>` : ''}
+                                    <span>Anualizado: <strong class="text-amber-300">+${C.formatBRL(tickerData.estimatedAnnualDividendAdded || 0)}/ano</strong></span>
+                                </div>
                             </div>
                         ` : ''}
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -1746,7 +1750,7 @@
                                                             <button type="button" data-override-ticker="${C.esc(t.ticker)}" data-override-price="${t.basePrice || t.price}" data-override-yield="${t.baseYield !== undefined ? t.baseYield : t.yield}" title="Ajustar cotação / yield de referência de ${C.esc(t.ticker)}" class="px-1.5 py-0.2 rounded text-[10px] font-mono bg-slate-900 hover:bg-cyan-950/60 border border-slate-700 text-slate-400 hover:text-cyan-300 transition">✎</button>
                                                             <button type="button" data-toggle-pause-ticker="${C.esc(t.ticker)}" title="Pausar este ativo nesta compra sem removê-lo do catálogo" class="px-1.5 py-0.2 rounded text-[10px] font-mono bg-slate-900 hover:bg-amber-950/60 border border-slate-700 text-slate-400 hover:text-amber-300 transition">⏸</button>
                                                         </div>
-                                                        <div class="text-[11px] text-slate-400 truncate mt-0.5">${C.esc(t.name)} • Ref.: ${C.formatBRL(t.price)}${t.basePrice && t.basePrice !== t.price ? ` <span class="text-rose-300 line-through text-[10px]">${C.formatBRL(t.basePrice)}</span>` : ''}${t.dividendPaybackMonths ? ` • Payback: ${C.formatNum(t.dividendPaybackMonths / 12, 1)}a` : ''}</div>
+                                                        <div class="text-[11px] text-slate-400 truncate mt-0.5">${C.esc(t.name)} • Ref.: ${C.formatBRL(t.price)}${t.basePrice && t.basePrice !== t.price ? ` <span class="text-rose-300 line-through text-[10px]">${C.formatBRL(t.basePrice)}</span>` : ''}${t.incomePer1000BRL > 0 ? ` • <span class="text-cyan-300">+${C.formatBRL(t.incomePer1000BRL)}/mês por R$ 1k</span>` : ''}${t.dividendPaybackMonths ? ` • Payback: ${C.formatNum(t.dividendPaybackMonths / 12, 1)}a` : ''}</div>
                                                     </div>
                                                     <div class="text-right shrink-0">
                                                         <div class="font-mono font-bold ${t.shares > 0 ? 'text-emerald-300' : 'text-slate-500'}">
@@ -2396,6 +2400,9 @@
                         <button type="button" id="btn-export-cascade-csv" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 transition" title="Exportar Cascata de Despesas em CSV">
                             Exportar .CSV
                         </button>
+                        <button type="button" id="btn-copy-cascade-summary" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-200 border border-cyan-500/30 transition" title="Copiar síntese da Cascata de Liberdade para notas">
+                            Copiar Resumo
+                        </button>
                         <button type="button" id="btn-reset-cascade-defaults" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
                             Restaurar Padrão
                         </button>
@@ -2536,9 +2543,9 @@
                             <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
                                 ${cascade.globalCoverage >= 100
                                     ? `Parabéns! Sua renda passiva já cobre <strong>100% de todos os ${cascade.tiers.length} níveis de despesas da sua vida</strong>. Você alcançou a autonomia plena e trabalha no consultório exclusivamente por vocação e escolha existencial.`
-                                    : cascade.tiers[0].isFullyCovered
+                                    : (cascade.tiers.length > 0 && cascade.tiers[0].isFullyCovered)
                                         ? `Você já tem a <strong>tranquilidade existencial do Nível 1 garantida</strong>: sua sobrevivência básica não depende de nenhum atendimento este mês. Seu foco atual de aportes deve ser consolidar a cobertura do <strong>${C.esc(nextTier ? nextTier.name : 'próximo nível')}</strong>${nextTier && nextTier.remainingCapitalToCover > 0 ? ` (~<strong>${C.formatBRL(nextTier.remainingCapitalToCover)}</strong> em patrimônio adicional necessário${cascade.extraAporteToCoverNextTierIn12m > 0 ? ` • ou +<strong>${C.formatBRL(cascade.extraAporteToCoverNextTierIn12m)}/mês</strong> extra para fechar em 12 meses` : ''})` : ''}.`
-                                        : `Seu objetivo prioritário número 1 é blindar o <strong>Nível 1 (${C.esc(cascade.tiers[0].name)})</strong>. Faltam aproximadamente <strong>${C.formatBRL(Math.max(0, cascade.tiers[0].cost - cascade.passive))} de renda passiva mensal</strong> para zerar o risco de sobrevivência básica${cascade.extraAporteToCoverNextTierIn12m > 0 ? ` (ou +<strong>${C.formatBRL(cascade.extraAporteToCoverNextTierIn12m)}/mês</strong> para blindar em 12 meses)` : ''}.`
+                                        : (cascade.tiers.length > 0 ? `Seu objetivo prioritário número 1 é blindar o <strong>Nível 1 (${C.esc(cascade.tiers[0].name)})</strong>. Faltam aproximadamente <strong>${C.formatBRL(Math.max(0, cascade.tiers[0].cost - cascade.passive))} de renda passiva mensal</strong> para zerar o risco de sobrevivência básica${cascade.extraAporteToCoverNextTierIn12m > 0 ? ` (ou +<strong>${C.formatBRL(cascade.extraAporteToCoverNextTierIn12m)}/mês</strong> para blindar em 12 meses)` : ''}.` : 'Adicione ao menos um nível de despesa para iniciar sua Cascata de Emancipação.')
                                 }
                             </p>
                         </div>
@@ -2807,6 +2814,28 @@
                 ]);
                 C.exportCSV(`cascata-independencia-${C.todayISO()}.csv`, headers, rows);
                 C.toast('Cascata de despesas exportada em CSV.', 'success');
+            });
+        }
+
+        // Botão Copiar Resumo da Cascata
+        const btnCopyCascade = document.getElementById('btn-copy-cascade-summary');
+        if (btnCopyCascade) {
+            btnCopyCascade.addEventListener('click', () => {
+                const c = computeExpenseCascade();
+                const lines = [
+                    `CASCATA DE EMANCIPAÇÃO FINANCEIRA — ${C.formatDateBR(C.todayISO())}`,
+                    `Renda Passiva Atual: ${C.formatBRL(c.passive)}/mês | Custo Total: ${C.formatBRL(c.totalCost)}/mês | Cobertura Global: ${C.formatNum(c.globalCoverage, 1)}% (${c.coveredTiersCount}/${c.tiers.length} degraus)`,
+                    `SWR Seguro: ${C.formatBRL(c.swrPassive || 0)}/mês (${C.formatNum(c.globalSwrCoveragePct || 0, 1)}%)`,
+                    '--------------------------------------------------------',
+                    ...c.tiers.map(t => `Nível ${t.level} • ${t.name}: ${C.formatBRL(t.cost)}/mês (Acum: ${C.formatBRL(t.accumulatedCost)}) — ${t.isFullyCovered ? '✓ 100% Coberto' : `${C.formatNum(t.coveragePct, 1)}% • ETA ${formatMonthYearFromOffset(t.monthsToCoverTier)}`}`)
+                ].join('\n');
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(lines).then(() => {
+                        C.toast('Resumo da Cascata copiado para a área de transferência!', 'success', 2000);
+                    }).catch(() => C.toast('Não foi possível copiar automaticamente.', 'warning'));
+                } else {
+                    C.toast('Área de transferência indisponível.', 'warning');
+                }
             });
         }
 
@@ -3198,7 +3227,7 @@
                                 <div class="h-full ${st.stressedClinicCoveragePct >= 100 ? 'bg-emerald-400' : (st.stressedClinicCoveragePct >= 50 ? 'bg-amber-400' : 'bg-rose-500')} relative" style="width: ${Math.min(100, st.stressedClinicCoveragePct)}%"></div>
                             </div>
                             <div class="flex justify-between text-[10px] font-mono text-slate-500">
-                                <span>Mix Blindado: <strong class="text-emerald-300">${C.formatBRL(st.portfolioIncomeShieldedMonthly !== undefined ? st.portfolioIncomeShieldedMonthly : st.stressedMonthlyPassive)}/mês</strong> (${C.formatNum(st.portfolioIncomeRetainedPct !== undefined ? st.portfolioIncomeRetainedPct : 100, 0)}% retida)</span>
+                                <span>Mix Blindado: <strong class="text-emerald-300">${C.formatBRL(st.portfolioIncomeShieldedMonthly !== undefined ? st.portfolioIncomeShieldedMonthly : st.stressedMonthlyPassive)}/mês</strong> (${C.formatNum(st.portfolioIncomeRetainedPct !== undefined ? st.portfolioIncomeRetainedPct : 100, 0)}% retida${st.passiveDropPct !== undefined ? ` • −${C.formatNum(st.passiveDropPct, 1)}%` : ''})</span>
                                 <span>Custos: ${C.formatBRL(st.stressedClinicCosts)}/mês</span>
                             </div>
                         </div>
@@ -3262,7 +3291,7 @@
                             </div>
                             ${st.tacticalCashAmount > 0 ? `
                                 <div class="w-full text-[11px] text-emerald-300 pt-1 border-t border-slate-800/80 flex flex-wrap justify-between gap-2">
-                                    <span>YoC +${C.formatNum(st.tacticalYieldOnCostBoostPct, 1)}% (equiv. ${C.formatBRL(st.tacticalRecoveryValueTarget)} pré-crise${st.tacticalSessionsBought ? ` • +${C.formatNum(st.tacticalSessionsBought, 2)} sess./mês` : ''})${st.tacticalTotalPassiveMonthly ? ` • Total: ${C.formatBRL(st.tacticalTotalPassiveMonthly)}/mês` : ''}</span>
+                                    <span>YoC +${C.formatNum(st.tacticalYieldOnCostBoostPct, 1)}% (equiv. ${C.formatBRL(st.tacticalRecoveryValueTarget)} pré-crise${st.tacticalSessionsBought ? ` • +${C.formatNum(st.tacticalSessionsBought, 2)} sess./mês` : ''})${st.tacticalTotalPassiveMonthly ? ` • Total: ${C.formatBRL(st.tacticalTotalPassiveMonthly)}/mês` : ''}${st.tacticalSessionsTotalCovered ? ` (${C.formatNum(st.tacticalSessionsTotalCovered, 1)} sess.)` : ''}</span>
                                     <strong>${st.monthsSavedByTacticalCash ? `−${st.monthsSavedByTacticalCash}m Unif. (~${st.monthsToRecoverWithTactical}m)` : `Recup. ~${st.monthsToRecoverWithTactical}m`}${st.portfolioMonthsToRecoverWithTactical !== null && st.portfolioMonthsToRecoverWithTactical !== undefined ? ` • Mix RF: ~${st.portfolioMonthsToRecoverWithTactical}m` : ''}</strong>
                                 </div>
                             ` : ''}
@@ -5446,18 +5475,24 @@
                 }
 
                 if (!Array.isArray(inputs.userTickers)) inputs.userTickers = [];
-                inputs.userTickers.push({
+                const tickerItem = {
                     ticker,
                     name,
                     classKey,
                     price,
                     yield: yieldVal,
                     type: classKey === 'FII' ? 'Fundo Imobiliário' : (classKey === 'RF' ? 'Renda Fixa' : (classKey === 'Acoes' ? 'Ação' : 'ETF Global'))
-                });
+                };
+                const existingIdx = inputs.userTickers.findIndex(ut => ut && String(ut.ticker || '').trim().toUpperCase() === ticker);
+                if (existingIdx >= 0) {
+                    inputs.userTickers[existingIdx] = tickerItem;
+                } else {
+                    inputs.userTickers.push(tickerItem);
+                }
 
                 saveInputs();
                 renderSubTabContent();
-                C.toast(`Ativo ${ticker} adicionado à carteira.`, 'success');
+                C.toast(existingIdx >= 0 ? `Ativo ${ticker} atualizado na carteira.` : `Ativo ${ticker} adicionado à carteira.`, 'success');
             });
         }
 

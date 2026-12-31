@@ -923,6 +923,12 @@
         const portfolioIncomeRetainedPct = baseMonthlyPassive > 0
             ? Math.min(100, (portfolioIncomeShieldedMonthly / baseMonthlyPassive) * 100)
             : 100;
+        const passiveDropPct = baseMonthlyPassive > 0
+            ? Math.max(0, Math.min(100, 100 - portfolioIncomeRetainedPct))
+            : 0;
+        const tacticalSessionsTotalCovered = netPerSession > 0
+            ? (tacticalTotalPassiveMonthly / netPerSession)
+            : 0;
         const crashBreakEvenPriceGainPct = dropPatrimonyPct > 0
             ? ((1 / Math.max(0.25, 1 - dropPatrimonyPct / 100)) - 1) * 100
             : 0;
@@ -994,6 +1000,8 @@
             portfolioCashflowOnlyMonthly,
             portfolioCashflowRetentionPct,
             portfolioIncomeRetainedPct,
+            passiveDropPct,
+            tacticalSessionsTotalCovered,
             portfolioClinicCoveragePct,
             portfolioShieldedClinicCoveragePct,
             portfolioShieldedSessionsNeededStressed,
@@ -1351,6 +1359,7 @@
                     bazinCeilingPrice: item.bazinCeilingPrice,
                     bazinMarginPct: item.bazinMarginPct,
                     estimatedMonthlyDiv: annualDiv / 12,
+                    incomePer1000BRL: item.effYield > 0 ? ((item.effYield / 100) * 1000) / 12 : 0,
                     dividendPaybackMonths: item.effYield > 0 ? (1200 / item.effYield) : null
                 };
             });
@@ -1590,6 +1599,32 @@
             }
         } catch (_) {}
 
+        let bazinEligibleCount = 0;
+        let bazinTotalEvaluated = 0;
+        let bazinMarginSum = 0;
+        let topIncomeDriver = null;
+        result.forEach((clsRes) => {
+            (clsRes.tickers || []).forEach((tk) => {
+                if (tk.bazinMarginPct !== null && tk.bazinMarginPct !== undefined && Number.isFinite(tk.bazinMarginPct)) {
+                    bazinTotalEvaluated++;
+                    bazinMarginSum += tk.bazinMarginPct;
+                    if (tk.bazinMarginPct >= 0) bazinEligibleCount++;
+                }
+                if (tk.shares > 0 && tk.estimatedMonthlyDiv > 0) {
+                    if (!topIncomeDriver || tk.estimatedMonthlyDiv > topIncomeDriver.estimatedMonthlyDiv) {
+                        topIncomeDriver = {
+                            ticker: tk.ticker,
+                            classKey: clsRes.classKey,
+                            shares: tk.shares,
+                            estimatedMonthlyDiv: tk.estimatedMonthlyDiv,
+                            incomePer1000BRL: tk.incomePer1000BRL || 0
+                        };
+                    }
+                }
+            });
+        });
+        const avgBazinMarginPct = bazinTotalEvaluated > 0 ? (bazinMarginSum / bazinTotalEvaluated) : null;
+
         return {
             byClass: result,
             totalSpent: totalSpentAll,
@@ -1606,6 +1641,10 @@
             estimatedEffectiveHoursBought,
             weightedYieldPct,
             bazinTargetYieldPct,
+            bazinEligibleCount,
+            bazinTotalEvaluated,
+            avgBazinMarginPct,
+            topIncomeDriver,
             crisisDiscountPct,
             summaryOrderText
         };
@@ -4494,6 +4533,50 @@
             formula: 'DY_Crise(−30%) > DY_Normal ∧ Provento_Mensal_Crise > Provento_Mensal_Normal',
             passed: Boolean(testCrisis160),
             detail: `DY médio: ${normalAlloc160.weightedYieldPct.toFixed(2)}% → ${crisisAlloc160.weightedYieldPct.toFixed(2)}% a.a. | Provento: +R$ ${normalAlloc160.estimatedMonthlyDividendAdded.toFixed(2)} → +R$ ${crisisAlloc160.estimatedMonthlyDividendAdded.toFixed(2)}/mês.`
+        });
+
+        // 161. Eficiência Marginal de Renda por R$ 1.000 & Motor de Renda no Alocador por Ativo
+        const allTk161 = normalAlloc160.byClass.flatMap(c => c.tickers || []);
+        const testTk161 = allTk161.length > 0 &&
+            allTk161.every(tk => Math.abs((tk.incomePer1000BRL || 0) - (((tk.yield / 100) * 1000) / 12)) < 1e-6) &&
+            normalAlloc160.topIncomeDriver &&
+            normalAlloc160.topIncomeDriver.estimatedMonthlyDiv > 0 &&
+            normalAlloc160.bazinTotalEvaluated > 0;
+        tests.push({
+            name: 'Renda Marginal por R$ 1.000 Investidos & Identificação do Motor de Renda (Bazin)',
+            formula: 'Renda_1k = (DY / 100 × 1000) / 12 ∧ TopDriver = argmax(Provento_i)',
+            passed: Boolean(testTk161),
+            detail: `Motor: ${normalAlloc160.topIncomeDriver ? `${normalAlloc160.topIncomeDriver.ticker} (+R$ ${normalAlloc160.topIncomeDriver.estimatedMonthlyDiv.toFixed(2)}/m)` : '—'} | Elegíveis Bazin: ${normalAlloc160.bazinEligibleCount}/${normalAlloc160.bazinTotalEvaluated}.`
+        });
+
+        // 162. Monotonicidade Atuarial SWR vs Capital por Retorno Real na Cascata
+        const casc162 = computeExpenseCascade({
+            currentPatrimony: 150000,
+            realAnnualReturn: 7.5,
+            safeWithdrawalRate: 4.0
+        });
+        const testCasc162 = casc162.totalSwrCapitalNeeded > casc162.totalCapitalNeeded &&
+            casc162.tiers.every(t => t.swrCapitalNeeded >= t.capitalNeeded);
+        tests.push({
+            name: 'Dominância Conservadora de Capital SWR (4,0% < 7,5% a.a.) em Todos os Degraus',
+            formula: 'SWR < Retorno_Real ⇒ ∀i: Capital_SWR_i > Capital_Retorno_i',
+            passed: Boolean(testCasc162),
+            detail: `Capital SWR 4%: R$ ${casc162.totalSwrCapitalNeeded.toFixed(0)} > Capital Retorno 7,5%: R$ ${casc162.totalCapitalNeeded.toFixed(0)}.`
+        });
+
+        // 163. Conservação Complementar Retenção vs Queda Real de Renda no Estresse (−30%)
+        const st163 = computeStressTest({
+            stressScenario: 'crash30',
+            currentPatrimony: 200000,
+            stressTacticalCash: 20000
+        });
+        const testSt163 = Math.abs((st163.passiveDropPct + st163.portfolioIncomeRetainedPct) - 100) < 1e-4 &&
+            st163.tacticalSessionsTotalCovered >= st163.tacticalSessionsBought;
+        tests.push({
+            name: 'Identidade Complementar Retenção vs Queda de Renda & Cobertura Tática no Crash −30%',
+            formula: 'Retenção_Renda(%) + Queda_Renda(%) ≡ 100% ∧ Sessões_Tático_Total ≥ Sessões_Aporte',
+            passed: Boolean(testSt163),
+            detail: `Retenção: ${st163.portfolioIncomeRetainedPct.toFixed(1)}% + Queda: ${st163.passiveDropPct.toFixed(1)}% = 100% | Cobertura Tática: ${st163.tacticalSessionsTotalCovered.toFixed(2)} sess./mês.`
         });
 
         const allPassed = tests.every(t => t.passed);
