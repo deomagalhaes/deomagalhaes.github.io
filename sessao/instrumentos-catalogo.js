@@ -20,6 +20,117 @@
 
 window.SESSAO_CATALOGO_EXTRA = [
     {
+        id: "EMDSO_PF",
+        code: "T-91",
+        shortTitle: "EMDSO-PF (Dor Social & Ostracismo)",
+        fullTitle: "Escala Multidimensional de Dor Social, Impacto do Ostracismo e Reconstrução do Pertencimento (EMDSO-PF / T-91)",
+        cardDescription: "20 itens (4 dimensões). Alarme somático da exclusão no dACC/SII (Eisenberger et al.; Kross et al.; DeWall et al.), ameaça às necessidades básicas (Williams; Baumeister & Leary), fusão identitária (Young; ACT; Neff) e resignação relacional (Weil; Arendt; Schopenhauer; Epicteto).",
+        category: "Vínculos & Relações",
+        icon: "shield-alert",
+        accentColor: "teal",
+        protocolPrefix: "DM-DSOP-",
+        instruction: "Leia cada afirmação abaixo e assinale o quanto ela reflete sua experiência recente diante de situações de <strong>exclusão social, ostracismo, silêncio punitivo e busca por pertencimento</strong>.",
+        options: [
+            { value: 1, label: "Discordo Totalmente", desc: "Não reflete" },
+            { value: 2, label: "Discordo Parcialmente", desc: "Pouco frequente" },
+            { value: 3, label: "Concordo Parcialmente", desc: "Frequente" },
+            { value: 4, label: "Concordo Totalmente", desc: "Reflete muito" }
+        ],
+        subscales: [
+            {
+                id: "alarme_somatico_exclusao",
+                label: "Alarme Neural da Exclusão e Dor Somática (Eisenberger et al.; Kross et al.; dACC/SII)",
+                desc: "Reatividade visceral imediata no dACC, ínsula e córtex somatossensorial diante de situações em que o sujeito é ignorado ou deixado de fora.",
+                color: "bg-teal-600"
+            },
+            {
+                id: "ameaca_necessidades_basicas",
+                label: "Ameaça às Necessidades Fundamentais (Kipling Williams; Baumeister & Leary)",
+                desc: "Abalo simultâneo no senso de pertencimento, autoestima, controle sobre a situação e sentimento de existência significativa após a exclusão.",
+                color: "bg-amber-600"
+            },
+            {
+                id: "fusao_isolamento_defectividade",
+                label: "Fusão Identitária e Esquema de Isolamento / Defectividade (Young; Hayes/ACT; Neff)",
+                desc: "Leitura da exclusão como prova de defeito pessoal intrínseco, vergonha silenciosa e certeza de nunca pertencer.",
+                color: "bg-sky-600"
+            },
+            {
+                id: "resignacao_submissao_banimento",
+                label: "Resignação Relacional ou Submissão Para Evitar Banimento (Williams; Weil; Arendt; Schopenhauer; Epicteto)",
+                desc: "Oscilação entre aceitar desrespeito para comprar readmissão no grupo e fechar-se em isolamento resignado por medo de nova rejeição.",
+                color: "bg-rose-600"
+            }
+        ],
+        items: [
+            { id: 1, text: "Quando percebo que fui excluído(a) de uma conversa, grupo ou convite, sinto uma dor física real — como aperto no peito, nó no estômago ou queda súbita de energia.", domain: "alarme_somatico_exclusao", domainLabel: "Alarme Somático", reverse: false },
+            { id: 2, text: "Mesmo quando tento dizer a mim mesmo(a) que a opinião daquelas pessoas não importa, o impacto emocional de ser ignorado(a) permanece ardendo por horas ou dias.", domain: "alarme_somatico_exclusao", domainLabel: "Alarme Somático", reverse: false },
+            { id: 3, text: "Demoro muito a conseguir me concentrar em tarefas práticas depois de vivenciar um episódio de frieza, silêncio punitivo ou exclusão em um ambiente social.", domain: "alarme_somatico_exclusao", domainLabel: "Alarme Somático", reverse: false },
+            { id: 4, text: "Relembrar uma rejeição antiga ainda dispara em meu corpo quase a mesma sensação visceral de quando aconteceu pela primeira vez.", domain: "alarme_somatico_exclusao", domainLabel: "Alarme Somático", reverse: false },
+            { id: 5, text: "Tenho dificuldade em acalmar meu sistema nervoso colocando em palavras precisas o que senti ao ser deixado(a) de fora, e acabo preso(a) ao choque físico.", domain: "alarme_somatico_exclusao", domainLabel: "Alarme Somático", reverse: false },
+
+            { id: 6, text: "Ser ignorado(a) em uma roda ou mensagem faz com que eu me sinta subitamente invisível, como se minha presença não tivesse peso algum.", domain: "ameaca_necessidades_basicas", domainLabel: "Ameaça às Necessidades", reverse: false },
+            { id: 7, text: "Quando não sou incluído(a), meu senso de controle desaba e começo a repassar cada palavra ou gesto meu tentando descobrir onde errei.", domain: "ameaca_necessidades_basicas", domainLabel: "Ameaça às Necessidades", reverse: false },
+            { id: 8, text: "Um episódio de ostracismo em uma única área (trabalho, família ou amizade) abala imediatamente a confiança que eu tinha em meu valor geral.", domain: "ameaca_necessidades_basicas", domainLabel: "Ameaça às Necessidades", reverse: false },
+            { id: 9, text: "Sinto que minha estabilidade emocional diária depende fortemente de sinais constantes de inclusão e reconhecimento dos grupos ao meu redor.", domain: "ameaca_necessidades_basicas", domainLabel: "Ameaça às Necessidades", reverse: false },
+            { id: 10, text: "Quando percebo que alguém me retira atenção ou resposta de propósito, a sensação de impotência desperta em mim uma angústia desproporcional.", domain: "ameaca_necessidades_basicas", domainLabel: "Ameaça às Necessidades", reverse: false },
+
+            { id: 11, text: "Quando um grupo me deixa à margem, minha mente conclui quase automaticamente que há algo de errado ou inadequado em quem eu sou.", domain: "fusao_isolamento_defectividade", domainLabel: "Fusão & Defectividade", reverse: false },
+            { id: 12, text: "Carrego a crença íntima de que sou fundamentalmente diferente das outras pessoas e que nunca me encaixarei de verdade em lugar algum.", domain: "fusao_isolamento_defectividade", domainLabel: "Fusão & Defectividade", reverse: false },
+            { id: 13, text: "Sinto vergonha de admitir até para pessoas próximas quando me machuquei por ter sido excluído(a), como se sentir dor social fosse humilhante.", domain: "fusao_isolamento_defectividade", domainLabel: "Fusão & Defectividade", reverse: false },
+            { id: 14, text: "Diante de qualquer sinal de afastamento alheio, trato o pensamento 'ninguém me quer por perto' como um fato objetivo, e não como uma interpretação dolorosa.", domain: "fusao_isolamento_defectividade", domainLabel: "Fusão & Defectividade", reverse: false },
+            { id: 15, text: "Experiências repetidas de exclusão deixaram em mim uma sensação persistente de vazio e de não merecer um lugar reconhecido no mundo.", domain: "fusao_isolamento_defectividade", domainLabel: "Fusão & Defectividade", reverse: false, critical: true },
+
+            { id: 16, text: "Para voltar a ser aceito(a) por quem me excluiu, já tolerei piadas depreciativas, desrespeito ou anulação dos meus próprios valores.", domain: "resignacao_submissao_banimento", domainLabel: "Resignação / Submissão", reverse: false },
+            { id: 17, text: "Evito iniciar novas amizades, projetos ou grupos porque parto do princípio de que, cedo ou tarde, serei deixado(a) de lado novamente.", domain: "resignacao_submissao_banimento", domainLabel: "Resignação / Submissão", reverse: false },
+            { id: 18, text: "Quando sinto ameaça de afastamento em uma relação ou equipe, entro em modo de 'agradar desesperadamente' mesmo contra a minha consciência.", domain: "resignacao_submissao_banimento", domainLabel: "Resignação / Submissão", reverse: false },
+            { id: 19, text: "Tenho dificuldade em permanecer em minha própria companhia com serenidade (solitude) sem me sentir imediatamente abandonado(a) ou desolado(a).", domain: "resignacao_submissao_banimento", domainLabel: "Resignação / Submissão", reverse: false },
+            { id: 20, text: "Sinto que já desisti de buscar vínculos genuinamente recíprocos porque o custo emocional de tentar pertencer me parece alto demais.", domain: "resignacao_submissao_banimento", domainLabel: "Resignação / Submissão", reverse: false }
+        ],
+        cutoffs: [
+            {
+                max: 35,
+                label: "Pertencimento Resiliente e Regulação Lúcida da Exclusão",
+                badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-300",
+                summary: "Sente o desconforto humano natural diante de rejeições pontuais, mas preserva dignidade, regulação no rVLPFC e escolha de vínculos recíprocos."
+            },
+            {
+                max: 52,
+                label: "Sensibilidade Moderada ao Ostracismo e Alarme Corticolímbico",
+                badgeClass: "bg-yellow-100 text-yellow-800 border-yellow-300",
+                summary: "Episódios de frieza ou exclusão ativam desconforto somático perceptível e tendência a revisar o próprio comportamento em busca de controle."
+            },
+            {
+                max: 68,
+                label: "Dor Social Intensa e Ameaça às Necessidades de Pertencimento",
+                badgeClass: "bg-orange-100 text-orange-800 border-orange-300",
+                summary: "Forte ativação do circuito dACC/ínsula/SII diante da exclusão, acompanhada de abalo na autoestima e impulso de submissão ou recuo preventivo."
+            },
+            {
+                max: 80,
+                label: "Ferida Severa de Ostracismo, Resignação e Isolamento Defensivo",
+                badgeClass: "bg-red-100 text-red-800 border-red-300",
+                summary: "Estado acentuado de dor social crônica, fusão com esquemas de não pertencimento e risco de resignação ou desesperança relacional. Recomenda-se psicoterapia estruturada."
+            }
+        ],
+        references: [
+            "Arendt, H. (2007). <em>A Condição Humana</em>. Forense Universitária.",
+            "Baumeister, R. F., &amp; Leary, M. R. (1995). The need to belong: desire for interpersonal attachments as a fundamental human motivation. <em>Psychological Bulletin</em>, 117(3), 497-529.",
+            "DeWall, C. N. et al. (2010). Acetaminophen reduces social pain: behavioral and neural evidence. <em>Psychological Science</em>, 21(7), 931-937.",
+            "Eisenberger, N. I., Lieberman, M. D., &amp; Williams, K. D. (2003). Does rejection hurt? An fMRI study of social exclusion. <em>Science</em>, 302(5643), 290-292.",
+            "Epicteto (2018). <em>O Manual de Epicteto (Encheirídion)</em>. Edipro.",
+            "Hayes, S. C. (2019). <em>A Liberated Mind</em>. Avery.",
+            "Kross, E. et al. (2011). Social rejection shares somatosensory representations with physical pain. <em>PNAS</em>, 108(15), 6270-6275.",
+            "MacDonald, G., &amp; Leary, M. R. (2005). Why does social exclusion hurt? <em>Psychological Bulletin</em>, 131(2), 202-223.",
+            "Neff, K. (2011). <em>Autocompaixão</em>. Lúcida Letra.",
+            "Schopenhauer, A. (2005). <em>Aforismos para a Sabedoria de Vida</em>. Martins Fontes.",
+            "Weil, S. (2001). <em>O Enraizamento</em>. EDUSC. (Original publicado em 1949).",
+            "Williams, K. D. (2007). Ostracism. <em>Annual Review of Psychology</em>, 58, 425-452.",
+            "Williams, K. D. (2009). Ostracism: a temporal need-threat model. <em>Advances in Experimental Social Psychology</em>, 41, 275-314.",
+            "Young, J. E., Klosko, J. S., &amp; Weishaar, M. E. (2008). <em>Terapia do Esquema</em>. Artmed."
+        ]
+    },
+    {
         id: "EMCS_PG",
         code: "T-90",
         shortTitle: "EMCS-PG (Conformidade & Juízo)",

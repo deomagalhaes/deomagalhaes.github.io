@@ -106,7 +106,7 @@
             shortDesc: 'Da base segura de Bowlby e da biologia da ocitocina aos padrões adultos de insegurança, conflito e elaboração do luto.',
             subtitle: 'Compreenda como os primeiros mapas relacionais moldam a regulação afetiva a dois, a busca por validação e a reconstrução após rupturas.',
             coverImage: 'assets/imagens/hero-7.jpg',
-            estimatedTime: '84 min de leitura total',
+            estimatedTime: '93 min de leitura total',
             clinicalRationale: 'Relações adultas raramente entram em crise por falta de afeto racional; elas colidem quando sistemas arcaicos de ameaça e apego assumem o volante. Esta sequência parte da fundação evolutiva da Base Segura, mergulha na neuroquímica que diferencia paixão efêmera de vínculo duradouro, examina como estilos inseguros buscam dopamina na aprovação alheia, investiga o ciúme hipervigilante, a rejeição ao afeto e dinâmicas de culpa, e culmina na neurociência da reconstrução diante da perda.',
             steps: [
                 {
@@ -179,6 +179,14 @@
                     title: 'A Neurobiologia do Viés de Atribuição Hostil e da Leitura Defensiva de Sinais Ambíguos',
                     url: 'artigos/a-neurobiologia-do-vies-de-atribuicao-hostil-e-leitura-defensiva.html',
                     summary: 'Como a amígdala sob incerteza (Whalen), a queda da mentalização (Fonagy) e o viés de correspondência (Gilbert) transformam mensagens secas ou silêncios em certeza de rejeição e ataque.',
+                    bridgeNote: 'Quando a suspeita ou o conflito desembocam em exclusão explícita, o cérebro experimenta a ferida biológica do ostracismo e da dor social.'
+                },
+                {
+                    role: 'Dor da Exclusão',
+                    readTime: '9 min',
+                    title: 'A Neurobiologia da Dor Social e do Ostracismo: Por Que Ser Excluído Ativa os Mesmos Circuitos da Dor Física',
+                    url: 'artigos/a-neurobiologia-da-dor-social-e-do-ostracismo.html',
+                    summary: 'Como o paradigma Cyberball e a sobreposição entre dor física e rejeição no dACC, ínsula e SII explicam o impacto visceral da exclusão — e como reconstruir pertencimento digno.',
                     bridgeNote: 'Por fim, quando um vínculo significativo precisa ser encerrado ou é perdido, o cérebro atravessa a neurobiologia do luto.'
                 },
                 {
@@ -224,6 +232,20 @@
                     title: 'Matriz de Calibração Intencional e Desarme da Atribuição Hostil (Dia 84)',
                     desc: 'Separe fato sensorial de intenção inferida, gere hipóteses contextuais e alcance a clareza dialógica.',
                     url: 'jogos/jogo-calibracao-intencional-atribuicao-hostil.html',
+                    cta: 'Iniciar Prática →'
+                },
+                {
+                    type: 'Escala Psicométrica',
+                    title: 'Escala de Dor Social, Ostracismo e Reconstrução do Pertencimento (EMDSO-PF / T-91)',
+                    desc: 'Avalie alarme somático no dACC/SII (Eisenberger; Kross), ameaça às necessidades básicas (Williams), fusão identitária (Young; ACT) e resignação relacional.',
+                    url: 'testes/teste-dor-social-ostracismo.html',
+                    cta: 'Realizar Escala →'
+                },
+                {
+                    type: 'Treino Neurocognitivo',
+                    title: 'Matriz de Enraizamento Social e Desarme do Ostracismo (Dia 90)',
+                    desc: 'Ative o freio ventrolateral (rVLPFC), recuse iscas de mendicância por aceitação e alcance vínculos recíprocos dignos.',
+                    url: 'jogos/jogo-enraizamento-vagal-desarme-ostracismo.html',
                     cta: 'Iniciar Prática →'
                 },
                 {

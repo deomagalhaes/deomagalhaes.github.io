@@ -20,6 +20,7 @@ Adicione novos temas, referências ou reflexões que você queira abordar:
 ---
 
 ## ✅ Pautas Publicadas
+- [x] **A Neurobiologia da Dor Social e do Ostracismo: Por Que Ser Excluído Ativa os Mesmos Circuitos da Dor Física** (Publicado em 01/01/2027)
 - [x] **A Neurobiologia da Conformidade Social e da Pressão de Grupo: Por Que o Cérebro Distorce a Própria Percepção Para Não Divergir** (Publicado em 01/01/2027)
 - [x] **A Neurobiologia da Ansiedade da Finitude e da Gestão do Terror Existencial: Como o Medo Oculto da Morte Molda Defesas, Rigidez e Consumo** (Publicado em 31/12/2026)
 - [x] **A Neurobiologia da Crença no Mundo Justo e da Autoculpabilização Pelo Infortúnio: Por Que o Cérebro Prefere Culpar a Si Mesmo a Aceitar o Acaso** (Publicado em 31/12/2026)
