@@ -2854,6 +2854,11 @@
                             ? `Alerta de Arame Vencido (${Math.abs(wiringDiffAtTarget)}d): inspecionar urgência de desarame para evitar cicatriz permanente na casca.`
                             : `Janela de Desarame Próxima (${wiringDiffAtTarget}d): monitorar espessamento cambial sob o arame.`;
                     }
+                    let floweringWarning = null;
+                    const isFloweringOrFruiting = popName.includes('azaleia') || popName.includes('acerola') || popName.includes('romã') || popName.includes('jabuticaba') || popName.includes('pitanga') || popName.includes('cereja') || popName.includes('primavera') || popName.includes('bougainvillea') || popName.includes('limão') || popName.includes('mexerica') || popName.includes('érica') || popName.includes('amora');
+                    if (isFloweringOrFruiting && (seasonInfo.season === 'Primavera' || seasonInfo.season === 'Verão') && (proc.category === 'PODA_DRASTICA' || proc.category === 'DESFOLHA')) {
+                        floweringWarning = `Ciclo Reprodutivo Ativo (${seasonInfo.season}): Espécie florífera/frutífera — preservar botões florais ou frutos em formação antes de corte drástico ou desfolha.`;
+                    }
 
                     const isTripleConfluence = moonDelta >= 20 && seasonDelta >= 20 && speciesDelta >= 15;
                     let guideTip = null;
@@ -2889,6 +2894,7 @@
                         sunburnWarning,
                         physiologicalLockWarning,
                         wiringTensionWarning,
+                        floweringWarning,
                         physiologyMeta: {
                             daysSinceLastPrune: daysSinceLastPrune < 999 ? daysSinceLastPrune : null,
                             daysSinceLastDrastic: daysSinceLastDrastic < 999 ? daysSinceLastDrastic : null,
@@ -4782,12 +4788,13 @@
                                 const fertCnt = plants.filter(pl => computePlantMetrics(pl).isFertOverdue).length;
                                 const wireCnt = plants.filter(pl => { const mw = computePlantMetrics(pl).wiringDiff; return mw !== null && mw <= 7; }).length;
                                 const readyPruneCnt = collectGlobalPruningTimeline('READY', '').length;
+                                const firstDayFor = (grp) => (lunarWindows[grp] && lunarWindows[grp][0]) ? `Dia ${lunarWindows[grp][0]} (${grp.slice(0, 4)})` : '';
                                 const axes = [
-                                    { label: 'Transplante', procCat: 'TRANSPLANTE', status: s === 'Primavera' || s === 'Inverno' ? 'IDEAL' : 'CAUTELA', note: repotCnt > 0 ? `${repotCnt} p/ transpl.` : (s === 'Inverno' ? 'Caducas/Coníf.' : (isWarm ? 'Tropicais' : 'Raiz proteg.')) },
-                                    { label: 'Poda Drástica', procCat: 'PODA_DRASTICA', status: isCold || s === 'Outono' ? 'IDEAL' : 'CAUTELA', note: isCold ? 'Baixa seiva' : 'Selar cortes' },
-                                    { label: 'Pinçagem', procCat: 'PODA_RAMIFICACAO', status: isWarm ? 'IDEAL' : (isMild ? 'MODERADA' : 'PAUSAR'), note: `${readyPruneCnt} prontas ≥60d` },
-                                    { label: 'Aramação', procCat: 'ESTRUTURA', status: isMild || isCold ? 'IDEAL' : 'VIGIAR', note: wireCnt > 0 ? `${wireCnt} alerta(s)` : (isWarm ? 'Engrossa rápido' : 'Casca firme') },
-                                    { label: 'Adubação', procCat: 'NUTRICAO', status: isWarm || s === 'Outono' ? 'IDEAL' : 'REDUZIR', note: fertCnt > 0 ? `${fertCnt} atrasada(s)` : (isCold ? 'Dormência' : 'NPK/Bokashi') }
+                                    { label: 'Transplante', procCat: 'TRANSPLANTE', status: s === 'Primavera' || s === 'Inverno' ? 'IDEAL' : 'CAUTELA', note: repotCnt > 0 ? `${repotCnt} p/ transpl.` : (s === 'Inverno' ? 'Caducas/Coníf.' : (isWarm ? 'Tropicais' : 'Raiz proteg.')), moonHint: firstDayFor('MINGUANTE') },
+                                    { label: 'Poda Drástica', procCat: 'PODA_DRASTICA', status: isCold || s === 'Outono' ? 'IDEAL' : 'CAUTELA', note: isCold ? 'Baixa seiva' : 'Selar cortes', moonHint: firstDayFor('NOVA') },
+                                    { label: 'Pinçagem', procCat: 'PODA_RAMIFICACAO', status: isWarm ? 'IDEAL' : (isMild ? 'MODERADA' : 'PAUSAR'), note: `${readyPruneCnt} prontas ≥60d`, moonHint: firstDayFor('CRESCENTE') },
+                                    { label: 'Aramação', procCat: 'ESTRUTURA', status: isMild || isCold ? 'IDEAL' : 'VIGIAR', note: wireCnt > 0 ? `${wireCnt} alerta(s)` : (isWarm ? 'Engrossa rápido' : 'Casca firme'), moonHint: firstDayFor('MINGUANTE') },
+                                    { label: 'Adubação', procCat: 'NUTRICAO', status: isWarm || s === 'Outono' ? 'IDEAL' : 'REDUZIR', note: fertCnt > 0 ? `${fertCnt} atrasada(s)` : (isCold ? 'Dormência' : 'NPK/Bokashi'), moonHint: firstDayFor('CHEIA') }
                                 ];
                                 return axes.map((ax) => {
                                     const badge = ax.status === 'IDEAL'
@@ -4796,9 +4803,12 @@
                                             ? 'bg-rose-500/15 text-rose-300 border-rose-500/30'
                                             : 'bg-amber-500/15 text-amber-300 border-amber-500/30');
                                     return `
-                                        <button type="button" data-seasonal-proc-cat="${ax.procCat}" title="Abrir Procedimento Ideal filtrado em ${ax.label}" class="text-left p-1.5 rounded-lg bg-[#0f172a] hover:border-cyan-500/50 border border-slate-800 transition">
+                                        <button type="button" data-seasonal-proc-cat="${ax.procCat}" title="Abrir Procedimento Ideal filtrado em ${ax.label}${ax.moonHint ? ` • Melhor janela lunar: ${ax.moonHint}` : ''}" class="text-left p-1.5 rounded-lg bg-[#0f172a] hover:border-cyan-500/50 border border-slate-800 transition">
                                             <div class="text-slate-400 truncate">${ax.label}</div>
-                                            <div class="mt-0.5 inline-block px-1 py-0.2 rounded border text-[9px] font-bold ${badge}">${ax.status}</div>
+                                            <div class="mt-0.5 flex items-center justify-between gap-1">
+                                                <span class="inline-block px-1 py-0.2 rounded border text-[9px] font-bold ${badge}">${ax.status}</span>
+                                                ${ax.moonHint ? `<span class="text-[8px] text-cyan-300/90 truncate">${ax.moonHint}</span>` : ''}
+                                            </div>
                                             <div class="text-slate-500 truncate mt-0.5">${ax.note}</div>
                                         </button>
                                     `;
@@ -6070,6 +6080,12 @@
                                         <span>${C.esc(rec.wiringTensionWarning)}</span>
                                     </div>
                                 ` : ''}
+                                ${rec.floweringWarning ? `
+                                    <div class="mt-2 p-2.5 rounded-lg bg-purple-950/35 border border-purple-500/40 text-xs text-purple-200 flex items-start gap-2">
+                                        <i data-lucide="flower-2" class="w-4 h-4 text-purple-400 shrink-0 mt-0.5"></i>
+                                        <span>${C.esc(rec.floweringWarning)}</span>
+                                    </div>
+                                ` : ''}
                             </div>
 
                             <div class="pt-2 border-t border-slate-800/80">
@@ -6374,10 +6390,18 @@
                 ? Math.round(intervalSamples.reduce((a, b) => a + b, 0) / intervalSamples.length)
                 : null;
             const spCounts = {};
+            let datedPruneTotal = 0;
+            let lowSapPruneTotal = 0;
             allPrunings.forEach((r) => {
                 const sp = String(r.popularName || '').split('(')[0].trim();
                 if (sp) spCounts[sp] = (spCounts[sp] || 0) + 1;
+                if (r.date && /^\d{4}-\d{2}-\d{2}$/.test(r.date)) {
+                    datedPruneTotal++;
+                    const gm = getMoonPhase(new Date(r.date + 'T12:00:00'));
+                    if (gm.phaseGroup === 'NOVA' || gm.phaseGroup === 'MINGUANTE') lowSapPruneTotal++;
+                }
             });
+            const lowSapPct = datedPruneTotal > 0 ? Math.round((lowSapPruneTotal / datedPruneTotal) * 100) : null;
             const topSpChips = Object.entries(spCounts)
                 .sort((a, b) => b[1] - a[1])
                 .slice(0, 4)
@@ -6386,7 +6410,7 @@
             kpiBar.innerHTML = `
                 <div class="bg-[#090d16] border border-slate-800 rounded-lg px-3 py-1.5">
                     <span class="text-slate-400">Podas Registradas:</span> <strong class="text-emerald-300">${allPrunings.length}</strong>${avgPruneInterval !== null ? ` <span class="text-cyan-300 text-[10px]">(Intervalo méd. ${avgPruneInterval}d)</span>` : ''}
-                    <div class="text-[10px] text-slate-500 mt-0.5">Pinç: ${pincCount} • Estrut: ${drastCount} • Desf: ${desfCount}</div>
+                    <div class="text-[10px] text-slate-500 mt-0.5">Pinç: ${pincCount} • Estrut: ${drastCount} • Desf: ${desfCount}${lowSapPct !== null ? ` • <span class="text-amber-300" title="Proporção de podas executadas em Lua Nova ou Minguante">Nova/Ming: ${lowSapPct}%</span>` : ''}</div>
                 </div>
                 <div class="bg-[#090d16] border border-slate-800 rounded-lg px-3 py-1.5">
                     <span class="text-slate-400">Em Recuperação (&lt;30/60d):</span> <strong class="text-amber-300">${inRecovery.length} planta(s)</strong>

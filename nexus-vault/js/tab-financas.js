@@ -416,7 +416,12 @@
         const totalCost = accumulated;
         processed.forEach((t) => {
             t.tierSharePct = totalCost > 0 ? (t.cost / totalCost) * 100 : 0;
+            const startAcc = t.accumulatedCost - t.cost;
+            const coveredInTier = Math.max(0, Math.min(t.cost, passive - startAcc));
+            t.coveredFractionOfTotalPct = totalCost > 0 ? (coveredInTier / totalCost) * 100 : 0;
         });
+        const essentialSharePct = totalCost > 0 ? (model.monthlyEssential / totalCost) * 100 : 0;
+        const breakEvenNetSessionsCascade = netPerSession > 0 ? (totalCost / netPerSession) : 0;
         const globalCoverage = totalCost > 0 ? (passive / totalCost) * 100 : 0;
         const globalSwrCoveragePct = totalCost > 0 ? (swrPassive / totalCost) * 100 : 0;
         const totalCapitalNeeded = monthlyRate > 0 ? (totalCost / monthlyRate) : 0;
@@ -448,6 +453,8 @@
             nextUncoveredTier,
             nextTierProgressPct,
             coveredSessionsPerMonth,
+            breakEvenNetSessionsCascade,
+            essentialSharePct,
             netPerSession,
             freedomScorePct,
             cascadeIpca45Cost,
@@ -911,6 +918,22 @@
             : 0;
 
         const essentialPlusClinic = Math.max(1, (numOr(raw.expenseEssential, 2500)) + stressedClinicCosts);
+        const monthlyEssential = Math.max(0, numOr(raw.expenseEssential, 2500));
+        const stressedEssentialCoveragePct = monthlyEssential > 0
+            ? (portfolioIncomeShieldedMonthly / monthlyEssential) * 100
+            : 100;
+        const stressedEssentialGap = Math.max(0, monthlyEssential - portfolioIncomeShieldedMonthly);
+        let incomeRecoveryMonths = (baseMonthlyPassive <= 0 || portfolioIncomeShieldedMonthly >= baseMonthlyPassive) ? 0 : null;
+        if (incomeRecoveryMonths === null && mixMonthlyRate > 0 && (portfolioStressedPatrimony > 0 || effectiveAporte > 0)) {
+            let pInc = portfolioStressedPatrimony;
+            for (let m = 1; m <= 600; m++) {
+                pInc = pInc * (1 + mixMonthlyRate) + effectiveAporte;
+                if (pInc * mixMonthlyRate >= baseMonthlyPassive) {
+                    incomeRecoveryMonths = m;
+                    break;
+                }
+            }
+        }
         const monthlyNetBurn = Math.max(0, essentialPlusClinic - portfolioIncomeShieldedMonthly);
         const runwayMonths = portfolioStressedPatrimony > 0
             ? (monthlyNetBurn > 0 ? Math.min(600, Math.round(portfolioStressedPatrimony / monthlyNetBurn)) : 600)
@@ -973,6 +996,8 @@
                     portfolioClinicCoveragePct: subRes.portfolioClinicCoveragePct,
                     monthsToRecoverDynamic: subRes.monthsToRecoverDynamic,
                     portfolioMonthsToRecoverDynamic: subRes.portfolioMonthsToRecoverDynamic,
+                    incomeRecoveryMonths: subRes.incomeRecoveryMonths,
+                    stressedEssentialCoveragePct: subRes.stressedEssentialCoveragePct,
                     monthsToRecoverWithBoost: subRes.monthsToRecoverWithBoost,
                     monthsSavedByBoost: subRes.monthsSavedByBoost,
                     resilienceScore: subRes.resilienceScore
@@ -1025,6 +1050,9 @@
             portfolioMonthsSavedByTacticalCash,
             stressedSWRGapMonthly,
             stressedClinicalFreedomPct,
+            stressedEssentialCoveragePct,
+            stressedEssentialGap,
+            incomeRecoveryMonths,
             lostCapital,
             baseMonthlyPassive,
             stressedMonthlyPassive,
@@ -1485,10 +1513,11 @@
 
         const estimatedMonthlyDividendAdded = estimatedAnnualDividendAdded / 12;
         const weightedYieldPct = totalSpentAll > 0 ? (estimatedAnnualDividendAdded / totalSpentAll) * 100 : 0;
+        let refModel = null;
         let estimatedSessionsBought = 0;
         let estimatedEffectiveHoursBought = 0;
         try {
-            const refModel = computeFinancialModel(baseInputs);
+            refModel = computeFinancialModel(baseInputs);
             if (refModel.netPerSession > 0) {
                 estimatedSessionsBought = estimatedMonthlyDividendAdded / refModel.netPerSession;
             }
@@ -1591,20 +1620,25 @@
             : 100;
         const projectedAnnualDivIfSweep = estimatedAnnualDividendAdded + sweepAnnualDiv;
         const projectedMonthlyDivIfSweep = projectedAnnualDivIfSweep / 12;
-        let estimatedSessionsBoughtWithSweep = estimatedSessionsBought;
-        try {
-            const refM = computeFinancialModel(baseInputs);
-            if (refM.netPerSession > 0) {
-                estimatedSessionsBoughtWithSweep = projectedMonthlyDivIfSweep / refM.netPerSession;
-            }
-        } catch (_) {}
+        const estimatedSessionsBoughtWithSweep = (refModel && refModel.netPerSession > 0)
+            ? (projectedMonthlyDivIfSweep / refModel.netPerSession)
+            : estimatedSessionsBought;
+        const clinicCostCoverageGainPct = (refModel && refModel.costs > 0)
+            ? (estimatedMonthlyDividendAdded / refModel.costs) * 100
+            : 0;
 
         let bazinEligibleCount = 0;
         let bazinTotalEvaluated = 0;
         let bazinMarginSum = 0;
         let topIncomeDriver = null;
+        let effectiveTickerCount = 0;
+        let maxTickerSpent = 0;
         result.forEach((clsRes) => {
             (clsRes.tickers || []).forEach((tk) => {
+                if (tk.shares > 0) {
+                    effectiveTickerCount++;
+                    if (tk.totalSpent > maxTickerSpent) maxTickerSpent = tk.totalSpent;
+                }
                 if (tk.bazinMarginPct !== null && tk.bazinMarginPct !== undefined && Number.isFinite(tk.bazinMarginPct)) {
                     bazinTotalEvaluated++;
                     bazinMarginSum += tk.bazinMarginPct;
@@ -1624,6 +1658,7 @@
             });
         });
         const avgBazinMarginPct = bazinTotalEvaluated > 0 ? (bazinMarginSum / bazinTotalEvaluated) : null;
+        const maxTickerConcentrationPct = totalSpentAll > 0 ? (maxTickerSpent / totalSpentAll) * 100 : 0;
 
         return {
             byClass: result,
@@ -1639,6 +1674,9 @@
             estimatedSessionsBought,
             estimatedSessionsBoughtWithSweep,
             estimatedEffectiveHoursBought,
+            clinicCostCoverageGainPct,
+            effectiveTickerCount,
+            maxTickerConcentrationPct,
             weightedYieldPct,
             bazinTargetYieldPct,
             bazinEligibleCount,
@@ -4577,6 +4615,50 @@
             formula: 'Retenção_Renda(%) + Queda_Renda(%) ≡ 100% ∧ Sessões_Tático_Total ≥ Sessões_Aporte',
             passed: Boolean(testSt163),
             detail: `Retenção: ${st163.portfolioIncomeRetainedPct.toFixed(1)}% + Queda: ${st163.passiveDropPct.toFixed(1)}% = 100% | Cobertura Tática: ${st163.tacticalSessionsTotalCovered.toFixed(2)} sess./mês.`
+        });
+
+        // 164. Recuperação de Renda Passiva vs Principal & Sobrevivência Essencial no Estresse (−30%)
+        const st164 = computeStressTest({
+            stressScenario: 'crash30',
+            currentPatrimony: 250000,
+            monthlyContribution: 4200,
+            realAnnualReturn: 7.5,
+            expenseEssential: 2500
+        });
+        const expectedEssCov164 = (st164.portfolioIncomeShieldedMonthly / 2500) * 100;
+        const testSt164 = st164.incomeRecoveryMonths !== null &&
+            st164.portfolioMonthsToRecoverDynamic !== null &&
+            st164.incomeRecoveryMonths >= st164.portfolioMonthsToRecoverDynamic &&
+            Math.abs(st164.stressedEssentialCoveragePct - expectedEssCov164) < 1e-4;
+        tests.push({
+            name: 'Convergência de Renda Sob Choque de Dividendos & Cobertura Essencial (−30%)',
+            formula: 'taxa_Mix < taxa_Base ⇒ Recup_Renda_Mix ≥ Recup_Patrimônio_Mix ∧ Cobertura_Essencial = Renda_Mix ÷ Nível_1',
+            passed: Boolean(testSt164),
+            detail: `Patrimônio recuperado em ${st164.portfolioMonthsToRecoverDynamic}m; Renda base (c/ corte div.) em ${st164.incomeRecoveryMonths}m | Essencial: ${st164.stressedEssentialCoveragePct.toFixed(1)}%.`
+        });
+
+        // 165. Diversificação Efetiva, Concentração Máxima & Alívio de Custos da Clínica no Alocador
+        const testAlloc165 = normalAlloc160.effectiveTickerCount >= 2 &&
+            normalAlloc160.maxTickerConcentrationPct > 0 &&
+            normalAlloc160.maxTickerConcentrationPct <= 100 &&
+            normalAlloc160.clinicCostCoverageGainPct > 0;
+        tests.push({
+            name: 'Telemetria de Concentração por Ativo & Ganho de Cobertura de Custos no Alocador',
+            formula: 'Ativos_Executados ≥ 2 ∧ Concentração_Máx ∈ (0, 100%] ∧ ΔCobertura_Custos = Provento ÷ Custos',
+            passed: Boolean(testAlloc165),
+            detail: `${normalAlloc160.effectiveTickerCount} ativos | Máx. concentração: ${normalAlloc160.maxTickerConcentrationPct.toFixed(1)}% | +${normalAlloc160.clinicCostCoverageGainPct.toFixed(2)}% dos custos do consultório.`
+        });
+
+        // 166. Conservação da Cascata Empilhada & Sessões de Equilíbrio Total
+        const sumTierFractions = casc162.tiers.reduce((acc, t) => acc + (t.coveredFractionOfTotalPct || 0), 0);
+        const testCasc166 = casc162.netPerSession > 0 &&
+            Math.abs((casc162.breakEvenNetSessionsCascade * casc162.netPerSession) - casc162.totalCost) < 1e-4 &&
+            Math.abs(sumTierFractions - Math.min(100, casc162.globalCoverage)) < 1e-3;
+        tests.push({
+            name: 'Conservação de Frações Empilhadas da Cascata & Sessões de Equilíbrio Pleno',
+            formula: 'ΣFração_Coberta_i ≡ min(100%, Cobertura_Global) ∧ Sessões_Cascata × Sessão_Líq ≡ Custo_Total',
+            passed: Boolean(testCasc166),
+            detail: `Soma frações: ${sumTierFractions.toFixed(2)}% | Equilíbrio pleno: ${casc162.breakEvenNetSessionsCascade.toFixed(1)} sessões/mês.`
         });
 
         const allPassed = tests.every(t => t.passed);

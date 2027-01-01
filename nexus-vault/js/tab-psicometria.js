@@ -1240,6 +1240,8 @@
         const velEsq = (a7 !== null && a6 !== null && a6 > 0) ? (a7 / a6) : null;
         const ip = (b1 !== null && a1 !== null && a1 > 0) ? (b1 / a1) : null;
         const ir = (a6 !== null && a5 !== null && a5 > 0) ? (a6 / a5) : null;
+        const learnGain = (a5 !== null && a1 !== null) ? (a5 - a1) : null;
+        const peakRetention = (a7 !== null && a5 !== null && a5 > 0) ? (a7 / a5) : null;
 
         const recH = parseNumInput(r.recHits);
         const recFP = parseNumInput(r.recFP) || 0;
@@ -1284,7 +1286,7 @@
             }
         }
 
-        return { a1, a2, a3, a4, a5, b1, a6, a7, total, alt, velEsq, ip, ir, recNet, recH, recFP, norms, clinicalNote };
+        return { a1, a2, a3, a4, a5, b1, a6, a7, total, alt, velEsq, ip, ir, learnGain, peakRetention, recNet, recH, recFP, norms, clinicalNote };
     }
 
     function computeUniversal() {
@@ -1554,7 +1556,7 @@
             <span class="truncate">${global.VaultCore.esc(age.formatted)}</span>
             <div class="flex items-center gap-1 shrink-0">
                 <span class="px-2 py-0.5 rounded bg-slate-900/90 border border-cyan-500/30 text-[10px] text-cyan-300">${age.totalMonths} meses</span>
-                <span class="hidden xl:inline-block px-2 py-0.5 rounded border text-[10px] ${anyOutOfRange ? 'bg-amber-950/60 border-amber-500/40 text-amber-300' : 'bg-emerald-950/60 border-emerald-500/30 text-emerald-300'}" title="Faixas normativas sugeridas: ${srsBand} • ${wasiOk} • ${bpaBand} • ${ravltBand}">${srsBand} • ${wasiOk} • ${bpaBand}</span>
+                <span class="hidden xl:inline-block px-2 py-0.5 rounded border text-[10px] ${anyOutOfRange ? 'bg-amber-950/60 border-amber-500/40 text-amber-300' : 'bg-emerald-950/60 border-emerald-500/30 text-emerald-300'}" title="Faixas normativas sugeridas: ${srsBand} • ${wasiOk} • ${bpaBand} • ${ravltBand}">${srsBand} • ${wasiOk} • ${bpaBand} • ${ravltBand}</span>
             </div>
         `;
     }
@@ -4561,7 +4563,9 @@ Criança de 9 anos, 4º ano fundamental, destro. Mãe e professora relatam muita
             const cells = [
                 { k: 'Σ A1–A5', v: rav.total !== null ? `${rav.total}/75` : '—' },
                 { k: 'ALT', v: rav.alt !== null ? fmtSigned(rav.alt, 0) : '—' },
+                { k: 'Ganho A5−A1', v: rav.learnGain !== null ? fmtSigned(rav.learnGain, 0) : '—' },
                 { k: 'Vel. Esq (A7/A6)', v: rav.velEsq !== null ? fmtPlain(rav.velEsq, 2) : '—' },
+                { k: 'Ret. Pico (A7/A5)', v: rav.peakRetention !== null ? fmtPlain(rav.peakRetention, 2) : '—' },
                 { k: 'IP (B1/A1)', v: rav.ip !== null ? fmtPlain(rav.ip, 2) : '—' },
                 { k: 'IR (A6/A5)', v: rav.ir !== null ? fmtPlain(rav.ir, 2) : '—' },
                 { k: 'REC Líquido', v: rav.recNet !== null ? `${rav.recNet}/15` : '—' }

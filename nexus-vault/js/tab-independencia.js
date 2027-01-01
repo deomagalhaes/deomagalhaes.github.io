@@ -1711,6 +1711,8 @@
                                 </span>
                                 <div class="flex flex-wrap items-center gap-2 text-slate-400">
                                     ${tickerData.topIncomeDriver ? `<span class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-200">★ Motor: <strong>${C.esc(tickerData.topIncomeDriver.ticker)}</strong> (+${C.formatBRL(tickerData.topIncomeDriver.estimatedMonthlyDiv)}/m)</span>` : ''}
+                                    ${tickerData.effectiveTickerCount > 0 ? `<span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-cyan-200" title="Número de ativos com compra efetiva e maior concentração única no aporte">${tickerData.effectiveTickerCount} ativos • Máx. conc.: ${C.formatNum(tickerData.maxTickerConcentrationPct || 0, 1)}%</span>` : ''}
+                                    ${tickerData.clinicCostCoverageGainPct > 0 ? `<span class="px-2 py-0.5 rounded bg-cyan-500/10 border border-cyan-500/30 text-cyan-200" title="Percentual dos custos fixos mensais do consultório neutralizado por este único aporte">+${C.formatNum(tickerData.clinicCostCoverageGainPct, 2)}% custos clínica</span>` : ''}
                                     ${tickerData.bazinTotalEvaluated > 0 ? `<span class="px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/30 text-amber-200">Bazin: ${tickerData.bazinEligibleCount}/${tickerData.bazinTotalEvaluated} abaixo do teto${tickerData.avgBazinMarginPct !== null ? ` (${tickerData.avgBazinMarginPct >= 0 ? '+' : ''}${C.formatNum(tickerData.avgBazinMarginPct, 1)}%)` : ''}</span>` : ''}
                                     <span>Anualizado: <strong class="text-amber-300">+${C.formatBRL(tickerData.estimatedAnnualDividendAdded || 0)}/ano</strong></span>
                                 </div>
@@ -2425,6 +2427,34 @@
                     </div>
                 </div>
 
+                <!-- Barra Empilhada Visual da Cascata (Waterfall de Emancipação) -->
+                ${cascade.tiers.length > 0 && cascade.totalCost > 0 ? `
+                    <div class="bg-[#0f172a] border border-[#1e293b] rounded-xl p-4 space-y-2.5 text-xs font-mono">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-slate-200 font-bold uppercase tracking-wider">Mapa Empilhado da Cascata (${C.formatBRL(cascade.totalCost)}/mês)</span>
+                            <div class="flex flex-wrap items-center gap-2 text-[10px]">
+                                <span class="text-cyan-300">Passiva Hoje: <strong>${C.formatNum(cascade.globalCoverage, 1)}%</strong></span>
+                                ${cascade.globalSwrCoveragePct !== undefined ? `<span class="text-purple-300">SWR Seguro: <strong>${C.formatNum(cascade.globalSwrCoveragePct, 1)}%</strong></span>` : ''}
+                                ${cascade.breakEvenNetSessionsCascade ? `<span class="text-amber-300">Equilíbrio Pleno: <strong>${C.formatNum(cascade.breakEvenNetSessionsCascade, 1)} sess./mês</strong></span>` : ''}
+                            </div>
+                        </div>
+                        <div class="relative w-full h-5 rounded-lg bg-[#090d16] border border-slate-800 overflow-hidden flex">
+                            ${cascade.tiers.map((t, idx) => {
+                                const segColors = ['bg-emerald-500', 'bg-cyan-500', 'bg-amber-500', 'bg-purple-500', 'bg-rose-500', 'bg-indigo-500'];
+                                const segW = Math.max(0, t.tierSharePct || 0);
+                                const fillW = Math.max(0, Math.min(100, t.coveragePct || 0));
+                                return `
+                                    <div class="relative h-full border-r border-slate-950/90 last:border-r-0 bg-slate-900/70 overflow-hidden" style="width: ${segW.toFixed(2)}%" title="N${t.level} • ${C.esc(t.name)}: ${C.formatBRL(t.cost)}/mês (${C.formatNum(fillW, 1)}% coberto)">
+                                        <div class="h-full ${segColors[idx % segColors.length]} ${t.isFullyCovered ? 'opacity-90' : 'opacity-65'} transition-all duration-300" style="width: ${fillW.toFixed(1)}%"></div>
+                                        ${segW >= 10 ? `<span class="absolute inset-0 flex items-center justify-center text-[9px] font-bold text-slate-950/90 mix-blend-screen pointer-events-none">N${t.level}</span>` : ''}
+                                    </div>
+                                `;
+                            }).join('')}
+                            ${cascade.globalSwrCoveragePct > 0 && cascade.globalSwrCoveragePct < 100 ? `<div class="absolute inset-y-0 w-0.5 bg-purple-300 shadow-[0_0_6px_rgba(216,180,254,0.85)]" style="left: ${Math.min(99.5, cascade.globalSwrCoveragePct).toFixed(2)}%" title="Linha SWR Seguro (${C.formatBRL(cascade.swrPassive || 0)}/mês)"></div>` : ''}
+                        </div>
+                    </div>
+                ` : ''}
+
                 <!-- Lista Interativa e Editável dos Degraus -->
                 <div class="space-y-4">
                     ${cascade.tiers.map((t) => `
@@ -2508,7 +2538,7 @@
                                     <div class="text-[10px] text-slate-500">Patrimônio (Degrau / Acum. / SWR ${C.formatNum(inputs.safeWithdrawalRate || 4, 1)}%)</div>
                                     <div class="text-sm font-bold text-slate-200 mt-0.5">${C.formatBRL(t.capitalNeeded)}</div>
                                     <div class="text-[10px] text-cyan-300/90 mt-0.5">Acum. N1–N${t.level}: ${C.formatBRL(t.accumulatedCapitalNeeded !== undefined ? t.accumulatedCapitalNeeded : t.capitalNeeded)}</div>
-                                    <div class="text-[10px] text-purple-300 mt-0.5">SWR: ${C.formatBRL(t.swrCapitalNeeded !== undefined ? t.swrCapitalNeeded : ((inputs.safeWithdrawalRate || 4) > 0 ? ((t.cost * 12) / ((inputs.safeWithdrawalRate || 4) / 100)) : 0))}</div>
+                                    <div class="text-[10px] text-purple-300 mt-0.5">SWR: ${C.formatBRL(t.swrCapitalNeeded !== undefined ? t.swrCapitalNeeded : ((inputs.safeWithdrawalRate || 4) > 0 ? ((t.cost * 12) / ((inputs.safeWithdrawalRate || 4) / 100)) : 0))}${t.accumulatedSwrCapitalNeeded !== undefined ? ` • Acum: ${C.formatBRL(t.accumulatedSwrCapitalNeeded)}` : ''}</div>
                                 </div>
                                 <div class="bg-[#090d16] border border-slate-800/80 rounded-lg p-2.5">
                                     <div class="text-[10px] text-slate-500">Sessões Clínicas/Mês para Pagar</div>
@@ -3371,6 +3401,7 @@
                         </div>
                         <div class="text-[10px] font-mono text-slate-500 pt-1 border-t border-slate-800 flex items-center justify-between gap-1 flex-wrap">
                             <span>Aporte: ${C.formatBRL(st.effectiveAporte)}/mês</span>
+                            ${st.incomeRecoveryMonths !== null && st.incomeRecoveryMonths !== undefined ? `<span class="text-cyan-300" title="Meses até a renda passiva do Mix igualar o patamar pré-choque">Renda base: ~${st.incomeRecoveryMonths}m</span>` : ''}
                             ${st.monthsToRecoverMeanReversion !== null && st.monthsToRecoverMeanReversion !== undefined ? `<span class="text-purple-300" title="Recuperação com normalização gradual das cotações em 24 meses">Rev. 24m: ~${st.monthsToRecoverMeanReversion}m</span>` : ''}
                             ${st.monthsToRecoverWithBoost !== null ? `<span class="text-emerald-400 font-semibold">+20%: ~${st.monthsToRecoverWithBoost}m</span>` : ''}
                         </div>
@@ -3423,6 +3454,12 @@
                                 <div class="flex justify-between">
                                     <span class="text-slate-400">Liberdade Clínica Retida:</span>
                                     <strong class="text-cyan-300">${C.formatNum(st.stressedClinicalFreedomPct, 1)}%</strong>
+                                </div>
+                            ` : ''}
+                            ${st.stressedEssentialCoveragePct !== undefined ? `
+                                <div class="flex justify-between">
+                                    <span class="text-slate-400">Nível 1 Essencial Coberto:</span>
+                                    <strong class="${st.stressedEssentialCoveragePct >= 100 ? 'text-emerald-300' : 'text-amber-300'}">${C.formatNum(st.stressedEssentialCoveragePct, 1)}%</strong>
                                 </div>
                             ` : ''}
                         </div>

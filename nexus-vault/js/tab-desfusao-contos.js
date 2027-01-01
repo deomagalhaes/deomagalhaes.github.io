@@ -634,25 +634,31 @@
             const hasEmo = Boolean((document.getElementById('df-emotional-reading')?.value || '').trim());
             const hasDo = Boolean((document.getElementById('df-do-action')?.value || '').trim());
             const hasDont = Boolean((document.getElementById('df-dont-action')?.value || '').trim());
-            const distCount = document.querySelectorAll('#df-distortions-chips input:checked').length;
+            const distChecked = Array.from(document.querySelectorAll('#df-distortions-chips input:checked')).map(c => c.value);
+            const distCount = distChecked.length;
             const clarityPct = Math.round(((hasFact ? 30 : 0) + (hasEmo ? 25 : 0) + (hasDo ? 20 : 0) + (hasDont ? 15 : 0) + (distCount > 0 ? 10 : 0)));
             const fusionRiskIndex = Math.max(0, Math.min(100, Math.round((autoLv * 5) + (distCount * 6) + ((loss + esc) * 1.2) - (Math.max(0, autoLv - postLv) * 4))));
+            const flexibilityIdx = Math.max(0, Math.min(100, Math.round((checksOk * 10) + (clarityPct * 0.35) + ((10 - postLv) * 2.5) + Math.max(0, Math.min(10, netAdvantage)))));
+            let actHint = '';
+            if (distChecked.includes('Catastrofização')) actHint = ' • Sugestão ACT: Perspectiva Temporal 6m/5a';
+            else if (distChecked.includes('Raciocínio Emocional')) actHint = ' • Sugestão ACT: Regra dos 90s + Folhas no Riacho';
+            else if (distChecked.includes('Leitura Mental') || distChecked.includes('Personalização')) actHint = ' • Sugestão ACT: Eu-Contexto (Céu & Nuvens)';
             const btnSighEl = document.getElementById('btn-df-sigh-timer');
             const btn90sEl = document.getElementById('btn-df-90s-timer');
             if (btnSighEl) btnSighEl.classList.toggle('ring-2', autoLv >= 7 && postLv >= 7);
             if (btn90sEl) btn90sEl.classList.toggle('ring-2', autoLv >= 7 && postLv >= 7);
             if (postLv >= 7) {
                 readinessEl.className = 'rounded-lg px-3 py-2 text-[11px] font-mono border bg-rose-950/35 border-rose-500/40 text-rose-200';
-                readinessEl.textContent = `⚠ Risco Fusão ${fusionRiskIndex}/100 • Ativação pós-pausa elevada (${postLv}/10) • Moratória 24h recomendada (${checksOk}/4 proteção • Clareza ${clarityPct}%).`;
+                readinessEl.textContent = `⚠ Risco Fusão ${fusionRiskIndex}/100 • IFP ${flexibilityIdx}% • Ativação pós-pausa elevada (${postLv}/10) • Moratória 24h recomendada (${checksOk}/4 proteção • Clareza ${clarityPct}%)${actHint}.`;
             } else if (checksOk < 4) {
                 readinessEl.className = 'rounded-lg px-3 py-2 text-[11px] font-mono border bg-amber-950/35 border-amber-500/40 text-amber-200';
-                readinessEl.textContent = `⚠ Risco Fusão ${fusionRiskIndex}/100 • Proteção Familiar parcial (${checksOk}/4 critérios) • Clareza ${clarityPct}% • Revise impacto ambiental.`;
+                readinessEl.textContent = `⚠ Risco Fusão ${fusionRiskIndex}/100 • IFP ${flexibilityIdx}% • Proteção Familiar parcial (${checksOk}/4 critérios) • Clareza ${clarityPct}%${actHint}.`;
             } else if (netAdvantage <= 0) {
                 readinessEl.className = 'rounded-lg px-3 py-2 text-[11px] font-mono border bg-amber-950/30 border-amber-500/35 text-amber-200';
-                readinessEl.textContent = `⚖ Risco Fusão ${fusionRiskIndex}/100 • Saldo estratégico neutro/negativo (${netAdvantage} pts) • Clareza ${clarityPct}% • Avalie necessidade da ação.`;
+                readinessEl.textContent = `⚖ Risco Fusão ${fusionRiskIndex}/100 • IFP ${flexibilityIdx}% • Saldo estratégico neutro/negativo (${netAdvantage} pts) • Clareza ${clarityPct}%${actHint}.`;
             } else {
                 readinessEl.className = 'rounded-lg px-3 py-2 text-[11px] font-mono border bg-emerald-950/30 border-emerald-500/35 text-emerald-300';
-                readinessEl.textContent = `✓ Prontidão Executiva: Risco Fusão ${fusionRiskIndex}/100 • Regulação ${postLv}/10 • Blindagem 4/4 • Vantagem +${netAdvantage} pts • Clareza ${clarityPct}%.`;
+                readinessEl.textContent = `✓ Prontidão Executiva: IFP ${flexibilityIdx}% • Risco Fusão ${fusionRiskIndex}/100 • Regulação ${postLv}/10 • Blindagem 4/4 • Vantagem +${netAdvantage} pts • Clareza ${clarityPct}%${actHint}.`;
             }
         }
     }
@@ -723,6 +729,8 @@
                 const avgDeltaReg = regSamples.length > 0
                     ? (regSamples.reduce((acc, i) => acc + (Number(i.postAutonomicLevel) - (Number(i.autonomicLevel) || 5)), 0) / regSamples.length)
                     : 0;
+                const regDownCount = regSamples.filter(i => Number(i.postAutonomicLevel) < (Number(i.autonomicLevel) || 5)).length;
+                const regDownPct = regSamples.length > 0 ? Math.round((regDownCount / regSamples.length) * 100) : null;
                 const passedFull = desfusaoHistory.filter(i => (i.checksPassed || 0) >= 3).length;
                 const shieldRate = Math.round((passedFull / totalCount) * 100);
                 const reviewed = desfusaoHistory.filter(i => i.outcomeStatus === 'EFICAZ' || i.outcomeStatus === 'AJUSTE');
@@ -755,7 +763,7 @@
                     <div class="bg-[#090d16] border border-slate-800 rounded-lg p-2 text-center">
                         <div class="text-[10px] text-slate-400">Ativação Média</div>
                         <div class="text-sm font-bold text-amber-300">${avgAuto}/10</div>
-                        <div class="text-[9px] text-cyan-300/80 mt-0.5">Δ Regulação: ${avgDeltaReg <= 0 ? '' : '+'}${avgDeltaReg.toFixed(1)} pts</div>
+                        <div class="text-[9px] text-cyan-300/80 mt-0.5">Δ Regulação: ${avgDeltaReg <= 0 ? '' : '+'}${avgDeltaReg.toFixed(1)} pts${regDownPct !== null ? ` • ${regDownPct}% ↓` : ''}</div>
                     </div>
                     <div class="bg-[#090d16] border border-slate-800 rounded-lg p-2 text-center">
                         <div class="text-[10px] text-slate-400">Blindagem Familiar</div>
