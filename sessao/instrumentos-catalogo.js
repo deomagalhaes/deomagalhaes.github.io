@@ -20,6 +20,117 @@
 
 window.SESSAO_CATALOGO_EXTRA = [
     {
+        id: "EMCS_PG",
+        code: "T-90",
+        shortTitle: "EMCS-PG (Conformidade & Juízo)",
+        fullTitle: "Escala Multidimensional de Conformidade Social, Pressão de Grupo e Coragem Epistêmica (EMCS-PG / T-90)",
+        cardDescription: "20 itens (4 dimensões). Sinal de erro normativo no pMFC/dACC (Klucharev et al.), modulação perceptiva e de valor no vmPFC (Berns et al.; Zaki et al.; Asch), alarme da dissidência e subjugação (Young; Fromm; Janis) e complacência social (ACT; Mill; Kierkegaard; Arendt; Marco Aurélio).",
+        category: "Cognição & Atenção",
+        icon: "shield",
+        accentColor: "teal",
+        protocolPrefix: "DM-CSPG-",
+        instruction: "Leia cada afirmação abaixo e assinale o quanto ela reflete sua experiência recente diante da <strong>pressão consensual, opiniões majoritárias e sustentação do próprio julgamento</strong>.",
+        options: [
+            { value: 1, label: "Discordo Totalmente", desc: "Não reflete" },
+            { value: 2, label: "Discordo Parcialmente", desc: "Pouco frequente" },
+            { value: 3, label: "Concordo Parcialmente", desc: "Frequente" },
+            { value: 4, label: "Concordo Totalmente", desc: "Reflete muito" }
+        ],
+        subscales: [
+            {
+                id: "sinal_erro_normativo",
+                label: "Sinal de Erro Social e Ajuste Automático à Maioria (Klucharev et al.)",
+                desc: "Ativação do pMFC/dACC e queda no estriado ventral ao perceber desacordo com a norma grupal, gerando impulso rápido de realinhamento.",
+                color: "bg-teal-600"
+            },
+            {
+                id: "modulacao_perceptiva_valor",
+                label: "Modulação Perceptiva e de Valor Pelo Consenso (Berns et al.; Zaki et al.; Asch)",
+                desc: "Reconfiguração da leitura subjetiva e do valor atribuído no vmPFC quando a maioria unânime contraria a percepção individual.",
+                color: "bg-amber-600"
+            },
+            {
+                id: "alarme_dissidencia_subjugacao",
+                label: "Alarme Afetivo da Dissidência e Subjugação Grupal (Berns et al.; Young; Fromm; Janis)",
+                desc: "Ativação visceral da amígdala diante do risco de exclusão e esquemas de subjugação que fazem a solidão moral parecer insuportável.",
+                color: "bg-sky-600"
+            },
+            {
+                id: "complacencia_pliance_juizo",
+                label: "Complacência Social e Silenciamento do Juízo Próprio (Hayes/ACT; Mill; Kierkegaard; Arendt; Marco Aurélio)",
+                desc: "Ação governada por aprovação externa (pliance) em detrimento do rastreamento de valores autênticos e do pensamento independente.",
+                color: "bg-rose-600"
+            }
+        ],
+        items: [
+            { id: 1, text: "Quando percebo que minha opinião destoa da maioria em uma reunião, roda de conversa ou grupo digital, sinto um desconforto imediato, como se tivesse cometido um erro.", domain: "sinal_erro_normativo", domainLabel: "Sinal de Erro Social", reverse: false },
+            { id: 2, text: "Costumo ajustar sutilmente o tom ou o conteúdo do que penso depois de ouvir o consenso dos demais, mesmo sem ter recebido nenhuma prova lógica nova.", domain: "sinal_erro_normativo", domainLabel: "Sinal de Erro Social", reverse: false },
+            { id: 3, text: "Antes de me posicionar sobre um tema ambíguo, sinto necessidade de sondar para onde o grupo está inclinando para não arriscar ficar isolado(a).", domain: "sinal_erro_normativo", domainLabel: "Sinal de Erro Social", reverse: false },
+            { id: 4, text: "Recebo um alívio fisiológico perceptível quando descubro que minha preferência ou julgamento coincide exatamente com o das pessoas que respeito.", domain: "sinal_erro_normativo", domainLabel: "Sinal de Erro Social", reverse: false },
+            { id: 5, text: "Se muitas pessoas ao meu redor repetem a mesma avaliação com convicção, meu impulso inicial é recalibrar minha postura para convergir com elas.", domain: "sinal_erro_normativo", domainLabel: "Sinal de Erro Social", reverse: false },
+
+            { id: 6, text: "Quando um grupo unânime afirma algo que contradiz o que eu mesmo(a) observei, chego a duvidar seriamente da confiabilidade dos meus próprios sentidos ou memória.", domain: "modulacao_perceptiva_valor", domainLabel: "Modulação Perceptiva", reverse: false },
+            { id: 7, text: "Algo que eu considerava mediano ou questionável passa a me parecer genuinamente melhor quando vejo meu grupo social elogiando-o com entusiasmo.", domain: "modulacao_perceptiva_valor", domainLabel: "Modulação Perceptiva", reverse: false },
+            { id: 8, text: "Ao ler ou assistir a algo sozinho(a), tenho uma reação clara; mas, se descubro depois que a maioria desprezou aquilo, minha própria avaliação interna esfria rapidamente.", domain: "modulacao_perceptiva_valor", domainLabel: "Modulação Perceptiva", reverse: false },
+            { id: 9, text: "Tenho dificuldade em confiar na minha leitura de uma situação quando sou a única pessoa na sala enxergando um risco ou uma falha evidente.", domain: "modulacao_perceptiva_valor", domainLabel: "Modulação Perceptiva", reverse: false },
+            { id: 10, text: "Muitas vezes só percebo quanto minha opinião foi moldada pelo consenso do grupo horas ou dias depois, quando finalmente fico a sós comigo mesmo(a).", domain: "modulacao_perceptiva_valor", domainLabel: "Modulação Perceptiva", reverse: false },
+
+            { id: 11, text: "Sustentar um ponto de vista minoritário diante de colegas, familiares ou amigos dispara em mim taquicardia, nó na garganta ou medo de ser excluído(a).", domain: "alarme_dissidencia_subjugacao", domainLabel: "Alarme da Dissidência", reverse: false },
+            { id: 12, text: "Prefiro engolir uma discordância importante a correr o risco de parecer 'difícil', 'estranho(a)' ou causador(a) de atrito no ambiente.", domain: "alarme_dissidencia_subjugacao", domainLabel: "Alarme da Dissidência", reverse: false },
+            { id: 13, text: "Sinto que, se eu não acompanhar as escolhas, padrões de consumo ou valores do meu círculo, perderei o lugar afetivo que conquistei ali.", domain: "alarme_dissidencia_subjugacao", domainLabel: "Alarme da Dissidência", reverse: false },
+            { id: 14, text: "Em equipes ou grupos coesos, evito levantar objeções práticas mesmo quando vejo uma decisão ruim sendo tomada, para não quebrar a harmonia aparente.", domain: "alarme_dissidencia_subjugacao", domainLabel: "Alarme da Dissidência", reverse: false },
+            { id: 15, text: "Já aceitei decisões, rótulos ou condutas que feriam profundamente meus princípios apenas pelo pavor de ficar sozinho(a) contra todos.", domain: "alarme_dissidencia_subjugacao", domainLabel: "Alarme da Dissidência", reverse: false, critical: true },
+
+            { id: 16, text: "Tomo muitas decisões de carreira, estilo de vida ou relações pensando primeiro no que parecerá legítimo aos olhos do meu grupo, e só depois no que realmente quero.", domain: "complacencia_pliance_juizo", domainLabel: "Complacência Social", reverse: false },
+            { id: 17, text: "Quando uma frase ou opinião vira unanimidade no meu meio, costumo repeti-la automaticamente sem submetê-la a um exame crítico rigoroso.", domain: "complacencia_pliance_juizo", domainLabel: "Complacência Social", reverse: false },
+            { id: 18, text: "Ao me posicionar em público ou nas redes, escolho o que dizer mais pelo aplauso previsível do meu círculo do que pela fidelidade ao que investiguei.", domain: "complacencia_pliance_juizo", domainLabel: "Complacência Social", reverse: false },
+            { id: 19, text: "Sinto dificuldade em saber o que eu realmente penso sobre assuntos polêmicos se ainda não vi qual é a posição considerada 'correta' pelas pessoas que admiro.", domain: "complacencia_pliance_juizo", domainLabel: "Complacência Social", reverse: false },
+            { id: 20, text: "Depois de ceder ao grupo para manter a paz, carrego frequentemente um ressentimento silencioso ou a sensação de ter traído a própria consciência.", domain: "complacencia_pliance_juizo", domainLabel: "Complacência Social", reverse: false }
+        ],
+        cutoffs: [
+            {
+                max: 35,
+                label: "Soberania Epistêmica e Autonomia de Juízo",
+                badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-300",
+                summary: "Preserva independência perceptiva e de valores diante de maiorias unânimes, distinguindo cooperação saudável de submissão normativa."
+            },
+            {
+                max: 52,
+                label: "Conformidade Situacional Sob Pressão Normativa",
+                badgeClass: "bg-yellow-100 text-yellow-800 border-yellow-300",
+                summary: "Em ambientes coesos, hierárquicos ou emocionalmente carregados, o sinal de erro social tende a induzir recuos ou hesitação para evitar atrito."
+            },
+            {
+                max: 68,
+                label: "Ajuste Automático ao Consenso e Subjugação Epistêmica",
+                badgeClass: "bg-orange-100 text-orange-800 border-orange-300",
+                summary: "Forte ativação da conformidade social: a pressão da maioria frequentemente silencia objeções importantes, altera a percepção de valor e gera ressentimento posterior."
+            },
+            {
+                max: 80,
+                label: "Captura Severa Pelo Grupo e Silenciamento do Juízo Próprio",
+                badgeClass: "bg-red-100 text-red-800 border-red-300",
+                summary: "Estado intenso de subjugação normativa e conformidade autômata, com alto risco de anulação da identidade e desgaste emocional. Recomenda-se psicoterapia estruturada."
+            }
+        ],
+        references: [
+            "Arendt, H. (1999). <em>Eichmann em Jerusalém: Um Relato sobre a Banalidade do Mal</em>. Companhia das Letras.",
+            "Arendt, H. (2000). <em>A Vida do Espírito: O Pensar, o Querer, o Julgar</em>. Relume Dumará.",
+            "Asch, S. E. (1955). Opinions and social pressure. <em>Scientific American</em>, 193(5), 31-35.",
+            "Asch, S. E. (1956). Studies of independence and conformity: I. A minority of one against a unanimous majority. <em>Psychological Monographs</em>, 70(9), 1-70.",
+            "Berns, G. S. et al. (2005). Neurobiological correlates of social conformity and independence during mental rotation. <em>Biological Psychiatry</em>, 58(3), 245-253.",
+            "Fromm, E. (2020). <em>O Medo à Liberdade</em>. Zahar. (Original publicado em 1941).",
+            "Hayes, S. C. (2019). <em>A Liberated Mind</em>. Avery.",
+            "Janis, I. L. (1972). <em>Victims of Groupthink</em>. Houghton Mifflin.",
+            "Kierkegaard, S. (2008). <em>Ponto de Vista Explicativo da Minha Obra como Escritor</em>. Edições 70.",
+            "Klucharev, V. et al. (2009). Reinforcement learning signal predicts social conformity. <em>Neuron</em>, 61(1), 140-151.",
+            "Marco Aurélio (2019). <em>Meditações</em>. Edipro.",
+            "Mill, J. S. (2018). <em>Sobre a Liberdade</em>. Companhia das Letras. (Original publicado em 1859).",
+            "Young, J. E., Klosko, J. S., &amp; Weishaar, M. E. (2008). <em>Terapia do Esquema</em>. Artmed.",
+            "Zaki, J., Schirmer, J., &amp; Mitchell, J. P. (2011). Social influence modulates the neural computation of value. <em>Psychological Science</em>, 22(7), 894-900."
+        ]
+    },
+    {
         id: "EMAF_GT",
         code: "T-89",
         shortTitle: "EMAF-GT (Finitude & Gestão do Terror)",

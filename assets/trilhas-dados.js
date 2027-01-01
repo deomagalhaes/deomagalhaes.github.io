@@ -548,7 +548,7 @@
             shortDesc: 'Dos operadores clássicos e teoremas de Gödel à defesa contra falácias, vieses cognitivos e polarização tribal.',
             subtitle: 'Uma formação intelectual concisa para afiar a clareza argumentativa, reconhecer limites da linguagem e cultivar humildade científica.',
             coverImage: 'assets/imagens/hero-10.jpg',
-            estimatedTime: '55 min de leitura total',
+            estimatedTime: '64 min de leitura total',
             clinicalRationale: 'Pensar bem é também um ato de higiene mental. Tanto nas distorções cognitivas da clínica quanto no debate público inflamado pelas redes digitais, sofremos quando tomamos inferências apressadas por certezas absolutas. Esta trilha constrói o alicerce da lógica proposicional, explora os limites filosóficos da linguagem formal, disseca os atalhos evolutivos do viés de confirmação e da defensividade do ego e culmina na ética do pensamento complexo.',
             steps: [
                 {
@@ -581,7 +581,15 @@
                     title: 'Polarização Política, Identidade Grupal e Neurociência do Comportamento',
                     url: 'artigos/polarizacao-politica-neurociencia-comportamento.html',
                     summary: 'Por que argumentos contrários à nossa tribo ativam o córtex insular como se fossem ameaças físicas e como restaurar o diálogo racional.',
-                    bridgeNote: 'Do conflito entre tribos políticas ao choque íntimo nas conversas cotidianas, o mesmo alarme neural dispara quando uma ideia nossa é questionada.'
+                    bridgeNote: 'Além da hostilidade entre tribos opostas, existe uma força silenciosa dentro do próprio grupo: a pressão da unanimidade que distorce até a percepção individual.'
+                },
+                {
+                    role: 'Pressão Consensual',
+                    readTime: '9 min',
+                    title: 'A Neurobiologia da Conformidade Social e da Pressão de Grupo: Por Que o Cérebro Distorce a Própria Percepção Para Não Divergir',
+                    url: 'artigos/a-neurobiologia-da-conformidade-social-e-pressao-de-grupo.html',
+                    summary: 'Do experimento de Solomon Asch e Groupthink (Janis) ao sinal de erro no pMFC/dACC (Klucharev et al.), modulação perceptiva/vmPFC (Berns et al.; Zaki et al.), Fromm, Young, ACT, Mill, Kierkegaard, Arendt e Marco Aurélio.',
+                    bridgeNote: 'Do confronto com o consenso coletivo ao choque íntimo nas conversas cotidianas, o mesmo alarme neural dispara quando uma ideia nossa é questionada.'
                 },
                 {
                     role: 'Escuta & Desacoplamento',
@@ -620,6 +628,20 @@
                     title: 'Matriz de Regulação Dialógica e Desarme da Defensividade (Dia 73)',
                     desc: 'Pratique pausas de mentalização, escutas metacognitivas e desvio de contra-ataques erísticos rumo ao diálogo lúcido.',
                     url: 'jogos/jogo-defensividade-ego-regulacao-dialogica.html',
+                    cta: 'Iniciar Prática →'
+                },
+                {
+                    type: 'Escala Psicométrica',
+                    title: 'Escala de Conformidade Social e Coragem Epistêmica (EMCS-PG / T-90)',
+                    desc: 'Avalie sinal de erro normativo no pMFC/dACC, modulação perceptiva/vmPFC pelo consenso, alarme da dissidência e complacência social.',
+                    url: 'testes/teste-conformidade-social-pressao-grupo.html',
+                    cta: 'Realizar Escala →'
+                },
+                {
+                    type: 'Treino Neurocognitivo',
+                    title: 'Matriz de Soberania Epistêmica e Desarme da Conformidade (Dia 89)',
+                    desc: 'Treine o registro independente dos fatos, desarme iscas de consenso automático e sustente juízo próprio diante da maioria.',
+                    url: 'jogos/jogo-soberania-epistemica-desarme-conformidade.html',
                     cta: 'Iniciar Prática →'
                 },
                 {
