@@ -7,13 +7,13 @@ Este documento registra o backlog de projetos, histórico de implementações e 
 
 ---
 
-## 🎯 Projeto Prioritário Atual: Fase 37 — Importador `.MusicXML`, Leitor de Pauta Vetorial Sincronizado & Play-Along
+## 🎯 Projeto Prioritário Atual: Fase 38 — Gravador & Transcritor de Ideias por Microfone (Audio-to-TAB / Melodia)
 
 - **Status:** ⏳ Próximo na esteira diária
 - **Objetivos Técnicos:**
-  1. Parser zero-dependências de arquivos **`.musicxml` / `.xml`** (`score-partwise`) via `DOMParser` nativo, reconstruindo compassos, armaduras de clave, fórmulas de compasso, acordes `<harmony>`, letras `<lyric>` e digitações `<technical><string>/<fret>`.
-  2. Leitor vetorial SVG de pauta + tablatura sincronizada com cursor em tempo real, modo Play-Along com controle de andamento (`50%–125%`), loop A-B de compassos, destaque dinâmico no braço SVG (**Canhoto/Destro**) e ponte direta para **Editor de Tablaturas (F7)**, **Composição Melódica (F34)** e **Caderno de Cifras (F27)**.
-  3. Persistência 100% local (`dm_vault_viola`), integrado às 5 Estações de Trabalho em Modo Foco sem rolagem externa e síntese Web Audio API pura.
+  1. Captação ao vivo via `getUserMedia` + `AnalyserNode` com algoritmo YIN/FFT de detecção monofônica de altura e *onset* energético (com modo simulador para teste sem microfone), tolerância de afinação ajustável e filtro passa-banda para viola/violão.
+  2. Quantização rítmica automática (`1/4`, `1/8`, `1/16`, tercina) vinculada ao metrônomo/BPM, prévia visual em tempo real no braço SVG (**Canhoto/Destro**) e escuta Web Audio API com edição rápida de notas e pausas.
+  3. Pontes diretas em 1 clique para **Editor de Tablaturas (F7)**, **Composição Melódica (F34)** e **Exportador/Leitor `.MID`/`.MusicXML` (F36/F37)**, integrado às 5 Estações em Modo Foco.
 ---
 
 ## 📋 Backlog de Inovações Futuras (Projetos Proativos)
@@ -88,12 +88,31 @@ O agente autônomo selecionará diariamente o próximo projeto prioritário dest
     - Escansão silábica em português com sinalefa (`‿`), overrides de hiatos caipiras, classificação rímica fonética (consoantes/toantes), dicionário local de 28 famílias sertanejas, casamento tônico com os tempos fortes da Fase 34, síntese Web Audio de pulso métrico/formantes, braço SVG (`PROSODY_LAB` Canhoto/Destro) e pontes para Fase 34, Caderno (F27) e Apostila A4 (F31).
 34. **[x] Exportador & Importador Universal `.MID` (SMF Tipo 1) & `.MusicXML` (Fase 36 Concluída):**
     - Serializador zero-dependências SMF Tipo 1 (`.mid`) e `.musicxml` 3.1 para F7, F24, F25, F33 e F34 com letras/sílabas da Fase 35, pan Canhoto/Destro, Piano-Roll Canvas 2D, empacotamento `.ZIP` e importador `.mid` (SMF 0/1) com ponte para Fase 34 e Tab F7.
-35. **[ ] Importador `.MusicXML`, Leitor de Pauta Vetorial Sincronizado & Play-Along (Fase 37):**
-    - Parser `DOMParser` de arquivos `.musicxml`, pauta/TAB SVG sincronizada com loop A-B, andamento didático e pontes com F7, F27 e F34.
+35. **[x] Importador `.MusicXML`, Leitor de Pauta Vetorial Sincronizado & Play-Along (Fase 37 Concluída):**
+    - Parser `DOMParser` zero-dependências de `score-partwise`, pauta/TAB SVG vetorial sincronizada a 60 FPS com loop A-B, andamento didático (`50%–125%`), braço SVG (**Canhoto/Destro**) e pontes bidirecionais com F7, F27, F34 e F36.
+36. **[ ] Gravador & Transcritor de Ideias por Microfone — Audio-to-TAB / Melodia (Fase 38):**
+    - Captação YIN/FFT com *onset*, quantização rítmica e exportação direta para Tab F7, Melodia F34 e `.MID`/`.MusicXML` (F36/F37).
 
 ---
 
 ## 📝 Histórico de Implementações Diárias
+
+- **01/01/2027 — Sessão 37** (Fase 37 Concluída):
+  - **Importador `.MusicXML`, Leitor de Pauta Vetorial Sincronizado & Play-Along (`/viola/index.html` + `nexus-vault/js/tab-viola.js`)**:
+    - **Parser Zero-Dependências `score-partwise` via `DOMParser` (`mxlParseMusicXML`, `mxlBuildTempoMap`, `mxlParseHarmonyEl`, `mxlResolveNoteTabPos`)**:
+      - Leitura local de arquivos `.musicxml` / `.xml` reconstruindo `<work-title>`, `<creator>`, `<part-list>`, `<divisions>`, `<key><fifths>/<mode>`, `<time>`, `<clef>`, `<staff-details><staff-tuning>`, `<sound tempo>` (mapa de andamento real por compasso), `<harmony>` (com baixos/inversões), `<lyric>`, `<technical><string>/<fret>`, `<backup>`/`<forward>`, `<chord/>`, `<time-modification>`, `<unpitched>`, `<barline><repeat>` e ligaduras `<tie>`/`<tied>` (preservando visualização entre compassos e fundindo duração sonora sem *re-pluck*).
+      - Validação robusta (`parsererror`, recusa limpa de `score-timewise`, limites de segurança `128 comp.` / `2200 notas`) + **3 presets reais em MusicXML 3.1** validados pelo mesmo `DOMParser`: *Moda do Estradão (Dueto & Viola)* (`2/4`, `E`, 2 partes, ligadura entre compassos), *Ponteio em Terças (Cebolão Mi)* (`2/4`, `E`, 28 notas duadas com `<technical>` canônico nos pares `1–2` e `3–4`) e *Toada do Vale em 6/8* (`6/8`, `A`, compasso composto).
+    - **Leitor Vetorial SVG de Pauta + Tablatura Sincronizada (`mxlBuildScoreSVG`, `mxlSvgTrebleClef`, `mxlSvgBassClef`, `mxlUpdatePlayheadDOM`)**:
+      - Gravura vetorial pura (zero dependência de fontes SMuFL) para Claves de Sol/Fá/Percussão, pausas, hastes, bandeirolas, linhas suplementares, acidentes relativos à armadura/memória de compasso, curvas de ligadura, `<harmony>` acima e `<lyric>` abaixo.
+      - Heurística inteligente de oitava `8vb` (`medianMidi < 63 && part.role !== 'vocal'`) mantendo voz e ponteios agudos perfeitamente centralizados dentro do pentagrama.
+      - Tablatura numérica alinhada ao mesmo `X` de cada nota, distinguindo visualmente digitações explícitas (`<technical>` em âmbar) de mapeamento automático (`melMapSingleMidiToFret` em ciano), adaptada a **Viola (5 pares)** / **Violão (6 cordas)** e perspectiva *Diagrama/Músico*.
+      - Cursor *playhead* SVG dedicado atualizado a 60 FPS via `requestAnimationFrame` com auto-scroll estritamente interno (`#mxl-score-scroll`), clique para *seek* + audição prévia e `Shift+Clique` para definir o fim do Loop B.
+    - **Play-Along Web Audio API, Braço SVG Canhoto/Destro & Pontes Bidirecionais (`/viola/index.html`)**:
+      - Motor `mxlAudioGraph` com limiter (`−4 dB`), velocidades didáticas (`50%`, `60%`, `75%`, `85%`, `100%`, `110%`, `125%`), **Loop A-B** de compassos, **Count-in** opcional, clique guia, Mute/Solo por parte, formantes vocais (`melSynthFormantVoice`) e cordas (`wavSynthStringNote`) com pan estéreo espelhado automaticamente em **Canhoto/Destro**.
+      - Novo modo **`SCORE_READER`** no braço SVG exibindo notas ativas (**esmeralda** lead / **ciano** duada), prévia da próxima nota (**violeta `→`**) e acorde `<harmony>` (**âmbar** translúcido), com espelhamento nativo **Canhoto ↔ Destro**.
+      - Pontes em 1 clique: **`→ Tab F7`**, **`→ Melodia F34`**, **`→ Caderno F27`** (ChordPro com acordes e letras por compasso), **`← F36`** e novo botão **`→ Leitor F37`** dentro da **Fase 36** (`midi-musicxml`).
+      - Registrada como recurso **#39** (`musicxml-reader`) na **Estação 2 (*Repertório & Tablaturas*, agora com 10 ferramentas; `39` recursos totais)**, botão rápido na Visão Geral (`Leitor .MusicXML`), atalhos `[Espaço]`, `[L]` e `[←/→]`, persistência sanitizada em `dm_vault_viola` (`state.scoreReader`) e parada limpa em `stopAllAudio()`.
+      - **Validação E2E + Visual em Chrome Headless + CDP (perfil limpo, zero erros JS/console):** `toolsCount = 39`, `repertorioCount = 10`, `bodyOverflowY = hidden`, `hasNaNOrUndef = false`, `hasRawLatex = false`, presets validados (`13/13`, `28/28` e `16` notas), `tabLines = { viola: 5, violao: 6 }`, espelhamento `Canhoto ↔ Destro` (`741.5 ↔ 338.5` e pan `R28,L39 ↔ L28,R39`), *seek* Comp. `2/4`, `Shift+Click` Loop B = `3`, Play-Along `▶ ↔ ■`, **5/5 origens da Fase 36 → Fase 37** aprovadas (`melodia: 14`, `arranjador: 640`, `tab: 20`, `baixaria: 16`, `arpejo: 16`, zero erros), pontes **F7 (`5`), F34 (`5`) e F27 (`7`, ChordPro)** confirmadas e inspeção visual das capturas aprovada (`nexus-vault/index.html` intacto).
 
 - **31/12/2026 — Sessão 36** (Fase 36 Concluída):
   - **Exportador & Importador Universal `.MID` (SMF Tipo 1) & `.MusicXML` (`/viola/index.html` + `nexus-vault/js/tab-viola.js`)**:

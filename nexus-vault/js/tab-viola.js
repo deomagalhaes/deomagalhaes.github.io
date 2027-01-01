@@ -7081,6 +7081,317 @@ const DEFAULT_MIDI_XML_STATE = {
     lastImportSelectedTrackIdx: -1
 };
 
+// =========================================================================
+// FASE 37: IMPORTADOR .MUSICXML, LEITOR DE PAUTA VETORIAL & PLAY-ALONG
+// =========================================================================
+const SCORE_READER_SPEED_PRESETS = [50, 60, 75, 85, 100, 110, 125];
+
+const SCORE_READER_PRESETS = [
+    {
+        id: 'preset_moda_estradao',
+        title: 'Moda do Estradão (Dueto & Viola)',
+        artist: 'Original Didática • Viola Studio',
+        badge: '2/4 • Mi • Dueto',
+        desc: '1ª Voz com letra/sílabas e Viola Cebolão em Mi com <technical> real e ligadura.',
+        xml: `<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="3.1">
+  <work><work-title>Moda do Estradão</work-title></work>
+  <identification>
+    <creator type="composer">Viola Studio • Cebolão em Mi</creator>
+    <encoding><software>Viola Studio (Fase 37 Preset)</software></encoding>
+  </identification>
+  <part-list>
+    <score-part id="P1">
+      <part-name>1ª Voz (Canto)</part-name>
+      <part-abbreviation>Voz 1</part-abbreviation>
+      <midi-instrument id="P1-I1"><midi-channel>1</midi-channel><midi-program>53</midi-program><volume>85</volume><pan>-25</pan></midi-instrument>
+    </score-part>
+    <score-part id="P2">
+      <part-name>Viola Cebolão (Mi)</part-name>
+      <part-abbreviation>Viola</part-abbreviation>
+      <midi-instrument id="P2-I1"><midi-channel>2</midi-channel><midi-program>26</midi-program><volume>80</volume><pan>35</pan></midi-instrument>
+    </score-part>
+  </part-list>
+  <part id="P1">
+    <measure number="1">
+      <attributes>
+        <divisions>12</divisions>
+        <key><fifths>4</fifths><mode>major</mode></key>
+        <time><beats>2</beats><beat-type>4</beat-type></time>
+        <clef><sign>G</sign><line>2</line></clef>
+      </attributes>
+      <direction placement="above"><sound tempo="92"/></direction>
+      <harmony><root><root-step>E</root-step></root><kind text="">major</kind></harmony>
+      <note><pitch><step>G</step><alter>1</alter><octave>4</octave></pitch><duration>6</duration><type>eighth</type><lyric number="1"><syllabic>single</syllabic><text>Quan-</text></lyric></note>
+      <note><pitch><step>G</step><alter>1</alter><octave>4</octave></pitch><duration>6</duration><type>eighth</type><lyric number="1"><syllabic>single</syllabic><text>do o</text></lyric></note>
+      <note><pitch><step>A</step><octave>4</octave></pitch><duration>6</duration><type>eighth</type><lyric number="1"><syllabic>single</syllabic><text>sol</text></lyric></note>
+      <note><pitch><step>B</step><octave>4</octave></pitch><duration>6</duration><type>eighth</type><lyric number="1"><syllabic>single</syllabic><text>des-</text></lyric></note>
+    </measure>
+    <measure number="2">
+      <harmony><root><root-step>A</root-step></root><kind text="">major</kind></harmony>
+      <note><pitch><step>C</step><alter>1</alter><octave>5</octave></pitch><duration>12</duration><type>quarter</type><lyric number="1"><syllabic>single</syllabic><text>pon-</text></lyric></note>
+      <note><pitch><step>B</step><octave>4</octave></pitch><duration>6</duration><type>eighth</type><lyric number="1"><syllabic>single</syllabic><text>ta</text></lyric></note>
+      <note><pitch><step>A</step><octave>4</octave></pitch><duration>6</duration><type>eighth</type><lyric number="1"><syllabic>single</syllabic><text>na</text></lyric></note>
+    </measure>
+    <measure number="3">
+      <harmony><root><root-step>B</root-step></root><kind text="7">dominant</kind></harmony>
+      <note><pitch><step>G</step><alter>1</alter><octave>4</octave></pitch><duration>6</duration><type>eighth</type><lyric number="1"><syllabic>single</syllabic><text>ser-</text></lyric></note>
+      <note><pitch><step>F</step><alter>1</alter><octave>4</octave></pitch><duration>6</duration><type>eighth</type><lyric number="1"><syllabic>single</syllabic><text>ra a-</text></lyric></note>
+      <note><pitch><step>A</step><octave>4</octave></pitch><duration>6</duration><type>eighth</type><lyric number="1"><syllabic>single</syllabic><text>zul</text></lyric></note>
+      <note><pitch><step>F</step><alter>1</alter><octave>4</octave></pitch><duration>6</duration><type>eighth</type><tie type="start"/><notations><tied type="start"/></notations><lyric number="1"><syllabic>single</syllabic><text>vai</text></lyric></note>
+    </measure>
+    <measure number="4">
+      <harmony><root><root-step>E</root-step></root><kind text="">major</kind></harmony>
+      <note><pitch><step>F</step><alter>1</alter><octave>4</octave></pitch><duration>6</duration><type>eighth</type><tie type="stop"/><notations><tied type="stop"/></notations></note>
+      <note><pitch><step>E</step><octave>4</octave></pitch><duration>18</duration><type>quarter</type><dot/><lyric number="1"><syllabic>single</syllabic><text>chão</text></lyric></note>
+    </measure>
+  </part>
+  <part id="P2">
+    <measure number="1">
+      <attributes>
+        <divisions>12</divisions>
+        <key><fifths>4</fifths><mode>major</mode></key>
+        <time><beats>2</beats><beat-type>4</beat-type></time>
+        <clef><sign>G</sign><line>2</line></clef>
+        <staff-details>
+          <staff-lines>5</staff-lines>
+          <staff-tuning line="1"><tuning-step>B</tuning-step><tuning-octave>2</tuning-octave></staff-tuning>
+          <staff-tuning line="2"><tuning-step>E</tuning-step><tuning-octave>3</tuning-octave></staff-tuning>
+          <staff-tuning line="3"><tuning-step>G</tuning-step><tuning-alter>1</tuning-alter><tuning-octave>3</tuning-octave></staff-tuning>
+          <staff-tuning line="4"><tuning-step>B</tuning-step><tuning-octave>3</tuning-octave></staff-tuning>
+          <staff-tuning line="5"><tuning-step>E</tuning-step><tuning-octave>4</tuning-octave></staff-tuning>
+        </staff-details>
+      </attributes>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>6</duration><type>eighth</type><notations><technical><string>4</string><fret>0</fret></technical></notations></note>
+      <note><chord/><pitch><step>G</step><alter>1</alter><octave>3</octave></pitch><duration>6</duration><type>eighth</type><notations><technical><string>3</string><fret>0</fret></technical></notations></note>
+      <note><pitch><step>F</step><alter>1</alter><octave>3</octave></pitch><duration>6</duration><type>eighth</type><notations><technical><string>4</string><fret>2</fret></technical></notations></note>
+      <note><chord/><pitch><step>A</step><octave>3</octave></pitch><duration>6</duration><type>eighth</type><notations><technical><string>3</string><fret>1</fret></technical></notations></note>
+      <note><pitch><step>G</step><alter>1</alter><octave>3</octave></pitch><duration>6</duration><type>eighth</type><notations><technical><string>4</string><fret>4</fret></technical></notations></note>
+      <note><chord/><pitch><step>B</step><octave>3</octave></pitch><duration>6</duration><type>eighth</type><notations><technical><string>3</string><fret>3</fret></technical></notations></note>
+      <note><pitch><step>B</step><octave>3</octave></pitch><duration>6</duration><type>eighth</type><notations><technical><string>2</string><fret>0</fret></technical></notations></note>
+    </measure>
+    <measure number="2">
+      <note><pitch><step>A</step><octave>3</octave></pitch><duration>12</duration><type>quarter</type><notations><technical><string>4</string><fret>5</fret></technical></notations></note>
+      <note><chord/><pitch><step>C</step><alter>1</alter><octave>4</octave></pitch><duration>12</duration><type>quarter</type><notations><technical><string>3</string><fret>5</fret></technical></notations></note>
+      <note><pitch><step>B</step><octave>3</octave></pitch><duration>6</duration><type>eighth</type><notations><technical><string>2</string><fret>0</fret></technical></notations></note>
+      <note><pitch><step>E</step><octave>4</octave></pitch><duration>6</duration><type>eighth</type><notations><technical><string>1</string><fret>0</fret></technical></notations></note>
+    </measure>
+    <measure number="3">
+      <note><pitch><step>B</step><octave>3</octave></pitch><duration>6</duration><type>eighth</type><notations><technical><string>4</string><fret>7</fret></technical></notations></note>
+      <note><chord/><pitch><step>D</step><alter>1</alter><octave>4</octave></pitch><duration>6</duration><type>eighth</type><notations><technical><string>3</string><fret>7</fret></technical></notations></note>
+      <note><pitch><step>A</step><octave>3</octave></pitch><duration>6</duration><type>eighth</type><notations><technical><string>4</string><fret>5</fret></technical></notations></note>
+      <note><chord/><pitch><step>C</step><alter>1</alter><octave>4</octave></pitch><duration>6</duration><type>eighth</type><notations><technical><string>3</string><fret>5</fret></technical></notations></note>
+      <note><pitch><step>G</step><alter>1</alter><octave>3</octave></pitch><duration>12</duration><type>quarter</type><notations><technical><string>4</string><fret>4</fret></technical></notations></note>
+      <note><chord/><pitch><step>B</step><octave>3</octave></pitch><duration>12</duration><type>quarter</type><notations><technical><string>3</string><fret>3</fret></technical></notations></note>
+    </measure>
+    <measure number="4">
+      <note><pitch><step>E</step><octave>4</octave></pitch><duration>12</duration><type>quarter</type><notations><technical><string>2</string><fret>5</fret></technical></notations></note>
+      <note><chord/><pitch><step>G</step><alter>1</alter><octave>4</octave></pitch><duration>12</duration><type>quarter</type><notations><technical><string>1</string><fret>4</fret></technical></notations></note>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>12</duration><type>quarter</type><notations><technical><string>4</string><fret>0</fret></technical></notations></note>
+      <note><chord/><pitch><step>G</step><alter>1</alter><octave>3</octave></pitch><duration>12</duration><type>quarter</type><notations><technical><string>3</string><fret>0</fret></technical></notations></note>
+    </measure>
+  </part>
+</score-partwise>`
+    },
+    {
+        id: 'preset_ponteio_cebolao',
+        title: 'Ponteio em Terças (Cebolão Mi)',
+        artist: 'Estudo Clássico • Pares 1-2 e 3-4',
+        badge: '2/4 • Mi • TAB',
+        desc: 'Escala duada canônica em Cebolão Mi com digitação explícita nos pares 1–2 e 3–4.',
+        xml: `<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="3.1">
+  <work><work-title>Ponteio em Terças</work-title></work>
+  <identification>
+    <creator type="composer">Estudo Canônico • Viola Studio</creator>
+    <encoding><software>Viola Studio (Fase 37 Preset)</software></encoding>
+  </identification>
+  <part-list>
+    <score-part id="P1">
+      <part-name>Viola Cebolão Mi</part-name>
+      <part-abbreviation>Viola</part-abbreviation>
+      <midi-instrument id="P1-I1"><midi-channel>1</midi-channel><midi-program>26</midi-program><volume>86</volume><pan>15</pan></midi-instrument>
+    </score-part>
+  </part-list>
+  <part id="P1">
+    <measure number="1">
+      <attributes>
+        <divisions>12</divisions>
+        <key><fifths>4</fifths><mode>major</mode></key>
+        <time><beats>2</beats><beat-type>4</beat-type></time>
+        <clef><sign>G</sign><line>2</line></clef>
+        <staff-details>
+          <staff-lines>5</staff-lines>
+          <staff-tuning line="1"><tuning-step>B</tuning-step><tuning-octave>2</tuning-octave></staff-tuning>
+          <staff-tuning line="2"><tuning-step>E</tuning-step><tuning-octave>3</tuning-octave></staff-tuning>
+          <staff-tuning line="3"><tuning-step>G</tuning-step><tuning-alter>1</tuning-alter><tuning-octave>3</tuning-octave></staff-tuning>
+          <staff-tuning line="4"><tuning-step>B</tuning-step><tuning-octave>3</tuning-octave></staff-tuning>
+          <staff-tuning line="5"><tuning-step>E</tuning-step><tuning-octave>4</tuning-octave></staff-tuning>
+        </staff-details>
+      </attributes>
+      <direction placement="above"><sound tempo="84"/></direction>
+      <harmony><root><root-step>E</root-step></root><kind text="">major</kind></harmony>
+      <note><pitch><step>E</step><octave>4</octave></pitch><duration>6</duration><type>eighth</type><notations><technical><string>2</string><fret>5</fret></technical></notations></note>
+      <note><chord/><pitch><step>G</step><alter>1</alter><octave>4</octave></pitch><duration>6</duration><type>eighth</type><notations><technical><string>1</string><fret>4</fret></technical></notations></note>
+      <note><pitch><step>F</step><alter>1</alter><octave>4</octave></pitch><duration>6</duration><type>eighth</type><notations><technical><string>2</string><fret>7</fret></technical></notations></note>
+      <note><chord/><pitch><step>A</step><octave>4</octave></pitch><duration>6</duration><type>eighth</type><notations><technical><string>1</string><fret>5</fret></technical></notations></note>
+      <note><pitch><step>G</step><alter>1</alter><octave>4</octave></pitch><duration>6</duration><type>eighth</type><notations><technical><string>2</string><fret>9</fret></technical></notations></note>
+      <note><chord/><pitch><step>B</step><octave>4</octave></pitch><duration>6</duration><type>eighth</type><notations><technical><string>1</string><fret>7</fret></technical></notations></note>
+      <note><pitch><step>A</step><octave>4</octave></pitch><duration>6</duration><type>eighth</type><notations><technical><string>2</string><fret>10</fret></technical></notations></note>
+      <note><chord/><pitch><step>C</step><alter>1</alter><octave>5</octave></pitch><duration>6</duration><type>eighth</type><notations><technical><string>1</string><fret>9</fret></technical></notations></note>
+    </measure>
+    <measure number="2">
+      <harmony><root><root-step>A</root-step></root><kind text="">major</kind></harmony>
+      <note><pitch><step>B</step><octave>4</octave></pitch><duration>12</duration><type>quarter</type><notations><technical><string>2</string><fret>12</fret></technical></notations></note>
+      <note><chord/><pitch><step>D</step><alter>1</alter><octave>5</octave></pitch><duration>12</duration><type>quarter</type><notations><technical><string>1</string><fret>11</fret></technical></notations></note>
+      <note><pitch><step>A</step><octave>4</octave></pitch><duration>6</duration><type>eighth</type><notations><technical><string>2</string><fret>10</fret></technical></notations></note>
+      <note><chord/><pitch><step>C</step><alter>1</alter><octave>5</octave></pitch><duration>6</duration><type>eighth</type><notations><technical><string>1</string><fret>9</fret></technical></notations></note>
+      <note><pitch><step>G</step><alter>1</alter><octave>4</octave></pitch><duration>6</duration><type>eighth</type><notations><technical><string>2</string><fret>9</fret></technical></notations></note>
+      <note><chord/><pitch><step>B</step><octave>4</octave></pitch><duration>6</duration><type>eighth</type><notations><technical><string>1</string><fret>7</fret></technical></notations></note>
+    </measure>
+    <measure number="3">
+      <harmony><root><root-step>B</root-step></root><kind text="7">dominant</kind></harmony>
+      <note><pitch><step>F</step><alter>1</alter><octave>4</octave></pitch><duration>6</duration><type>eighth</type><notations><technical><string>2</string><fret>7</fret></technical></notations></note>
+      <note><chord/><pitch><step>A</step><octave>4</octave></pitch><duration>6</duration><type>eighth</type><notations><technical><string>1</string><fret>5</fret></technical></notations></note>
+      <note><pitch><step>E</step><octave>4</octave></pitch><duration>6</duration><type>eighth</type><notations><technical><string>2</string><fret>5</fret></technical></notations></note>
+      <note><chord/><pitch><step>G</step><alter>1</alter><octave>4</octave></pitch><duration>6</duration><type>eighth</type><notations><technical><string>1</string><fret>4</fret></technical></notations></note>
+      <note><pitch><step>D</step><alter>1</alter><octave>4</octave></pitch><duration>6</duration><type>eighth</type><notations><technical><string>2</string><fret>4</fret></technical></notations></note>
+      <note><chord/><pitch><step>F</step><alter>1</alter><octave>4</octave></pitch><duration>6</duration><type>eighth</type><notations><technical><string>1</string><fret>2</fret></technical></notations></note>
+      <note><pitch><step>C</step><alter>1</alter><octave>4</octave></pitch><duration>6</duration><type>eighth</type><notations><technical><string>2</string><fret>2</fret></technical></notations></note>
+      <note><chord/><pitch><step>E</step><octave>4</octave></pitch><duration>6</duration><type>eighth</type><notations><technical><string>1</string><fret>0</fret></technical></notations></note>
+    </measure>
+    <measure number="4">
+      <harmony><root><root-step>E</root-step></root><kind text="">major</kind></harmony>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>6</duration><type>eighth</type><notations><technical><string>4</string><fret>0</fret></technical></notations></note>
+      <note><chord/><pitch><step>G</step><alter>1</alter><octave>3</octave></pitch><duration>6</duration><type>eighth</type><notations><technical><string>3</string><fret>0</fret></technical></notations></note>
+      <note><pitch><step>F</step><alter>1</alter><octave>3</octave></pitch><duration>6</duration><type>eighth</type><notations><technical><string>4</string><fret>2</fret></technical></notations></note>
+      <note><chord/><pitch><step>A</step><octave>3</octave></pitch><duration>6</duration><type>eighth</type><notations><technical><string>3</string><fret>1</fret></technical></notations></note>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>12</duration><type>quarter</type><notations><technical><string>4</string><fret>0</fret></technical></notations></note>
+      <note><chord/><pitch><step>G</step><alter>1</alter><octave>3</octave></pitch><duration>12</duration><type>quarter</type><notations><technical><string>3</string><fret>0</fret></technical></notations></note>
+    </measure>
+  </part>
+</score-partwise>`
+    },
+    {
+        id: 'preset_toada_68',
+        title: 'Toada do Vale em 6/8',
+        artist: 'Compasso Composto • Lá Maior',
+        badge: '6/8 • Lá • Cifras',
+        desc: 'Leitura em 6/8 com semínima pontuada, acordes e arpejo de apoio.',
+        xml: `<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="3.1">
+  <work><work-title>Toada do Vale em 6/8</work-title></work>
+  <identification>
+    <creator type="composer">Estudo Composto • Viola Studio</creator>
+    <encoding><software>Viola Studio (Fase 37 Preset)</software></encoding>
+  </identification>
+  <part-list>
+    <score-part id="P1">
+      <part-name>Melodia (Flauta / Voz)</part-name>
+      <part-abbreviation>Mel.</part-abbreviation>
+      <midi-instrument id="P1-I1"><midi-channel>1</midi-channel><midi-program>53</midi-program><volume>85</volume><pan>-20</pan></midi-instrument>
+    </score-part>
+    <score-part id="P2">
+      <part-name>Violão / Baixo</part-name>
+      <part-abbreviation>Base</part-abbreviation>
+      <midi-instrument id="P2-I1"><midi-channel>2</midi-channel><midi-program>25</midi-program><volume>76</volume><pan>25</pan></midi-instrument>
+    </score-part>
+  </part-list>
+  <part id="P1">
+    <measure number="1">
+      <attributes>
+        <divisions>12</divisions>
+        <key><fifths>3</fifths><mode>major</mode></key>
+        <time><beats>6</beats><beat-type>8</beat-type></time>
+        <clef><sign>G</sign><line>2</line></clef>
+      </attributes>
+      <direction placement="above"><sound tempo="78"/></direction>
+      <harmony><root><root-step>A</root-step></root><kind text="">major</kind></harmony>
+      <note><pitch><step>C</step><alter>1</alter><octave>5</octave></pitch><duration>6</duration><type>eighth</type><lyric number="1"><syllabic>single</syllabic><text>Noi-</text></lyric></note>
+      <note><pitch><step>B</step><octave>4</octave></pitch><duration>6</duration><type>eighth</type><lyric number="1"><syllabic>single</syllabic><text>te</text></lyric></note>
+      <note><pitch><step>A</step><octave>4</octave></pitch><duration>6</duration><type>eighth</type><lyric number="1"><syllabic>single</syllabic><text>cla-</text></lyric></note>
+      <note><pitch><step>E</step><octave>4</octave></pitch><duration>18</duration><type>quarter</type><dot/><lyric number="1"><syllabic>single</syllabic><text>ra</text></lyric></note>
+    </measure>
+    <measure number="2">
+      <harmony><root><root-step>D</root-step></root><kind text="">major</kind></harmony>
+      <note><pitch><step>F</step><alter>1</alter><octave>4</octave></pitch><duration>6</duration><type>eighth</type><lyric number="1"><syllabic>single</syllabic><text>na</text></lyric></note>
+      <note><pitch><step>A</step><octave>4</octave></pitch><duration>6</duration><type>eighth</type><lyric number="1"><syllabic>single</syllabic><text>ser-</text></lyric></note>
+      <note><pitch><step>D</step><octave>5</octave></pitch><duration>6</duration><type>eighth</type><lyric number="1"><syllabic>single</syllabic><text>ra</text></lyric></note>
+      <note><pitch><step>C</step><alter>1</alter><octave>5</octave></pitch><duration>12</duration><type>quarter</type><lyric number="1"><syllabic>single</syllabic><text>a-</text></lyric></note>
+      <note><pitch><step>B</step><octave>4</octave></pitch><duration>6</duration><type>eighth</type><lyric number="1"><syllabic>single</syllabic><text>zul</text></lyric></note>
+    </measure>
+    <measure number="3">
+      <harmony><root><root-step>E</root-step></root><kind text="7">dominant</kind></harmony>
+      <note><pitch><step>G</step><alter>1</alter><octave>4</octave></pitch><duration>6</duration><type>eighth</type><lyric number="1"><syllabic>single</syllabic><text>can-</text></lyric></note>
+      <note><pitch><step>B</step><octave>4</octave></pitch><duration>6</duration><type>eighth</type><lyric number="1"><syllabic>single</syllabic><text>ta o</text></lyric></note>
+      <note><pitch><step>E</step><octave>5</octave></pitch><duration>6</duration><type>eighth</type><lyric number="1"><syllabic>single</syllabic><text>va-</text></lyric></note>
+      <note><pitch><step>D</step><octave>5</octave></pitch><duration>6</duration><type>eighth</type><lyric number="1"><syllabic>single</syllabic><text>le</text></lyric></note>
+      <note><pitch><step>B</step><octave>4</octave></pitch><duration>6</duration><type>eighth</type><lyric number="1"><syllabic>single</syllabic><text>ao</text></lyric></note>
+      <note><pitch><step>G</step><alter>1</alter><octave>4</octave></pitch><duration>6</duration><type>eighth</type><lyric number="1"><syllabic>single</syllabic><text>lu-</text></lyric></note>
+    </measure>
+    <measure number="4">
+      <harmony><root><root-step>A</root-step></root><kind text="">major</kind></harmony>
+      <note><pitch><step>A</step><octave>4</octave></pitch><duration>18</duration><type>quarter</type><dot/><lyric number="1"><syllabic>single</syllabic><text>ar</text></lyric></note>
+      <note><rest/><duration>18</duration><type>quarter</type><dot/></note>
+    </measure>
+  </part>
+  <part id="P2">
+    <measure number="1">
+      <attributes>
+        <divisions>12</divisions>
+        <key><fifths>3</fifths><mode>major</mode></key>
+        <time><beats>6</beats><beat-type>8</beat-type></time>
+        <clef><sign>G</sign><line>2</line></clef>
+      </attributes>
+      <note><pitch><step>A</step><octave>3</octave></pitch><duration>12</duration><type>quarter</type></note>
+      <note><pitch><step>E</step><octave>4</octave></pitch><duration>6</duration><type>eighth</type></note>
+      <note><pitch><step>C</step><alter>1</alter><octave>4</octave></pitch><duration>12</duration><type>quarter</type></note>
+      <note><pitch><step>E</step><octave>4</octave></pitch><duration>6</duration><type>eighth</type></note>
+    </measure>
+    <measure number="2">
+      <note><pitch><step>D</step><octave>3</octave></pitch><duration>12</duration><type>quarter</type></note>
+      <note><pitch><step>A</step><octave>3</octave></pitch><duration>6</duration><type>eighth</type></note>
+      <note><pitch><step>F</step><alter>1</alter><octave>4</octave></pitch><duration>12</duration><type>quarter</type></note>
+      <note><pitch><step>D</step><octave>4</octave></pitch><duration>6</duration><type>eighth</type></note>
+    </measure>
+    <measure number="3">
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>12</duration><type>quarter</type></note>
+      <note><pitch><step>B</step><octave>3</octave></pitch><duration>6</duration><type>eighth</type></note>
+      <note><pitch><step>G</step><alter>1</alter><octave>4</octave></pitch><duration>12</duration><type>quarter</type></note>
+      <note><pitch><step>D</step><octave>4</octave></pitch><duration>6</duration><type>eighth</type></note>
+    </measure>
+    <measure number="4">
+      <note><pitch><step>A</step><octave>3</octave></pitch><duration>18</duration><type>quarter</type><dot/></note>
+      <note><chord/><pitch><step>E</step><octave>4</octave></pitch><duration>18</duration><type>quarter</type><dot/></note>
+      <note><rest/><duration>18</duration><type>quarter</type><dot/></note>
+    </measure>
+  </part>
+</score-partwise>`
+    }
+];
+
+const DEFAULT_SCORE_READER_STATE = {
+    activePresetId: 'preset_moda_estradao', // preset id | 'upload' | 'f36'
+    subTab: 'score',                        // 'score' | 'parts' | 'xml'
+    selectedPartIdx: 0,
+    speedPct: 100,                          // 50..125
+    loopEnabled: false,
+    loopStartMeasure: 1,                    // 1-based
+    loopEndMeasure: 4,                      // 1-based
+    showTab: true,
+    showChords: true,
+    showLyrics: true,
+    showNextPreview: true,
+    countIn: false,
+    clickEnabled: true,
+    mirrorPanForLefty: true,
+    clefOctaveDown: true,
+    measuresPerSystem: 4,                   // 2 | 4
+    mutedPartIds: {},
+    soloPartId: '',
+    lastUploadedSummary: null
+};
+
 
 const DEFAULT_SOLFEGE_STATE = {
     subTab: 'interval', // 'interval' | 'dictation'
@@ -7479,7 +7790,8 @@ const CAIPIRA_DICTATION_PHRASES = [
         songArranger: JSON.parse(JSON.stringify(DEFAULT_ARRANGER_STATE)),
         melodyStudio: JSON.parse(JSON.stringify(DEFAULT_MELODY_STUDIO_STATE)),
         prosodyLab: JSON.parse(JSON.stringify(DEFAULT_PROSODY_LAB_STATE)),
-        midiXml: JSON.parse(JSON.stringify(DEFAULT_MIDI_XML_STATE))
+        midiXml: JSON.parse(JSON.stringify(DEFAULT_MIDI_XML_STATE)),
+        scoreReader: JSON.parse(JSON.stringify(DEFAULT_SCORE_READER_STATE))
     };
 
     // Estado do Web Audio API e Metrônomo Lookahead
@@ -7866,6 +8178,26 @@ const CAIPIRA_DICTATION_PHRASES = [
         lastXmlText: '',
         lastXmlAudit: null,
         liveStatus: 'Selecione uma origem (F7, F24, F25, F33 ou F34) ou importe um arquivo .MID para editar na Fase 34.'
+    };
+
+    // Fase 37: Variáveis de execução do Importador .MusicXML & Leitor de Pauta Vetorial
+    let mxlAudioGraph = null;
+    let mxlRuntime = {
+        loadedScore: null,
+        loadedXmlText: '',
+        loadedSourceLabel: '',
+        isPlaying: false,
+        isCountIn: false,
+        countInLabel: '',
+        playheadSec: 0,
+        startCtxTime: 0,
+        startOffsetSec: 0,
+        activeMeasureIdx: 0,
+        activeEventKey: '',
+        lastAutoScrolledSys: -1,
+        rafId: null,
+        timers: [],
+        liveStatus: 'Selecione um exemplo .MusicXML, carregue um arquivo local ou abra direto da Fase 36.'
     };
 
     function ensureAudioContext() {
@@ -53739,6 +54071,7 @@ function bindSolfegeEvents() {
                         <button type="button" id="btn-mx-play" class="h-8 px-3 rounded-lg text-xs font-bold transition ${mxRuntime.isPlaying ? 'bg-rose-600 hover:bg-rose-500 text-white' : 'bg-amber-500 hover:bg-amber-400 text-slate-950'}">${mxRuntime.isPlaying ? '■ Parar' : '▶ Ouvir'}</button>
                         <button type="button" id="btn-mx-dl-mid" class="h-8 px-2.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-sky-200 text-[10.5px] font-mono font-bold">↓ .MID SMF1</button>
                         <button type="button" id="btn-mx-dl-xml" class="h-8 px-2.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 text-[10.5px] font-mono font-bold">↓ .MusicXML</button>
+                        <button type="button" id="btn-mx-open-reader" class="h-8 px-2.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/50 text-indigo-200 text-[10.5px] font-mono font-bold">→ Leitor F37</button>
                         <button type="button" id="btn-mx-dl-zip" class="h-8 px-2.5 rounded-lg bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/50 text-violet-200 text-[10.5px] font-mono font-bold">↓ .ZIP</button>
                     </div>
                 </div>
@@ -53783,6 +54116,13 @@ function bindSolfegeEvents() {
         if (btnMid) btnMid.addEventListener('click', () => mxTriggerExport('mid'));
         const btnXml = document.getElementById('btn-mx-dl-xml');
         if (btnXml) btnXml.addEventListener('click', () => mxTriggerExport('xml'));
+        const btnOpenReader = document.getElementById('btn-mx-open-reader');
+        if (btnOpenReader) btnOpenReader.addEventListener('click', () => {
+            stopMidiXmlAudio(true);
+            const score = mxBuildScoreFromSource(st.sourceId);
+            const xmlRes = mxEncodeMusicXML(score, st);
+            openScoreReaderWithMusicXML(xmlRes.xml, `${score.title} [Fase 36]`, 'f36');
+        });
         const btnZip = document.getElementById('btn-mx-dl-zip');
         if (btnZip) btnZip.addEventListener('click', () => mxTriggerExport('zip'));
 
@@ -53891,6 +54231,1890 @@ function bindSolfegeEvents() {
                     if (window.showToast) window.showToast('MusicXML copiado para a área de transferência!');
                 }).catch(() => {});
             }
+        });
+    }
+
+    // =========================================================================
+    // FASE 37: MOTOR DO IMPORTADOR .MUSICXML, PAUTA VETORIAL & PLAY-ALONG
+    // =========================================================================
+    const MXL_STEP_INDEX = { C: 0, D: 1, E: 2, F: 3, G: 4, A: 5, B: 6 };
+    const MXL_STEP_SEMITONE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+    const MXL_SHARP_ORDER = ['F', 'C', 'G', 'D', 'A', 'E', 'B'];
+    const MXL_FLAT_ORDER = ['B', 'E', 'A', 'D', 'G', 'C', 'F'];
+    // Posições diatônicas padrão da armadura de clave (Clave de Sol)
+    const MXL_SHARP_TREBLE_DIAT = [38, 35, 39, 36, 33, 37, 34]; // F5 C5 G5 D5 A4 E5 B4
+    const MXL_FLAT_TREBLE_DIAT = [34, 37, 33, 36, 32, 35, 31];  // B4 E5 A4 D5 G4 C5 F4
+    const MXL_SHARP_BASS_DIAT = [24, 21, 25, 22, 19, 23, 20];   // F3 C3 G3 D3 A2 E3 B2
+    const MXL_FLAT_BASS_DIAT = [20, 23, 19, 22, 18, 21, 17];    // B2 E3 A2 D3 G2 C3 F2
+
+    function mxlEnsureState() {
+        if (!state.scoreReader || typeof state.scoreReader !== 'object') {
+            state.scoreReader = JSON.parse(JSON.stringify(DEFAULT_SCORE_READER_STATE));
+        }
+        const st = state.scoreReader;
+        if (!['score', 'parts', 'xml'].includes(st.subTab)) st.subTab = 'score';
+        if (!SCORE_READER_PRESETS.some((p) => p.id === st.activePresetId) && !['upload', 'f36'].includes(st.activePresetId)) {
+            st.activePresetId = SCORE_READER_PRESETS[0].id;
+        }
+        if ((st.activePresetId === 'upload' || st.activePresetId === 'f36') && !mxlRuntime.loadedXmlText) {
+            st.activePresetId = SCORE_READER_PRESETS[0].id;
+        }
+        st.selectedPartIdx = Math.max(0, parseInt(st.selectedPartIdx, 10) || 0);
+        st.speedPct = Math.max(50, Math.min(125, parseInt(st.speedPct, 10) || 100));
+        st.loopEnabled = Boolean(st.loopEnabled);
+        st.loopStartMeasure = Math.max(1, parseInt(st.loopStartMeasure, 10) || 1);
+        st.loopEndMeasure = Math.max(st.loopStartMeasure, parseInt(st.loopEndMeasure, 10) || 4);
+        st.showTab = st.showTab !== false;
+        st.showChords = st.showChords !== false;
+        st.showLyrics = st.showLyrics !== false;
+        st.showNextPreview = st.showNextPreview !== false;
+        st.countIn = Boolean(st.countIn);
+        st.clickEnabled = st.clickEnabled !== false;
+        st.mirrorPanForLefty = st.mirrorPanForLefty !== false;
+        st.clefOctaveDown = st.clefOctaveDown !== false;
+        st.measuresPerSystem = st.measuresPerSystem === 2 ? 2 : 4;
+        if (!st.mutedPartIds || typeof st.mutedPartIds !== 'object') st.mutedPartIds = {};
+        st.soloPartId = typeof st.soloPartId === 'string' ? st.soloPartId : '';
+        return st;
+    }
+
+    function mxlDirectChild(el, tagName) {
+        if (!el || !el.children) return null;
+        for (let i = 0; i < el.children.length; i++) {
+            if (el.children[i].tagName === tagName) return el.children[i];
+        }
+        return null;
+    }
+
+    function mxlDirectChildren(el, tagName) {
+        const out = [];
+        if (!el || !el.children) return out;
+        for (let i = 0; i < el.children.length; i++) {
+            if (el.children[i].tagName === tagName) out.push(el.children[i]);
+        }
+        return out;
+    }
+
+    function mxlChildText(el, tagName, fallback) {
+        const c = mxlDirectChild(el, tagName);
+        return c ? (c.textContent || '').trim() : (fallback !== undefined ? fallback : '');
+    }
+
+    function mxlStepAlterOctaveToMidi(step, alter, octave) {
+        const s = String(step || 'C').toUpperCase().charAt(0);
+        const base = MXL_STEP_SEMITONE[s];
+        if (typeof base !== 'number') return 60;
+        const oct = parseInt(octave, 10);
+        const alt = parseFloat(alter) || 0;
+        return Math.max(0, Math.min(127, Math.round(((isNaN(oct) ? 4 : oct) + 1) * 12 + base + alt)));
+    }
+
+    function mxlKindToChordSuffix(kind, kindText) {
+        const t = String(kindText || '').trim();
+        if (t && !/^(major|minor)$/i.test(t)) return t;
+        const k = String(kind || 'major').toLowerCase();
+        const map = {
+            'major': '',
+            'minor': 'm',
+            'dominant': '7',
+            'major-seventh': '7M',
+            'minor-seventh': 'm7',
+            'diminished': '°',
+            'diminished-seventh': '°7',
+            'half-diminished': 'm7♭5',
+            'augmented': '+',
+            'augmented-seventh': '+7',
+            'suspended-second': 'sus2',
+            'suspended-fourth': 'sus4',
+            'major-sixth': '6',
+            'minor-sixth': 'm6',
+            'dominant-ninth': '9',
+            'major-ninth': '9M',
+            'minor-ninth': 'm9'
+        };
+        return Object.prototype.hasOwnProperty.call(map, k) ? map[k] : '';
+    }
+
+    function mxlAlterToAccidentalSymbol(alter) {
+        const a = Math.round(parseFloat(alter) || 0);
+        if (a === 1) return '♯';
+        if (a === -1) return '♭';
+        if (a >= 2) return '𝄪';
+        if (a <= -2) return '𝄫';
+        return '';
+    }
+
+    function mxlParseHarmonyEl(el) {
+        const rootEl = mxlDirectChild(el, 'root');
+        if (!rootEl) return '';
+        const rStep = mxlChildText(rootEl, 'root-step', 'C').toUpperCase();
+        const rAlt = parseInt(mxlChildText(rootEl, 'root-alter', '0'), 10) || 0;
+        const rAcc = rAlt === 1 ? '#' : (rAlt === -1 ? 'b' : '');
+        const kindEl = mxlDirectChild(el, 'kind');
+        const kindText = kindEl ? (kindEl.getAttribute('text') || '') : '';
+        const kindVal = kindEl ? (kindEl.textContent || 'major').trim() : 'major';
+        const suffix = mxlKindToChordSuffix(kindVal, kindText);
+        let bass = '';
+        const bassEl = mxlDirectChild(el, 'bass');
+        if (bassEl) {
+            const bStep = mxlChildText(bassEl, 'bass-step', '').toUpperCase();
+            if (bStep) {
+                const bAlt = parseInt(mxlChildText(bassEl, 'bass-alter', '0'), 10) || 0;
+                bass = '/' + bStep + (bAlt === 1 ? '#' : (bAlt === -1 ? 'b' : ''));
+            }
+        }
+        return `${rStep}${rAcc}${suffix}${bass}`;
+    }
+
+    function mxlGetKeyAlterMap(fifths) {
+        const m = { C: 0, D: 0, E: 0, F: 0, G: 0, A: 0, B: 0 };
+        const f = Math.max(-7, Math.min(7, parseInt(fifths, 10) || 0));
+        if (f > 0) {
+            for (let i = 0; i < f; i++) m[MXL_SHARP_ORDER[i]] = 1;
+        } else if (f < 0) {
+            for (let i = 0; i < Math.abs(f); i++) m[MXL_FLAT_ORDER[i]] = -1;
+        }
+        return m;
+    }
+
+    function mxlInferDurationType(durDivs, divisions) {
+        const ratio = durDivs / Math.max(1, divisions);
+        if (ratio >= 3.5) return { type: 'whole', dots: 0 };
+        if (ratio >= 2.6) return { type: 'half', dots: 1 };
+        if (ratio >= 1.75) return { type: 'half', dots: 0 };
+        if (ratio >= 1.3) return { type: 'quarter', dots: 1 };
+        if (ratio >= 0.8) return { type: 'quarter', dots: 0 };
+        if (ratio >= 0.63) return { type: 'eighth', dots: 1 };
+        if (ratio >= 0.38) return { type: 'eighth', dots: 0 };
+        if (ratio >= 0.18) return { type: '16th', dots: 0 };
+        return { type: '32nd', dots: 0 };
+    }
+
+    function mxlBuildTempoMap(measuresMeta, normPPQ) {
+        let curSec = 0;
+        measuresMeta.forEach((mm) => {
+            const secPerTick = (60 / Math.max(30, Math.min(260, mm.bpm || 92))) / normPPQ;
+            mm.startSec = curSec;
+            mm.durSec = Math.max(0.1, mm.durTicks * secPerTick);
+            mm.endSec = curSec + mm.durSec;
+            curSec = mm.endSec;
+        });
+        const tickToSec = (tk) => {
+            if (!measuresMeta.length) return 0;
+            const t = Math.max(0, tk || 0);
+            for (let i = 0; i < measuresMeta.length; i++) {
+                const mm = measuresMeta[i];
+                if (t < mm.endTick || i === measuresMeta.length - 1) {
+                    const secPerTick = mm.durSec / Math.max(1, mm.durTicks);
+                    return mm.startSec + (t - mm.startTick) * secPerTick;
+                }
+            }
+            return measuresMeta[measuresMeta.length - 1].endSec;
+        };
+        const secToTick = (sec) => {
+            if (!measuresMeta.length) return 0;
+            const s = Math.max(0, sec || 0);
+            for (let i = 0; i < measuresMeta.length; i++) {
+                const mm = measuresMeta[i];
+                if (s < mm.endSec || i === measuresMeta.length - 1) {
+                    const ticksPerSec = mm.durTicks / Math.max(0.01, mm.durSec);
+                    return Math.max(0, mm.startTick + (s - mm.startSec) * ticksPerSec);
+                }
+            }
+            return measuresMeta[measuresMeta.length - 1].endTick;
+        };
+        return { totalSec: Math.max(0.5, curSec), tickToSec, secToTick };
+    }
+
+    function mxlParseMusicXML(xmlText, fallbackTitle) {
+        const raw = String(xmlText || '').trim();
+        if (!raw) throw new Error('Arquivo MusicXML vazio.');
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(raw, 'application/xml');
+        const parseErr = doc.querySelector('parsererror');
+        if (parseErr) {
+            throw new Error('XML malformado ou inválido: ' + (parseErr.textContent || '').replace(/\s+/g, ' ').slice(0, 120));
+        }
+        const root = doc.documentElement;
+        if (!root) throw new Error('Documento XML sem elemento raiz.');
+        if (root.tagName === 'score-timewise') {
+            throw new Error('Formato score-timewise ainda não suportado. Exporte como score-partwise (.musicxml).');
+        }
+        if (root.tagName !== 'score-partwise') {
+            throw new Error(`Esperado <score-partwise>, encontrado <${root.tagName}>.`);
+        }
+
+        const normPPQ = MX_PPQ; // 480 ticks por semínima
+        const workEl = mxlDirectChild(root, 'work');
+        const title = (workEl ? mxlChildText(workEl, 'work-title', '') : '')
+            || mxlChildText(root, 'movement-title', '')
+            || fallbackTitle
+            || 'Partitura MusicXML';
+        const identEl = mxlDirectChild(root, 'identification');
+        let artist = 'Importado (.MusicXML)';
+        let software = 'MusicXML 3.1';
+        if (identEl) {
+            const creatorEl = mxlDirectChild(identEl, 'creator');
+            if (creatorEl && (creatorEl.textContent || '').trim()) artist = creatorEl.textContent.trim();
+            const encEl = mxlDirectChild(identEl, 'encoding');
+            if (encEl) {
+                const sw = mxlChildText(encEl, 'software', '');
+                if (sw) software = sw;
+            }
+        }
+
+        const partListEl = mxlDirectChild(root, 'part-list');
+        const partMetaMap = new Map();
+        const partListOrder = [];
+        if (partListEl) {
+            mxlDirectChildren(partListEl, 'score-part').forEach((sp, idx) => {
+                const pid = sp.getAttribute('id') || `P${idx + 1}`;
+                const name = mxlChildText(sp, 'part-name', `Parte ${idx + 1}`) || `Parte ${idx + 1}`;
+                const shortName = mxlChildText(sp, 'part-abbreviation', name.slice(0, 6)) || name.slice(0, 6);
+                const mi = mxlDirectChild(sp, 'midi-instrument');
+                const ch1 = mi ? (parseInt(mxlChildText(mi, 'midi-channel', String(idx + 1)), 10) || (idx + 1)) : (idx + 1);
+                const prog1 = mi ? (parseInt(mxlChildText(mi, 'midi-program', '25'), 10) || 25) : 25;
+                const panRaw = mi ? (parseFloat(mxlChildText(mi, 'pan', '0')) || 0) : 0;
+                const meta = {
+                    id: pid,
+                    name,
+                    shortName,
+                    midiChannel: Math.max(0, Math.min(15, ch1 - 1)),
+                    gmProgram: Math.max(0, Math.min(127, prog1 - 1)),
+                    basePan: Math.max(-1, Math.min(1, panRaw / 90))
+                };
+                partMetaMap.set(pid, meta);
+                partListOrder.push(pid);
+            });
+        }
+
+        const partEls = mxlDirectChildren(root, 'part');
+        if (partEls.length === 0) throw new Error('Nenhuma <part> encontrada no arquivo MusicXML.');
+
+        const warnings = [];
+        const maxMeasuresCap = 128;
+        const maxNotesPerPart = 2200;
+
+        let globalFifths = 0;
+        let globalKeyMode = 'major';
+        let globalTimeNum = 4;
+        let globalTimeDen = 4;
+        let globalBpm = 92;
+        let sawGlobalAttr = false;
+
+        // Passagem 1: determinar estrutura de compassos pela parte 1 (ou maior parte)
+        const measureDefsMap = new Map();
+        partEls.forEach((pEl, pIdx) => {
+            const measEls = mxlDirectChildren(pEl, 'measure').slice(0, maxMeasuresCap);
+            let curDiv = 1;
+            let curFifths = 0;
+            let curMode = 'major';
+            let curNum = 4;
+            let curDen = 4;
+            let curBpm = 92;
+            measEls.forEach((mEl, mIdx) => {
+                const attr = mxlDirectChild(mEl, 'attributes');
+                if (attr) {
+                    const divTxt = mxlChildText(attr, 'divisions', '');
+                    if (divTxt) curDiv = Math.max(1, parseInt(divTxt, 10) || curDiv);
+                    const keyEl = mxlDirectChild(attr, 'key');
+                    if (keyEl) {
+                        const fTxt = mxlChildText(keyEl, 'fifths', '');
+                        if (fTxt !== '') curFifths = Math.max(-7, Math.min(7, parseInt(fTxt, 10) || 0));
+                        const mo = mxlChildText(keyEl, 'mode', '');
+                        if (mo) curMode = /min/i.test(mo) ? 'minor' : 'major';
+                    }
+                    const timeEl = mxlDirectChild(attr, 'time');
+                    if (timeEl) {
+                        const bTxt = mxlChildText(timeEl, 'beats', '');
+                        const btTxt = mxlChildText(timeEl, 'beat-type', '');
+                        if (bTxt) curNum = Math.max(1, Math.min(16, parseInt(bTxt, 10) || curNum));
+                        if (btTxt) curDen = [1, 2, 4, 8, 16].includes(parseInt(btTxt, 10)) ? parseInt(btTxt, 10) : curDen;
+                    }
+                }
+                const soundEl = mEl.querySelector('sound[tempo]');
+                if (soundEl) {
+                    const tVal = parseFloat(soundEl.getAttribute('tempo'));
+                    if (Number.isFinite(tVal) && tVal >= 30 && tVal <= 280) {
+                        curBpm = Math.round(tVal);
+                        if (pIdx === 0 && mIdx === 0) globalBpm = curBpm;
+                    }
+                }
+                if (pIdx === 0 && mIdx === 0 && !sawGlobalAttr) {
+                    globalFifths = curFifths;
+                    globalKeyMode = curMode;
+                    globalTimeNum = curNum;
+                    globalTimeDen = curDen;
+                    sawGlobalAttr = true;
+                }
+                if (!measureDefsMap.has(mIdx)) {
+                    measureDefsMap.set(mIdx, {
+                        num: mIdx + 1,
+                        label: mEl.getAttribute('number') || String(mIdx + 1),
+                        timeNum: curNum,
+                        timeDen: curDen,
+                        fifths: curFifths,
+                        keyMode: curMode,
+                        bpm: curBpm,
+                        repeatStart: false,
+                        repeatEnd: false,
+                        chords: []
+                    });
+                } else if (pIdx === 0) {
+                    const md = measureDefsMap.get(mIdx);
+                    md.timeNum = curNum;
+                    md.timeDen = curDen;
+                    md.fifths = curFifths;
+                    md.keyMode = curMode;
+                    md.bpm = curBpm;
+                }
+                mxlDirectChildren(mEl, 'barline').forEach((bl) => {
+                    const rep = mxlDirectChild(bl, 'repeat');
+                    if (rep) {
+                        const dir = rep.getAttribute('direction');
+                        if (dir === 'forward') measureDefsMap.get(mIdx).repeatStart = true;
+                        if (dir === 'backward') measureDefsMap.get(mIdx).repeatEnd = true;
+                    }
+                });
+            });
+        });
+
+        const totalMeasures = Math.max(1, measureDefsMap.size);
+        const measuresMeta = [];
+        let accTick = 0;
+        for (let mIdx = 0; mIdx < totalMeasures; mIdx++) {
+            const md = measureDefsMap.get(mIdx) || { num: mIdx + 1, label: String(mIdx + 1), timeNum: globalTimeNum, timeDen: globalTimeDen, fifths: globalFifths, keyMode: globalKeyMode, bpm: globalBpm, repeatStart: false, repeatEnd: false, chords: [] };
+            const durTicks = mxGetMeasureTicks(md.timeNum, md.timeDen, normPPQ);
+            measuresMeta.push(Object.assign({}, md, { startTick: accTick, durTicks, endTick: accTick + durTicks }));
+            accTick += durTicks;
+        }
+        const totalTicks = Math.max(normPPQ, accTick);
+        const tempoMap = mxlBuildTempoMap(measuresMeta, normPPQ);
+
+        const parts = [];
+        const allChordMarkers = [];
+        let totalNoteCount = 0;
+        let totalLyricCount = 0;
+        let totalTabCount = 0;
+
+        partEls.forEach((pEl, pIdx) => {
+            const pid = pEl.getAttribute('id') || partListOrder[pIdx] || `P${pIdx + 1}`;
+            const meta = partMetaMap.get(pid) || {
+                id: pid,
+                name: `Parte ${pIdx + 1}`,
+                shortName: `P${pIdx + 1}`,
+                midiChannel: pIdx === 9 ? 9 : Math.min(15, pIdx),
+                gmProgram: 25,
+                basePan: pIdx === 0 ? -0.2 : 0.2
+            };
+            const nameLow = meta.name.toLowerCase();
+            let clefSign = 'G';
+            let clefLine = 2;
+            let staffLines = 5;
+            const staffTuningByLine = {};
+            let curDiv = 1;
+            let curFifths = globalFifths;
+            let curMode = globalKeyMode;
+            const rawNotes = [];
+            const visualEvents = [];
+            const activeTieMap = new Map(); // midi -> note object index in rawNotes
+
+            const measEls = mxlDirectChildren(pEl, 'measure').slice(0, maxMeasuresCap);
+            if (mxlDirectChildren(pEl, 'measure').length > maxMeasuresCap) {
+                warnings.push(`Parte "${meta.name}" limitada a ${maxMeasuresCap} compassos.`);
+            }
+
+            measEls.forEach((mEl, mIdx) => {
+                const mm = measuresMeta[mIdx];
+                if (!mm) return;
+                let cursorTick = mm.startTick;
+                let prevNoteStartTick = mm.startTick;
+                let lastChordSymbolAtTick = -1;
+                const children = Array.from(mEl.children || []);
+
+                for (let ci = 0; ci < children.length; ci++) {
+                    const ch = children[ci];
+                    const tag = ch.tagName;
+
+                    if (tag === 'attributes') {
+                        const divTxt = mxlChildText(ch, 'divisions', '');
+                        if (divTxt) curDiv = Math.max(1, parseInt(divTxt, 10) || curDiv);
+                        const keyEl = mxlDirectChild(ch, 'key');
+                        if (keyEl) {
+                            const fTxt = mxlChildText(keyEl, 'fifths', '');
+                            if (fTxt !== '') curFifths = Math.max(-7, Math.min(7, parseInt(fTxt, 10) || 0));
+                            const mo = mxlChildText(keyEl, 'mode', '');
+                            if (mo) curMode = /min/i.test(mo) ? 'minor' : 'major';
+                        }
+                        const clefEl = mxlDirectChild(ch, 'clef');
+                        if (clefEl && mIdx === 0) {
+                            clefSign = mxlChildText(clefEl, 'sign', 'G') || 'G';
+                            clefLine = parseInt(mxlChildText(clefEl, 'line', clefSign === 'F' ? '4' : '2'), 10) || (clefSign === 'F' ? 4 : 2);
+                        }
+                        const sdEl = mxlDirectChild(ch, 'staff-details');
+                        if (sdEl) {
+                            const sl = parseInt(mxlChildText(sdEl, 'staff-lines', '0'), 10);
+                            if (sl >= 4 && sl <= 10) staffLines = sl;
+                            mxlDirectChildren(sdEl, 'staff-tuning').forEach((stEl) => {
+                                const ln = parseInt(stEl.getAttribute('line'), 10) || 1;
+                                const ts = mxlChildText(stEl, 'tuning-step', 'E');
+                                const ta = mxlChildText(stEl, 'tuning-alter', '0');
+                                const to = mxlChildText(stEl, 'tuning-octave', '4');
+                                staffTuningByLine[ln] = mxlStepAlterOctaveToMidi(ts, ta, to);
+                            });
+                        }
+                    } else if (tag === 'harmony') {
+                        const sym = mxlParseHarmonyEl(ch);
+                        if (sym) {
+                            const relT = Math.max(0, cursorTick - mm.startTick);
+                            if (lastChordSymbolAtTick !== cursorTick || !mm.chords.some((x) => x.relTick === relT && x.symbol === sym)) {
+                                const marker = { symbol: sym, tick: cursorTick, relTick: relT, measureIdx: mIdx, sec: tempoMap.tickToSec(cursorTick) };
+                                if (!allChordMarkers.some((x) => Math.abs(x.tick - marker.tick) < 20 && x.symbol === marker.symbol)) {
+                                    allChordMarkers.push(marker);
+                                }
+                                if (!mm.chords.some((x) => Math.abs(x.relTick - relT) < 20 && x.symbol === sym)) {
+                                    mm.chords.push({ symbol: sym, relTick: relT, tick: cursorTick });
+                                }
+                                lastChordSymbolAtTick = cursorTick;
+                            }
+                        }
+                    } else if (tag === 'backup') {
+                        const dVal = parseFloat(mxlChildText(ch, 'duration', '0')) || 0;
+                        const dt = Math.round((dVal / curDiv) * normPPQ);
+                        cursorTick = Math.max(mm.startTick, cursorTick - dt);
+                    } else if (tag === 'forward') {
+                        const dVal = parseFloat(mxlChildText(ch, 'duration', '0')) || 0;
+                        const dt = Math.round((dVal / curDiv) * normPPQ);
+                        cursorTick = Math.min(mm.endTick, cursorTick + dt);
+                    } else if (tag === 'note') {
+                        if (rawNotes.length >= maxNotesPerPart) continue;
+                        const isChord = Boolean(mxlDirectChild(ch, 'chord'));
+                        const isRest = Boolean(mxlDirectChild(ch, 'rest'));
+                        const isGrace = Boolean(mxlDirectChild(ch, 'grace'));
+                        const dVal = parseFloat(mxlChildText(ch, 'duration', '0')) || 0;
+                        const durTicks = isGrace ? Math.round(normPPQ / 8) : Math.max(15, Math.round((dVal / curDiv) * normPPQ));
+                        const noteStartTick = isChord ? prevNoteStartTick : cursorTick;
+                        const relTick = Math.max(0, noteStartTick - mm.startTick);
+
+                        const typeTxt = mxlChildText(ch, 'type', '');
+                        const inferred = mxlInferDurationType(dVal, curDiv);
+                        const noteType = typeTxt || inferred.type;
+                        const dots = mxlDirectChildren(ch, 'dot').length || (typeTxt ? 0 : inferred.dots);
+                        const tmEl = mxlDirectChild(ch, 'time-modification');
+                        const isTuplet = Boolean(tmEl);
+                        const voice = mxlChildText(ch, 'voice', '1') || '1';
+
+                        if (isRest) {
+                            visualEvents.push({
+                                id: `${pid}_m${mIdx}_r${visualEvents.length}`,
+                                kind: 'rest',
+                                measureIdx: mIdx,
+                                startTick: noteStartTick,
+                                relTick,
+                                durTicks,
+                                startSec: tempoMap.tickToSec(noteStartTick),
+                                type: noteType,
+                                dots,
+                                isTuplet,
+                                voice
+                            });
+                            if (!isChord && !isGrace) {
+                                prevNoteStartTick = noteStartTick;
+                                cursorTick = noteStartTick + durTicks;
+                            }
+                            continue;
+                        }
+
+                        const pitchEl = mxlDirectChild(ch, 'pitch');
+                        const unpEl = mxlDirectChild(ch, 'unpitched');
+                        let step = 'C', alter = 0, octave = 4, midi = 60, isUnpitched = false;
+                        if (pitchEl) {
+                            step = mxlChildText(pitchEl, 'step', 'C').toUpperCase().charAt(0) || 'C';
+                            alter = parseFloat(mxlChildText(pitchEl, 'alter', '0')) || 0;
+                            octave = parseInt(mxlChildText(pitchEl, 'octave', '4'), 10);
+                            if (isNaN(octave)) octave = 4;
+                            midi = mxlStepAlterOctaveToMidi(step, alter, octave);
+                        } else if (unpEl) {
+                            isUnpitched = true;
+                            step = mxlChildText(unpEl, 'display-step', 'E').toUpperCase().charAt(0) || 'E';
+                            octave = parseInt(mxlChildText(unpEl, 'display-octave', '4'), 10) || 4;
+                            midi = step === 'G' ? 42 : (step === 'C' ? 37 : 36);
+                        } else {
+                            continue;
+                        }
+
+                        // Ligaduras <tie> e <tied>
+                        let tieStart = false;
+                        let tieStop = false;
+                        mxlDirectChildren(ch, 'tie').forEach((te) => {
+                            const tp = te.getAttribute('type');
+                            if (tp === 'start') tieStart = true;
+                            if (tp === 'stop') tieStop = true;
+                        });
+                        const notEl = mxlDirectChild(ch, 'notations');
+                        let courseIdx = null;
+                        let fret = null;
+                        if (notEl) {
+                            mxlDirectChildren(notEl, 'tied').forEach((td) => {
+                                const tp = td.getAttribute('type');
+                                if (tp === 'start') tieStart = true;
+                                if (tp === 'stop') tieStop = true;
+                            });
+                            const techEl = mxlDirectChild(notEl, 'technical');
+                            if (techEl) {
+                                const sTxt = mxlChildText(techEl, 'string', '');
+                                const fTxt = mxlChildText(techEl, 'fret', '');
+                                if (sTxt && fTxt !== '') {
+                                    const sNum = parseInt(sTxt, 10);
+                                    const fNum = parseInt(fTxt, 10);
+                                    if (sNum >= 1 && sNum <= 10 && fNum >= 0 && fNum <= 24) {
+                                        courseIdx = sNum - 1;
+                                        fret = fNum;
+                                        totalTabCount++;
+                                    }
+                                }
+                            }
+                        }
+
+                        const lyrEl = mxlDirectChild(ch, 'lyric');
+                        const lyric = lyrEl ? mxlChildText(lyrEl, 'text', '').slice(0, 24) : '';
+                        if (lyric) totalLyricCount++;
+
+                        const startSec = tempoMap.tickToSec(noteStartTick);
+                        const endSec = tempoMap.tickToSec(noteStartTick + durTicks);
+                        const noteObj = {
+                            id: `${pid}_m${mIdx}_n${rawNotes.length}`,
+                            kind: 'note',
+                            measureIdx: mIdx,
+                            startTick: noteStartTick,
+                            relTick,
+                            durTicks,
+                            playDurTicks: durTicks,
+                            startSec,
+                            durSec: Math.max(0.05, endSec - startSec),
+                            playDurSec: Math.max(0.05, endSec - startSec),
+                            midi,
+                            step,
+                            alter,
+                            octave,
+                            type: noteType,
+                            dots,
+                            isTuplet,
+                            isChord,
+                            isGrace,
+                            isUnpitched,
+                            tieStart,
+                            tieStop,
+                            lyric,
+                            courseIdx,
+                            fret,
+                            voice,
+                            fifthCtx: curFifths,
+                            modeCtx: curMode,
+                            velocity: isGrace ? 72 : 94
+                        };
+
+                        // Se for continuação de ligadura, soma duração à nota original para áudio contínuo
+                        if (tieStop && activeTieMap.has(midi)) {
+                            const prevIdx = activeTieMap.get(midi);
+                            const prevN = rawNotes[prevIdx];
+                            if (prevN) {
+                                prevN.playDurTicks += durTicks;
+                                prevN.playDurSec += noteObj.durSec;
+                            }
+                            noteObj.isTiedContinuation = true;
+                            if (!tieStart) activeTieMap.delete(midi);
+                        } else if (tieStart) {
+                            activeTieMap.set(midi, rawNotes.length);
+                        } else {
+                            activeTieMap.delete(midi);
+                        }
+
+                        rawNotes.push(noteObj);
+                        visualEvents.push(noteObj);
+                        totalNoteCount++;
+
+                        if (!isChord && !isGrace) {
+                            prevNoteStartTick = noteStartTick;
+                            cursorTick = noteStartTick + durTicks;
+                        }
+                    }
+                }
+            });
+
+            const isPerc = clefSign === 'percussion' || meta.midiChannel === 9 || /perc|bater|caixa|tampo/.test(nameLow);
+            const role = isPerc
+                ? 'perc'
+                : (/voz|canto|vocal|soprano|alto|tenor|melod/.test(nameLow)
+                    ? 'vocal'
+                    : (/baix|bass/.test(nameLow) ? 'bass' : 'string'));
+
+            parts.push({
+                id: meta.id,
+                name: meta.name,
+                shortName: meta.shortName,
+                midiChannel: meta.midiChannel,
+                gmProgram: meta.gmProgram,
+                basePan: meta.basePan,
+                isPerc,
+                role,
+                isTabCapable: !isPerc && (Object.keys(staffTuningByLine).length > 0 || rawNotes.some((n) => typeof n.courseIdx === 'number')),
+                clefSign,
+                clefLine,
+                staffLines,
+                staffTuningByLine,
+                notes: rawNotes,
+                visualEvents,
+                hasLyrics: rawNotes.some((n) => Boolean(n.lyric)),
+                hasExplicitTab: rawNotes.some((n) => typeof n.courseIdx === 'number')
+            });
+        });
+
+        allChordMarkers.sort((a, b) => a.tick - b.tick);
+        const keyInfo = mxFifthsToKey(globalFifths, globalKeyMode);
+
+        return {
+            title,
+            artist,
+            software,
+            fifths: globalFifths,
+            keyRootPc: keyInfo.rootPc,
+            keyMode: keyInfo.mode,
+            timeNum: globalTimeNum,
+            timeDen: globalTimeDen,
+            timeSignature: `${globalTimeNum}/${globalTimeDen}`,
+            bpm: globalBpm,
+            ppq: normPPQ,
+            totalMeasures,
+            totalTicks,
+            totalSec: tempoMap.totalSec,
+            tickToSec: tempoMap.tickToSec,
+            secToTick: tempoMap.secToTick,
+            measuresMeta,
+            parts,
+            chordMarkers: allChordMarkers,
+            warnings,
+            stats: {
+                partCount: parts.length,
+                measureCount: totalMeasures,
+                noteCount: totalNoteCount,
+                lyricCount: totalLyricCount,
+                harmonyCount: allChordMarkers.length,
+                tabCount: totalTabCount,
+                xmlBytes: new TextEncoder().encode(raw).length
+            }
+        };
+    }
+
+    function mxlLoadPresetIntoRuntime(presetId) {
+        const preset = SCORE_READER_PRESETS.find((p) => p.id === presetId) || SCORE_READER_PRESETS[0];
+        const parsed = mxlParseMusicXML(preset.xml, preset.title);
+        mxlRuntime.loadedXmlText = preset.xml;
+        mxlRuntime.loadedScore = parsed;
+        mxlRuntime.loadedSourceLabel = `Preset • ${preset.badge}`;
+        const st = mxlEnsureState();
+        st.activePresetId = preset.id;
+        st.selectedPartIdx = 0;
+        st.mutedPartIds = {};
+        st.soloPartId = '';
+        st.loopStartMeasure = 1;
+        st.loopEndMeasure = parsed.totalMeasures;
+        mxlRuntime.playheadSec = 0;
+        mxlRuntime.activeMeasureIdx = 0;
+        mxlRuntime.liveStatus = `Carregado "${parsed.title}" (${parsed.stats.partCount} parte(s) • ${parsed.totalMeasures} comp. • ${parsed.stats.noteCount} notas).`;
+        return parsed;
+    }
+
+    function mxlGetActiveScore() {
+        const st = mxlEnsureState();
+        if (mxlRuntime.loadedScore && mxlRuntime.loadedXmlText) return mxlRuntime.loadedScore;
+        return mxlLoadPresetIntoRuntime(st.activePresetId);
+    }
+
+    function openScoreReaderWithMusicXML(xmlText, label, sourceTag) {
+        stopScoreReaderAudio(true);
+        try {
+            const parsed = mxlParseMusicXML(xmlText, label || 'Score MusicXML');
+            const st = mxlEnsureState();
+            mxlRuntime.loadedXmlText = xmlText;
+            mxlRuntime.loadedScore = parsed;
+            mxlRuntime.loadedSourceLabel = label || (sourceTag === 'f36' ? 'Fase 36 (.MusicXML)' : 'Upload Local');
+            st.activePresetId = sourceTag === 'f36' ? 'f36' : 'upload';
+            st.subTab = 'score';
+            st.selectedPartIdx = 0;
+            st.mutedPartIds = {};
+            st.soloPartId = '';
+            st.loopStartMeasure = 1;
+            st.loopEndMeasure = parsed.totalMeasures;
+            mxlRuntime.playheadSec = 0;
+            mxlRuntime.activeMeasureIdx = 0;
+            mxlRuntime.liveStatus = `MusicXML validado via DOMParser: ${parsed.stats.partCount} parte(s), ${parsed.totalMeasures} comp., ${parsed.stats.noteCount} notas, ${parsed.stats.harmonyCount} acordes.`;
+            if (sourceTag !== 'f36') {
+                st.lastUploadedSummary = { title: parsed.title, parts: parsed.stats.partCount, measures: parsed.totalMeasures, bpm: parsed.bpm };
+            }
+            saveViolaState();
+            setActiveViolaTool('musicxml-reader');
+            if (window.showToast) window.showToast(`"${parsed.title}" aberto no Leitor .MusicXML (Fase 37)!`);
+        } catch (err) {
+            if (window.showToast) window.showToast(`Erro ao ler MusicXML: ${err.message}`, 'error');
+        }
+    }
+
+    function mxlEffectivePan(basePan, st) {
+        const mul = (st.mirrorPanForLefty && state.isLeftHanded) ? -1 : 1;
+        return Math.max(-1, Math.min(1, (basePan || 0) * mul));
+    }
+
+    function mxlGetAudibleParts(score, st) {
+        if (!score || !Array.isArray(score.parts)) return [];
+        const hasSolo = Boolean(st.soloPartId && score.parts.some((p) => p.id === st.soloPartId));
+        return score.parts.filter((p) => hasSolo ? p.id === st.soloPartId : !st.mutedPartIds[p.id]);
+    }
+
+    function mxlResolveNoteTabPos(note, part, inst) {
+        if (!note || note.isUnpitched) return null;
+        if (typeof note.courseIdx === 'number' && typeof note.fret === 'number' && note.courseIdx >= 0 && note.courseIdx < inst.courses.length) {
+            // Verifica compatibilidade aproximada de afinação quando houver staffTuning
+            const expectedCourseMidi = inst.courses[note.courseIdx].midi[0];
+            if (Math.abs((expectedCourseMidi + note.fret) - note.midi) <= 12 || (part && part.hasExplicitTab && inst.isPaired && Object.keys(part.staffTuningByLine || {}).length === inst.courses.length)) {
+                return { c: note.courseIdx, f: note.fret, explicit: true };
+            }
+        }
+        const mapped = melMapSingleMidiToFret(note.midi, inst);
+        return mapped ? { c: mapped.c, f: mapped.f, explicit: false } : null;
+    }
+
+    function mxlGetActiveChordAtTick(score, tick) {
+        if (!score || !score.chordMarkers || !score.chordMarkers.length) return null;
+        let last = score.chordMarkers[0];
+        for (let i = 0; i < score.chordMarkers.length; i++) {
+            if (score.chordMarkers[i].tick <= tick + 15) last = score.chordMarkers[i];
+            else break;
+        }
+        return last;
+    }
+
+    function mxlGetDisplayNotesAtPlayhead(score, st, playheadSec) {
+        const pIdx = Math.max(0, Math.min((score.parts.length || 1) - 1, st.selectedPartIdx || 0));
+        const part = score.parts[pIdx];
+        if (!part) return { active: [], next: [], chord: null, measureIdx: 0, part: null };
+        const tick = score.secToTick(playheadSec || 0);
+        let active = part.notes.filter((n) => tick >= n.startTick - 12 && tick < n.startTick + Math.max(120, n.durTicks) - 8);
+        if (active.length === 0 && part.notes.length > 0 && !mxlRuntime.isPlaying) {
+            // Quando parado, mostra a 1ª nota/duada do compasso ativo para facilitar leitura no braço
+            const mMeta = score.measuresMeta[Math.min(score.totalMeasures - 1, mxlRuntime.activeMeasureIdx || 0)];
+            const firstInBar = mMeta ? part.notes.find((n) => n.measureIdx === mMeta.num - 1) : part.notes[0];
+            const seed = firstInBar || part.notes[0];
+            active = part.notes.filter((n) => Math.abs(n.startTick - seed.startTick) <= 10);
+        }
+        const maxActiveEnd = active.length > 0 ? Math.max(...active.map((n) => n.startTick + n.durTicks)) : tick;
+        const firstNext = part.notes.find((n) => n.startTick >= maxActiveEnd - 4 && !active.some((a) => a.id === n.id));
+        const next = firstNext ? part.notes.filter((n) => Math.abs(n.startTick - firstNext.startTick) <= 10) : [];
+        const chord = mxlGetActiveChordAtTick(score, active.length ? active[0].startTick : tick);
+        const mIdx = active.length ? active[0].measureIdx : Math.max(0, score.measuresMeta.findIndex((mm) => tick >= mm.startTick && tick < mm.endTick));
+        return { active, next, chord, measureIdx: mIdx >= 0 ? mIdx : 0, part };
+    }
+
+    // Desenho vetorial SVG de clave de sol, clave de fá e pausas (zero dependência de fontes SMuFL)
+    function mxlSvgTrebleClef(x, staffTop) {
+        const y = staffTop;
+        return `<g transform="translate(${x.toFixed(1)}, ${(y - 6).toFixed(1)}) scale(0.82)" fill="none" stroke="#fbbf24" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M 10 47 C 13 47 16 44 15 40 C 14 36 10 34 6 36 C 1 38 -1 30 3 23 C 7 16 17 10 17 3 C 17 -3 12 -6 9 -3 C 6 0 7 9 9 20 L 12 48 C 12 53 8 56 4 55 C 1 54 0 51 2 49"/>
+            <circle cx="9" cy="30" r="5.5" stroke="#fbbf24" stroke-width="1.9"/>
+        </g>`;
+    }
+
+    function mxlSvgBassClef(x, staffTop) {
+        const y = staffTop;
+        return `<g transform="translate(${x.toFixed(1)}, ${(y + 2).toFixed(1)})" fill="#fbbf24">
+            <circle cx="4" cy="8" r="3"/>
+            <path d="M 4 8 C 4 1, 14 0, 15 9 C 16 17, 9 24, 1 28" fill="none" stroke="#fbbf24" stroke-width="2.3" stroke-linecap="round"/>
+            <circle cx="20" cy="6" r="1.8"/>
+            <circle cx="20" cy="14" r="1.8"/>
+        </g>`;
+    }
+
+    function mxlSvgPercClef(x, staffTop) {
+        return `<g fill="#fbbf24">
+            <rect x="${x}" y="${staffTop + 8}" width="4" height="16" rx="1"/>
+            <rect x="${x + 8}" y="${staffTop + 8}" width="4" height="16" rx="1"/>
+        </g>`;
+    }
+
+    function mxlBuildScoreSVG(score, st) {
+        const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+        const pIdx = Math.max(0, Math.min((score.parts.length || 1) - 1, st.selectedPartIdx || 0));
+        const part = score.parts[pIdx];
+        if (!part) return { svg: '', sysLayouts: [] };
+
+        const W = 980;
+        const padX = 16;
+        const mps = st.measuresPerSystem === 2 ? 2 : 4;
+        const numSys = Math.ceil(score.totalMeasures / mps);
+        const lineGap = 8;
+        const stepH = 4; // 1 grau diatônico
+        const courses = inst.courses || [];
+        const cCount = courses.length;
+        const tabLineGap = 11;
+        const showTab = Boolean(st.showTab && !part.isPerc);
+        const showChords = Boolean(st.showChords);
+        const showLyrics = Boolean(st.showLyrics && part.hasLyrics);
+        const isBassClef = part.clefSign === 'F';
+        const midiSamples = part.notes.map((n) => n.midi).sort((a, b) => a - b);
+        const medianMidi = midiSamples.length > 0 ? midiSamples[Math.floor(midiSamples.length / 2)] : 60;
+        const octShift = (!isBassClef && !part.isPerc && st.clefOctaveDown && part.role !== 'vocal' && medianMidi < 63) ? 1 : 0;
+        const topLineDiat = isBassClef ? 26 : 38; // A3 (F) ou F5 (G)
+        const yForStep = (dStep, sTop) => sTop + (topLineDiat - dStep) * stepH;
+
+        const blockChordsH = showChords ? 30 : 16;
+        const staffH = 32; // 4 espaços * 8
+        const lyricsH = showLyrics ? 24 : 8;
+        const tabGapH = showTab ? 14 : 6;
+        const tabH = showTab ? (cCount - 1) * tabLineGap : 0;
+        const sysHeight = blockChordsH + staffH + lyricsH + tabGapH + tabH + 14;
+        const totalH = Math.max(126, numSys * sysHeight + 8);
+
+        const loopA = st.loopEnabled ? Math.max(1, Math.min(score.totalMeasures, st.loopStartMeasure)) - 1 : -1;
+        const loopB = st.loopEnabled ? Math.max(loopA, Math.min(score.totalMeasures - 1, st.loopEndMeasure - 1)) : -1;
+
+        const partsSvg = [];
+        const sysLayouts = [];
+
+        for (let s = 0; s < numSys; s++) {
+            const sysTop = 6 + s * sysHeight;
+            const staffTop = sysTop + blockChordsH;
+            const staffBot = staffTop + staffH;
+            const tabTop = staffBot + lyricsH + tabGapH;
+            const tabBot = tabTop + tabH;
+            const mStart = s * mps;
+            const mEnd = Math.min(score.totalMeasures, mStart + mps);
+            const firstMm = score.measuresMeta[mStart];
+            const fifths = firstMm ? firstMm.fifths : score.fifths;
+            const keyAccCount = Math.min(7, Math.abs(fifths));
+            const clefW = 30;
+            const keyW = part.isPerc ? 0 : (keyAccCount * 9 + 6);
+            const timeW = (s === 0 || (mStart > 0 && score.measuresMeta[mStart - 1] && (score.measuresMeta[mStart - 1].timeNum !== firstMm.timeNum || score.measuresMeta[mStart - 1].timeDen !== firstMm.timeDen))) ? 22 : 8;
+            const headerW = padX + clefW + keyW + timeW;
+            const availW = W - headerW - padX;
+            const measCount = mEnd - mStart;
+            const measSlices = [];
+            let curX = headerW;
+            const mW = availW / Math.max(1, measCount);
+
+            // Linhas da pauta
+            for (let l = 0; l < 5; l++) {
+                const ly = staffTop + l * lineGap;
+                partsSvg.push(`<line x1="${padX}" y1="${ly}" x2="${W - padX}" y2="${ly}" stroke="#334155" stroke-width="1"/>`);
+            }
+            // Barra inicial do sistema
+            partsSvg.push(`<line x1="${padX}" y1="${staffTop}" x2="${padX}" y2="${showTab ? tabBot : staffBot}" stroke="#64748b" stroke-width="2"/>`);
+
+            // Clave
+            if (part.isPerc) partsSvg.push(mxlSvgPercClef(padX + 6, staffTop));
+            else if (isBassClef) partsSvg.push(mxlSvgBassClef(padX + 5, staffTop));
+            else partsSvg.push(mxlSvgTrebleClef(padX + 5, staffTop));
+            if (octShift && !isBassClef && !part.isPerc) {
+                partsSvg.push(`<text x="${padX + 16}" y="${staffBot + 11}" text-anchor="middle" fill="#fbbf24" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700">8</text>`);
+            }
+
+            // Armadura de clave
+            if (!part.isPerc && keyAccCount > 0) {
+                const isSharp = fifths > 0;
+                const diatArr = isBassClef
+                    ? (isSharp ? MXL_SHARP_BASS_DIAT : MXL_FLAT_BASS_DIAT)
+                    : (isSharp ? MXL_SHARP_TREBLE_DIAT : MXL_FLAT_TREBLE_DIAT);
+                for (let k = 0; k < keyAccCount; k++) {
+                    const ax = padX + clefW + k * 9;
+                    const ay = yForStep(diatArr[k], staffTop) + 3.5;
+                    partsSvg.push(`<text x="${ax}" y="${ay}" fill="#cbd5e1" font-size="12.5" font-weight="700" font-family="serif">${isSharp ? '♯' : '♭'}</text>`);
+                }
+            }
+
+            // Fórmula de compasso
+            if (timeW >= 20 && firstMm) {
+                const tx = padX + clefW + keyW + 8;
+                partsSvg.push(`<text x="${tx}" y="${staffTop + 14}" text-anchor="middle" fill="#f8fafc" font-family="Plus Jakarta Sans, sans-serif" font-size="15" font-weight="800">${firstMm.timeNum}</text>`);
+                partsSvg.push(`<text x="${tx}" y="${staffTop + 30}" text-anchor="middle" fill="#f8fafc" font-family="Plus Jakarta Sans, sans-serif" font-size="15" font-weight="800">${firstMm.timeDen}</text>`);
+            }
+
+            // Tablatura horizontal + afinação na borda esquerda
+            if (showTab) {
+                for (let row = 0; row < cCount; row++) {
+                    const cIdx = state.viewPerspective === 'diagram' ? row : (cCount - 1 - row);
+                    const ty = tabTop + row * tabLineGap;
+                    partsSvg.push(`<line x1="${padX}" y1="${ty}" x2="${W - padX}" y2="${ty}" stroke="#1e293b" stroke-width="1.15"/>`);
+                    const lbl = NOTE_NAMES[courses[cIdx].pitchClass] || '';
+                    partsSvg.push(`<text x="${padX + 10}" y="${ty + 3.2}" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700">${lbl}</text>`);
+                }
+                partsSvg.push(`<text x="${padX + 26}" y="${tabTop + tabH * 0.5 + 3}" text-anchor="middle" fill="#475569" font-family="JetBrains Mono, monospace" font-size="7.5" font-weight="700" transform="rotate(-90 ${padX + 26} ${tabTop + tabH * 0.5})">TAB</text>`);
+            }
+
+            const notePosByTickMidi = new Map();
+
+            // Compassos deste sistema
+            for (let mIdx = mStart; mIdx < mEnd; mIdx++) {
+                const mm = score.measuresMeta[mIdx];
+                const mx0 = curX;
+                const mx1 = mx0 + mW;
+                curX = mx1;
+                const innerPadL = 18;
+                const innerPadR = 14;
+                const innerW = Math.max(24, mW - innerPadL - innerPadR);
+                const isLoopBar = st.loopEnabled && mIdx >= loopA && mIdx <= loopB;
+
+                measSlices.push({ mIdx, x0: mx0 + innerPadL, x1: mx1 - innerPadR, barX0: mx0, barX1: mx1, startTick: mm.startTick, durTicks: mm.durTicks, endTick: mm.endTick });
+
+                // Destaque do Loop A-B
+                if (isLoopBar) {
+                    partsSvg.push(`<rect x="${mx0}" y="${sysTop + 2}" width="${mW}" height="${(showTab ? tabBot : staffBot) - sysTop + 8}" fill="#f59e0b" fill-opacity="0.09"/>`);
+                    if (mIdx === loopA) partsSvg.push(`<rect x="${mx0 + 2}" y="${staffTop - 13}" width="16" height="10" rx="2.5" fill="#f59e0b" fill-opacity="0.28"/><text x="${mx0 + 10}" y="${staffTop - 5.5}" text-anchor="middle" fill="#fde68a" font-family="JetBrains Mono, monospace" font-size="7.5" font-weight="800">A[</text>`);
+                    if (mIdx === loopB) partsSvg.push(`<rect x="${mx1 - 18}" y="${staffTop - 13}" width="16" height="10" rx="2.5" fill="#f59e0b" fill-opacity="0.28"/><text x="${mx1 - 10}" y="${staffTop - 5.5}" text-anchor="middle" fill="#fde68a" font-family="JetBrains Mono, monospace" font-size="7.5" font-weight="800">]B</text>`);
+                }
+
+                // Número do compasso
+                const numX = (isLoopBar && mIdx === loopA) ? (mx0 + 22) : (mx0 + 4);
+                partsSvg.push(`<text x="${numX}" y="${staffTop - 5}" fill="#64748b" font-family="JetBrains Mono, monospace" font-size="8.2" font-weight="700">${mIdx + 1}</text>`);
+
+                // Acordes <harmony>
+                if (showChords && mm.chords && mm.chords.length > 0) {
+                    mm.chords.forEach((cm) => {
+                        const frac = Math.max(0, Math.min(0.95, cm.relTick / Math.max(1, mm.durTicks)));
+                        const cx = mx0 + innerPadL + frac * innerW;
+                        partsSvg.push(`<text x="${cx.toFixed(1)}" y="${sysTop + 12}" fill="#fbbf24" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="800">${sbEscapeHtml(cm.symbol)}</text>`);
+                    });
+                }
+
+                // Barra de compasso final
+                const isLastBar = mIdx === score.totalMeasures - 1;
+                if (isLastBar) {
+                    partsSvg.push(`<line x1="${mx1 - 4}" y1="${staffTop}" x2="${mx1 - 4}" y2="${showTab ? tabBot : staffBot}" stroke="#64748b" stroke-width="1"/>`);
+                    partsSvg.push(`<line x1="${mx1}" y1="${staffTop}" x2="${mx1}" y2="${showTab ? tabBot : staffBot}" stroke="#94a3b8" stroke-width="2.6"/>`);
+                } else {
+                    partsSvg.push(`<line x1="${mx1}" y1="${staffTop}" x2="${mx1}" y2="${showTab ? tabBot : staffBot}" stroke="#475569" stroke-width="1.2"/>`);
+                }
+
+                // Eventos (notas e pausas) deste compasso
+                const keyAlterMap = mxlGetKeyAlterMap(mm.fifths);
+                const measureAccMemory = {};
+                const evs = part.visualEvents.filter((e) => e.measureIdx === mIdx).sort((a, b) => a.relTick - b.relTick);
+
+                // Agrupa notas simultâneas para desenhar haste única e empilhamento na TAB
+                const chordGroups = new Map();
+                evs.forEach((ev) => {
+                    const key = `${ev.kind}_${Math.round(ev.relTick / 4) * 4}`;
+                    if (!chordGroups.has(key)) chordGroups.set(key, []);
+                    chordGroups.get(key).push(ev);
+                });
+
+                chordGroups.forEach((grp) => {
+                    const first = grp[0];
+                    const frac = Math.max(0, Math.min(0.96, first.relTick / Math.max(1, mm.durTicks)));
+                    const nx = mx0 + innerPadL + frac * innerW;
+
+                    if (first.kind === 'rest') {
+                        const rMid = staffTop + 16;
+                        if (first.type === 'whole') {
+                            partsSvg.push(`<rect x="${(nx - 5).toFixed(1)}" y="${staffTop + 8}" width="10" height="4.5" fill="#94a3b8" rx="0.5"/>`);
+                        } else if (first.type === 'half') {
+                            partsSvg.push(`<rect x="${(nx - 5).toFixed(1)}" y="${staffTop + 11.5}" width="10" height="4.5" fill="#94a3b8" rx="0.5"/>`);
+                        } else if (first.type === 'eighth' || first.type === '16th') {
+                            partsSvg.push(`<path d="M ${(nx - 3).toFixed(1)} ${rMid - 5} C ${nx} ${rMid - 5}, ${nx + 2} ${rMid - 2}, ${nx + 3} ${rMid - 6} L ${(nx - 1).toFixed(1)} ${rMid + 8}" stroke="#94a3b8" stroke-width="1.8" fill="none" stroke-linecap="round"/>`);
+                            partsSvg.push(`<circle cx="${(nx - 2.5).toFixed(1)}" cy="${rMid - 3.5}" r="2" fill="#94a3b8"/>`);
+                        } else {
+                            // Pausa de semínima vetorial
+                            partsSvg.push(`<path d="M ${(nx - 2).toFixed(1)} ${rMid - 9} L ${(nx + 3).toFixed(1)} ${rMid - 3} L ${(nx - 2).toFixed(1)} ${rMid + 1} L ${(nx + 3).toFixed(1)} ${rMid + 6} C ${nx} ${rMid + 7}, ${(nx - 2).toFixed(1)} ${rMid + 9}, ${nx + 1} ${rMid + 11}" stroke="#94a3b8" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`);
+                        }
+                        if (first.dots) partsSvg.push(`<circle cx="${(nx + 8).toFixed(1)}" cy="${rMid - 3}" r="1.4" fill="#94a3b8"/>`);
+                        return;
+                    }
+
+                    // Calcula coordenadas Y de todas as notas do acorde
+                    const ys = [];
+                    const usedTabRows = new Set();
+
+                    grp.forEach((nt) => {
+                        const dStep = (nt.octave + octShift) * 7 + (MXL_STEP_INDEX[nt.step] ?? 0);
+                        const ny = part.isPerc ? (staffTop + 16) : yForStep(dStep, staffTop);
+                        ys.push(ny);
+                        notePosByTickMidi.set(`${nt.startTick}_${nt.midi}`, { x: nx, y: ny, endTick: nt.startTick + nt.durTicks });
+
+                        // Linhas suplementares
+                        if (!part.isPerc) {
+                            const topS = topLineDiat;
+                            const botS = topLineDiat - 8;
+                            if (dStep >= topS + 2) {
+                                for (let ld = topS + 2; ld <= dStep; ld += 2) {
+                                    const ly = yForStep(ld, staffTop);
+                                    partsSvg.push(`<line x1="${(nx - 8).toFixed(1)}" y1="${ly}" x2="${(nx + 8).toFixed(1)}" y2="${ly}" stroke="#64748b" stroke-width="1"/>`);
+                                }
+                            }
+                            if (dStep <= botS - 2) {
+                                for (let ld = botS - 2; ld >= dStep; ld -= 2) {
+                                    const ly = yForStep(ld, staffTop);
+                                    partsSvg.push(`<line x1="${(nx - 8).toFixed(1)}" y1="${ly}" x2="${(nx + 8).toFixed(1)}" y2="${ly}" stroke="#64748b" stroke-width="1"/>`);
+                                }
+                            }
+                        }
+
+                        // Acidente explícito quando difere da armadura / memória do compasso
+                        if (!part.isPerc) {
+                            const memKey = `${nt.step}${nt.octave}`;
+                            const expected = Object.prototype.hasOwnProperty.call(measureAccMemory, memKey) ? measureAccMemory[memKey] : (keyAlterMap[nt.step] || 0);
+                            const actual = Math.round(nt.alter || 0);
+                            if (actual !== expected) {
+                                const accSym = actual === 0 ? '♮' : mxlAlterToAccidentalSymbol(actual);
+                                if (accSym) {
+                                    partsSvg.push(`<text x="${(nx - 11).toFixed(1)}" y="${(ny + 3.5).toFixed(1)}" text-anchor="middle" fill="#e2e8f0" font-size="11" font-family="serif" font-weight="700">${accSym}</text>`);
+                                }
+                                measureAccMemory[memKey] = actual;
+                            }
+                        }
+
+                        // Cabeça de nota
+                        const isHollow = nt.type === 'whole' || nt.type === 'half';
+                        const fillCol = isHollow ? '#090f1d' : '#f1f5f9';
+                        partsSvg.push(`<ellipse data-mxl-note-el="${nt.id}" cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" rx="${nt.type === 'whole' ? 5.8 : 4.9}" ry="3.6" transform="rotate(-18 ${nx.toFixed(1)} ${ny.toFixed(1)})" fill="${fillCol}" stroke="#f1f5f9" stroke-width="1.5"/>`);
+                        if (nt.dots) {
+                            partsSvg.push(`<circle cx="${(nx + 8.5).toFixed(1)}" cy="${(ny - 1).toFixed(1)}" r="1.45" fill="#f8fafc"/>`);
+                        }
+                        if (nt.isTuplet) {
+                            partsSvg.push(`<text x="${nx.toFixed(1)}" y="${(Math.min(...ys) - 18).toFixed(1)}" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700">3</text>`);
+                        }
+
+                        // Ligadura de saída até a próxima nota igual neste sistema
+                        if (nt.tieStart) {
+                            const nextEnd = nt.startTick + nt.durTicks;
+                            const nextPos = part.notes.find((nn) => nn.midi === nt.midi && Math.abs(nn.startTick - nextEnd) <= 8);
+                            if (nextPos && nextPos.measureIdx < mEnd) {
+                                const nm = score.measuresMeta[nextPos.measureIdx];
+                                const nIdxInSys = nextPos.measureIdx - mStart;
+                                const nFrac = Math.max(0, Math.min(0.96, nextPos.relTick / Math.max(1, nm.durTicks)));
+                                const x2 = headerW + nIdxInSys * mW + innerPadL + nFrac * innerW;
+                                const curveDir = ny < staffTop + 16 ? -1 : 1;
+                                const cy = ny + curveDir * 10;
+                                partsSvg.push(`<path d="M ${(nx + 4).toFixed(1)} ${(ny + curveDir * 3).toFixed(1)} Q ${((nx + x2) / 2).toFixed(1)} ${cy.toFixed(1)} ${(x2 - 4).toFixed(1)} ${(ny + curveDir * 3).toFixed(1)}" stroke="#38bdf8" stroke-width="1.4" fill="none"/>`);
+                            } else if (nextPos) {
+                                partsSvg.push(`<path d="M ${(nx + 4).toFixed(1)} ${(ny + 3).toFixed(1)} Q ${(nx + 16).toFixed(1)} ${(ny + 10).toFixed(1)} ${(nx + 24).toFixed(1)} ${(ny + 3).toFixed(1)}" stroke="#38bdf8" stroke-width="1.4" fill="none"/>`);
+                            }
+                        }
+
+                        // Tablatura sincronizada
+                        if (showTab) {
+                            const tpos = mxlResolveNoteTabPos(nt, part, inst);
+                            if (tpos && tpos.c >= 0 && tpos.c < cCount && !usedTabRows.has(tpos.c)) {
+                                usedTabRows.add(tpos.c);
+                                const rowIdx = state.viewPerspective === 'diagram' ? tpos.c : (cCount - 1 - tpos.c);
+                                const ty = tabTop + rowIdx * tabLineGap;
+                                const numStr = String(tpos.f);
+                                const pw = numStr.length >= 2 ? 14 : 10;
+                                partsSvg.push(`<rect x="${(nx - pw / 2).toFixed(1)}" y="${(ty - 4.8).toFixed(1)}" width="${pw}" height="9.6" rx="2.5" fill="#09111f"/>`);
+                                partsSvg.push(`<text data-mxl-tab-el="${nt.id}" x="${nx.toFixed(1)}" y="${(ty + 3.2).toFixed(1)}" text-anchor="middle" fill="${tpos.explicit ? '#fde68a' : '#7dd3fc'}" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="800">${numStr}</text>`);
+                            }
+                        }
+                    });
+
+                    // Haste e bandeirolas (exceto semibreve)
+                    if (first.type !== 'whole') {
+                        const avgY = ys.reduce((a, b) => a + b, 0) / ys.length;
+                        const stemUp = avgY >= staffTop + 16;
+                        const sx = stemUp ? nx + 4.4 : nx - 4.4;
+                        const yMin = Math.min(...ys);
+                        const yMax = Math.max(...ys);
+                        const sy0 = stemUp ? yMax : yMin;
+                        const sy1 = stemUp ? (yMin - 22) : (yMax + 22);
+                        partsSvg.push(`<line x1="${sx.toFixed(1)}" y1="${sy0.toFixed(1)}" x2="${sx.toFixed(1)}" y2="${sy1.toFixed(1)}" stroke="#e2e8f0" stroke-width="1.35"/>`);
+                        if (first.type === 'eighth' || first.type === '16th' || first.type === '32nd') {
+                            const fDir = stemUp ? 1 : -1;
+                            partsSvg.push(`<path d="M ${sx.toFixed(1)} ${sy1.toFixed(1)} Q ${(sx + 7).toFixed(1)} ${(sy1 + fDir * 4).toFixed(1)} ${(sx + 6).toFixed(1)} ${(sy1 + fDir * 11).toFixed(1)}" stroke="#e2e8f0" stroke-width="1.6" fill="none" stroke-linecap="round"/>`);
+                            if (first.type === '16th' || first.type === '32nd') {
+                                partsSvg.push(`<path d="M ${sx.toFixed(1)} ${(sy1 + fDir * 5).toFixed(1)} Q ${(sx + 7).toFixed(1)} ${(sy1 + fDir * 9).toFixed(1)} ${(sx + 6).toFixed(1)} ${(sy1 + fDir * 15).toFixed(1)}" stroke="#e2e8f0" stroke-width="1.5" fill="none" stroke-linecap="round"/>`);
+                            }
+                        }
+                    }
+
+                    // Letra / sílaba
+                    if (showLyrics) {
+                        const lyrNote = grp.find((x) => x.lyric);
+                        if (lyrNote) {
+                            partsSvg.push(`<text x="${nx.toFixed(1)}" y="${(staffBot + 18).toFixed(1)}" text-anchor="middle" fill="#fde68a" font-family="Plus Jakarta Sans, sans-serif" font-size="9.8" font-weight="600">${sbEscapeHtml(lyrNote.lyric)}</text>`);
+                        }
+                    }
+                });
+
+                // Área clicável de seek / seleção de Loop A-B
+                partsSvg.push(`<rect data-mxl-seek-measure="${mIdx}" x="${mx0}" y="${sysTop}" width="${mW}" height="${(showTab ? tabBot : staffBot) - sysTop + 10}" fill="transparent" class="cursor-pointer"><title>Compasso ${mIdx + 1} — Clique para ouvir / ir até aqui • Shift+Clique para marcar fim do Loop B</title></rect>`);
+            }
+
+            // Cursor playhead dedicado para atualização a 60 FPS sem re-render SVG
+            partsSvg.push(`<line data-mxl-cursor-sys="${s}" x1="${headerW}" y1="${sysTop + 2}" x2="${headerW}" y2="${(showTab ? tabBot : staffBot) + 6}" stroke="#fbbf24" stroke-width="2.2" opacity="0" class="pointer-events-none"/>`);
+            sysLayouts.push({ s, sysTop, sysHeight, measSlices });
+        }
+
+        const svg = `<svg id="mxl-score-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${totalH}" class="w-full h-auto block select-none">${partsSvg.join('')}</svg>`;
+        return { svg, sysLayouts, totalH };
+    }
+
+    let mxlLastSysLayouts = [];
+
+    function mxlUpdatePlayheadDOM(playheadSec, score, st) {
+        const timeEl = document.getElementById('mxl-play-time');
+        if (timeEl) {
+            const effTotal = score.totalSec / (st.speedPct / 100);
+            const effCur = Math.min(score.totalSec, playheadSec) / (st.speedPct / 100);
+            timeEl.textContent = mxlRuntime.isCountIn
+                ? (mxlRuntime.countInLabel || 'Contagem...')
+                : `${effCur.toFixed(1)}s / ${effTotal.toFixed(1)}s`;
+        }
+        const tick = score.secToTick(playheadSec);
+        let curSys = -1;
+        let curMeas = 0;
+
+        mxlLastSysLayouts.forEach((sl) => {
+            const ln = document.querySelector(`[data-mxl-cursor-sys="${sl.s}"]`);
+            if (!ln) return;
+            const hit = sl.measSlices.find((ms) => tick >= ms.startTick && tick < ms.endTick);
+            if (hit) {
+                curSys = sl.s;
+                curMeas = hit.mIdx;
+                const frac = Math.max(0, Math.min(0.99, (tick - hit.startTick) / Math.max(1, hit.durTicks)));
+                const px = hit.x0 + frac * (hit.x1 - hit.x0);
+                ln.setAttribute('x1', px.toFixed(1));
+                ln.setAttribute('x2', px.toFixed(1));
+                ln.setAttribute('opacity', '0.92');
+            } else {
+                ln.setAttribute('opacity', '0');
+            }
+        });
+        mxlRuntime.activeMeasureIdx = curMeas;
+        const measEl = document.getElementById('mxl-cur-meas');
+        if (measEl) measEl.textContent = `Comp. ${curMeas + 1}/${score.totalMeasures}`;
+
+        // Auto-scroll estritamente dentro do container da partitura
+        if (curSys >= 0 && curSys !== mxlRuntime.lastAutoScrolledSys) {
+            mxlRuntime.lastAutoScrolledSys = curSys;
+            const scroller = document.getElementById('mxl-score-scroll');
+            const sl = mxlLastSysLayouts[curSys];
+            if (scroller && sl) {
+                const svgEl = document.getElementById('mxl-score-svg');
+                const scaleY = svgEl ? (svgEl.getBoundingClientRect().height / Math.max(1, svgEl.viewBox.baseVal.height || 1)) : 1;
+                const targetTop = Math.max(0, (sl.sysTop - 6) * scaleY);
+                if (targetTop < scroller.scrollTop || targetTop > scroller.scrollTop + scroller.clientHeight - 80) {
+                    scroller.scrollTop = targetTop;
+                }
+            }
+        }
+
+        // Destaque das notas ativas na partitura, TAB e braço SVG (somente quando evento muda)
+        const disp = mxlGetDisplayNotesAtPlayhead(score, st, playheadSec);
+        const evKey = disp.active.map((n) => n.id).join(',');
+        if (evKey !== mxlRuntime.activeEventKey) {
+            mxlRuntime.activeEventKey = evKey;
+            document.querySelectorAll('[data-mxl-note-el].mxl-active-hl').forEach((el) => {
+                el.classList.remove('mxl-active-hl');
+                el.setAttribute('stroke', '#f1f5f9');
+                el.setAttribute('stroke-width', '1.5');
+            });
+            document.querySelectorAll('[data-mxl-tab-el].mxl-active-hl').forEach((el) => {
+                el.classList.remove('mxl-active-hl');
+                el.setAttribute('fill', el.getAttribute('data-base-fill') || '#fde68a');
+            });
+            disp.active.forEach((n) => {
+                const ne = document.querySelector(`[data-mxl-note-el="${n.id}"]`);
+                if (ne) { ne.classList.add('mxl-active-hl'); ne.setAttribute('stroke', '#10b981'); ne.setAttribute('stroke-width', '2.8'); }
+                const te = document.querySelector(`[data-mxl-tab-el="${n.id}"]`);
+                if (te) {
+                    if (!te.getAttribute('data-base-fill')) te.setAttribute('data-base-fill', te.getAttribute('fill') || '#fde68a');
+                    te.classList.add('mxl-active-hl');
+                    te.setAttribute('fill', '#34d399');
+                }
+            });
+            if (state.displayMode === 'SCORE_READER' && isFretboardVisibleInFocus()) {
+                renderFretboardSVG();
+            }
+        }
+    }
+
+    function ensureScoreReaderAudioGraph() {
+        const ctx = ensureAudioContext();
+        if (!ctx) return null;
+        if (mxlAudioGraph && mxlAudioGraph.ctx === ctx) return mxlAudioGraph;
+        const limiter = ctx.createDynamicsCompressor();
+        limiter.threshold.value = -4.0;
+        limiter.knee.value = 3.0;
+        limiter.ratio.value = 12.0;
+        limiter.attack.value = 0.002;
+        limiter.release.value = 0.09;
+        limiter.connect(ctx.destination);
+        mxlAudioGraph = { ctx, limiter };
+        return mxlAudioGraph;
+    }
+
+    function stopScoreReaderAudio(silent) {
+        mxlRuntime.isPlaying = false;
+        mxlRuntime.isCountIn = false;
+        mxlRuntime.countInLabel = '';
+        if (mxlRuntime.rafId) { cancelAnimationFrame(mxlRuntime.rafId); mxlRuntime.rafId = null; }
+        (mxlRuntime.timers || []).forEach((t) => clearTimeout(t));
+        mxlRuntime.timers = [];
+        mxlRuntime.activeEventKey = '';
+        if (!silent && state.activeToolId === 'musicxml-reader') {
+            mxlRuntime.liveStatus = 'Play-Along pausado. Clique em qualquer compasso da pauta para saltar ou pressione [Espaço].';
+            renderScoreReaderSection();
+            if (state.displayMode === 'SCORE_READER' && isFretboardVisibleInFocus()) renderFretboardSVG();
+        }
+    }
+
+    function mxlScheduleClick(ctx, bus, when, isAccent) {
+        const osc = ctx.createOscillator();
+        const eg = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(isAccent ? 1240 : 880, when);
+        eg.gain.setValueAtTime(0.0001, when);
+        eg.gain.linearRampToValueAtTime(isAccent ? 0.28 : 0.16, when + 0.003);
+        eg.gain.exponentialRampToValueAtTime(0.0001, when + 0.05);
+        osc.connect(eg);
+        eg.connect(bus);
+        osc.start(when);
+        osc.stop(when + 0.055);
+    }
+
+    function mxlStartPlayback(offsetSec, skipCountIn) {
+        stopAllAudio();
+        const st = mxlEnsureState();
+        const score = mxlGetActiveScore();
+        const audibleParts = mxlGetAudibleParts(score, st);
+        if (audibleParts.length === 0) {
+            if (window.showToast) window.showToast('Ative ao menos 1 parte para ouvir.', 'error');
+            return;
+        }
+        const g = ensureScoreReaderAudioGraph();
+        if (!g) return;
+        if (g.ctx.state === 'suspended') g.ctx.resume().catch(() => {});
+
+        const speed = Math.max(0.5, Math.min(1.25, (st.speedPct || 100) / 100));
+        const loopStartIdx = st.loopEnabled ? Math.max(0, Math.min(score.totalMeasures - 1, st.loopStartMeasure - 1)) : 0;
+        const loopEndIdx = st.loopEnabled ? Math.max(loopStartIdx, Math.min(score.totalMeasures - 1, st.loopEndMeasure - 1)) : score.totalMeasures - 1;
+        const rangeStartSec = score.measuresMeta[loopStartIdx] ? score.measuresMeta[loopStartIdx].startSec : 0;
+        const rangeEndSec = score.measuresMeta[loopEndIdx] ? score.measuresMeta[loopEndIdx].endSec : score.totalSec;
+        const startOff = (typeof offsetSec === 'number')
+            ? Math.max(0, Math.min(score.totalSec - 0.05, offsetSec))
+            : rangeStartSec;
+        const playFromSec = (st.loopEnabled && (startOff < rangeStartSec || startOff >= rangeEndSec - 0.05)) ? rangeStartSec : startOff;
+
+        let countInDur = 0;
+        const tBase = g.ctx.currentTime + 0.04;
+        const clickBus = g.ctx.createGain();
+        clickBus.gain.value = 0.72;
+        clickBus.connect(g.limiter);
+
+        if (st.countIn && !skipCountIn) {
+            const m0 = score.measuresMeta[loopStartIdx] || score.measuresMeta[0];
+            const beats = Math.max(2, Math.min(6, m0 ? (m0.timeDen === 8 && m0.timeNum % 3 === 0 ? Math.round(m0.timeNum / 3) : m0.timeNum) : 2));
+            const beatSec = (60 / Math.max(30, m0 ? m0.bpm : score.bpm)) / speed;
+            countInDur = beats * beatSec;
+            mxlRuntime.isCountIn = true;
+            mxlRuntime.countInLabel = `Contagem 1/${beats}...`;
+            for (let b = 0; b < beats; b++) {
+                mxlScheduleClick(g.ctx, clickBus, tBase + b * beatSec, b === 0);
+                const lbl = `Contagem ${b + 1}/${beats}...`;
+                mxlRuntime.timers.push(setTimeout(() => { mxlRuntime.countInLabel = lbl; }, Math.max(0, Math.round(b * beatSec * 1000))));
+            }
+            mxlRuntime.timers.push(setTimeout(() => { mxlRuntime.isCountIn = false; mxlRuntime.countInLabel = ''; }, Math.round(countInDur * 1000)));
+        } else {
+            mxlRuntime.isCountIn = false;
+            mxlRuntime.countInLabel = '';
+        }
+
+        const t0 = tBase + countInDur;
+        mxlRuntime.isPlaying = true;
+        mxlRuntime.startCtxTime = t0 - (playFromSec / speed);
+        mxlRuntime.startOffsetSec = playFromSec;
+        mxlRuntime.playheadSec = playFromSec;
+        mxlRuntime.lastAutoScrolledSys = -1;
+        mxlRuntime.activeEventKey = '';
+        mxlRuntime.liveStatus = `Play-Along "${score.title}" • ${Math.round(score.bpm * speed)} BPM (${st.speedPct}%)${st.loopEnabled ? ` • Loop Comp. ${loopStartIdx + 1}–${loopEndIdx + 1}` : ''} • Pan ${state.isLeftHanded ? 'Canhoto' : 'Destro'}`;
+
+        // Clique guia nos compassos dentro da faixa
+        if (st.clickEnabled) {
+            score.measuresMeta.forEach((mm) => {
+                if (mm.endSec <= playFromSec + 0.01 || mm.startSec >= rangeEndSec - 0.01) return;
+                const isComp = mm.timeDen === 8 && mm.timeNum % 3 === 0;
+                const beats = isComp ? Math.max(1, Math.round(mm.timeNum / 3)) : mm.timeNum;
+                const bDur = mm.durSec / Math.max(1, beats);
+                for (let b = 0; b < beats; b++) {
+                    const bs = mm.startSec + b * bDur;
+                    if (bs < playFromSec - 0.01 || bs >= rangeEndSec - 0.01) continue;
+                    mxlScheduleClick(g.ctx, clickBus, t0 + (bs - playFromSec) / speed, b === 0);
+                }
+            });
+        }
+
+        // Notas de cada parte audível
+        audibleParts.forEach((part) => {
+            const pan = typeof g.ctx.createStereoPanner === 'function' ? g.ctx.createStereoPanner() : null;
+            const bus = g.ctx.createGain();
+            bus.gain.value = part.role === 'perc' ? 0.5 : (part.role === 'bass' ? 0.65 : (part.role === 'vocal' ? 0.68 : 0.62));
+            if (pan) { pan.pan.value = mxlEffectivePan(part.basePan, st); bus.connect(pan); pan.connect(g.limiter); }
+            else bus.connect(g.limiter);
+
+            part.notes.slice(0, 900).forEach((n) => {
+                if (n.isTiedContinuation) return;
+                if (n.startSec < playFromSec - 0.02 || n.startSec >= rangeEndSec - 0.02) return;
+                const when = t0 + Math.max(0, (n.startSec - playFromSec) / speed);
+                const dur = Math.max(0.09, Math.min(2.8, n.playDurSec / speed));
+                const vel = Math.max(0.18, Math.min(1.0, (n.velocity || 92) / 127));
+                if (part.isPerc) {
+                    mxlScheduleClick(g.ctx, bus, when, n.midi === 36 || n.midi === 37);
+                } else if (part.role === 'vocal') {
+                    melSynthFormantVoice(g.ctx, bus, n.midi, when, dur, melExtractVowel(n.lyric), vel * 0.78, false);
+                } else {
+                    const timbre = part.role === 'bass' ? 'violao_nylon' : 'viola_brilhante';
+                    wavSynthStringNote(g.ctx, bus, n.midi, when, dur, timbre, vel * 0.72, 0);
+                }
+            });
+        });
+
+        const cycleRealMs = Math.max(120, Math.round((countInDur + (rangeEndSec - playFromSec) / speed) * 1000));
+        mxlRuntime.timers.push(setTimeout(() => {
+            if (!mxlRuntime.isPlaying) return;
+            if (st.loopEnabled) {
+                mxlStartPlayback(rangeStartSec, true);
+            } else {
+                mxlRuntime.playheadSec = 0;
+                stopScoreReaderAudio(false);
+            }
+        }, cycleRealMs + 40));
+
+        renderScoreReaderSection();
+
+        const tickUi = () => {
+            if (!mxlRuntime.isPlaying) return;
+            const curScoreSec = Math.max(0, (g.ctx.currentTime - mxlRuntime.startCtxTime) * speed);
+            mxlRuntime.playheadSec = Math.max(playFromSec, Math.min(rangeEndSec, curScoreSec));
+            mxlUpdatePlayheadDOM(mxlRuntime.playheadSec, score, st);
+            mxlRuntime.rafId = requestAnimationFrame(tickUi);
+        };
+        mxlRuntime.rafId = requestAnimationFrame(tickUi);
+    }
+
+    function mxlTogglePlayback() {
+        if (mxlRuntime.isPlaying) stopScoreReaderAudio(false);
+        else mxlStartPlayback();
+    }
+
+    function mxlSendToTabEditor() {
+        const st = mxlEnsureState();
+        const score = mxlGetActiveScore();
+        const pIdx = Math.max(0, Math.min(score.parts.length - 1, st.selectedPartIdx || 0));
+        const part = score.parts[pIdx];
+        if (!part || !part.notes.length) {
+            if (window.showToast) window.showToast('Esta parte não contém notas para exportar.', 'error');
+            return;
+        }
+        const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+        const grouped = new Map();
+        part.notes.slice(0, 96).forEach((n) => {
+            const qTk = Math.round(n.startTick / 60) * 60;
+            if (!grouped.has(qTk)) grouped.set(qTk, []);
+            grouped.get(qTk).push(n);
+        });
+        const tabSteps = Array.from(grouped.keys()).sort((a, b) => a - b).map((tk) => {
+            const grp = grouped.get(tk);
+            const mapped = [];
+            grp.forEach((gn) => {
+                const pos = mxlResolveNoteTabPos(gn, part, inst);
+                if (pos && !mapped.some((x) => x.c === pos.c)) mapped.push({ c: pos.c, f: pos.f });
+            });
+            const mm = score.measuresMeta[grp[0].measureIdx] || score.measuresMeta[0];
+            const cm = mxlGetActiveChordAtTick(score, tk);
+            return {
+                measure: grp[0].measureIdx + 1,
+                beat: `${Math.floor(((tk - (mm ? mm.startTick : 0)) / MX_PPQ)) + 1}`,
+                notes: mapped,
+                d: Math.max(0.125, Math.min(1, grp[0].durTicks / (MX_PPQ * 2))),
+                rh: mapped.length >= 2 ? 'p+i' : 'i',
+                lh: mapped.map((x) => x.f).join('-') || '—',
+                chord: (cm && Math.abs(cm.tick - tk) < 60) ? cm.symbol : '',
+                ann: grp[0].lyric || ''
+            };
+        });
+        if (!state.tabEditor) state.tabEditor = JSON.parse(JSON.stringify(DEFAULT_TAB_EDITOR_STATE));
+        const proj = {
+            id: 'tab_xml_' + Date.now(),
+            title: `${score.title} [XML]`,
+            author: `${part.name} • Fase 37`,
+            instrumentId: inst.id,
+            timeSignature: score.timeSignature,
+            bpm: score.bpm,
+            key: `${NOTE_NAMES[score.keyRootPc]}${score.keyMode === 'minor' ? 'm' : ''}`,
+            updatedAt: new Date().toISOString(),
+            steps: tabSteps
+        };
+        state.tabEditor.projects.unshift(proj);
+        state.tabEditor.activeProjectId = proj.id;
+        state.tabEditor.currentStepIdx = 0;
+        state.displayMode = 'TAB_EDITOR';
+        saveViolaState();
+        setActiveViolaTool('editor-tab');
+        if (window.showToast) window.showToast(`Parte "${part.name}" enviada para o Editor de Tablaturas (F7)!`);
+    }
+
+    function mxlSendToMelodyStudio() {
+        const st = mxlEnsureState();
+        const score = mxlGetActiveScore();
+        const pIdx = Math.max(0, Math.min(score.parts.length - 1, st.selectedPartIdx || 0));
+        const part = score.parts[pIdx];
+        if (!part || !part.notes.length) {
+            if (window.showToast) window.showToast('Nenhuma nota nesta parte para enviar.', 'error');
+            return;
+        }
+        const spb = score.timeNum === 3 || score.timeNum === 6 ? 3 : 4;
+        const barCount = Math.max(2, Math.min(8, score.totalMeasures));
+        const totalSteps = barCount * spb;
+        const steps = Array.from({ length: totalSteps }, () => ({ midi: -1, dur: 1, lyric: '', v2Manual: null }));
+        const barChords = [];
+        for (let b = 0; b < barCount; b++) {
+            const mm = score.measuresMeta[b];
+            const cm = (mm && mm.chords && mm.chords.length) ? mm.chords[0] : mxlGetActiveChordAtTick(score, mm ? mm.startTick : 0);
+            barChords.push(cm ? cm.symbol : `${NOTE_NAMES[score.keyRootPc]}${score.keyMode === 'minor' ? 'm' : ''}`);
+        }
+        part.notes.forEach((n) => {
+            if (n.measureIdx >= barCount) return;
+            const mm = score.measuresMeta[n.measureIdx];
+            if (!mm) return;
+            const localSlot = Math.floor((n.relTick / Math.max(1, mm.durTicks)) * spb);
+            const slot = n.measureIdx * spb + Math.max(0, Math.min(spb - 1, localSlot));
+            if (steps[slot].midi < 0 || n.midi > steps[slot].midi) {
+                steps[slot].midi = Math.max(40, Math.min(86, n.midi));
+                if (n.lyric) steps[slot].lyric = String(n.lyric).slice(0, 8);
+            }
+        });
+        const melSt = melEnsureState();
+        const nc = melNormalizeComp({
+            id: 'mel_xml_' + Date.now(),
+            title: `${score.title} [XML]`,
+            artist: `Importado de ${part.name} (Fase 37)`,
+            keyRootPc: score.keyRootPc,
+            keyMode: score.keyMode,
+            bpm: score.bpm,
+            timeSignature: ['2/4', '3/4', '4/4', '6/8'].includes(score.timeSignature) ? score.timeSignature : '2/4',
+            stepsPerBar: spb,
+            chordsText: barChords.join(' | '),
+            harmonyMode: 'thirds_below',
+            notes: `Importado do Leitor .MusicXML (Fase 37 • ${part.name}).`,
+            steps
+        }, 0);
+        melSt.comps.unshift(nc);
+        melSt.activeCompId = nc.id;
+        melSt.cursorStepIdx = 0;
+        saveViolaState();
+        setActiveViolaTool('composicao-melodica');
+        if (window.showToast) window.showToast(`"${score.title}" enviado para o Studio Melódico (F34)!`);
+    }
+
+    function mxlSendToSongbook() {
+        const st = mxlEnsureState();
+        const score = mxlGetActiveScore();
+        const pIdx = Math.max(0, Math.min(score.parts.length - 1, st.selectedPartIdx || 0));
+        const part = score.parts[pIdx];
+        const lines = [`{section: PARTITURA — ${score.title}}`];
+        const barsPerLine = 4;
+        for (let b = 0; b < score.totalMeasures; b += barsPerLine) {
+            const chunks = [];
+            for (let j = b; j < Math.min(score.totalMeasures, b + barsPerLine); j++) {
+                const mm = score.measuresMeta[j];
+                const barCh = mm && mm.chords && mm.chords.length ? mm.chords.map((c) => `[${c.symbol}]`).join(' ') : '';
+                const barLyr = part ? part.notes.filter((n) => n.measureIdx === j && n.lyric).map((n) => n.lyric).join(' ') : '';
+                chunks.push(`${barCh}${barLyr ? barLyr : (barCh ? '   ' : `| Comp.${j + 1} |`)}`);
+            }
+            lines.push(chunks.join('  '));
+        }
+        const keyStr = `${NOTE_NAMES[score.keyRootPc]}${score.keyMode === 'minor' ? 'm' : ''}`;
+        if (!state.songbook || typeof state.songbook !== 'object') {
+            state.songbook = JSON.parse(JSON.stringify(DEFAULT_SONGBOOK_STATE));
+        }
+        if (!Array.isArray(state.songbook.songs)) state.songbook.songs = [];
+        const newSong = {
+            id: 'sb_xml_' + Date.now(),
+            title: `${score.title} [XML]`,
+            artist: score.artist || 'Importado (.MusicXML)',
+            originalKey: keyStr,
+            bpm: score.bpm,
+            timeSignature: score.timeSignature,
+            rhythmTag: score.timeSignature === '6/8' ? 'Toada' : 'Cururu',
+            tags: ['musicxml', 'fase-37'],
+            capo: 0,
+            notes: `Importado do Leitor .MusicXML (Fase 37) • ${score.totalMeasures} compassos • ${score.stats.partCount} parte(s).`,
+            updatedAt: new Date().toISOString(),
+            lyrics: lines.join('\n')
+        };
+        state.songbook.songs.unshift(newSong);
+        state.songbook.activeSongId = newSong.id;
+        state.songbook.subTab = 'teleprompter';
+        saveViolaState();
+        setActiveViolaTool('caderno-cifras');
+        if (window.showToast) window.showToast(`Cifra "${newSong.title}" criada no Caderno & Teleprompter (F27)!`);
+    }
+
+    function renderScoreReaderSection() {
+        const container = document.getElementById('viola-score-reader-container');
+        if (!container) return;
+        const st = mxlEnsureState();
+        const score = mxlGetActiveScore();
+        const pIdx = Math.max(0, Math.min(score.parts.length - 1, st.selectedPartIdx || 0));
+        st.selectedPartIdx = pIdx;
+        const activePart = score.parts[pIdx];
+        const effBpm = Math.round(score.bpm * (st.speedPct / 100));
+        const effTotal = score.totalSec / (st.speedPct / 100);
+        const effCur = Math.min(score.totalSec, mxlRuntime.playheadSec) / (st.speedPct / 100);
+        const hasSolo = Boolean(st.soloPartId && score.parts.some((p) => p.id === st.soloPartId));
+        const panModeLabel = (st.mirrorPanForLefty && state.isLeftHanded) ? 'Canhoto' : 'Destro';
+
+        const presetBtns = SCORE_READER_PRESETS.map((p) => `
+            <button type="button" data-mxl-preset="${p.id}" class="h-7 px-2 rounded-lg border text-[10px] font-mono transition ${st.activePresetId === p.id ? 'bg-indigo-500/25 border-indigo-400 text-indigo-100 font-bold' : 'bg-[#090d16] border-slate-800 text-slate-400 hover:text-slate-200'}">
+                ${sbEscapeHtml(p.badge)}
+            </button>`).join('')
+            + ((st.activePresetId === 'upload' || st.activePresetId === 'f36')
+                ? `<span class="h-7 px-2 rounded-lg border bg-amber-500/20 border-amber-400/60 text-amber-200 text-[10px] font-mono font-bold inline-flex items-center">★ ${sbEscapeHtml(mxlRuntime.loadedSourceLabel || 'Externo')}</span>`
+                : '');
+
+        const partSelOpts = score.parts.map((p, i) => `<option value="${i}" ${i === pIdx ? 'selected' : ''}>${i + 1}. ${sbEscapeHtml(p.name)}${p.hasExplicitTab ? ' [TAB]' : ''}${p.hasLyrics ? ' [Letra]' : ''}</option>`).join('');
+        const measOptsA = score.measuresMeta.map((_, i) => `<option value="${i + 1}" ${st.loopStartMeasure === i + 1 ? 'selected' : ''}>${i + 1}</option>`).join('');
+        const measOptsB = score.measuresMeta.map((_, i) => `<option value="${i + 1}" ${st.loopEndMeasure === i + 1 ? 'selected' : ''}>${i + 1}</option>`).join('');
+        const speedBtns = SCORE_READER_SPEED_PRESETS.map((sp) => `
+            <button type="button" data-mxl-speed="${sp}" class="h-6 px-1.5 rounded text-[9.5px] font-mono border transition ${st.speedPct === sp ? 'bg-amber-500 text-slate-950 border-amber-400 font-bold' : 'bg-[#090d16] border-slate-800 text-slate-400 hover:text-slate-200'}">${sp}%</button>`).join('');
+
+        let bodyHtml = '';
+        if (st.subTab === 'score') {
+            const built = mxlBuildScoreSVG(score, st);
+            mxlLastSysLayouts = built.sysLayouts;
+            bodyHtml = `
+                <div class="space-y-1.5">
+                    <div id="mxl-score-scroll" class="rounded-xl border border-slate-800 bg-[#070d1a] p-1.5 overflow-y-auto overflow-x-hidden max-h-[246px]">
+                        ${built.svg}
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono">
+                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-slate-300">
+                            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="mxl-chk-tab" ${st.showTab ? 'checked' : ''} class="accent-cyan-400">TAB Sync</label>
+                            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="mxl-chk-chords" ${st.showChords ? 'checked' : ''} class="accent-amber-400">Acordes</label>
+                            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="mxl-chk-lyrics" ${st.showLyrics ? 'checked' : ''} class="accent-emerald-400">Letras</label>
+                            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="mxl-chk-oct8" ${st.clefOctaveDown ? 'checked' : ''} class="accent-violet-400">Clave 8vb</label>
+                            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="mxl-chk-click" ${st.clickEnabled ? 'checked' : ''} class="accent-rose-400">Clique</label>
+                            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="mxl-chk-countin" ${st.countIn ? 'checked' : ''} class="accent-sky-400">Count-in</label>
+                            <button type="button" id="btn-mxl-mps" class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-300 hover:text-white">${st.measuresPerSystem} comp./linha</button>
+                        </div>
+                        <div class="flex items-center gap-2 text-slate-400">
+                            <span id="mxl-cur-meas" class="text-indigo-300 font-bold">Comp. ${mxlRuntime.activeMeasureIdx + 1}/${score.totalMeasures}</span>
+                            <span id="mxl-play-time" class="text-amber-300 font-bold">${mxlRuntime.isCountIn ? sbEscapeHtml(mxlRuntime.countInLabel) : `${effCur.toFixed(1)}s / ${effTotal.toFixed(1)}s`}</span>
+                        </div>
+                    </div>
+                </div>`;
+        } else if (st.subTab === 'parts') {
+            const rows = score.parts.map((p, i) => {
+                const isMuted = Boolean(st.mutedPartIds[p.id]);
+                const isSolo = st.soloPartId === p.id;
+                const audible = hasSolo ? isSolo : !isMuted;
+                const effPan = mxlEffectivePan(p.basePan, st);
+                const panTag = Math.abs(effPan) < 0.05 ? 'C' : (effPan < 0 ? `L${Math.round(Math.abs(effPan) * 100)}` : `R${Math.round(effPan * 100)}`);
+                return `<tr class="border-t border-slate-800/70 text-[10.5px] font-mono ${audible ? '' : 'opacity-50'}">
+                    <td class="py-1.5 pr-2"><button type="button" data-mxl-select-part="${i}" class="px-2 py-0.5 rounded ${i === pIdx ? 'bg-indigo-500 text-slate-950 font-bold' : 'bg-slate-900 text-slate-300 border border-slate-700'}">${i === pIdx ? 'Pauta' : 'Ver'}</button></td>
+                    <td class="py-1.5 pr-2 font-bold text-slate-100">${sbEscapeHtml(p.name)}</td>
+                    <td class="py-1.5 pr-2 text-sky-300">${p.isPerc ? 'Perc.' : (p.role === 'vocal' ? 'Voz' : (p.role === 'bass' ? 'Baixo' : 'Corda'))}</td>
+                    <td class="py-1.5 pr-2 text-emerald-300">${p.notes.length}</td>
+                    <td class="py-1.5 pr-2 text-amber-300">${p.hasExplicitTab ? 'Sim' : 'Auto'}</td>
+                    <td class="py-1.5 pr-2 text-cyan-300">${panTag}</td>
+                    <td class="py-1.5 text-right whitespace-nowrap">
+                        <button type="button" data-mxl-mute="${sbEscapeHtml(p.id)}" class="w-6 h-6 rounded border text-[9.5px] font-bold ${isMuted ? 'bg-rose-500/25 border-rose-400 text-rose-200' : 'bg-slate-900 border-slate-700 text-slate-400'}">M</button>
+                        <button type="button" data-mxl-solo="${sbEscapeHtml(p.id)}" class="w-6 h-6 rounded border text-[9.5px] font-bold ${isSolo ? 'bg-amber-500/25 border-amber-400 text-amber-200' : 'bg-slate-900 border-slate-700 text-slate-400'}">S</button>
+                    </td>
+                </tr>`;
+            }).join('');
+            bodyHtml = `
+                <div class="rounded-xl border border-slate-800 bg-[#090d16] p-3 space-y-2 max-h-[272px] overflow-y-auto">
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-slate-400">
+                        <span>MIXER DE PARTES &amp; MAPEAMENTO (PAN: ${panModeLabel.toUpperCase()})</span>
+                        <span>${score.stats.noteCount} notas • ${score.stats.harmonyCount} acordes • ${score.stats.lyricCount} sílabas • ${score.stats.tabCount} &lt;technical&gt;</span>
+                    </div>
+                    <table class="w-full text-left border-collapse">
+                        <thead><tr class="text-[9.5px] font-mono uppercase text-slate-500"><th></th><th>Parte</th><th>Tipo</th><th>Notas</th><th>TAB</th><th>Pan</th><th class="text-right">M/S</th></tr></thead>
+                        <tbody>${rows}</tbody>
+                    </table>
+                    ${score.warnings.length ? `<div class="text-[10px] font-mono text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg px-2 py-1">${score.warnings.map((w) => sbEscapeHtml(w)).join(' • ')}</div>` : ''}
+                </div>`;
+        } else {
+            const snippet = (mxlRuntime.loadedXmlText || '').split('\n').slice(0, 56).join('\n');
+            bodyHtml = `
+                <div class="rounded-xl border border-slate-800 bg-[#070b13] p-2.5 space-y-1.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono">
+                        <span class="text-emerald-300 font-bold">CÓDIGO .MUSICXML (${(score.stats.xmlBytes / 1024).toFixed(1)} KB • ${sbEscapeHtml(score.software)})</span>
+                        <div class="flex gap-1.5">
+                            <button type="button" id="btn-mxl-copy-xml" class="h-6 px-2 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[9.5px]">Copiar XML</button>
+                            <button type="button" id="btn-mxl-dl-xml" class="h-6 px-2 rounded bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 text-[9.5px]">↓ Baixar</button>
+                        </div>
+                    </div>
+                    <pre class="max-h-[222px] overflow-auto text-[9.5px] font-mono text-slate-300 leading-snug whitespace-pre">${sbEscapeHtml(snippet)}</pre>
+                </div>`;
+        }
+
+        container.innerHTML = `
+            <div class="bg-[#0f172a] border border-indigo-500/30 rounded-2xl p-2.5 sm:p-3 space-y-1.5 shadow-2xl">
+                <!-- Cabeçalho Compacto & Upload/Pontes -->
+                <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2 pb-2 border-b border-slate-800">
+                    <div class="min-w-0 flex flex-wrap items-center gap-1.5">
+                        <i data-lucide="file-audio" class="w-4 h-4 text-indigo-400 shrink-0"></i>
+                        <span class="font-bold text-xs sm:text-sm text-slate-100 truncate max-w-[230px]">${sbEscapeHtml(score.title)}</span>
+                        <span class="px-2 py-0.5 text-[10px] font-mono rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/35">Fase 37</span>
+                        <span class="px-2 py-0.5 text-[10px] font-mono rounded bg-slate-900 text-amber-300 border border-slate-700">${NOTE_NAMES[score.keyRootPc]}${score.keyMode === 'minor' ? 'm' : ''} • ${effBpm} BPM • ${score.timeSignature}</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                        <button type="button" id="btn-mxl-upload" class="h-8 px-2.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-sky-200 text-[10.5px] font-mono font-bold">↑ Abrir .MusicXML</button>
+                        <input type="file" id="mxl-file-input" accept=".musicxml,.xml,application/vnd.recordare.musicxml+xml,text/xml" class="hidden">
+                        <button type="button" id="btn-mxl-play" class="h-8 px-3 rounded-lg text-xs font-bold transition ${mxlRuntime.isPlaying ? 'bg-rose-600 hover:bg-rose-500 text-white' : 'bg-amber-500 hover:bg-amber-400 text-slate-950'}">${mxlRuntime.isPlaying ? '■ Parar' : '▶ Play-Along'}</button>
+                        <button type="button" id="btn-mxl-pull-f36" title="Carregar partitura atual da Fase 36 (.MusicXML)" class="h-8 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[10px] font-mono">← F36</button>
+                    </div>
+                </div>
+
+                <!-- Faixa de Presets, Parte, Loop A-B, Andamento & Sub-Abas -->
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-1">
+                        ${presetBtns}
+                        <select id="mxl-select-part" aria-label="Parte exibida na pauta" class="h-7 px-2 rounded-lg bg-[#090d16] border border-slate-700 text-[10.5px] font-mono text-slate-100 max-w-[185px]">${partSelOpts}</select>
+                    </div>
+                    <div class="inline-flex rounded-lg bg-[#090d16] border border-slate-800 p-0.5 shrink-0">
+                        <button type="button" data-mxl-subtab="score" class="px-2.5 py-1 text-[10px] font-mono rounded-md ${st.subTab === 'score' ? 'bg-indigo-500 text-slate-950 font-bold' : 'text-slate-400 hover:text-slate-200'}">Pauta &amp; TAB</button>
+                        <button type="button" data-mxl-subtab="parts" class="px-2.5 py-1 text-[10px] font-mono rounded-md ${st.subTab === 'parts' ? 'bg-amber-500 text-slate-950 font-bold' : 'text-slate-400 hover:text-slate-200'}">Partes (${score.parts.length})</button>
+                        <button type="button" data-mxl-subtab="xml" class="px-2.5 py-1 text-[10px] font-mono rounded-md ${st.subTab === 'xml' ? 'bg-emerald-500 text-slate-950 font-bold' : 'text-slate-400 hover:text-slate-200'}">XML</button>
+                    </div>
+                </div>
+
+                <!-- Barra Play-Along: Velocidade (50%–125%), Loop A-B & Pontes F7 / F27 / F34 -->
+                <div class="flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-[#090d16] border border-slate-800/90">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="text-[9.5px] font-mono text-slate-500">VEL.</span>
+                        ${speedBtns}
+                        <span class="text-slate-700">|</span>
+                        <button type="button" id="btn-mxl-loop" class="h-6 px-2 rounded border text-[9.5px] font-mono font-bold transition ${st.loopEnabled ? 'bg-amber-500/25 border-amber-400 text-amber-200' : 'bg-slate-900 border-slate-700 text-slate-400'}">⟳ Loop A-B</button>
+                        <select id="mxl-loop-a" aria-label="Início do Loop A" class="h-6 px-1 rounded bg-slate-900 border border-slate-700 text-[9.5px] font-mono text-slate-200">${measOptsA}</select>
+                        <span class="text-[9.5px] font-mono text-slate-500">–</span>
+                        <select id="mxl-loop-b" aria-label="Fim do Loop B" class="h-6 px-1 rounded bg-slate-900 border border-slate-700 text-[9.5px] font-mono text-slate-200">${measOptsB}</select>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1">
+                        <button type="button" id="btn-mxl-to-f7" class="h-6 px-2 rounded bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/50 text-violet-200 text-[9.5px] font-mono font-bold">→ Tab F7</button>
+                        <button type="button" id="btn-mxl-to-f34" class="h-6 px-2 rounded bg-teal-500/20 hover:bg-teal-500/30 border border-teal-400/50 text-teal-200 text-[9.5px] font-mono font-bold">→ Melodia F34</button>
+                        <button type="button" id="btn-mxl-to-f27" class="h-6 px-2 rounded bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-[9.5px] font-mono font-bold">→ Caderno F27</button>
+                    </div>
+                </div>
+
+                ${bodyHtml}
+
+                <div id="mxl-live-status" class="text-[10px] font-mono text-slate-400 truncate">${sbEscapeHtml(mxlRuntime.liveStatus)} • Parte ativa: <strong class="text-slate-200">${sbEscapeHtml(activePart ? activePart.name : '')}</strong> • Pan ${panModeLabel}</div>
+            </div>
+        `;
+        if (window.VaultCore && window.VaultCore.refreshIcons) window.VaultCore.refreshIcons();
+        if (st.subTab === 'score' && mxlRuntime.playheadSec > 0) {
+            mxlUpdatePlayheadDOM(mxlRuntime.playheadSec, score, st);
+        }
+        bindScoreReaderEvents();
+    }
+
+    function bindScoreReaderEvents() {
+        const st = mxlEnsureState();
+        document.querySelectorAll('[data-mxl-preset]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                stopScoreReaderAudio(true);
+                mxlLoadPresetIntoRuntime(btn.getAttribute('data-mxl-preset'));
+                saveViolaState();
+                renderScoreReaderSection();
+                if (state.displayMode === 'SCORE_READER' && isFretboardVisibleInFocus()) renderFretboardSVG();
+            });
+        });
+
+        document.querySelectorAll('[data-mxl-subtab]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                st.subTab = btn.getAttribute('data-mxl-subtab');
+                saveViolaState();
+                renderScoreReaderSection();
+            });
+        });
+
+        const btnUpload = document.getElementById('btn-mxl-upload');
+        const fileInp = document.getElementById('mxl-file-input');
+        if (btnUpload && fileInp) {
+            btnUpload.addEventListener('click', () => { fileInp.value = ''; fileInp.click(); });
+            fileInp.addEventListener('change', (e) => {
+                const f = e.target.files && e.target.files[0];
+                if (!f) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const label = f.name.replace(/\.(musicxml|xml)$/i, '') || 'Upload Local';
+                    openScoreReaderWithMusicXML(String(ev.target.result || ''), label, 'upload');
+                };
+                reader.readAsText(f, 'UTF-8');
+            });
+        }
+
+        const btnPullF36 = document.getElementById('btn-mxl-pull-f36');
+        if (btnPullF36) btnPullF36.addEventListener('click', () => {
+            const mxSt = mxEnsureState();
+            const srcScore = mxBuildScoreFromSource(mxSt.sourceId === 'imported' ? 'melodia' : mxSt.sourceId);
+            const xmlRes = mxEncodeMusicXML(srcScore, mxSt);
+            openScoreReaderWithMusicXML(xmlRes.xml, `${srcScore.title} [Fase 36]`, 'f36');
+        });
+
+        const btnPlay = document.getElementById('btn-mxl-play');
+        if (btnPlay) btnPlay.addEventListener('click', mxlTogglePlayback);
+
+        const partSel = document.getElementById('mxl-select-part');
+        if (partSel) partSel.addEventListener('change', (e) => {
+            st.selectedPartIdx = parseInt(e.target.value, 10) || 0;
+            mxlRuntime.activeEventKey = '';
+            saveViolaState();
+            renderScoreReaderSection();
+            if (state.displayMode === 'SCORE_READER' && isFretboardVisibleInFocus()) renderFretboardSVG();
+        });
+
+        document.querySelectorAll('[data-mxl-speed]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const sp = parseInt(btn.getAttribute('data-mxl-speed'), 10) || 100;
+                const wasPlaying = mxlRuntime.isPlaying;
+                const curSec = mxlRuntime.playheadSec;
+                st.speedPct = sp;
+                saveViolaState();
+                if (wasPlaying) mxlStartPlayback(curSec, true);
+                else renderScoreReaderSection();
+            });
+        });
+
+        const btnLoop = document.getElementById('btn-mxl-loop');
+        if (btnLoop) btnLoop.addEventListener('click', () => {
+            st.loopEnabled = !st.loopEnabled;
+            saveViolaState();
+            if (mxlRuntime.isPlaying) mxlStartPlayback(mxlRuntime.playheadSec, true);
+            else renderScoreReaderSection();
+        });
+
+        const loopA = document.getElementById('mxl-loop-a');
+        const loopB = document.getElementById('mxl-loop-b');
+        if (loopA) loopA.addEventListener('change', (e) => {
+            const v = Math.max(1, parseInt(e.target.value, 10) || 1);
+            st.loopStartMeasure = v;
+            if (st.loopEndMeasure < v) st.loopEndMeasure = v;
+            saveViolaState(); renderScoreReaderSection();
+        });
+        if (loopB) loopB.addEventListener('change', (e) => {
+            const v = Math.max(st.loopStartMeasure, parseInt(e.target.value, 10) || st.loopStartMeasure);
+            st.loopEndMeasure = v;
+            saveViolaState(); renderScoreReaderSection();
+        });
+
+        const bindChk = (id, key) => {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener('change', (e) => {
+                st[key] = Boolean(e.target.checked);
+                saveViolaState();
+                renderScoreReaderSection();
+            });
+        };
+        bindChk('mxl-chk-tab', 'showTab');
+        bindChk('mxl-chk-chords', 'showChords');
+        bindChk('mxl-chk-lyrics', 'showLyrics');
+        bindChk('mxl-chk-oct8', 'clefOctaveDown');
+        bindChk('mxl-chk-click', 'clickEnabled');
+        bindChk('mxl-chk-countin', 'countIn');
+
+        const btnMps = document.getElementById('btn-mxl-mps');
+        if (btnMps) btnMps.addEventListener('click', () => {
+            st.measuresPerSystem = st.measuresPerSystem === 4 ? 2 : 4;
+            saveViolaState();
+            renderScoreReaderSection();
+        });
+
+        document.querySelectorAll('[data-mxl-select-part]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                st.selectedPartIdx = parseInt(btn.getAttribute('data-mxl-select-part'), 10) || 0;
+                st.subTab = 'score';
+                mxlRuntime.activeEventKey = '';
+                saveViolaState();
+                renderScoreReaderSection();
+                if (state.displayMode === 'SCORE_READER' && isFretboardVisibleInFocus()) renderFretboardSVG();
+            });
+        });
+
+        document.querySelectorAll('[data-mxl-mute]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const pid = btn.getAttribute('data-mxl-mute');
+                st.mutedPartIds[pid] = !st.mutedPartIds[pid];
+                saveViolaState(); renderScoreReaderSection();
+            });
+        });
+
+        document.querySelectorAll('[data-mxl-solo]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const pid = btn.getAttribute('data-mxl-solo');
+                st.soloPartId = st.soloPartId === pid ? '' : pid;
+                saveViolaState(); renderScoreReaderSection();
+            });
+        });
+
+        document.querySelectorAll('[data-mxl-seek-measure]').forEach((rect) => {
+            rect.addEventListener('click', (e) => {
+                const mIdx = parseInt(rect.getAttribute('data-mxl-seek-measure'), 10) || 0;
+                const score = mxlGetActiveScore();
+                const mm = score.measuresMeta[mIdx];
+                if (!mm) return;
+                if (e.shiftKey) {
+                    st.loopEnabled = true;
+                    if (mIdx + 1 < st.loopStartMeasure) st.loopStartMeasure = mIdx + 1;
+                    st.loopEndMeasure = mIdx + 1;
+                    saveViolaState();
+                    renderScoreReaderSection();
+                    if (window.showToast) window.showToast(`Loop A-B atualizado: Comp. ${st.loopStartMeasure}–${st.loopEndMeasure}.`);
+                    return;
+                }
+                mxlRuntime.activeMeasureIdx = mIdx;
+                mxlRuntime.playheadSec = mm.startSec;
+                mxlRuntime.activeEventKey = '';
+                if (mxlRuntime.isPlaying) {
+                    mxlStartPlayback(mm.startSec, true);
+                } else {
+                    mxlUpdatePlayheadDOM(mm.startSec, score, st);
+                    if (state.displayMode === 'SCORE_READER' && isFretboardVisibleInFocus()) renderFretboardSVG();
+                    // Prévia rápida do primeiro som do compasso clicado
+                    const g = ensureScoreReaderAudioGraph();
+                    const part = score.parts[st.selectedPartIdx];
+                    if (g && part) {
+                        if (g.ctx.state === 'suspended') g.ctx.resume().catch(() => {});
+                        const firstNotes = part.notes.filter((n) => n.measureIdx === mIdx && Math.abs(n.relTick - (part.notes.find((x) => x.measureIdx === mIdx) || n).relTick) <= 10);
+                        const now = g.ctx.currentTime + 0.01;
+                        firstNotes.slice(0, 4).forEach((fn) => {
+                            if (part.role === 'vocal') melSynthFormantVoice(g.ctx, g.limiter, fn.midi, now, 0.42, melExtractVowel(fn.lyric), 0.55, false);
+                            else wavSynthStringNote(g.ctx, g.limiter, fn.midi, now, 0.52, part.role === 'bass' ? 'violao_nylon' : 'viola_brilhante', 0.55, 0);
+                        });
+                    }
+                }
+            });
+        });
+
+        const btnF7 = document.getElementById('btn-mxl-to-f7');
+        if (btnF7) btnF7.addEventListener('click', () => { stopScoreReaderAudio(true); mxlSendToTabEditor(); });
+        const btnF34 = document.getElementById('btn-mxl-to-f34');
+        if (btnF34) btnF34.addEventListener('click', () => { stopScoreReaderAudio(true); mxlSendToMelodyStudio(); });
+        const btnF27 = document.getElementById('btn-mxl-to-f27');
+        if (btnF27) btnF27.addEventListener('click', () => { stopScoreReaderAudio(true); mxlSendToSongbook(); });
+
+        const btnCopyXml = document.getElementById('btn-mxl-copy-xml');
+        if (btnCopyXml) btnCopyXml.addEventListener('click', () => {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(mxlRuntime.loadedXmlText || '').then(() => {
+                    if (window.showToast) window.showToast('MusicXML copiado!');
+                }).catch(() => {});
+            }
+        });
+        const btnDlXml = document.getElementById('btn-mxl-dl-xml');
+        if (btnDlXml) btnDlXml.addEventListener('click', () => {
+            const score = mxlGetActiveScore();
+            const blob = new Blob([mxlRuntime.loadedXmlText || ''], { type: 'application/vnd.recordare.musicxml+xml;charset=utf-8' });
+            mxDownloadBlob(blob, `${mxSafeFilename(score.title)}.musicxml`);
         });
     }
 
@@ -57210,6 +59434,48 @@ function bindSolfegeEvents() {
                         });
                     }
                 }
+            } else if (state.displayMode === 'SCORE_READER') {
+                // FASE 37: Destaca notas ativas (esmeralda/ciano), prévia da próxima (violeta) e acorde <harmony> (âmbar) no braço SVG
+                const srSt = mxlEnsureState();
+                const srScore = mxlGetActiveScore();
+                const disp = mxlGetDisplayNotesAtPlayhead(srScore, srSt, mxlRuntime.playheadSec);
+                if (disp.chord && disp.chord.symbol) {
+                    const cShape = resolveStageChordVoicings(disp.chord.symbol, inst)[0] || [];
+                    cShape.forEach((f, cIdx) => {
+                        if (f >= 0 && f <= maxFret) {
+                            const pc = (inst.courses[cIdx].pitchClass + f) % 12;
+                            activeMarkers.push({ courseIdx: cIdx, fret: f, label: NOTE_NAMES[pc], sub: 'Ac.', color: '#f59e0b', opacity: '0.24' });
+                        }
+                    });
+                }
+                if (srSt.showNextPreview && disp.next && disp.next.length > 0 && disp.part && !disp.part.isPerc) {
+                    disp.next.forEach((nn) => {
+                        const np = mxlResolveNoteTabPos(nn, disp.part, inst);
+                        if (np && np.f <= maxFret && !activeMarkers.some((m) => m.courseIdx === np.c && m.fret === np.f && m.sub === '→')) {
+                            const pc = (inst.courses[np.c].pitchClass + np.f) % 12;
+                            activeMarkers.push({ courseIdx: np.c, fret: np.f, label: NOTE_NAMES[pc], sub: '→', color: '#8b5cf6', opacity: '0.42' });
+                        }
+                    });
+                }
+                if (disp.active && disp.active.length > 0 && disp.part && !disp.part.isPerc) {
+                    disp.active.forEach((an, idx) => {
+                        const ap = mxlResolveNoteTabPos(an, disp.part, inst);
+                        if (ap && ap.f <= maxFret) {
+                            const pc = (inst.courses[ap.c].pitchClass + ap.f) % 12;
+                            const isLead = idx === 0;
+                            activeMarkers.push({
+                                courseIdx: ap.c,
+                                fret: ap.f,
+                                label: NOTE_NAMES[pc],
+                                sub: isLead ? '♪' : `${ap.c + 1}º`,
+                                color: isLead ? '#10b981' : '#06b6d4',
+                                stroke: '#ffffff',
+                                strokeWidth: isLead ? 3.1 : 2.3,
+                                opacity: '1'
+                            });
+                        }
+                    });
+                }
             }
 
         // Construção SVG
@@ -57217,7 +59483,7 @@ function bindSolfegeEvents() {
         let capoDeadZoneSvg = '';
         let capoClampSvg = '';
         const capoK = state.capoDuo.capoFret || 0;
-        if (capoK > 0 && capoK <= maxFret && state.displayMode !== 'IMPROVISO' && state.displayMode !== 'EXPRESSIVE' && state.displayMode !== 'RASQUEADO' && state.displayMode !== 'BAIXARIA' && state.displayMode !== 'ARPEJO' && state.displayMode !== 'RHYTHM' && state.displayMode !== 'SONG_BOOK' && state.displayMode !== 'HARMONY_ANALYZER' && state.displayMode !== 'REHARM_LAB' && state.displayMode !== 'ARRANGER' && state.displayMode !== 'MELODY_STUDIO' && state.displayMode !== 'PROSODY_LAB') {
+        if (capoK > 0 && capoK <= maxFret && state.displayMode !== 'IMPROVISO' && state.displayMode !== 'EXPRESSIVE' && state.displayMode !== 'RASQUEADO' && state.displayMode !== 'BAIXARIA' && state.displayMode !== 'ARPEJO' && state.displayMode !== 'RHYTHM' && state.displayMode !== 'SONG_BOOK' && state.displayMode !== 'HARMONY_ANALYZER' && state.displayMode !== 'REHARM_LAB' && state.displayMode !== 'ARRANGER' && state.displayMode !== 'MELODY_STUDIO' && state.displayMode !== 'PROSODY_LAB' && state.displayMode !== 'SCORE_READER') {
             const fretX = getFretLineX(capoK);
             let deadX, deadW, clampX, knobX;
 
@@ -57792,7 +60058,7 @@ function bindSolfegeEvents() {
                     melHandleFretboardClick(cIdx, f);
                     return;
                 }
-                if (state.displayMode === 'SONG_BOOK' || state.displayMode === 'HARMONY_ANALYZER' || state.displayMode === 'REHARM_LAB' || state.displayMode === 'ARRANGER' || state.displayMode === 'PROSODY_LAB') {
+                if (state.displayMode === 'SONG_BOOK' || state.displayMode === 'HARMONY_ANALYZER' || state.displayMode === 'REHARM_LAB' || state.displayMode === 'ARRANGER' || state.displayMode === 'PROSODY_LAB' || state.displayMode === 'SCORE_READER') {
                     playCourseAtFret(cIdx, f, 0);
                     flashFretCell(cIdx, f, 0);
                     return;
@@ -58670,6 +60936,17 @@ function bindSolfegeEvents() {
             } else {
                 state.midiXml = JSON.parse(JSON.stringify(DEFAULT_MIDI_XML_STATE));
             }
+
+            if (saved.scoreReader && typeof saved.scoreReader === 'object') {
+                const rawPreset = saved.scoreReader.activePresetId;
+                state.scoreReader = Object.assign({}, DEFAULT_SCORE_READER_STATE, saved.scoreReader, {
+                    activePresetId: SCORE_READER_PRESETS.some((p) => p.id === rawPreset) ? rawPreset : SCORE_READER_PRESETS[0].id,
+                    mutedPartIds: (saved.scoreReader.mutedPartIds && typeof saved.scoreReader.mutedPartIds === 'object') ? saved.scoreReader.mutedPartIds : {},
+                    soloPartId: typeof saved.scoreReader.soloPartId === 'string' ? saved.scoreReader.soloPartId : ''
+                });
+            } else {
+                state.scoreReader = JSON.parse(JSON.stringify(DEFAULT_SCORE_READER_STATE));
+            }
         }
     }
 
@@ -58893,11 +61170,17 @@ function bindSolfegeEvents() {
                 sourceId: copy.midiXml.sourceId === 'imported' ? 'melodia' : copy.midiXml.sourceId
             });
         }
+        if (copy.scoreReader) {
+            const pId = copy.scoreReader.activePresetId;
+            copy.scoreReader = Object.assign({}, copy.scoreReader, {
+                activePresetId: (pId === 'upload' || pId === 'f36') ? SCORE_READER_PRESETS[0].id : pId
+            });
+        }
         C.store.set(C.STORAGE_KEYS.VIOLA, copy);
     }
 
     // =========================================================================
-    // ARQUITETURA DE ESTAÇÕES & MODO FOCO SEM ROLAGEM (38 FERRAMENTAS / 5 ESTAÇÕES)
+    // ARQUITETURA DE ESTAÇÕES & MODO FOCO SEM ROLAGEM (39 FERRAMENTAS / 5 ESTAÇÕES)
     // =========================================================================
     const VIOLA_STUDIO_CATEGORIES = [
         {
@@ -58916,7 +61199,7 @@ function bindSolfegeEvents() {
             shortLabel: 'Repertório & Tab',
             icon: 'file-music',
             accent: 'amber',
-            desc: 'Ponteios clássicos, introduções de pagode de viola, Folia de Reis, contraponto a 2 violas, editor de tablaturas, leitura rítmica/partitura, caderno de cifras com teleprompter, treinador SM-2 e gerador de apostilas imprimíveis.'
+            desc: 'Ponteios clássicos, introduções de pagode de viola, Folia de Reis, contraponto a 2 violas, editor de tablaturas, leitura rítmica/partitura, leitor .MusicXML play-along, caderno de cifras com teleprompter, treinador SM-2 e gerador de apostilas imprimíveis.'
         },
         {
             id: 'afinacao',
@@ -59148,6 +61431,17 @@ function bindSolfegeEvents() {
             fretboardMode: null,
             defaultShowFretboard: false,
             desc: 'Montador editorial A4 (PDF/PNG HD/Markdown) com diagramas SVG Canhoto/Destro, progressões reharmonizadas, escalas duadas/modais, tablaturas curtas e importação do Caderno e da fila SM-2.'
+        },
+        {
+            id: 'musicxml-reader',
+            categoryId: 'repertorio',
+            title: 'Importador .MusicXML, Leitor de Pauta & Play-Along',
+            shortTitle: 'Leitor .MusicXML',
+            badge: 'Fase 37',
+            icon: 'file-audio',
+            fretboardMode: 'SCORE_READER',
+            defaultShowFretboard: true,
+            desc: 'Parser zero-dependências de .musicxml (score-partwise), pauta e TAB SVG sincronizadas com play-along (50%–125%), loop A-B, braço Canhoto/Destro e pontes p/ F7, F27 e F34.'
         },
 
         // 3. AFINAÇÃO & PERCEPÇÃO AUDITIVA (5)
@@ -59406,7 +61700,8 @@ function bindSolfegeEvents() {
         REHARM_LAB: 'reharmonizacao',
         ARRANGER: 'arranjador-modas',
         MELODY_STUDIO: 'composicao-melodica',
-        PROSODY_LAB: 'metrica-poetica'
+        PROSODY_LAB: 'metrica-poetica',
+        SCORE_READER: 'musicxml-reader'
     };
 
     let lastSyncedDisplayMode = null;
@@ -59539,6 +61834,9 @@ function bindSolfegeEvents() {
                 break;
             case 'midi-musicxml':
                 renderMidiXmlSection();
+                break;
+            case 'musicxml-reader':
+                renderScoreReaderSection();
                 break;
         }
     }
@@ -59942,6 +62240,7 @@ function bindSolfegeEvents() {
                                     <button type="button" id="btn-viola-mode-arranger" class="px-2 py-0.5 text-[11px] font-mono rounded font-semibold transition text-slate-400 hover:text-slate-200">🎬 Arranjador</button>
                                     <button type="button" id="btn-viola-mode-melody" class="px-2 py-0.5 text-[11px] font-mono rounded font-semibold transition text-slate-400 hover:text-slate-200">🎙️ Melodia 2V</button>
                                     <button type="button" id="btn-viola-mode-prosody" class="px-2 py-0.5 text-[11px] font-mono rounded font-semibold transition text-slate-400 hover:text-slate-200">✍️ Métrica</button>
+                                    <button type="button" id="btn-viola-mode-score-reader" class="px-2 py-0.5 text-[11px] font-mono rounded font-semibold transition text-slate-400 hover:text-slate-200">📄 .MusicXML</button>
                                 </div>
                             </div>
                             ${isStandalonePage ? `
@@ -60372,6 +62671,11 @@ function bindSolfegeEvents() {
                     <div data-viola-tool-panel="midi-musicxml">
                         <div id="viola-midi-xml-container" class="space-y-3"></div>
                     </div>
+
+                    <!-- [39] Importador .MusicXML, Leitor de Pauta Vetorial Sincronizado & Play-Along (Fase 37) -->
+                    <div data-viola-tool-panel="musicxml-reader">
+                        <div id="viola-score-reader-container" class="space-y-3"></div>
+                    </div>
                 </div>
 
                 <!-- 3. MODAL DE CATÁLOGO RÁPIDO DAS ${VIOLA_STUDIO_TOOLS.length} FERRAMENTAS (Ctrl+K) -->
@@ -60501,7 +62805,8 @@ function bindSolfegeEvents() {
             { id: 'btn-viola-mode-reharm', mode: 'REHARM_LAB', activeClass: 'bg-amber-500 text-slate-950 shadow' },
             { id: 'btn-viola-mode-arranger', mode: 'ARRANGER', activeClass: 'bg-emerald-500 text-slate-950 shadow' },
             { id: 'btn-viola-mode-melody', mode: 'MELODY_STUDIO', activeClass: 'bg-teal-500 text-slate-950 shadow' },
-            { id: 'btn-viola-mode-prosody', mode: 'PROSODY_LAB', activeClass: 'bg-amber-500 text-slate-950 shadow' }
+            { id: 'btn-viola-mode-prosody', mode: 'PROSODY_LAB', activeClass: 'bg-amber-500 text-slate-950 shadow' },
+            { id: 'btn-viola-mode-score-reader', mode: 'SCORE_READER', activeClass: 'bg-indigo-500 text-slate-950 shadow' }
         ];
 
         modeButtons.forEach((b) => {
@@ -60563,6 +62868,7 @@ function bindSolfegeEvents() {
         stopMelodyStudioAudio(true);
         stopProsodyLabAudio(true);
         stopMidiXmlAudio(true);
+        stopScoreReaderAudio(true);
     }
 
     function bindEvents() {
@@ -60755,7 +63061,8 @@ function bindSolfegeEvents() {
             { id: 'btn-viola-mode-reharm', mode: 'REHARM_LAB' },
             { id: 'btn-viola-mode-arranger', mode: 'ARRANGER' },
             { id: 'btn-viola-mode-melody', mode: 'MELODY_STUDIO' },
-            { id: 'btn-viola-mode-prosody', mode: 'PROSODY_LAB' }
+            { id: 'btn-viola-mode-prosody', mode: 'PROSODY_LAB' },
+            { id: 'btn-viola-mode-score-reader', mode: 'SCORE_READER' }
         ];
 
         modeList.forEach((item) => {
@@ -61208,6 +63515,42 @@ function bindSolfegeEvents() {
                 mxTogglePlayback();
                 return;
             }
+            if (state.activeToolId === 'musicxml-reader') {
+                if (k === ' ') {
+                    e.preventDefault();
+                    if (tag === 'button' && e.target && typeof e.target.blur === 'function') e.target.blur();
+                    mxlTogglePlayback();
+                    return;
+                }
+                if (k === 'l') {
+                    e.preventDefault();
+                    const srSt = mxlEnsureState();
+                    srSt.loopEnabled = !srSt.loopEnabled;
+                    saveViolaState();
+                    if (mxlRuntime.isPlaying) mxlStartPlayback(mxlRuntime.playheadSec, true);
+                    else renderScoreReaderSection();
+                    return;
+                }
+                if (!e.altKey && !e.ctrlKey && !e.metaKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+                    e.preventDefault();
+                    const srSt = mxlEnsureState();
+                    const srScore = mxlGetActiveScore();
+                    const delta = e.key === 'ArrowRight' ? 1 : -1;
+                    const nextM = Math.max(0, Math.min(srScore.totalMeasures - 1, (mxlRuntime.activeMeasureIdx || 0) + delta));
+                    const mm = srScore.measuresMeta[nextM];
+                    if (mm) {
+                        mxlRuntime.activeMeasureIdx = nextM;
+                        mxlRuntime.playheadSec = mm.startSec;
+                        mxlRuntime.activeEventKey = '';
+                        if (mxlRuntime.isPlaying) mxlStartPlayback(mm.startSec, true);
+                        else {
+                            mxlUpdatePlayheadDOM(mm.startSec, srScore, srSt);
+                            if (state.displayMode === 'SCORE_READER' && isFretboardVisibleInFocus()) renderFretboardSVG();
+                        }
+                    }
+                    return;
+                }
+            }
             if (state.activeToolId === 'pratica-espacada') {
                 if (k === ' ') {
                     e.preventDefault();
@@ -61346,6 +63689,7 @@ function bindSolfegeEvents() {
         renderMelodyStudioSection();
         renderProsodyLabSection();
         renderMidiXmlSection();
+        renderScoreReaderSection();
         renderMetronomeControls();
     }
 
