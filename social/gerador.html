@@ -775,7 +775,8 @@
                 <div class="control-group">
                     <label class="control-label" for="articleSelect">Selecione o Artigo ou Fábula:</label>
                     <select id="articleSelect" onchange="loadPresetArticle(this.value)">
-                        <option value="dor-social-e-ostracismo" selected>A Neurobiologia da Dor Social e do Ostracismo</option>
+                        <option value="urgencia-negativa-impulsividade-emocional" selected>A Neurobiologia da Urgência Negativa e da Impulsividade Emocional</option>
+                        <option value="dor-social-e-ostracismo">A Neurobiologia da Dor Social e do Ostracismo</option>
                         <option value="conformidade-social-pressao-de-grupo">A Neurobiologia da Conformidade Social e da Pressão de Grupo</option>
                         <option value="ansiedade-finitude-gestao-do-terror">A Neurobiologia da Ansiedade da Finitude e da Gestão do Terror Existencial</option>
                         <option value="crenca-mundo-justo-autoculpabilizacao">A Neurobiologia da Crença no Mundo Justo e da Autoculpabilização Pelo Infortúnio</option>
@@ -1148,6 +1149,62 @@
     <script>
         // Banco de Dados Pré-Configurado de Artigos Clínicos
         const PRESETS = {
+    "urgencia-negativa-impulsividade-emocional": {
+      "articleSlug": "2027-01-02-urgencia-negativa-impulsividade-emocional",
+      "articleTitle": "A Neurobiologia da Urgência Negativa e da Impulsividade Emocional",
+      "slides": [
+        {
+          "type": "cover",
+          "badge": "NEUROCIÊNCIA DO IMPULSO",
+          "title": "Por que, na hora da *dor emocional*, você age *contra o próprio futuro*?",
+          "body": "Quando tudo está calmo, você sabe exatamente o que fazer. Mas basta uma onda aguda de raiva, vergonha ou angústia para disparar a mensagem errada ou a recaída.\n\nA ciência chama isso de *urgência negativa* — e ela tem uma assinatura neural precisa.",
+          "footer": "Deslize para entender por que o freio falha na crise ➔"
+        },
+        {
+          "type": "concept",
+          "badge": "WHITESIDE & LYNAM (2001)",
+          "title": "Não é 'falta de caráter': é *busca desesperada de alívio*",
+          "body": "Whiteside & Lynam (2001) | Cyders & Smith (2008): No modelo UPPS, a *Urgência Negativa* é a tendência a agir precipitadamente apenas sob afeto negativo intenso.\n\nO cérebro não busca prazer nesse instante — busca *reforço negativo imediato*: fazer parar uma dor sentida como insuportável agora.",
+          "footer": "O que acontece dentro do cérebro nesse milissegundo ➔"
+        },
+        {
+          "type": "concept",
+          "badge": "NEUROCIÊNCIA COGNITIVA",
+          "title": "Alarme na *ínsula*, perda do *rIFG* e miopia do *amanhã*",
+          "body": "Chester et al. (2016) & Aron et al. (2014): A *ínsula anterior* e a *amígdala* gritam emergência enquanto o *giro frontal inferior direito (rIFG)* — nosso freio motor — perde força.\n\nArnsten (2009) & Bechara (2005): O pico de estresse desliga o *dlPFC/vmPFC*, apagando os sinais do futuro na decisão.",
+          "footer": "Por que 'força de vontade' falha no pico da crise ➔"
+        },
+        {
+          "type": "concept",
+          "badge": "LINEHAN, MARLATT & YOUNG",
+          "title": "Não é vencer pela força — é *atravessar a onda* do impulso",
+          "body": "DBT (Linehan, 2015): Na crise, a meta é *não piorar a situação* com os protocolos *STOP* e *TIPP* para baixar o alarme autonômico.\n\nUrge Surfing (Marlatt) & Esquemas (Young): Todo impulso tem subida, crista e queda natural se não receber combustível motor.",
+          "footer": "O que Aristóteles, Sêneca e Epicteto ensinaram ➔"
+        },
+        {
+          "type": "quote",
+          "badge": "ARISTÓTELES, SÊNECA & EPICTETO",
+          "title": "A *demora lúcida* entre a impressão e o *ato*",
+          "body": "Aristóteles (Akrasia): Sob paixão aguda, sabemos o que é certo, mas o saber fica desconectado do ato.\n\nSêneca & Epicteto: O choque inicial é involuntário; o erro é dar assentimento rápido. 'O melhor antídoto contra a ira é a demora.'",
+          "footer": "4 passos para reconquistar o intervalo ➔"
+        },
+        {
+          "type": "steps",
+          "badge": "PROTOCOLO NEUROCLÍNICO",
+          "title": "4 movimentos para *desarmar a urgência negativa*",
+          "body": "1. Instale a Demora (*Sêneca; Linehan*): Moratória motora de 10 a 20 min no pico visceral.\n2. Nomeie o Mecanismo (*Whiteside; Marlatt*): 'É busca de alívio; a onda cai sozinha.'\n3. Acione o rIFG (*Aron; Bechara*): Solte as mãos e consulte seu amanhã às 9h.\n4. Repare Depois (*Young; Espinosa*): Cuide da dor original em sobriedade cortical.",
+          "footer": "Avalie seu perfil e treine o freio no portal ➔"
+        },
+        {
+          "type": "cta",
+          "badge": "ESCALA T-92 & JOGO DIA 91",
+          "title": "Meça sua *urgência negativa* e treine seu *freio pré-frontal*",
+          "body": "📖 Artigo: A Neurobiologia da Urgência Negativa e da Impulsividade Emocional\n\n🧠 Escala *EMUN-CI (T-92)* + Jogo *Dia 91* no portal.\n\n🔗 Acesse: *deomagalhaes.com.br* (link na bio)",
+          "footer": "Salve e compartilhe @deomagalhaesneuro"
+        }
+      ],
+      "caption": "Por que uma pessoa sensata, que sabe exatamente o que quer construir na própria vida, sabota seus planos em questão de segundos quando é atingida por uma onda aguda de raiva, vergonha, frustração ou solidão?\n\nA psicologia científica identifica esse fenômeno com precisão no modelo UPPS de Whiteside & Lynam (2001) e Cyders & Smith (2008): trata-se da Urgência Negativa — a propensão a agir precipitadamente sob afeto negativo intenso para obter alívio imediato.\n\nNa neurobiologia, Chester et al. (2016) mostram hiper-reatividade da amígdala e da ínsula anterior, enquanto Aron, Robbins & Poldrack (2014) descrevem o papel decisivo do giro frontal inferior direito (rIFG) no freio inibitório. Sob estresse agudo, Amy Arnsten (2009) demonstrou que o excesso de catecolaminas desconecta temporariamente o córtex pré-frontal, gerando a miopia para consequências descrita por Antoine Bechara (2005).\n\nÉ por isso que a clínica moderna — DBT (Marsha Linehan), Urge Surfing (Alan Marlatt), ACT (Steven Hayes) e Terapia do Esquema (Jeffrey Young) — converge com Aristóteles, Sêneca, Epicteto e Espinosa: antes de tentar 'decidir direito', é preciso proteger o intervalo da demora até a onda baixar.\n\nO novo ensaio científico, a Escala Multidimensional de Urgência Negativa, Impulsividade Afetiva e Controle Inibitório (EMUN-CI / T-92) e o treino cognitivo Dia 91: Matriz de Freio Inibitório e Travessia da Urgência Negativa já estão no ar em deomagalhaes.com.br (link na bio).\n\nQual é o gatilho emocional em que você sente maior dificuldade de esperar 10 minutos antes de agir ou responder?\n\n#neuropsicologia #neurociencias #urgencianegativa #impulsividade #controleinibitorio #regulacaoemocional #dbt #marshanlinehan #urgesurfing #terapiadoesquema #act #seneca #epicteto #saudemental #deomagalhaes"
+    },
     "dor-social-e-ostracismo": {
       "articleSlug": "2027-01-01-dor-social-e-ostracismo",
       "articleTitle": "A Neurobiologia da Dor Social e do Ostracismo",
@@ -6875,9 +6932,9 @@
         };
 
         // Estado do Studio
-        let currentPresetKey = "dor-social-e-ostracismo";
-        let currentSlides = JSON.parse(JSON.stringify(PRESETS["dor-social-e-ostracismo"].slides));
-        let currentCaption = PRESETS["dor-social-e-ostracismo"].caption;
+        let currentPresetKey = "urgencia-negativa-impulsividade-emocional";
+        let currentSlides = JSON.parse(JSON.stringify(PRESETS["urgencia-negativa-impulsividade-emocional"].slides));
+        let currentCaption = PRESETS["urgencia-negativa-impulsividade-emocional"].caption;
 
 
 

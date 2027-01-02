@@ -265,7 +265,7 @@
             shortDesc: 'Como o cérebro lê sinais viscerais, por que somatizamos quando faltam palavras e a ciência da regulação autonômica.',
             subtitle: 'Uma travessia pela ínsula anterior, marcadores somáticos de Damasio e nervos vagais para reconectar sensação física, palavra e equilíbrio afetivo.',
             coverImage: 'assets/imagens/hero-16.jpg',
-            estimatedTime: '59 min de leitura total',
+            estimatedTime: '68 min de leitura total',
             clinicalRationale: 'Toda emoção começa como uma alteração fisiológica no corpo antes de se tornar um sentimento consciente. Quando bloqueamos a escuta visceral ou não possuímos vocabulário afetivo (alexitimia), o sofrimento não desaparece: ele transborda em tensão muscular, dor crônica e exaustão autonômica. Esta trilha guia você desde a percepção interoceptiva até a nomeação refinada das emoções e a ativação da segurança vagal.',
             steps: [
                 {
@@ -291,6 +291,14 @@
                     url: 'artigos/regulacao-emocional-vs-supressao-engolir-choro.html',
                     summary: 'A diferença clínica entre reavaliação cognitiva (que acalma a amígdala) e supressão expressiva (que eleva a pressão simpática e o cortisol).',
                     bridgeNote: 'Um dos exemplos mais frequentes e silenciosos dessa supressão ocorre com a raiva: quando reprimida, ela vaza pelo corpo e pela agressividade passiva.'
+                },
+                {
+                    role: 'Urgência & Impulso',
+                    readTime: '9 min',
+                    title: 'A Neurobiologia da Urgência Negativa e da Impulsividade Emocional: Por Que a Dor Psíquica Precipita Atos Que Sabotam o Próprio Futuro',
+                    url: 'artigos/a-neurobiologia-da-urgencia-negativa-e-impulsividade-emocional.html',
+                    summary: 'Entenda a urgência negativa (Whiteside & Lynam; Cyders & Smith), a queda do freio no rIFG e dlPFC sob estresse (Aron; Arnsten; Bechara), a clínica DBT/Urge Surfing/ACT e Sêneca, Aristóteles e Epicteto.',
+                    bridgeNote: 'No polo oposto à descarga impulsiva está a repressão crônica dos afetos: engolir a raiva e os limites até que vazem pelo corpo.'
                 },
                 {
                     role: 'Bloqueio da Assertividade',
@@ -359,6 +367,20 @@
                     title: 'Matriz de Discriminação Interoceptiva e Desarme da Cibercondria (Dia 79)',
                     desc: 'Treine a distinção entre ruído fisiológico normal e sinal objetivo, desarmando a checagem compulsiva.',
                     url: 'jogos/jogo-discriminacao-interoceptiva-cibercondria.html',
+                    cta: 'Iniciar Prática →'
+                },
+                {
+                    type: 'Escala Psicométrica',
+                    title: 'Escala de Urgência Negativa e Controle Inibitório (EMUN-CI / T-92)',
+                    desc: 'Avalie urgência afetiva, colapso do freio no rIFG/dlPFC, miopia de consequências e déficit de tolerância ao mal-estar.',
+                    url: 'testes/teste-urgencia-negativa-impulsividade-emocional.html',
+                    cta: 'Realizar Escala →'
+                },
+                {
+                    type: 'Treino Neurocognitivo',
+                    title: 'Matriz de Freio Inibitório e Travessia da Urgência Negativa (Dia 91)',
+                    desc: 'Treine a demora fisiológica STOP, pratique Urge Surfing e proteja o intervalo antes da ação impulsiva.',
+                    url: 'jogos/jogo-freio-inibitorio-urgencia-negativa.html',
                     cta: 'Iniciar Prática →'
                 }
             ]
