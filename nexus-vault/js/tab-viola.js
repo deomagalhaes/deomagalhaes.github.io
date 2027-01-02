@@ -42673,46 +42673,6 @@ function bindSolfegeEvents() {
                 saveCounter = 0;
                 saveViolaState();
             }
-            if (state.activeToolId === 'transcritor-audio') {
-                if (k === ' ') {
-                    e.preventDefault();
-                    if (tag === 'button' && e.target && typeof e.target.blur === 'function') e.target.blur();
-                    if (atbRuntime.mode === 'playing') stopAudioTranscriber(false);
-                    else atbStartPlayback();
-                    return;
-                }
-                if (k === 'r') {
-                    e.preventDefault();
-                    if (atbRuntime.mode === 'recording' || atbRuntime.mode === 'countin') stopAudioTranscriber(false);
-                    else atbStartMicCapture();
-                    return;
-                }
-                if (!e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
-                    e.preventDefault();
-                    const stAtb = atbEnsureState();
-                    const evs = atbGetActiveEvents(stAtb);
-                    if (evs.length > 0) {
-                        stAtb.selectedEventIdx = Math.max(0, Math.min(evs.length - 1, (stAtb.selectedEventIdx || 0) + (e.key === 'ArrowRight' ? 1 : -1)));
-                        saveViolaState(); renderAudioTranscriberSection();
-                        if (state.displayMode === 'AUDIO_TRANSCRIBER' && isFretboardVisibleInFocus()) renderFretboardSVG();
-                    }
-                    return;
-                }
-                if (e.key === 'Delete' || e.key === 'Backspace') {
-                    e.preventDefault();
-                    const stAtb = atbEnsureState();
-                    const evs = atbGetActiveEvents(stAtb);
-                    if (evs.length > 0) {
-                        const idx = Math.max(0, Math.min(evs.length - 1, stAtb.selectedEventIdx || 0));
-                        evs.splice(idx, 1);
-                        stAtb.events = evs;
-                        stAtb.selectedEventIdx = Math.max(0, Math.min(evs.length - 1, idx));
-                        saveViolaState(); renderAudioTranscriberSection();
-                        if (state.displayMode === 'AUDIO_TRANSCRIBER' && isFretboardVisibleInFocus()) renderFretboardSVG();
-                    }
-                    return;
-                }
-            }
             if (state.activeToolId === 'pratica-espacada') {
                 ptUpdateTimerDomOnly();
             }
@@ -57573,7 +57533,14 @@ function bindSolfegeEvents() {
                 } else if (action === 'dur_down') {
                     evs[idx] = Object.assign({}, ev, { durSteps: Math.max(1, (ev.durSteps || 1) - 1) });
                 } else if (action === 'dur_up') {
-                    evs[idx] = Object.assign({}, ev, { durSteps: Math.min(8, (ev.durSteps || 1) + 1) });
+                    const nextDur = Math.min(8, (ev.durSteps || 1) + 1);
+                    const delta = nextDur - (ev.durSteps || 1);
+                    evs[idx] = Object.assign({}, ev, { durSteps: nextDur });
+                    if (delta > 0 && idx + 1 < evs.length && evs[idx + 1].startStep < ev.startStep + nextDur) {
+                        for (let j = idx + 1; j < evs.length; j++) {
+                            evs[j] = Object.assign({}, evs[j], { startStep: evs[j].startStep + delta });
+                        }
+                    }
                 } else if (action === 'toggle_rest') {
                     evs[idx] = Object.assign({}, ev, { isRest: !ev.isRest });
                 } else if (action === 'audition') {
@@ -57584,6 +57551,11 @@ function bindSolfegeEvents() {
                     const startStep = ev ? ev.startStep + Math.max(1, ev.durSteps || 1) : 0;
                     const baseMidi = ev ? ev.midi : inst.courses[0].midi[0];
                     const np = melMapSingleMidiToFret(baseMidi, inst, inst.isPaired ? 3 : 4);
+                    for (let j = idx + 1; j < evs.length; j++) {
+                        if (evs[j].startStep >= startStep) {
+                            evs[j] = Object.assign({}, evs[j], { startStep: evs[j].startStep + 1 });
+                        }
+                    }
                     evs.splice(idx + 1, 0, { id: 'atb_ev_' + Date.now(), startStep, durSteps: 1, midi: baseMidi, c: np ? np.c : 0, f: np ? np.f : 0, avgCents: 0, inTune: true, confidence: 1, peakDb: -16, isRest: false });
                     st.selectedEventIdx = Math.min(evs.length - 1, idx + 1);
                 } else if (action === 'delete') {

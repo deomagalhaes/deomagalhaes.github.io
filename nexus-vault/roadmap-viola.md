@@ -7,13 +7,13 @@ Este documento registra o backlog de projetos, histórico de implementações e 
 
 ---
 
-## 🎯 Projeto Prioritário Atual: Fase 38 — Gravador & Transcritor de Ideias por Microfone (Audio-to-TAB / Melodia)
+## 🎯 Projeto Prioritário Atual: Fase 39 — Conversor Inteligente de Afinações Cruzadas (Cross-Tuning Tab & Melody Converter)
 
 - **Status:** ⏳ Próximo na esteira diária
 - **Objetivos Técnicos:**
-  1. Captação ao vivo via `getUserMedia` + `AnalyserNode` com algoritmo YIN/FFT de detecção monofônica de altura e *onset* energético (com modo simulador para teste sem microfone), tolerância de afinação ajustável e filtro passa-banda para viola/violão.
-  2. Quantização rítmica automática (`1/4`, `1/8`, `1/16`, tercina) vinculada ao metrônomo/BPM, prévia visual em tempo real no braço SVG (**Canhoto/Destro**) e escuta Web Audio API com edição rápida de notas e pausas.
-  3. Pontes diretas em 1 clique para **Editor de Tablaturas (F7)**, **Composição Melódica (F34)** e **Exportador/Leitor `.MID`/`.MusicXML` (F36/F37)**, integrado às 5 Estações em Modo Foco.
+  1. Motor de otimização biomecânica (programação dinâmica / *Viterbi* de menor abertura de mão) convertendo qualquer tablatura, ponteio ou ideia transcrita (**F7**, **F34**, **F37**, **F38**) entre *Cebolão em Mi*, *Cebolão em Ré*, *Rio Abaixo (Sol)*, *Boiadeira*, *Rio Acima*, *Meia-Guitarra*, *São Lourenço*, *Cana-Verde* e *Violão 6 Cordas*.
+  2. Comparativo visual lado a lado (Tab Origem × Tab Destino) com métricas de ergonomia (*stretch* máximo, cordas soltas ganhas, alcance de casas e alertas de notas fora da tessitura), braço SVG dual (**Canhoto/Destro**) e audição A/B Web Audio API.
+  3. Pontes diretas em 1 clique para **Editor de Tablaturas (F7)**, **Exportador `.MID`/`.MusicXML` (F36)** e **Leitor `.MusicXML` (F37)**, integrado às 5 Estações em Modo Foco.
 ---
 
 ## 📋 Backlog de Inovações Futuras (Projetos Proativos)
@@ -90,12 +90,30 @@ O agente autônomo selecionará diariamente o próximo projeto prioritário dest
     - Serializador zero-dependências SMF Tipo 1 (`.mid`) e `.musicxml` 3.1 para F7, F24, F25, F33 e F34 com letras/sílabas da Fase 35, pan Canhoto/Destro, Piano-Roll Canvas 2D, empacotamento `.ZIP` e importador `.mid` (SMF 0/1) com ponte para Fase 34 e Tab F7.
 35. **[x] Importador `.MusicXML`, Leitor de Pauta Vetorial Sincronizado & Play-Along (Fase 37 Concluída):**
     - Parser `DOMParser` zero-dependências de `score-partwise`, pauta/TAB SVG vetorial sincronizada a 60 FPS com loop A-B, andamento didático (`50%–125%`), braço SVG (**Canhoto/Destro**) e pontes bidirecionais com F7, F27, F34 e F36.
-36. **[ ] Gravador & Transcritor de Ideias por Microfone — Audio-to-TAB / Melodia (Fase 38):**
-    - Captação YIN/FFT com *onset*, quantização rítmica e exportação direta para Tab F7, Melodia F34 e `.MID`/`.MusicXML` (F36/F37).
+36. **[x] Gravador & Transcritor de Ideias por Microfone — Audio-to-TAB / Melodia (Fase 38 Concluída):**
+    - Captação YIN + *onset* com filtro passa-banda, simulador DSP em tempo real (`AnalyserNode`), quantização (`1/4`, `1/8`, `1/16`, `1/8T`), edição inline sem colisão, braço SVG (**Canhoto/Destro**) e pontes para F7, F34, F36 e F37.
+37. **[ ] Conversor Inteligente de Afinações Cruzadas — Cross-Tuning Converter (Fase 39):**
+    - Conversão biomecânica (Viterbi) de tablaturas e melodias (F7/F34/F37/F38) entre as 9 afinações da plataforma com comparativo A/B e áudio.
 
 ---
 
 ## 📝 Histórico de Implementações Diárias
+
+- **02/01/2027 — Sessão 38** (Fase 38 Concluída):
+  - **Gravador & Transcritor de Ideias por Microfone — Audio-to-TAB / Melodia (`/viola/index.html` + `nexus-vault/js/tab-viola.js`)**:
+    - **Motor DSP Monofônico YIN + *Onset* com Filtro Passa-Banda (`ATB_FILTER_PRESETS`, `atbDetectPitchYIN`, `atbProcessAudioFrame`, `atbStartMicCapture`, `atbStartSimulation`)**:
+      - Captação ao vivo via `getUserMedia` (sem *echoCancellation*/*noiseSuppression*/*AGC* e sem retorno ao alto-falante para evitar microfonia) com cadeia `BiquadFilterNode` (*Viola 95–1250 Hz*, *Violão 70–1250 Hz* e *Voz/Solfejo 110–950 Hz*) + `AnalyserNode` (`fftSize = 4096`).
+      - Algoritmo **YIN (CMNDF)** com interpolação parabólica, referência **A4 calibrável (`432–448 Hz`)**, gate de ruído (`−62` a `−24 dB`), detecção de *onset* energético (`+3` a `+16 dB`), limiar YIN (`0.08–0.30`), tolerância de afinação (`±10¢` a `±45¢`) e filtro mediano de 3 quadros para eliminar saltos transitórios de palhetada.
+      - **Simulador DSP em Tempo Real (`◎ Simular Mic`)** com 3 presets (*Ponteio em Mi*, *Toada da Serra em 6/8* e *Frase de Pagode 2/4*) roteando síntese real (`wavSynthStringNote`) através dos mesmos filtros e do mesmo `AnalyserNode` + `atbDetectPitchYIN` (com fallback rápido caso o relógio de áudio esteja bloqueado).
+    - **Quantização Rítmica, Detecção de Tom, Canvas 2D & Edição Inline Sem Colisão (`atbQuantizeRawNotes`, `atbDetectKey`, `atbDrawLiveCanvas`, `atbBuildTabAscii`)**:
+      - Grade rítmica configurável (`1/4`, `1/8`, `1/16`, `1/8T`) vinculada ao BPM (`40–200`) e compasso (`2/4`, `3/4`, `4/4`, `6/8`), inferência tonal major/minor com ponderação por duração para afinações de viola e resolução automática `(par/corda, casa)` via `melMapSingleMidiToFret`.
+      - Canvas 2D duplo: osciloscópio + contorno de altura + barra de RMS/gate durante captação e mini *piano-roll* colorido por afinação/seleção em repouso.
+      - 3 sub-abas compactas em Modo Foco sem rolagem externa: **Grade & Edição** (`−1/+1 st`, `Dur−/+` e `+ Nota` com deslocamento automático anti-colisão, `Pausa`, `Ouvir`, `× Apagar`), **TAB & Afinação** (ASCII dinâmico 5 pares / 6 cordas + tabela de Hz, cents e confiança `%`) e **DSP & Filtro**.
+    - **Braço SVG `AUDIO_TRANSCRIBER`, Canhoto/Destro & 4 Pontes Bidirecionais (`/viola/index.html`)**:
+      - Novo modo **`AUDIO_TRANSCRIBER`** no braço SVG exibindo nota ativa/selecionada (**esmeralda/âmbar** com badge de desvio em cents `OK`/`±¢` ou rosa se fora da tolerância), prévia da próxima nota (**violeta `→`**) e demais notas da frase (**ciano**), com espelhamento nativo **Canhoto ↔ Destro** e clique direto no braço para editar a nota selecionada (`Braço edita nota`).
+      - Pontes em 1 clique: **`→ Tab F7`**, **`→ Melodia F34`**, **`→ .MID/XML` (F36)** (adicionada a 6ª origem `'transcritor'` em `MIDI_XML_SOURCES` e `mxBuildScoreFromSource`) e **`→ Pauta F37`** (gerando MusicXML 3.1 válido via `DOMParser` com `<technical><string>/<fret>` em âmbar).
+      - Registrada como recurso **#40** (`transcritor-audio`) na **Estação 3 (*Afinação & Percepção Auditiva*, agora com 6 ferramentas; `40` recursos totais)**, botão rápido na Visão Geral (`Audio→TAB (Mic)`), atalhos `[Espaço]`, `[R]`, `[←/→]` e `[Delete]`, persistência sanitizada em `dm_vault_viola` (`state.audioTranscriber`) e parada limpa em `stopAllAudio()`.
+      - **Validação E2E + Visual em Chrome Headless + CDP (perfil limpo, `TOTAL_ERRORS = 0`):** `toolsCount = 40`, `afinacaoCount = 6`, `bodyOverflowY = hidden`, `hasNaNOrUndef = false`, `hasRawLatex = false`, espelhamento `Canhoto ↔ Destro` (`cxLeft: 989 ↔ cxRight: 91`), presets (`8 / 9 / 10` notas), **Simulador DSP real captando e quantizando `8/8` notas via YIN (`8 nota(s) quantizadas em 1/8 (96 BPM)`)**, edição sem colisão (`count = 9, overlaps = 0`), **4/4 pontes** aprovadas (**F7**, **F34**, **F36 `'transcritor'`** e **F37 MusicXML validado via `DOMParser`: `1 parte, 3 comp., 8 notas, 3 acordes`**) e inspeção visual das capturas aprovada (`nexus-vault/index.html` intacto).
 
 - **01/01/2027 — Sessão 37** (Fase 37 Concluída):
   - **Importador `.MusicXML`, Leitor de Pauta Vetorial Sincronizado & Play-Along (`/viola/index.html` + `nexus-vault/js/tab-viola.js`)**:
