@@ -269,6 +269,9 @@
                                             <button type="button" id="btn-df-defusion-stream" class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 transition" title="Folhas no Riacho: Deixar passar sem apego">
                                                 Riacho
                                             </button>
+                                            <button type="button" id="btn-df-defusion-time" class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 transition" title="Perspectiva Temporal 6 meses / 5 anos">
+                                                Tempo 6m/5a
+                                            </button>
                                         </div>
                                     </div>
                                     <textarea id="df-emotional-reading" rows="3" required
@@ -1643,9 +1646,32 @@
             });
         }
 
+        const btnDefuseTime = document.getElementById('btn-df-defusion-time');
+        if (btnDefuseTime) {
+            btnDefuseTime.addEventListener('click', () => {
+                const emoArea = document.getElementById('df-emotional-reading');
+                let current = emoArea.value.trim();
+                if (!current) current = 'isto define tudo agora e exige resposta imediata';
+                emoArea.value = `Olho para o evento "${current}" a partir da minha versão serena daqui a 6 meses e a 5 anos: este ruído imediato perde proporção, enquanto a proteção da paz familiar e da minha integridade permanece.`;
+                const techEl = document.getElementById('df-act-technique');
+                if (techEl) techEl.value = 'Perspectiva Temporal 6m/5a';
+                saveDesfusaoDraft();
+                updateDesfusaoLiveMetrics();
+                C.toast('Perspectiva Temporal (6m/5a) aplicada.', 'info');
+            });
+        }
+
+        let dfSliderDraftDebounce = null;
         ['df-autonomic-slider', 'df-autonomic-post-slider', 'df-loss-slider', 'df-esc-slider', 'df-effort-slider', 'df-gain-slider'].forEach((id) => {
             const slEl = document.getElementById(id);
-            if (slEl) slEl.addEventListener('input', updateDesfusaoLiveMetrics);
+            if (slEl) {
+                slEl.addEventListener('input', () => {
+                    updateDesfusaoLiveMetrics();
+                    if (dfSliderDraftDebounce) clearTimeout(dfSliderDraftDebounce);
+                    dfSliderDraftDebounce = setTimeout(saveDesfusaoDraft, 220);
+                });
+                slEl.addEventListener('change', saveDesfusaoDraft);
+            }
         });
 
         document.getElementById('desfusao-form').addEventListener('submit', (e) => {

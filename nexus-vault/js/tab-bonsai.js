@@ -1470,6 +1470,7 @@
     let selectedCalendarYear = new Date().getFullYear();
     let currentProcedureFilter = 'ALL';
     let procedureMinScore = 70;
+    let procedureOnlyTriple = false;
     let selectedProcedureDateISO = null;
 
     function getMonthLunarWindows(year, monthIndex) {
@@ -2471,6 +2472,11 @@
                     score -= 50;
                     historyDelta -= 50;
                 }
+                const hasYamadoriConsolidationLock = Boolean(plant.stage === 'Yamadori' && daysSinceLastRepot !== null && daysSinceLastRepot < 180 && (proc.category === 'PODA_DRASTICA' || proc.category === 'DESFOLHA'));
+                if (hasYamadoriConsolidationLock) {
+                    score -= 35;
+                    historyDelta -= 35;
+                }
 
                 // Especificidades botânicas finas da flora brasileira e espécies clássicas
                 const addSpeciesAdj = (delta) => { score += delta; speciesDelta += delta; };
@@ -2847,6 +2853,8 @@
                     let physiologicalLockWarning = null;
                     if (hasDoubleShockRisk) {
                         physiologicalLockWarning = `Trava de Duplo Choque: poda drástica há ${daysSinceLastDrastic}d + transplante recente (${daysSinceLastRepot}d). Priorizar apenas hidratação e recuperação foliar.`;
+                    } else if (hasYamadoriConsolidationLock) {
+                        physiologicalLockWarning = `Yamadori em Consolidação (${daysSinceLastRepot}d pós-coleta/transplante < 180d): preservar área foliar para enraizamento antes de poda drástica ou desfolha.`;
                     }
                     let wiringTensionWarning = null;
                     if (wiringDiffAtTarget !== null && wiringDiffAtTarget <= 10 && proc.id !== 'DESARAME_SEGURANCA') {
@@ -4332,6 +4340,7 @@
                                     <option value="70">Score &ge; 70% (Seguro)</option>
                                     <option value="85">Score &ge; 85% (Ótimo)</option>
                                 </select>
+                                <button type="button" id="btn-proc-only-triple" class="px-2.5 py-1.5 rounded-lg bg-[#090d16] border border-slate-700 text-xs font-mono text-emerald-300 transition" title="Exibir apenas recomendações com Confluência Tripla (Lua + Estação + Espécie)">✦ Só Tripla</button>
                                 <select id="procedure-plant-filter" class="px-2.5 py-1.5 rounded-lg bg-[#090d16] border border-slate-700 text-xs text-cyan-300 font-mono focus:outline-none focus:border-cyan-500">
                                     <option value="ALL">Todo o Acervo</option>
                                 </select>
@@ -4392,6 +4401,13 @@
                                 <option value="CRESCENTE">🌓 Lua Crescente</option>
                                 <option value="CHEIA">🌕 Lua Cheia</option>
                                 <option value="MINGUANTE">🌗 Lua Minguante</option>
+                            </select>
+                            <select id="prune-history-season" class="min-h-[32px] px-2 py-1 rounded-lg bg-[#0f172a] border border-slate-700 text-xs font-mono text-emerald-200 focus:outline-none" title="Filtrar por estação do ano na data do manejo">
+                                <option value="ALL">Todas Estações</option>
+                                <option value="Primavera">Primavera</option>
+                                <option value="Verão">Verão</option>
+                                <option value="Outono">Outono</option>
+                                <option value="Inverno">Inverno</option>
                             </select>
                             <select id="prune-history-period" class="min-h-[32px] px-2 py-1 rounded-lg bg-[#0f172a] border border-slate-700 text-xs font-mono text-amber-300 focus:outline-none" title="Filtrar janela temporal">
                                 <option value="ALL">Todo o Histórico</option>
@@ -4858,6 +4874,24 @@
                             <div class="mt-2.5 pt-2 border-t border-slate-800/70 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-400">
                                 <span><strong class="text-cyan-300">Regime Hídrico (${cal.season}):</strong> ${regaGuide}</span>
                                 <span class="text-slate-300">Substratos: <strong class="text-emerald-300">${mineralCnt} drenante(s)</strong> • <strong class="text-amber-300">${organicCnt} misto/orgânico(s)</strong></span>
+                            </div>
+                        `;
+                    })()}
+                    ${(() => {
+                        const outOfWindowPlants = [];
+                        plants.forEach((pl) => {
+                            const g = findSpeciesGuideMatch(pl);
+                            if (g && g.repotSeason && isMonthInRepotRangeText(g.repotSeason, cal.monthIndex) === false) {
+                                outOfWindowPlants.push(pl);
+                            }
+                        });
+                        if (outOfWindowPlants.length === 0) return '';
+                        const sampleNames = outOfWindowPlants.slice(0, 4).map(p => `${p.id} (${p.popularName.split('(')[0].trim()})`).join(', ');
+                        const extra = outOfWindowPlants.length > 4 ? ` +${outOfWindowPlants.length - 4}` : '';
+                        return `
+                            <div class="mt-2 pt-2 border-t border-slate-800/70 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-amber-300/90">
+                                <span>⚠ <strong>Cautela de Transplante em ${cal.name}:</strong> ${outOfWindowPlants.length} planta(s) fora da janela radicular ideal (${C.esc(sampleNames)}${extra}).</span>
+                                <button type="button" data-seasonal-proc-cat="TRANSPLANTE" class="text-cyan-300 hover:text-cyan-200 underline shrink-0">Checar no Motor Astrobotânico →</button>
                             </div>
                         `;
                     })()}
@@ -5852,6 +5886,17 @@
             };
         }
 
+        const btnOnlyTriple = document.getElementById('btn-proc-only-triple');
+        if (btnOnlyTriple) {
+            btnOnlyTriple.className = procedureOnlyTriple
+                ? 'px-2.5 py-1.5 rounded-lg bg-emerald-500/25 border border-emerald-400 text-xs font-mono text-emerald-200 font-bold transition'
+                : 'px-2.5 py-1.5 rounded-lg bg-[#090d16] border border-slate-700 text-xs font-mono text-emerald-300 transition';
+            btnOnlyTriple.onclick = () => {
+                procedureOnlyTriple = !procedureOnlyTriple;
+                renderProcedureModal(currentProcedureFilter);
+            };
+        }
+
         const allMatches = evaluateIdealProcedures(plants, today);
         const matchesFilterCat = (cat) => {
             if (filterCategory === 'ALL') return true;
@@ -5880,6 +5925,7 @@
         const activePlantFilter = plantFilterSel ? plantFilterSel.value : 'ALL';
         const filtered = allMatches.filter((m) =>
             m.score >= procedureMinScore &&
+            (!procedureOnlyTriple || m.isTripleConfluence) &&
             matchesFilterCat(m.procedure.category) &&
             (activePlantFilter === 'ALL' || m.plant.id === activePlantFilter) &&
             (activeStageFilter === 'ALL' || m.plant.stage === activeStageFilter) &&
@@ -6207,6 +6253,7 @@
     let currentPruneHistoryPeriodDays = 'ALL';
     let currentPruneHistoryBench = 'ALL';
     let currentPruneHistoryMoon = 'ALL';
+    let currentPruneHistorySeason = 'ALL';
 
     function openPruneHistoryModal() {
         const modal = document.getElementById('bonsai-prune-history-modal');
@@ -6334,6 +6381,10 @@
                 const gm = getMoonPhase(new Date(r.date + 'T12:00:00'));
                 if (gm.phaseGroup !== currentPruneHistoryMoon) return false;
             }
+            if (currentPruneHistorySeason && currentPruneHistorySeason !== 'ALL' && r.date && /^\d{4}-\d{2}-\d{2}$/.test(r.date)) {
+                const gs = getSeasonAndClimate(new Date(r.date + 'T12:00:00'));
+                if (gs.season !== currentPruneHistorySeason) return false;
+            }
             if (periodDays && r.date && filterMode !== 'READY' && filterMode !== 'RECOVERY') {
                 const diff = daysBetweenISO(r.date, todayISO);
                 if (diff !== null && diff > periodDays) return false;
@@ -6390,6 +6441,7 @@
                 ? Math.round(intervalSamples.reduce((a, b) => a + b, 0) / intervalSamples.length)
                 : null;
             const spCounts = {};
+            const seasonCounts = { Primavera: 0, Verão: 0, Outono: 0, Inverno: 0 };
             let datedPruneTotal = 0;
             let lowSapPruneTotal = 0;
             allPrunings.forEach((r) => {
@@ -6397,8 +6449,11 @@
                 if (sp) spCounts[sp] = (spCounts[sp] || 0) + 1;
                 if (r.date && /^\d{4}-\d{2}-\d{2}$/.test(r.date)) {
                     datedPruneTotal++;
-                    const gm = getMoonPhase(new Date(r.date + 'T12:00:00'));
+                    const dtObj = new Date(r.date + 'T12:00:00');
+                    const gm = getMoonPhase(dtObj);
                     if (gm.phaseGroup === 'NOVA' || gm.phaseGroup === 'MINGUANTE') lowSapPruneTotal++;
+                    const gs = getSeasonAndClimate(dtObj);
+                    if (seasonCounts[gs.season] !== undefined) seasonCounts[gs.season]++;
                 }
             });
             const lowSapPct = datedPruneTotal > 0 ? Math.round((lowSapPruneTotal / datedPruneTotal) * 100) : null;
@@ -6414,7 +6469,7 @@
                 </div>
                 <div class="bg-[#090d16] border border-slate-800 rounded-lg px-3 py-1.5">
                     <span class="text-slate-400">Em Recuperação (&lt;30/60d):</span> <strong class="text-amber-300">${inRecovery.length} planta(s)</strong>
-                    <div class="text-[10px] text-slate-500 mt-0.5">Preservando reservas de amido</div>
+                    <div class="text-[10px] text-slate-500 mt-0.5">Prim: ${seasonCounts.Primavera} • Ver: ${seasonCounts.Verão} • Out: ${seasonCounts.Outono} • Inv: ${seasonCounts.Inverno}</div>
                 </div>
                 <div class="bg-[#090d16] border border-slate-800 rounded-lg px-3 py-1.5">
                     <span class="text-slate-400">Prontas p/ Refino (&ge;60d):</span> <strong class="text-cyan-300">${readyCount} planta(s)</strong>
@@ -6449,6 +6504,15 @@
             moonSelPh.value = currentPruneHistoryMoon || 'ALL';
             moonSelPh.onchange = () => {
                 currentPruneHistoryMoon = moonSelPh.value || 'ALL';
+                renderPruneHistoryModal(currentPruneHistoryFilter);
+            };
+        }
+
+        const seasonSelPh = document.getElementById('prune-history-season');
+        if (seasonSelPh) {
+            seasonSelPh.value = currentPruneHistorySeason || 'ALL';
+            seasonSelPh.onchange = () => {
+                currentPruneHistorySeason = seasonSelPh.value || 'ALL';
                 renderPruneHistoryModal(currentPruneHistoryFilter);
             };
         }

@@ -653,6 +653,42 @@
                 polarity: 'SYMPTOM',
                 rxx: 0.92,
                 domain: 'Cognição Social e Comportamento (Escalas Clínicas)'
+            },
+            {
+                id: 'norm_flu_sem_animais',
+                instrument: 'Fluência Verbal Semântica (Animais)',
+                subtest: 'Evocação Categorial em 60s (NEUPSILIN/Bateria)',
+                ageGroup: 'Adultos / Escolaridade Média-Alta',
+                mean: 18.2,
+                sd: 4.3,
+                inverted: false,
+                polarity: 'SKILL',
+                rxx: 0.85,
+                domain: 'Linguagem e Fluência Verbal'
+            },
+            {
+                id: 'norm_asrs18_total',
+                instrument: 'ASRS-18 / ETDAH-AD (Atenção e Hiperatividade)',
+                subtest: 'Índice Sintomático Global (Escore T)',
+                ageGroup: 'Adultos 18–65 anos (Norma Escore T)',
+                mean: 50.0,
+                sd: 10.0,
+                inverted: false,
+                polarity: 'SYMPTOM',
+                rxx: 0.91,
+                domain: 'Cognição Social e Comportamento (Escalas Clínicas)'
+            },
+            {
+                id: 'norm_snl_wechsler',
+                instrument: 'Sequência de Números e Letras (WISC/WAIS)',
+                subtest: 'Memória Operacional Auditivo-Executiva (EP)',
+                ageGroup: 'Escolar / Adultos (Escala Ponderada)',
+                mean: 10.0,
+                sd: 3.0,
+                inverted: false,
+                polarity: 'SKILL',
+                rxx: 0.88,
+                domain: 'Funções Executivas'
             }
         ];
     }
@@ -697,6 +733,15 @@
             appState.normLibrary = Array.isArray(stored.normLibrary) && stored.normLibrary.length > 0
                 ? stored.normLibrary
                 : createDefaultNormLibrary();
+            // Mescla novas normas padrão sem sobrescrever normas editadas/removidas apenas quando biblioteca está ativa
+            const defaultNorms = createDefaultNormLibrary();
+            const existingNormIds = new Set(appState.normLibrary.map(n => n && n.id));
+            defaultNorms.forEach((dn) => {
+                if (dn && dn.id && !existingNormIds.has(dn.id) && !stored.normLibrarySeededV2) {
+                    appState.normLibrary.push(dn);
+                }
+            });
+            appState.normLibrarySeededV2 = true;
             if (stored.universalState && typeof stored.universalState === 'object') {
                 universalState = Object.assign({}, universalState, stored.universalState);
             }
@@ -6560,6 +6605,34 @@ ${bodyRowsHtml}
                         </div>
                     ` : ''}
                 </div>
+
+                <!-- CHECKLIST DE PRONTIDÃO CFP Nº 06/2019 (QUALIDADE DOCUMENTAL) -->
+                ${(() => {
+                    const hasIdAndAge = Boolean(prot.code && prot.code.trim() && prot.evalDate);
+                    const cd = prot.clinicalData || {};
+                    const hasClinical = Boolean((cd.referralReason || '').trim() && ((cd.anamneseHistory || '').trim() || (cd.behaviorObservation || '').trim() || (cd.rawDumpText || '').trim()));
+                    const hasAbntRows = Array.isArray(rep.rows) && rep.rows.length > 0;
+                    const hasNarrative = Boolean((rep.customDraftText || '').trim().length >= 80);
+                    const cfpItems = [
+                        { ok: hasIdAndAge, label: 'Identificação LGPD & Data', hint: 'Código e data do exame' },
+                        { ok: hasClinical, label: 'Demanda & Observação', hint: 'Anamnese / contexto clínico' },
+                        { ok: hasAbntRows, label: `Tabela ABNT (${rep.rows.length})`, hint: 'Resultados sincronizados' },
+                        { ok: hasNarrative, label: 'Síntese Redacional', hint: 'Rascunho técnico revisado' }
+                    ];
+                    const readyCnt = cfpItems.filter(i => i.ok).length;
+                    const pctReady = Math.round((readyCnt / cfpItems.length) * 100);
+                    return `
+                        <div class="bg-[#0f172a] border border-[#1e293b] rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs font-mono no-print">
+                            <div class="flex items-center gap-2.5 flex-wrap">
+                                <span class="px-2 py-0.5 rounded border ${pctReady === 100 ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35' : 'bg-amber-500/15 text-amber-300 border-amber-500/35'} font-bold">
+                                    Prontidão CFP 06/2019: ${readyCnt}/4 (${pctReady}%)
+                                </span>
+                                ${cfpItems.map(it => `<span class="${it.ok ? 'text-emerald-300' : 'text-slate-400'}" title="${C.esc(it.hint)}">${it.ok ? '✓' : '○'} ${C.esc(it.label)}</span>`).join('<span class="text-slate-700">•</span>')}
+                            </div>
+                            <span class="text-[11px] text-slate-400">${pctReady === 100 ? 'Dossiê íntegro para impressão ou exportação.' : 'Complete os itens pendentes antes de finalizar o laudo.'}</span>
+                        </div>
+                    `;
+                })()}
 
                 <!-- FOLHA A4 BRANCA CLÁSSICA DE PRÉ-VISUALIZAÇÃO E IMPRESSÃO ABNT -->
                 <div id="psy-a4-sheet" class="bg-white text-black rounded-xl shadow-2xl p-6 sm:p-10 max-w-[1000px] mx-auto space-y-6 border border-slate-300">
