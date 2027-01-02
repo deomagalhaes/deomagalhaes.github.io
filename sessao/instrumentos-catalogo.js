@@ -20,6 +20,117 @@
 
 window.SESSAO_CATALOGO_EXTRA = [
     {
+        id: "EMUN_CI",
+        code: "T-92",
+        shortTitle: "EMUN-CI (Urgência Negativa & Impulsividade)",
+        fullTitle: "Escala Multidimensional de Urgência Negativa, Impulsividade Afetiva e Controle Inibitório (EMUN-CI / T-92)",
+        cardDescription: "20 itens (4 dimensões). Urgência negativa e reforço negativo imediato (Whiteside & Lynam; Cyders & Smith), colapso do freio no rIFG/dlPFC (Aron et al.; Arnsten; Chester et al.), miopia de consequências (Bechara; Aristóteles; Young) e tolerância ao mal-estar (Linehan; Marlatt; Sêneca; Epicteto).",
+        category: "Regulação & Estresse",
+        icon: "zap",
+        accentColor: "amber",
+        protocolPrefix: "DM-UNCI-",
+        instruction: "Leia cada afirmação abaixo e assinale o quanto ela reflete sua experiência recente diante de situações de <strong>dor emocional aguda, impulsividade afetiva e necessidade de controle inibitório</strong>.",
+        options: [
+            { value: 1, label: "Discordo Totalmente", desc: "Não reflete" },
+            { value: 2, label: "Discordo Parcialmente", desc: "Pouco frequente" },
+            { value: 3, label: "Concordo Parcialmente", desc: "Frequente" },
+            { value: 4, label: "Concordo Totalmente", desc: "Reflete muito" }
+        ],
+        subscales: [
+            {
+                id: "urgencia_afetiva_alivio",
+                label: "Urgência Afetiva e Busca de Alívio Imediato (Whiteside & Lynam; Cyders & Smith)",
+                desc: "Propensão a converter desconforto psíquico agudo em ação precipitada para obter reforço negativo imediato.",
+                color: "bg-amber-600"
+            },
+            {
+                id: "falha_freio_inibitorio",
+                label: "Colapso do Freio Inibitório Sob Dor Psíquica (Aron et al. rIFG; Arnsten dlPFC; Chester et al.)",
+                desc: "Perda de eficiência do giro frontal inferior direito (rIFG) e do córtex pré-frontal sob descarga límbica e catecolaminérgica.",
+                color: "bg-rose-600"
+            },
+            {
+                id: "miopia_consequencias_akrasia",
+                label: "Miopia de Consequências e Ressaca de Arrependimento (Bechara; Aristóteles; Young)",
+                desc: "Desligamento dos marcadores somáticos do amanhã (vmPFC) e agir contra o próprio melhor juízo (akrasia), seguido de desgaste.",
+                color: "bg-sky-600"
+            },
+            {
+                id: "deficit_intervalo_tolerancia",
+                label: "Déficit de Intervalo e Tolerância ao Mal-Estar (Linehan; Marlatt; Sêneca; Epicteto)",
+                desc: "Dificuldade de sustentar a demora fisiológica (mora), surfar a onda do impulso e preservar o intervalo entre estímulo e resposta.",
+                color: "bg-teal-600"
+            }
+        ],
+        items: [
+            { id: 1, text: "Quando me sinto profundamente frustrado(a), envergonhado(a) ou magoado(a), sinto uma necessidade quase incontrolável de fazer algo imediatamente para aliviar essa tensão.", domain: "urgencia_afetiva_alivio", domainLabel: "Urgência Afetiva", reverse: false },
+            { id: 2, text: "Em momentos de abalo emocional, costumo enviar mensagens, responder com dureza ou tomar atitudes impensadas que não tomaria se estivesse calmo(a).", domain: "urgencia_afetiva_alivio", domainLabel: "Urgência Afetiva", reverse: false },
+            { id: 3, text: "Quando a dor psíquica aperta, recorro rapidamente a alguma válvula de alívio (compras, comida, telas, discussões ou impulsos) só para desligar o incômodo por alguns minutos.", domain: "urgencia_afetiva_alivio", domainLabel: "Urgência Afetiva", reverse: false },
+            { id: 4, text: "No dia a dia costumo ser organizado(a) e prudente, mas quando meu humor cai bruscamente pareço perder o filtro que normalmente guia minhas ações.", domain: "urgencia_afetiva_alivio", domainLabel: "Urgência Afetiva", reverse: false },
+            { id: 5, text: "Tenho a sensação de que, quanto maior o desconforto emocional no meu corpo, mais difícil fica simplesmente 'não fazer nada' diante dele.", domain: "urgencia_afetiva_alivio", domainLabel: "Urgência Afetiva", reverse: false },
+
+            { id: 6, text: "Quando uma discussão ou provocação me atinge no ponto sensível, sinto que minhas palavras ou gestos saem antes mesmo que eu consiga ativar o freio mental.", domain: "falha_freio_inibitorio", domainLabel: "Colapso do Freio", reverse: false },
+            { id: 7, text: "Sob cansaço extremo ou estresse intenso, minha capacidade de segurar impulsos verbais ou comportamentais despenca drasticamente.", domain: "falha_freio_inibitorio", domainLabel: "Colapso do Freio", reverse: false },
+            { id: 8, text: "Mesmo quando percebo internamente que estou prestes a fazer algo de que vou me arrepender, sinto que não consigo interromper o movimento a tempo.", domain: "falha_freio_inibitorio", domainLabel: "Colapso do Freio", reverse: false },
+            { id: 9, text: "O desconforto físico da emoção (aperto no peito, calor no rosto, agitação interna) parece sequestrar minha atenção a ponto de bloquear alternativas racionais.", domain: "falha_freio_inibitorio", domainLabel: "Colapso do Freio", reverse: false },
+            { id: 10, text: "Quando estou emocionalmente ativado(a), deixar um assunto pendente para responder depois me gera tanta inquietação que prefiro resolver tudo na hora, mesmo mal.", domain: "falha_freio_inibitorio", domainLabel: "Colapso do Freio", reverse: false },
+
+            { id: 11, text: "No calor de uma emoção difícil, o que pode acontecer amanhã ou na próxima semana perde peso e só consigo enxergar o alívio imediato deste momento.", domain: "miopia_consequencias_akrasia", domainLabel: "Miopia & Ressaca", reverse: false },
+            { id: 12, text: "Já estraguei acordos, relacionamentos, finanças ou metas importantes por causa de uma única reação impulsiva tomada durante uma crise emocional passageira.", domain: "miopia_consequencias_akrasia", domainLabel: "Miopia & Ressaca", reverse: false },
+            { id: 13, text: "Depois que a tempestade emocional passa, costumo sentir vergonha ou perplexidade ao olhar para o que fiz: 'Eu sabia que isso ia me prejudicar, por que agi assim?'", domain: "miopia_consequencias_akrasia", domainLabel: "Miopia & Ressaca", reverse: false },
+            { id: 14, text: "Promessas firmes que faço a mim mesmo(a) quando estou tranquilo(a) desmoronam com facilidade na primeira noite ou momento de dor emocional intensa.", domain: "miopia_consequencias_akrasia", domainLabel: "Miopia & Ressaca", reverse: false },
+            { id: 15, text: "O ciclo entre agir por impulso na dor e lidar com os estragos depois tem gerado desgaste significativo em minha vida ou em minha autoestima.", domain: "miopia_consequencias_akrasia", domainLabel: "Miopia & Ressaca", reverse: false, critical: true },
+
+            { id: 16, text: "Sinto que aguardar apenas 10 ou 15 minutos antes de responder a uma provocação ou impulso é quase torturante quando estou chateado(a).", domain: "deficit_intervalo_tolerancia", domainLabel: "Déficit de Intervalo", reverse: false },
+            { id: 17, text: "Acredito, no momento da crise, que a emoção difícil vai continuar crescendo para sempre se eu não fizer algo imediato para descarregá-la.", domain: "deficit_intervalo_tolerancia", domainLabel: "Déficit de Intervalo", reverse: false },
+            { id: 18, text: "Tenho poucas estratégias práticas para acalmar meu corpo primeiro (respiração, água fria, pausa física) antes de tentar resolver um conflito ou decisão difícil.", domain: "deficit_intervalo_tolerancia", domainLabel: "Déficit de Intervalo", reverse: false },
+            { id: 19, text: "Quando surge um pensamento ou impressão intensa ('eu preciso resolver isso agora ou vou explodir'), trato essa urgência como uma ordem obrigatória, e não como um estado passageiro.", domain: "deficit_intervalo_tolerancia", domainLabel: "Déficit de Intervalo", reverse: false },
+            { id: 20, text: "Costumo tentar me convencer pela lógica no auge da raiva ou da angústia, sem perceber que o corpo precisaria de desaceleração física antes da conversa.", domain: "deficit_intervalo_tolerancia", domainLabel: "Déficit de Intervalo", reverse: false }
+        ],
+        cutoffs: [
+            {
+                max: 35,
+                label: "Regulação Inibitória Preservada e Soberania do Intervalo",
+                badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-300",
+                summary: "Sente emoções intensas normalmente, mas preserva o freio pré-frontal (rIFG/vmPFC) e consegue sustentar a demora antes de agir sob desconforto."
+            },
+            {
+                max: 52,
+                label: "Urgência Afetiva Moderada e Vulnerabilidade Sob Sobrecarga",
+                badgeClass: "bg-yellow-100 text-yellow-800 border-yellow-300",
+                summary: "Em dias comuns o autocontrole funciona bem, mas sob estresse agudo, cansaço ou dor relacional o impulso por alívio imediato tende a atropelar o planejamento."
+            },
+            {
+                max: 68,
+                label: "Impulsividade Emocional Intensa e Desacoplamento Pré-Frontal",
+                badgeClass: "bg-orange-100 text-orange-800 border-orange-300",
+                summary: "Forte reatividade na ínsula e amígdala associada à queda do freio inibitório (rIFG/dlPFC), gerando ciclos recorrentes de descarga impulsiva e arrependimento."
+            },
+            {
+                max: 80,
+                label: "Urgência Negativa Severa e Risco de Atos Autossabotadores",
+                badgeClass: "bg-red-100 text-red-800 border-red-300",
+                summary: "Estado acentuado de vulnerabilidade à impulsividade sob sofrimento psíquico, com prejuízos concretos após crises. Recomenda-se psicoterapia estruturada (DBT/ACT)."
+            }
+        ],
+        references: [
+            "Aristóteles (2009). <em>Ética a Nicômaco</em>. Edipro.",
+            "Arnsten, A. F. T. (2009). Stress signalling pathways that impair prefrontal cortex structure and function. <em>Nature Reviews Neuroscience</em>, 10(6), 410-422.",
+            "Aron, A. R., Robbins, T. W., &amp; Poldrack, R. A. (2014). Inhibition and the right inferior frontal cortex: one decade on. <em>Trends in Cognitive Sciences</em>, 18(4), 177-185.",
+            "Bechara, A. (2005). Decision making, impulse control and loss of willpower to resist drugs. <em>Nature Neuroscience</em>, 8(11), 1458-1463.",
+            "Bowen, S., Chawla, N., &amp; Marlatt, G. A. (2011). <em>Mindfulness-Based Relapse Prevention for Addictive Behaviors</em>. Guilford Press.",
+            "Chester, D. S. et al. (2016). Looking for reward in all the wrong places: negative urgency and amygdala-insula reactivity. <em>SCAN</em>, 11(11), 1805-1813.",
+            "Cyders, M. A., &amp; Smith, G. T. (2008). Emotion-based dispositions to rash action: positive and negative urgency. <em>Psychological Bulletin</em>, 134(6), 807-828.",
+            "Epicteto (2018). <em>O Encheirídion de Epicteto</em>. Editora UFS.",
+            "Espinosa, B. (2009). <em>Ética</em>. Autêntica.",
+            "Hayes, S. C. (2019). <em>A Liberated Mind</em>. Avery.",
+            "Linehan, M. M. (2015). <em>DBT Skills Training Manual</em>. Guilford Press.",
+            "Sêneca, L. A. (2014). <em>Sobre a Ira / Sobre a Tranquilidade da Alma</em>. Penguin-Companhia.",
+            "Whiteside, S. P., &amp; Lynam, D. R. (2001). The Five Factor Model and impulsivity: negative urgency. <em>Personality and Individual Differences</em>, 30(4), 669-689.",
+            "Young, J. E., Klosko, J. S., &amp; Weishaar, M. E. (2008). <em>Terapia do Esquema</em>. Artmed."
+        ]
+    },
+    {
         id: "EMDSO_PF",
         code: "T-91",
         shortTitle: "EMDSO-PF (Dor Social & Ostracismo)",

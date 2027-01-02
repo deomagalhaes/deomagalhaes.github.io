@@ -1697,6 +1697,10 @@
                                     <span>💾</span>
                                     <span>.TXT</span>
                                 </button>
+                                <button type="button" id="btn-export-alocador-csv" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-mono text-emerald-200 flex items-center gap-1 transition" title="Exportar detalhamento por ativo da boleta em planilha .csv">
+                                    <span>📊</span>
+                                    <span>.CSV</span>
+                                </button>
                                 <button type="button" id="btn-apply-alocador-to-balances" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold text-[11px] font-mono flex items-center gap-1 transition" title="Somar o aporte alocado aos saldos atuais de cada classe e atualizar o patrimônio total">
                                     <span>✓ Efetivar nos Saldos</span>
                                 </button>
@@ -1713,7 +1717,7 @@
                                     ${tickerData.topIncomeDriver ? `<span class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-200">★ Motor: <strong>${C.esc(tickerData.topIncomeDriver.ticker)}</strong> (+${C.formatBRL(tickerData.topIncomeDriver.estimatedMonthlyDiv)}/m)</span>` : ''}
                                     ${tickerData.effectiveTickerCount > 0 ? `<span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-cyan-200" title="Número de ativos com compra efetiva e maior concentração única no aporte">${tickerData.effectiveTickerCount} ativos • Máx. conc.: ${C.formatNum(tickerData.maxTickerConcentrationPct || 0, 1)}%</span>` : ''}
                                     ${tickerData.clinicCostCoverageGainPct > 0 ? `<span class="px-2 py-0.5 rounded bg-cyan-500/10 border border-cyan-500/30 text-cyan-200" title="Percentual dos custos fixos mensais do consultório neutralizado por este único aporte">+${C.formatNum(tickerData.clinicCostCoverageGainPct, 2)}% custos clínica</span>` : ''}
-                                    ${tickerData.bazinTotalEvaluated > 0 ? `<span class="px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/30 text-amber-200">Bazin: ${tickerData.bazinEligibleCount}/${tickerData.bazinTotalEvaluated} abaixo do teto${tickerData.avgBazinMarginPct !== null ? ` (${tickerData.avgBazinMarginPct >= 0 ? '+' : ''}${C.formatNum(tickerData.avgBazinMarginPct, 1)}%)` : ''}</span>` : ''}
+                                    ${tickerData.bazinTotalEvaluated > 0 ? `<span class="px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/30 text-amber-200">Bazin: ${tickerData.bazinEligibleCount}/${tickerData.bazinTotalEvaluated} abaixo do teto${tickerData.bazinBelowCeilingSpent > 0 ? ` (${C.formatBRL(tickerData.bazinBelowCeilingSpent)})` : ''}${tickerData.avgBazinMarginPct !== null ? ` • ${tickerData.avgBazinMarginPct >= 0 ? '+' : ''}${C.formatNum(tickerData.avgBazinMarginPct, 1)}%` : ''}</span>` : ''}
                                     <span>Anualizado: <strong class="text-amber-300">+${C.formatBRL(tickerData.estimatedAnnualDividendAdded || 0)}/ano</strong></span>
                                 </div>
                             </div>
@@ -1759,7 +1763,7 @@
                                                             ${t.shares > 0 ? `Comprar ~${t.shares} cota(s)` : 'Aguardar novo ciclo'}
                                                         </div>
                                                         <div class="text-[11px] font-mono text-slate-400">
-                                                            ${t.shares > 0 ? `Total: ${C.formatBRL(t.totalSpent)} (${C.formatNum(sharePct, 0)}%)${t.estimatedMonthlyDiv > 0 ? ` • <span class="text-emerald-300">+${C.formatBRL(t.estimatedMonthlyDiv)}/mês</span>` : ''}` : 'R$ 0'}
+                                                            ${t.shares > 0 ? `Total: ${C.formatBRL(t.totalSpent)} (${C.formatNum(sharePct, 0)}% classe${t.allocationSharePct !== undefined ? ` • ${C.formatNum(t.allocationSharePct, 0)}% aporte` : ''})${t.estimatedMonthlyDiv > 0 ? ` • <span class="text-emerald-300">+${C.formatBRL(t.estimatedMonthlyDiv)}/mês${t.dividendContributionPct ? ` (${C.formatNum(t.dividendContributionPct, 0)}% renda)` : ''}</span>` : ''}` : 'R$ 0'}
                                                         </div>
                                                     </div>
                                                 </div>
@@ -2325,8 +2329,9 @@
                         const w = 920, h = 190, padL = 70, padR = 24, padT = 22, padB = 34;
                         const plotW = w - padL - padR, plotH = h - padT - padB;
                         const fiveY = cascade.fiveYearProjectedPassive || cascade.passive;
-                        const stressMixPass = (stressRef && stressRef.portfolioIncomeShieldedMonthly) ? stressRef.portfolioIncomeShieldedMonthly : cascade.passive;
-                        const maxY = Math.max(cascade.totalCost * 1.08, cascade.passive * 1.15, fiveY * 1.05, 1000);
+                        const basePassLine = baseCascade.passive;
+                        const stressMixPass = (stressRef && stressRef.portfolioIncomeShieldedMonthly) ? stressRef.portfolioIncomeShieldedMonthly : basePassLine;
+                        const maxY = Math.max(cascade.totalCost * 1.08, basePassLine * 1.15, fiveY * 1.05, 1000);
                         const getY = (val) => padT + plotH - (Math.min(maxY, Math.max(0, val)) / maxY) * plotH;
                         const barW = Math.min(92, (plotW / tiers.length) * 0.68);
                         const stepW = plotW / tiers.length;
@@ -2346,7 +2351,7 @@
                                 <text x="${cx.toFixed(1)}" y="${h - 10}" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="9.5">N${t.level} (${C.formatNum(t.coveragePct, 0)}%)</text>
                             `;
                         }).join('');
-                        const yPass = getY(cascade.passive);
+                        const yPass = getY(basePassLine);
                         const y5Y = getY(fiveY);
                         const yStress = getY(stressMixPass);
                         return `
@@ -2354,7 +2359,7 @@
                                 <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-slate-400 mb-1.5">
                                     <span>Escada Acumulada de Liberdade vs. Linhas de Renda Passiva</span>
                                     <div class="flex flex-wrap items-center gap-3">
-                                        <span class="text-emerald-300">━━ Atual (${C.formatBRL(cascade.passive)})</span>
+                                        <span class="text-emerald-300">━━ Base Atual (${C.formatBRL(basePassLine)})</span>
                                         <span class="text-rose-300">- - Choque Mix RF (${C.formatBRL(stressMixPass)})</span>
                                         <span class="text-amber-300">- - Projeção 5 Anos (${C.formatBRL(fiveY)})</span>
                                     </div>
@@ -2553,6 +2558,7 @@
                                     <div class="text-xs font-bold ${t.isFullyCovered ? 'text-emerald-400' : 'text-cyan-300'} mt-0.5">
                                         ${t.isFullyCovered ? '✓ Blindado (30d)' : `${t.survivalBufferDays || 0}d • ${formatMonthYearFromOffset(t.monthsToCoverTier)}${t.remainingSessionsToCover ? ` (~${C.formatNum(t.remainingSessionsToCover, 1)} sess.)` : ''}`}
                                     </div>
+                                    ${!t.isFullyCovered && t.monthsSavedByBoost > 0 ? `<div class="text-[10px] text-emerald-300/90 mt-0.5">+20% aporte: ${formatMonthYearFromOffset(t.monthsToCoverTierWithBoost)} (−${t.monthsSavedByBoost}m)</div>` : ''}
                                 </div>
                             </div>
                         </div>
@@ -3637,6 +3643,25 @@
                 </div>
 
                 <!-- Diretriz Comportamental e Psicológica do Neuropsicólogo -->
+                ${st.panicSellDestructionBRL !== undefined ? `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs font-mono">
+                        <div class="bg-[#090d16] border border-rose-500/35 rounded-xl p-4 space-y-1.5">
+                            <div class="text-[11px] font-bold uppercase tracking-wider text-rose-300">Custo Comportamental de Vender no Fundo</div>
+                            <div class="text-lg font-extrabold text-rose-200">−${C.formatBRL(st.panicSellDestructionBRL)} cristalizados</div>
+                            <p class="text-[11px] text-slate-400 font-sans leading-relaxed">
+                                Realizar prejuízo na renda variável durante o crash e migrar para renda conservadora trava a perda permanente${st.panicSellDelayMonths ? ` e atrasa o Full FIRE em <strong class="text-amber-300">+${st.panicSellDelayMonths} mês(es)</strong> adicionais` : ''}.
+                            </p>
+                        </div>
+                        <div class="bg-[#090d16] border border-cyan-500/35 rounded-xl p-4 space-y-1.5">
+                            <div class="text-[11px] font-bold uppercase tracking-wider text-cyan-300">Choque Duplo (Mercado + −30% Agenda Clínica)</div>
+                            <div class="text-lg font-extrabold ${st.dualShockRunwayMonths >= 600 ? 'text-emerald-300' : 'text-cyan-200'}">${st.dualShockRunwayMonths >= 600 ? 'Fluxo Perpétuo (Superávit)' : `${st.dualShockRunwayMonths} meses de autonomia`}</div>
+                            <p class="text-[11px] text-slate-400 font-sans leading-relaxed">
+                                Mesmo se a receita clínica líquida cair 30% (<strong class="text-slate-200">${C.formatBRL(st.dualShockNetClinicMonthly)}/mês</strong>) junto com o crash, a soma com o Mix RF Blindado (<strong class="text-emerald-300">${C.formatBRL(st.dualShockAvailableMonthly)}/mês</strong>) ${st.dualShockMonthlyGap > 0 ? `deixa déficit mensal de apenas <strong class="text-amber-300">${C.formatBRL(st.dualShockMonthlyGap)}</strong> sobre Essencial + Clínica.` : 'cobre 100% do Essencial + Consultório sem sacar patrimônio.'}
+                            </p>
+                        </div>
+                    </div>
+                ` : ''}
+
                 <div class="bg-[#0f172a] border border-cyan-500/35 rounded-xl p-5 space-y-3">
                     <div class="flex items-center gap-2">
                         <i data-lucide="shield-check" class="w-5 h-5 text-emerald-400"></i>
@@ -5644,6 +5669,38 @@
                     }, 250);
                     C.toast('Boleta de compra exportada em .TXT!', 'success', 2000);
                 }
+            });
+        }
+
+        // Exportar boleta de compras consolidada em .CSV
+        const btnExportOrderCsv = document.getElementById('btn-export-alocador-csv');
+        if (btnExportOrderCsv) {
+            btnExportOrderCsv.addEventListener('click', () => {
+                const res = computeAporteAllocation();
+                const tickerData = computeAporteByTickers(res.classes);
+                if (!tickerData || !Array.isArray(tickerData.byClass)) return;
+                const rows = [];
+                tickerData.byClass.forEach((cls) => {
+                    (cls.tickers || []).forEach((tk) => {
+                        rows.push([
+                            cls.classKey,
+                            tk.ticker,
+                            tk.name,
+                            tk.shares,
+                            tk.price.toFixed(2),
+                            tk.totalSpent.toFixed(2),
+                            (tk.yield || 0).toFixed(2),
+                            (tk.estimatedMonthlyDiv || 0).toFixed(2),
+                            tk.bazinCeilingPrice !== null && tk.bazinCeilingPrice !== undefined ? tk.bazinCeilingPrice.toFixed(2) : '—',
+                            (tk.allocationSharePct || 0).toFixed(1)
+                        ]);
+                    });
+                });
+                C.exportCSV(`boleta-aporte-${C.todayISO()}.csv`, [
+                    'Macroclasse', 'Ticker', 'Ativo', 'Cotas', 'Cotação Ref. (R$)', 'Total (R$)',
+                    'DY (% a.a.)', 'Provento Est./Mês (R$)', 'Preço-Teto Bazin (R$)', 'Peso no Aporte (%)'
+                ], rows);
+                C.toast('Boleta de compra exportada em planilha .CSV!', 'success', 2000);
             });
         }
     }

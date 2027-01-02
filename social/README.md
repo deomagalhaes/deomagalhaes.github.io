@@ -24,6 +24,7 @@ Acesse a aplicação visual interativa diretamente no navegador:
 
 | Data | Artigo / Tema Base | Arquivo | Status |
 |---|---|---|---|
+| **02/01/2027** | **A Neurobiologia da Urgência Negativa e da Impulsividade Emocional** | [social/2027-01-02-urgencia-negativa-impulsividade-emocional.md](2027-01-02-urgencia-negativa-impulsividade-emocional.md) | ✅ Pronto para postar |
 | **01/01/2027** | **A Neurobiologia da Dor Social e do Ostracismo** | [social/2027-01-01-dor-social-e-ostracismo.md](2027-01-01-dor-social-e-ostracismo.md) | ✅ Pronto para postar |
 | **01/01/2027** | **A Neurobiologia da Conformidade Social e da Pressão de Grupo** | [social/2027-01-01-conformidade-social-pressao-de-grupo.md](2027-01-01-conformidade-social-pressao-de-grupo.md) | ✅ Pronto para postar |
 | **31/12/2026** | **A Neurobiologia da Ansiedade da Finitude e da Gestão do Terror Existencial** | [social/2026-12-31-ansiedade-finitude-gestao-do-terror.md](2026-12-31-ansiedade-finitude-gestao-do-terror.md) | ✅ Pronto para postar |

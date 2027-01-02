@@ -7049,7 +7049,8 @@ const MIDI_XML_SOURCES = [
     { id: 'arranjador', label: 'Arranjador Multi-Cenas', short: 'Arranjo F33', phase: 'Fase 33', icon: 'list-music' },
     { id: 'tab', label: 'Editor de Tablaturas', short: 'Tab F7', phase: 'Fase 7', icon: 'file-spreadsheet' },
     { id: 'baixaria', label: 'Baixarias & Contraponto', short: 'Baixaria F24', phase: 'Fase 24', icon: 'git-branch' },
-    { id: 'arpejo', label: 'Arpejos P-I-M-A', short: 'Arpejo F25', phase: 'Fase 25', icon: 'feather' }
+    { id: 'arpejo', label: 'Arpejos P-I-M-A', short: 'Arpejo F25', phase: 'Fase 25', icon: 'feather' },
+    { id: 'transcritor', label: 'Transcritor Audio→TAB', short: 'Audio→TAB F38', phase: 'Fase 38', icon: 'audio-lines' }
 ];
 
 const MIDI_GM_PROGRAM_NAMES = {
@@ -7390,6 +7391,106 @@ const DEFAULT_SCORE_READER_STATE = {
     mutedPartIds: {},
     soloPartId: '',
     lastUploadedSummary: null
+};
+
+// =========================================================================
+// FASE 38: GRAVADOR & TRANSCRITOR DE IDEIAS POR MICROFONE (AUDIO-TO-TAB)
+// =========================================================================
+const ATB_QUANT_OPTIONS = [
+    { id: '1/4', label: '1/4 (Semín.)', beats: 1 },
+    { id: '1/8', label: '1/8 (Colch.)', beats: 0.5 },
+    { id: '1/16', label: '1/16 (Semic.)', beats: 0.25 },
+    { id: '1/8T', label: '1/8T (Terc.)', beats: 1 / 3 }
+];
+
+const ATB_FILTER_PRESETS = [
+    { id: 'viola', label: 'Viola (95–1250 Hz)', hpHz: 95, lpHz: 1250 },
+    { id: 'violao', label: 'Violão (70–1250 Hz)', hpHz: 70, lpHz: 1250 },
+    { id: 'voz', label: 'Voz / Solfejo (110–950 Hz)', hpHz: 110, lpHz: 950 }
+];
+
+const ATB_SIM_PRESETS = [
+    {
+        id: 'ponteio_e',
+        title: 'Ponteio em Mi (Cebolão)',
+        badge: 'Ponteio E',
+        bpm: 96,
+        timeSignature: '2/4',
+        quantGrid: '1/8',
+        keyHint: 'E',
+        notes: [
+            { midi: 59, beats: 0.5, gapBeats: 0 },
+            { midi: 64, beats: 0.5, gapBeats: 0 },
+            { midi: 68, beats: 0.75, gapBeats: 0.25 },
+            { midi: 66, beats: 0.5, gapBeats: 0 },
+            { midi: 64, beats: 0.5, gapBeats: 0 },
+            { midi: 63, beats: 0.5, gapBeats: 0 },
+            { midi: 61, beats: 0.5, gapBeats: 0 },
+            { midi: 59, beats: 1.0, gapBeats: 0 }
+        ]
+    },
+    {
+        id: 'toada_a_68',
+        title: 'Toada da Serra em 6/8',
+        badge: 'Toada 6/8',
+        bpm: 80,
+        timeSignature: '6/8',
+        quantGrid: '1/8',
+        keyHint: 'A',
+        notes: [
+            { midi: 57, beats: 0.5, gapBeats: 0 },
+            { midi: 61, beats: 0.5, gapBeats: 0 },
+            { midi: 64, beats: 0.5, gapBeats: 0 },
+            { midi: 66, beats: 1.0, gapBeats: 0 },
+            { midi: 64, beats: 0.5, gapBeats: 0 },
+            { midi: 62, beats: 0.5, gapBeats: 0 },
+            { midi: 61, beats: 0.5, gapBeats: 0 },
+            { midi: 59, beats: 0.5, gapBeats: 0 },
+            { midi: 57, beats: 1.0, gapBeats: 0.5 }
+        ]
+    },
+    {
+        id: 'pagode_e',
+        title: 'Frase de Pagode (2/4)',
+        badge: 'Pagode E',
+        bpm: 112,
+        timeSignature: '2/4',
+        quantGrid: '1/16',
+        keyHint: 'E',
+        notes: [
+            { midi: 64, beats: 0.25, gapBeats: 0 },
+            { midi: 66, beats: 0.25, gapBeats: 0 },
+            { midi: 68, beats: 0.5, gapBeats: 0 },
+            { midi: 64, beats: 0.25, gapBeats: 0 },
+            { midi: 66, beats: 0.25, gapBeats: 0 },
+            { midi: 68, beats: 0.5, gapBeats: 0 },
+            { midi: 71, beats: 0.5, gapBeats: 0 },
+            { midi: 69, beats: 0.25, gapBeats: 0 },
+            { midi: 68, beats: 0.25, gapBeats: 0 },
+            { midi: 64, beats: 1.0, gapBeats: 0 }
+        ]
+    }
+];
+
+const DEFAULT_AUDIO_TRANSCRIBER_STATE = {
+    title: 'Ideia Captada',
+    subTab: 'grade',                // 'grade' | 'tab' | 'dsp'
+    activePresetId: 'ponteio_e',
+    bpm: 96,
+    timeSignature: '2/4',           // '2/4' | '3/4' | '4/4' | '6/8'
+    quantGrid: '1/8',               // '1/4' | '1/8' | '1/16' | '1/8T'
+    filterPresetId: 'viola',        // 'viola' | 'violao' | 'voz'
+    a4Hz: 440,                      // 432..448
+    gateDb: -46,                    // -62..-24 dBFS
+    onsetDb: 6,                     // 3..16 dB jump
+    yinThreshold: 0.16,             // 0.08..0.30
+    tuneToleranceCents: 22,         // 10..45 cents
+    clickEnabled: true,
+    countIn: false,
+    armFretEdit: true,
+    mirrorPanForLefty: true,
+    selectedEventIdx: 0,
+    events: []                      // [{ id, startStep, durSteps, midi, c, f, avgCents, inTune, confidence, peakDb, isRest }]
 };
 
 
@@ -7791,7 +7892,8 @@ const CAIPIRA_DICTATION_PHRASES = [
         melodyStudio: JSON.parse(JSON.stringify(DEFAULT_MELODY_STUDIO_STATE)),
         prosodyLab: JSON.parse(JSON.stringify(DEFAULT_PROSODY_LAB_STATE)),
         midiXml: JSON.parse(JSON.stringify(DEFAULT_MIDI_XML_STATE)),
-        scoreReader: JSON.parse(JSON.stringify(DEFAULT_SCORE_READER_STATE))
+        scoreReader: JSON.parse(JSON.stringify(DEFAULT_SCORE_READER_STATE)),
+        audioTranscriber: JSON.parse(JSON.stringify(DEFAULT_AUDIO_TRANSCRIBER_STATE))
     };
 
     // Estado do Web Audio API e Metrônomo Lookahead
@@ -8198,6 +8300,33 @@ const CAIPIRA_DICTATION_PHRASES = [
         rafId: null,
         timers: [],
         liveStatus: 'Selecione um exemplo .MusicXML, carregue um arquivo local ou abra direto da Fase 36.'
+    };
+
+    // Fase 38: Variáveis de execução do Gravador & Transcritor Audio-to-TAB
+    let atbAudioGraph = null;
+    let atbRuntime = {
+        mode: 'idle',               // 'idle' | 'countin' | 'recording' | 'simulating' | 'playing'
+        mediaStream: null,
+        sourceNode: null,
+        hpFilter: null,
+        lpFilter: null,
+        analyser: null,
+        timeBuf: null,
+        rafId: null,
+        timers: [],
+        sessionStartCtxTime: 0,
+        lastRmsDb: -90,
+        prevRmsDb: -90,
+        livePitch: null,
+        pitchHistory: [],
+        waveformPoints: [],
+        rawNotes: [],
+        activeNote: null,
+        medianWin: [],
+        activePlayIdx: -1,
+        nextNotePreviewIdx: -1,
+        countInLabel: '',
+        liveStatus: 'Pronto para captar pelo microfone ou testar no Simulador DSP em tempo real.'
     };
 
     function ensureAudioContext() {
@@ -42544,6 +42673,46 @@ function bindSolfegeEvents() {
                 saveCounter = 0;
                 saveViolaState();
             }
+            if (state.activeToolId === 'transcritor-audio') {
+                if (k === ' ') {
+                    e.preventDefault();
+                    if (tag === 'button' && e.target && typeof e.target.blur === 'function') e.target.blur();
+                    if (atbRuntime.mode === 'playing') stopAudioTranscriber(false);
+                    else atbStartPlayback();
+                    return;
+                }
+                if (k === 'r') {
+                    e.preventDefault();
+                    if (atbRuntime.mode === 'recording' || atbRuntime.mode === 'countin') stopAudioTranscriber(false);
+                    else atbStartMicCapture();
+                    return;
+                }
+                if (!e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+                    e.preventDefault();
+                    const stAtb = atbEnsureState();
+                    const evs = atbGetActiveEvents(stAtb);
+                    if (evs.length > 0) {
+                        stAtb.selectedEventIdx = Math.max(0, Math.min(evs.length - 1, (stAtb.selectedEventIdx || 0) + (e.key === 'ArrowRight' ? 1 : -1)));
+                        saveViolaState(); renderAudioTranscriberSection();
+                        if (state.displayMode === 'AUDIO_TRANSCRIBER' && isFretboardVisibleInFocus()) renderFretboardSVG();
+                    }
+                    return;
+                }
+                if (e.key === 'Delete' || e.key === 'Backspace') {
+                    e.preventDefault();
+                    const stAtb = atbEnsureState();
+                    const evs = atbGetActiveEvents(stAtb);
+                    if (evs.length > 0) {
+                        const idx = Math.max(0, Math.min(evs.length - 1, stAtb.selectedEventIdx || 0));
+                        evs.splice(idx, 1);
+                        stAtb.events = evs;
+                        stAtb.selectedEventIdx = Math.max(0, Math.min(evs.length - 1, idx));
+                        saveViolaState(); renderAudioTranscriberSection();
+                        if (state.displayMode === 'AUDIO_TRANSCRIBER' && isFretboardVisibleInFocus()) renderFretboardSVG();
+                    }
+                    return;
+                }
+            }
             if (state.activeToolId === 'pratica-espacada') {
                 ptUpdateTimerDomOnly();
             }
@@ -52954,6 +53123,90 @@ function bindSolfegeEvents() {
             tracks.push({ id: 'arp_thumb', name: 'Polegar (p — Bordões)', shortName: 'Polegar', role: 'baixaria', midiChannel: 0, gmProgram: 24, isPerc: false, color: '#f59e0b', basePan: -0.25, clef: 'bass', isTabCapable: true, notes: thumbNotes });
             tracks.push({ id: 'arp_fingers', name: 'Dedos (i-m-a)', shortName: 'Dedos', role: 'arpejo', midiChannel: 1, gmProgram: 25, isPerc: false, color: '#10b981', basePan: 0.25, clef: 'treble', isTabCapable: true, notes: fingerNotes });
             if (percNotes.length > 0) tracks.push({ id: 'arp_perc', name: 'Pulso Guia', shortName: 'Clique', role: 'perc', midiChannel: 9, gmProgram: 0, isPerc: true, color: '#64748b', basePan: 0.0, clef: 'percussion', isTabCapable: false, notes: percNotes });
+        } else if (sid === 'transcritor') {
+            const atbSt = atbEnsureState();
+            const qEvents = atbGetActiveEvents(atbSt);
+            const detKey = atbDetectKey(qEvents);
+            title = atbSt.title || 'Ideia Transcrita (Audio→TAB)';
+            artist = 'Viola Studio • Fase 38';
+            bpm = Math.max(40, Math.min(200, atbSt.bpm || 96));
+            timeSig = mxParseTimeSig(atbSt.timeSignature || '2/4');
+            keyRootPc = detKey.rootPc;
+            keyMode = detKey.mode;
+
+            const stepBeats = atbGetGridStepBeats(atbSt.quantGrid);
+            const stepTicks = Math.max(60, Math.round(stepBeats * MX_PPQ));
+            const measTicks = mxGetMeasureTicks(timeSig.num, timeSig.den, MX_PPQ);
+            const leadNotes = [];
+            const octNotes = [];
+            const percNotes = [];
+
+            let maxEndTick = measTicks;
+            qEvents.forEach((ev) => {
+                if (ev.isRest || !isFinite(ev.midi) || ev.midi < 24) return;
+                const stTick = Math.max(0, Math.round(ev.startStep * stepTicks));
+                const dTick = Math.max(60, Math.round(Math.max(1, ev.durSteps || 1) * stepTicks));
+                if (stTick + dTick > maxEndTick) maxEndTick = stTick + dTick;
+                const pos = atbResolveEventPos(ev, inst);
+                const vel = Math.max(55, Math.min(115, Math.round(92 + ((ev.peakDb || -18) + 18) * 1.4)));
+                leadNotes.push({
+                    startTick: stTick,
+                    durTicks: Math.max(60, dTick - 12),
+                    midi: Math.round(ev.midi),
+                    velocity: vel,
+                    lyric: '',
+                    chordSymbol: '',
+                    courseIdx: pos ? pos.c : 0,
+                    fret: pos ? pos.f : 0
+                });
+                if (st.includeOctaveStrings && inst.isPaired && pos && inst.courses[pos.c] && inst.courses[pos.c].midi.length === 2) {
+                    const octMidi = inst.courses[pos.c].midi[1] + pos.f;
+                    if (octMidi !== Math.round(ev.midi)) {
+                        octNotes.push({
+                            startTick: stTick,
+                            durTicks: Math.max(60, dTick - 12),
+                            midi: octMidi,
+                            velocity: Math.round(vel * 0.68),
+                            lyric: '',
+                            chordSymbol: '',
+                            courseIdx: pos.c,
+                            fret: pos.f
+                        });
+                    }
+                }
+            });
+            const totalMeas = Math.max(1, Math.ceil(maxEndTick / measTicks));
+            const tonicSym = `${NOTE_NAMES[keyRootPc]}${keyMode === 'minor' ? 'm' : ''}`;
+            for (let m = 0; m < totalMeas; m++) {
+                chordMarkers.push({ tick: m * measTicks, measure: m + 1, symbol: tonicSym });
+                if (st.includeClickTrack) {
+                    const beatsInMeas = Math.max(2, Math.round(measTicks / MX_PPQ));
+                    for (let b = 0; b < beatsInMeas; b++) {
+                        percNotes.push({ startTick: m * measTicks + b * MX_PPQ, durTicks: 100, midi: b === 0 ? 37 : 42, velocity: b === 0 ? 84 : 52, lyric: '', chordSymbol: '' });
+                    }
+                }
+            }
+            const combinedNotes = leadNotes.concat(octNotes).sort((a, b) => a.startTick - b.startTick || a.midi - b.midi);
+            if (combinedNotes.length === 0) {
+                combinedNotes.push({ startTick: 0, durTicks: MX_PPQ, midi: inst.courses[0].midi[0], velocity: 78, lyric: '', chordSymbol: tonicSym, courseIdx: 0, fret: 0 });
+            }
+            tracks.push({
+                id: 'atb_lead',
+                name: inst.isPaired ? 'Viola (Captação Audio→TAB)' : 'Violão (Captação Audio→TAB)',
+                shortName: 'Ideia',
+                role: 'viola',
+                midiChannel: 0,
+                gmProgram: inst.isPaired ? 25 : 24,
+                isPerc: false,
+                color: '#10b981',
+                basePan: -0.1,
+                clef: 'treble',
+                isTabCapable: true,
+                notes: combinedNotes
+            });
+            if (percNotes.length > 0) {
+                tracks.push({ id: 'atb_perc', name: 'Pulso Guia', shortName: 'Clique', role: 'perc', midiChannel: 9, gmProgram: 0, isPerc: true, color: '#64748b', basePan: 0.0, clef: 'percussion', isTabCapable: false, notes: percNotes });
+            }
         }
 
         const fifths = mxKeyToFifths(keyRootPc, keyMode);
@@ -56116,6 +56369,1264 @@ function bindSolfegeEvents() {
             const blob = new Blob([mxlRuntime.loadedXmlText || ''], { type: 'application/vnd.recordare.musicxml+xml;charset=utf-8' });
             mxDownloadBlob(blob, `${mxSafeFilename(score.title)}.musicxml`);
         });
+    }
+
+    // =========================================================================
+    // FASE 38: GRAVADOR & TRANSCRITOR DE IDEIAS POR MICROFONE (AUDIO-TO-TAB)
+    // =========================================================================
+    function atbGetFilterPreset(presetId) {
+        return ATB_FILTER_PRESETS.find((p) => p.id === presetId) || ATB_FILTER_PRESETS[0];
+    }
+
+    function atbGetGridStepBeats(gridId) {
+        const opt = ATB_QUANT_OPTIONS.find((q) => q.id === gridId);
+        return opt ? opt.beats : 0.5;
+    }
+
+    function atbMidiToName(midi) {
+        if (!isFinite(midi) || midi < 0) return '—';
+        const m = Math.round(midi);
+        const oct = Math.floor(m / 12) - 1;
+        return `${NOTE_NAMES[((m % 12) + 12) % 12]}${oct}`;
+    }
+
+    function atbMidiToFreq(midi, a4Hz) {
+        return (a4Hz || 440) * Math.pow(2, (midi - 69) / 12);
+    }
+
+    function atbGetTimeSigMeta(ts) {
+        const parsed = mxParseTimeSig(ts || '2/4');
+        const beatsPerBar = parsed.den === 8 ? (parsed.num / 2) : parsed.num;
+        return { num: parsed.num, den: parsed.den, beatsPerBar: Math.max(1.5, beatsPerBar) };
+    }
+
+    function atbResolveEventPos(ev, inst) {
+        if (!ev || ev.isRest || !isFinite(ev.midi) || ev.midi < 24) return null;
+        if (typeof ev.c === 'number' && typeof ev.f === 'number' && inst.courses[ev.c]) {
+            const base = inst.courses[ev.c].midi[0];
+            if (ev.f >= 0 && ev.f <= 19 && Math.abs((base + ev.f) - Math.round(ev.midi)) === 0) {
+                return { c: ev.c, f: ev.f, midi: Math.round(ev.midi) };
+            }
+        }
+        return melMapSingleMidiToFret(Math.round(ev.midi), inst, inst.isPaired ? 3 : 4);
+    }
+
+    function atbBuildPresetEvents(preset, inst) {
+        const stepBeats = atbGetGridStepBeats(preset.quantGrid || '1/8');
+        let cursorBeat = 0;
+        return (preset.notes || []).map((n, i) => {
+            const startStep = Math.round(cursorBeat / stepBeats);
+            const durSteps = Math.max(1, Math.round(n.beats / stepBeats));
+            cursorBeat += n.beats + (n.gapBeats || 0);
+            const pos = melMapSingleMidiToFret(n.midi, inst, inst.isPaired ? 3 : 4);
+            return {
+                id: 'atb_p_' + preset.id + '_' + i,
+                startStep,
+                durSteps,
+                midi: n.midi,
+                c: pos ? pos.c : 0,
+                f: pos ? pos.f : 0,
+                avgCents: 0,
+                inTune: true,
+                confidence: 0.96,
+                peakDb: -16,
+                isRest: false
+            };
+        });
+    }
+
+    function atbEnsureState() {
+        if (!state.audioTranscriber || typeof state.audioTranscriber !== 'object') {
+            state.audioTranscriber = JSON.parse(JSON.stringify(DEFAULT_AUDIO_TRANSCRIBER_STATE));
+        }
+        const st = state.audioTranscriber;
+        if (!['grade', 'tab', 'dsp'].includes(st.subTab)) st.subTab = 'grade';
+        if (!ATB_QUANT_OPTIONS.some((q) => q.id === st.quantGrid)) st.quantGrid = '1/8';
+        if (!ATB_FILTER_PRESETS.some((p) => p.id === st.filterPresetId)) st.filterPresetId = 'viola';
+        if (!['2/4', '3/4', '4/4', '6/8'].includes(st.timeSignature)) st.timeSignature = '2/4';
+        st.bpm = Math.max(40, Math.min(200, Math.round(Number(st.bpm) || 96)));
+        st.a4Hz = Math.max(432, Math.min(448, Math.round(Number(st.a4Hz) || 440)));
+        st.gateDb = Math.max(-62, Math.min(-24, Math.round(Number(st.gateDb) || -46)));
+        st.onsetDb = Math.max(3, Math.min(16, Math.round(Number(st.onsetDb) || 6)));
+        st.yinThreshold = Math.max(0.08, Math.min(0.30, Number(st.yinThreshold) || 0.16));
+        st.tuneToleranceCents = Math.max(10, Math.min(45, Math.round(Number(st.tuneToleranceCents) || 22)));
+        st.clickEnabled = st.clickEnabled !== false;
+        st.countIn = Boolean(st.countIn);
+        st.armFretEdit = st.armFretEdit !== false;
+        st.mirrorPanForLefty = st.mirrorPanForLefty !== false;
+        if (!Array.isArray(st.events)) st.events = [];
+        if (st.events.length === 0) {
+            const preset = ATB_SIM_PRESETS.find((p) => p.id === st.activePresetId) || ATB_SIM_PRESETS[0];
+            const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+            st.events = atbBuildPresetEvents(preset, inst);
+            st.title = preset.title;
+            st.bpm = preset.bpm;
+            st.timeSignature = preset.timeSignature;
+            st.quantGrid = preset.quantGrid;
+        }
+        st.selectedEventIdx = Math.max(0, Math.min(Math.max(0, st.events.length - 1), parseInt(st.selectedEventIdx, 10) || 0));
+        return st;
+    }
+
+    function atbGetActiveEvents(st) {
+        return (st.events || []).slice().sort((a, b) => a.startStep - b.startStep);
+    }
+
+    function atbDetectKey(events) {
+        const pcWeights = new Float32Array(12);
+        let total = 0;
+        (events || []).forEach((ev) => {
+            if (ev.isRest || !isFinite(ev.midi) || ev.midi < 24) return;
+            const pc = ((Math.round(ev.midi) % 12) + 12) % 12;
+            const w = Math.max(1, ev.durSteps || 1);
+            pcWeights[pc] += w;
+            total += w;
+        });
+        if (total === 0) return { rootPc: 4, mode: 'major', label: 'E', confidence: 0 };
+        const majProf = [6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88];
+        const minProf = [6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17];
+        const violaBonus = { 4: 0.14, 9: 0.12, 2: 0.10, 7: 0.08, 11: 0.06, 0: 0.05 };
+        let best = { rootPc: 4, mode: 'major', score: -999 };
+        for (let r = 0; r < 12; r++) {
+            let sm = 0; let sn = 0;
+            for (let i = 0; i < 12; i++) {
+                const w = pcWeights[(r + i) % 12];
+                sm += w * majProf[i];
+                sn += w * minProf[i];
+            }
+            const scMaj = sm + (violaBonus[r] || 0) * total;
+            const scMin = sn + (r === 1 || r === 6 || r === 11 ? 0.04 * total : 0);
+            if (scMaj > best.score) best = { rootPc: r, mode: 'major', score: scMaj };
+            if (scMin > best.score) best = { rootPc: r, mode: 'minor', score: scMin };
+        }
+        const conf = Math.max(0.2, Math.min(0.99, best.score / (total * 6.4)));
+        return {
+            rootPc: best.rootPc,
+            mode: best.mode,
+            label: `${NOTE_NAMES[best.rootPc]}${best.mode === 'minor' ? 'm' : ''}`,
+            confidence: conf
+        };
+    }
+
+    function atbDetectPitchYIN(timeBuffer, sampleRate, opts) {
+        if (!timeBuffer || timeBuffer.length < 512) return null;
+        const cfg = opts || {};
+        const gateDb = typeof cfg.gateDb === 'number' ? cfg.gateDb : -46;
+        const yinThr = typeof cfg.yinThreshold === 'number' ? cfg.yinThreshold : 0.16;
+        const a4Hz = typeof cfg.a4Hz === 'number' ? cfg.a4Hz : 440;
+        const minFreq = Math.max(60, cfg.minFreq || 70);
+        const maxFreq = Math.min(1800, cfg.maxFreq || 1250);
+
+        let sumSq = 0;
+        for (let i = 0; i < timeBuffer.length; i++) {
+            sumSq += timeBuffer[i] * timeBuffer[i];
+        }
+        const rms = Math.sqrt(sumSq / timeBuffer.length);
+        const rmsDb = rms > 1e-6 ? 20 * Math.log10(rms) : -96;
+        if (rmsDb < gateDb) {
+            return { rms, rmsDb, freq: 0, midi: -1, nearestMidi: -1, cents: 0, confidence: 0 };
+        }
+
+        const halfW = Math.min(1024, Math.floor(timeBuffer.length / 2));
+        const d = new Float32Array(halfW);
+        for (let tau = 0; tau < halfW; tau++) {
+            let s = 0;
+            for (let j = 0; j < halfW; j++) {
+                const diff = timeBuffer[j] - timeBuffer[j + tau];
+                s += diff * diff;
+            }
+            d[tau] = s;
+        }
+        const dPrime = new Float32Array(halfW);
+        dPrime[0] = 1;
+        let runSum = 0;
+        for (let tau = 1; tau < halfW; tau++) {
+            runSum += d[tau];
+            dPrime[tau] = runSum > 0 ? (d[tau] / (runSum / tau)) : 1;
+        }
+        const minTau = Math.max(2, Math.floor(sampleRate / maxFreq));
+        const maxTau = Math.min(halfW - 2, Math.ceil(sampleRate / minFreq));
+        let foundTau = -1;
+        for (let tau = minTau; tau <= maxTau; tau++) {
+            if (dPrime[tau] < yinThr) {
+                while (tau + 1 <= maxTau && dPrime[tau + 1] < dPrime[tau]) tau++;
+                foundTau = tau;
+                break;
+            }
+        }
+        if (foundTau === -1) {
+            let bestMin = 10;
+            for (let tau = minTau; tau <= maxTau; tau++) {
+                if (dPrime[tau] < bestMin) {
+                    bestMin = dPrime[tau];
+                    foundTau = tau;
+                }
+            }
+            if (bestMin > Math.min(0.42, yinThr + 0.18)) {
+                return { rms, rmsDb, freq: 0, midi: -1, nearestMidi: -1, cents: 0, confidence: 0 };
+            }
+        }
+        const alpha = dPrime[foundTau - 1];
+        const beta = dPrime[foundTau];
+        const gamma = dPrime[foundTau + 1];
+        const denom = 2 * (alpha - 2 * beta + gamma);
+        const delta = denom !== 0 ? (alpha - gamma) / denom : 0;
+        const trueTau = foundTau + (Math.abs(delta) < 1 ? delta : 0);
+        const f0 = sampleRate / trueTau;
+        if (!isFinite(f0) || f0 < minFreq * 0.92 || f0 > maxFreq * 1.08) {
+            return { rms, rmsDb, freq: 0, midi: -1, nearestMidi: -1, cents: 0, confidence: 0 };
+        }
+        const midi = 69 + 12 * Math.log2(f0 / a4Hz);
+        const nearestMidi = Math.round(midi);
+        const cents = Math.round((midi - nearestMidi) * 100);
+        const conf = Math.max(0, Math.min(1, 1 - beta));
+        return { rms, rmsDb, freq: f0, midi, nearestMidi, cents, confidence: conf };
+    }
+
+    function atbQuantizeRawNotes(rawNotes, st, inst) {
+        if (!Array.isArray(rawNotes) || rawNotes.length === 0) return [];
+        const stepBeats = atbGetGridStepBeats(st.quantGrid);
+        const stepSec = Math.max(0.05, (60 / Math.max(40, st.bpm)) * stepBeats);
+        const baseSec = rawNotes[0].startSec;
+        const mapped = rawNotes
+            .filter((n) => n && isFinite(n.midi) && n.midi >= 24 && n.durSec >= 0.045)
+            .slice(0, 96)
+            .map((n, idx) => {
+                const startStep = Math.max(0, Math.round((n.startSec - baseSec) / stepSec));
+                const durSteps = Math.max(1, Math.round(n.durSec / stepSec));
+                const midi = Math.max(36, Math.min(88, Math.round(n.midi)));
+                const pos = melMapSingleMidiToFret(midi, inst, inst.isPaired ? 3 : 4);
+                const avgCents = Math.round(n.avgCents || 0);
+                return {
+                    id: 'atb_ev_' + Date.now() + '_' + idx,
+                    startStep,
+                    durSteps,
+                    midi,
+                    c: pos ? pos.c : 0,
+                    f: pos ? pos.f : 0,
+                    avgCents,
+                    inTune: Math.abs(avgCents) <= st.tuneToleranceCents,
+                    confidence: Number((n.confidence || 0.85).toFixed(2)),
+                    peakDb: Math.round(n.peakDb || -20),
+                    isRest: false
+                };
+            });
+        // Resolve same-step duplicates keeping stronger note
+        const byStep = new Map();
+        mapped.forEach((ev) => {
+            const prev = byStep.get(ev.startStep);
+            if (!prev || ev.confidence >= prev.confidence) byStep.set(ev.startStep, ev);
+        });
+        const sorted = Array.from(byStep.values()).sort((a, b) => a.startStep - b.startStep);
+        for (let i = 0; i < sorted.length - 1; i++) {
+            const maxDur = sorted[i + 1].startStep - sorted[i].startStep;
+            if (maxDur > 0 && sorted[i].durSteps > maxDur) sorted[i].durSteps = maxDur;
+        }
+        return sorted;
+    }
+
+    function ensureAtbAudioGraph() {
+        if (!atbAudioGraph) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return null;
+            const ctx = new Ctx();
+            const limiter = ctx.createDynamicsCompressor();
+            limiter.threshold.value = -4;
+            limiter.knee.value = 6;
+            limiter.ratio.value = 12;
+            limiter.attack.value = 0.003;
+            limiter.release.value = 0.1;
+            limiter.connect(ctx.destination);
+            atbAudioGraph = { ctx, limiter };
+        }
+        return atbAudioGraph;
+    }
+
+    function atbEffectivePan(basePan, st) {
+        return (st.mirrorPanForLefty && state.isLeftHanded) ? -basePan : basePan;
+    }
+
+    function atbFinalizeActiveNote(endSec) {
+        const cur = atbRuntime.activeNote;
+        if (!cur) return;
+        const dur = Math.max(0, endSec - cur.startSec);
+        if (dur >= 0.055 && cur.frames > 0) {
+            atbRuntime.rawNotes.push({
+                startSec: cur.startSec,
+                durSec: dur,
+                midi: Math.round(cur.midiSum / cur.frames),
+                avgCents: cur.centsSum / cur.frames,
+                confidence: cur.confSum / cur.frames,
+                peakDb: cur.peakDb
+            });
+        }
+        atbRuntime.activeNote = null;
+    }
+
+    function stopAudioTranscriber(silent) {
+        if (atbRuntime.rafId) {
+            cancelAnimationFrame(atbRuntime.rafId);
+            atbRuntime.rafId = null;
+        }
+        atbRuntime.timers.forEach((id) => clearTimeout(id));
+        atbRuntime.timers = [];
+
+        const wasCapturing = atbRuntime.mode === 'recording' || atbRuntime.mode === 'simulating';
+        if (wasCapturing && atbAudioGraph && atbRuntime.sessionStartCtxTime > 0) {
+            const elapsed = Math.max(0, atbAudioGraph.ctx.currentTime - atbRuntime.sessionStartCtxTime);
+            atbFinalizeActiveNote(elapsed);
+        }
+
+        if (atbRuntime.sourceNode) {
+            try { atbRuntime.sourceNode.disconnect(); } catch (_) {}
+            atbRuntime.sourceNode = null;
+        }
+        if (atbRuntime.hpFilter) {
+            try { atbRuntime.hpFilter.disconnect(); } catch (_) {}
+            atbRuntime.hpFilter = null;
+        }
+        if (atbRuntime.lpFilter) {
+            try { atbRuntime.lpFilter.disconnect(); } catch (_) {}
+            atbRuntime.lpFilter = null;
+        }
+        if (atbRuntime.analyser) {
+            try { atbRuntime.analyser.disconnect(); } catch (_) {}
+            atbRuntime.analyser = null;
+        }
+        if (atbRuntime.mediaStream) {
+            try { atbRuntime.mediaStream.getTracks().forEach((t) => t.stop()); } catch (_) {}
+            atbRuntime.mediaStream = null;
+        }
+
+        const prevMode = atbRuntime.mode;
+        atbRuntime.mode = 'idle';
+        atbRuntime.activePlayIdx = -1;
+        atbRuntime.nextNotePreviewIdx = -1;
+        atbRuntime.countInLabel = '';
+
+        if (wasCapturing && atbRuntime.rawNotes.length > 0) {
+            const st = atbEnsureState();
+            const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+            const quantized = atbQuantizeRawNotes(atbRuntime.rawNotes, st, inst);
+            if (quantized.length > 0) {
+                st.events = quantized;
+                st.selectedEventIdx = 0;
+                st.title = prevMode === 'simulating' ? `${st.title.replace(/\s*\[Sim\]$/, '')} [Sim]` : 'Captação ao Vivo';
+                atbRuntime.liveStatus = `${quantized.length} nota(s) quantizadas em ${st.quantGrid} (${st.bpm} BPM).`;
+                saveViolaState();
+            }
+        } else if (wasCapturing && !silent) {
+            atbRuntime.liveStatus = 'Nenhuma nota acima do gate foi detectada. Ajuste o Gate (dB) ou teste o Simulador.';
+        }
+
+        if (!silent) {
+            renderAudioTranscriberSection();
+            if (state.displayMode === 'AUDIO_TRANSCRIBER' && isFretboardVisibleInFocus()) renderFretboardSVG();
+        }
+    }
+
+    function atbProcessAudioFrame() {
+        const an = atbRuntime.analyser;
+        const g = atbAudioGraph;
+        if (!an || !g || !atbRuntime.timeBuf) return;
+        const st = atbEnsureState();
+        const fp = atbGetFilterPreset(st.filterPresetId);
+        an.getFloatTimeDomainData(atbRuntime.timeBuf);
+
+        // Save compact waveform preview (96 points)
+        const stride = Math.max(1, Math.floor(atbRuntime.timeBuf.length / 96));
+        const wf = [];
+        for (let i = 0; i < atbRuntime.timeBuf.length && wf.length < 96; i += stride) {
+            wf.push(atbRuntime.timeBuf[i]);
+        }
+        atbRuntime.waveformPoints = wf;
+
+        const det = atbDetectPitchYIN(atbRuntime.timeBuf, g.ctx.sampleRate, {
+            gateDb: st.gateDb,
+            yinThreshold: st.yinThreshold,
+            a4Hz: st.a4Hz,
+            minFreq: fp.hpHz * 0.85,
+            maxFreq: fp.lpHz
+        });
+        if (!det) return;
+
+        const elapsed = Math.max(0, g.ctx.currentTime - atbRuntime.sessionStartCtxTime);
+        const rmsJump = det.rmsDb - atbRuntime.prevRmsDb;
+        atbRuntime.prevRmsDb = atbRuntime.lastRmsDb * 0.55 + det.rmsDb * 0.45;
+        atbRuntime.lastRmsDb = det.rmsDb;
+
+        if (det.midi > 0 && det.confidence >= 0.45) {
+            atbRuntime.medianWin.push(det.nearestMidi);
+            if (atbRuntime.medianWin.length > 3) atbRuntime.medianWin.shift();
+            const sortedW = atbRuntime.medianWin.slice().sort((a, b) => a - b);
+            const medMidi = sortedW[Math.floor(sortedW.length / 2)];
+            atbRuntime.livePitch = Object.assign({}, det, { nearestMidi: medMidi });
+            atbRuntime.pitchHistory.push({ t: elapsed, midi: medMidi, conf: det.confidence, cents: det.cents });
+            if (atbRuntime.pitchHistory.length > 140) atbRuntime.pitchHistory.shift();
+
+            const isOnset = rmsJump >= st.onsetDb && (!atbRuntime.activeNote || (elapsed - atbRuntime.activeNote.startSec) > 0.11);
+            const isPitchChange = atbRuntime.activeNote && Math.abs(medMidi - Math.round(atbRuntime.activeNote.midiSum / Math.max(1, atbRuntime.activeNote.frames))) >= 1;
+
+            if (!atbRuntime.activeNote) {
+                atbRuntime.activeNote = { startSec: elapsed, midiSum: medMidi, centsSum: det.cents, confSum: det.confidence, frames: 1, peakDb: det.rmsDb };
+            } else if (isOnset || isPitchChange) {
+                atbFinalizeActiveNote(elapsed);
+                atbRuntime.activeNote = { startSec: elapsed, midiSum: medMidi, centsSum: det.cents, confSum: det.confidence, frames: 1, peakDb: det.rmsDb };
+            } else {
+                atbRuntime.activeNote.midiSum += medMidi;
+                atbRuntime.activeNote.centsSum += det.cents;
+                atbRuntime.activeNote.confSum += det.confidence;
+                atbRuntime.activeNote.frames += 1;
+                if (det.rmsDb > atbRuntime.activeNote.peakDb) atbRuntime.activeNote.peakDb = det.rmsDb;
+            }
+        } else {
+            atbRuntime.medianWin = [];
+            atbRuntime.livePitch = null;
+            atbRuntime.pitchHistory.push({ t: elapsed, midi: -1, conf: 0, cents: 0 });
+            if (atbRuntime.pitchHistory.length > 140) atbRuntime.pitchHistory.shift();
+            if (atbRuntime.activeNote && det.rmsDb < st.gateDb - 2) {
+                atbFinalizeActiveNote(elapsed);
+            }
+        }
+
+        const liveNoteEl = document.getElementById('atb-live-readout');
+        if (liveNoteEl) {
+            if (atbRuntime.livePitch) {
+                const cVal = atbRuntime.livePitch.cents;
+                const ok = Math.abs(cVal) <= st.tuneToleranceCents;
+                liveNoteEl.textContent = `${atbMidiToName(atbRuntime.livePitch.nearestMidi)} • ${cVal >= 0 ? '+' : ''}${cVal}¢ • ${Math.round(atbRuntime.livePitch.confidence * 100)}%`;
+                liveNoteEl.className = `px-2 py-0.5 text-[10px] font-mono rounded border font-bold ${ok ? 'bg-emerald-500/20 border-emerald-400/60 text-emerald-200' : 'bg-amber-500/20 border-amber-400/60 text-amber-200'}`;
+            } else {
+                liveNoteEl.textContent = `${det.rmsDb > -80 ? Math.round(det.rmsDb) : '−∞'} dB`;
+                liveNoteEl.className = 'px-2 py-0.5 text-[10px] font-mono rounded border bg-slate-900 border-slate-700 text-slate-400';
+            }
+        }
+        atbDrawLiveCanvas();
+    }
+
+    function atbDrawLiveCanvas() {
+        const cv = document.getElementById('atb-live-canvas');
+        if (!cv) return;
+        const ctx = cv.getContext('2d');
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const cssW = Math.max(280, cv.clientWidth || 720);
+        const cssH = Math.max(84, cv.clientHeight || 104);
+        cv.width = Math.round(cssW * dpr);
+        cv.height = Math.round(cssH * dpr);
+        ctx.scale(dpr, dpr);
+
+        ctx.fillStyle = '#070b13';
+        ctx.fillRect(0, 0, cssW, cssH);
+
+        const st = atbEnsureState();
+        const midY = cssH * 0.5;
+        ctx.strokeStyle = 'rgba(51,65,85,0.4)';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(0, midY); ctx.lineTo(cssW, midY); ctx.stroke();
+
+        // Waveform ribbon (top/background)
+        if (atbRuntime.mode === 'recording' || atbRuntime.mode === 'simulating') {
+            const wf = atbRuntime.waveformPoints || [];
+            if (wf.length > 1) {
+                ctx.strokeStyle = atbRuntime.mode === 'recording' ? 'rgba(244,63,94,0.85)' : 'rgba(56,189,248,0.82)';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                for (let i = 0; i < wf.length; i++) {
+                    const x = (i / (wf.length - 1)) * cssW;
+                    const y = midY - Math.max(-1, Math.min(1, wf[i] * 2.2)) * (cssH * 0.42);
+                    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+            }
+            // Pitch contour overlay
+            const ph = atbRuntime.pitchHistory || [];
+            if (ph.length > 1) {
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                let open = false;
+                for (let i = 0; i < ph.length; i++) {
+                    const p = ph[i];
+                    if (p.midi < 0) { open = false; continue; }
+                    const x = (i / 139) * cssW;
+                    const y = 14 + (1 - Math.max(0, Math.min(1, (p.midi - 44) / 36))) * (cssH - 28);
+                    if (!open) { ctx.moveTo(x, y); open = true; } else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+            }
+            // RMS bar
+            const dbNorm = Math.max(0, Math.min(1, (atbRuntime.lastRmsDb + 72) / 66));
+            const gateNorm = Math.max(0, Math.min(1, (st.gateDb + 72) / 66));
+            ctx.fillStyle = atbRuntime.lastRmsDb >= st.gateDb ? '#10b981' : '#334155';
+            ctx.fillRect(0, cssH - 5, dbNorm * cssW, 5);
+            ctx.fillStyle = '#f59e0b';
+            ctx.fillRect(gateNorm * cssW - 1, cssH - 9, 2, 9);
+            ctx.font = '10px "JetBrains Mono", monospace';
+            ctx.fillStyle = atbRuntime.mode === 'recording' ? '#fda4af' : '#7dd3fc';
+            ctx.fillText(atbRuntime.mode === 'recording' ? `● GRAVANDO MIC • ${atbRuntime.rawNotes.length} notas` : `◎ SIMULADOR DSP • ${atbRuntime.rawNotes.length} notas`, 8, 13);
+        } else {
+            // Static piano-roll summary of quantized events
+            const evs = atbGetActiveEvents(st);
+            let maxStep = 8;
+            let minM = 999; let maxM = 0;
+            evs.forEach((e) => {
+                if (e.startStep + e.durSteps > maxStep) maxStep = e.startStep + e.durSteps;
+                if (!e.isRest) {
+                    if (e.midi < minM) minM = e.midi;
+                    if (e.midi > maxM) maxM = e.midi;
+                }
+            });
+            if (minM > maxM) { minM = 52; maxM = 72; }
+            minM = Math.max(36, minM - 2);
+            maxM = Math.min(86, maxM + 2);
+            const span = Math.max(10, maxM - minM + 1);
+            const ts = atbGetTimeSigMeta(st.timeSignature);
+            const stepBeats = atbGetGridStepBeats(st.quantGrid);
+            const stepsPerBar = Math.max(1, Math.round(ts.beatsPerBar / stepBeats));
+            maxStep = Math.ceil(maxStep / stepsPerBar) * stepsPerBar;
+
+            ctx.font = '9px "JetBrains Mono", monospace';
+            for (let s = 0; s <= maxStep; s += stepsPerBar) {
+                const bx = (s / Math.max(1, maxStep)) * cssW;
+                ctx.strokeStyle = 'rgba(100,116,139,0.45)';
+                ctx.beginPath(); ctx.moveTo(bx, 0); ctx.lineTo(bx, cssH); ctx.stroke();
+                if (s < maxStep) {
+                    ctx.fillStyle = '#64748b';
+                    ctx.fillText(`c.${Math.floor(s / stepsPerBar) + 1}`, bx + 3, 10);
+                }
+            }
+
+            evs.forEach((ev, idx) => {
+                const x = (ev.startStep / Math.max(1, maxStep)) * cssW + 1;
+                const w = Math.max(8, (Math.max(1, ev.durSteps) / Math.max(1, maxStep)) * cssW - 2);
+                const isActive = atbRuntime.activePlayIdx === idx;
+                const isSel = st.selectedEventIdx === idx;
+                if (ev.isRest) {
+                    ctx.fillStyle = isSel ? 'rgba(148,163,184,0.45)' : 'rgba(71,85,105,0.28)';
+                    ctx.fillRect(x, midY - 6, w, 12);
+                    return;
+                }
+                const y = 16 + (1 - (ev.midi - minM) / span) * (cssH - 28);
+                ctx.fillStyle = isActive ? '#10b981' : (isSel ? '#f59e0b' : (ev.inTune === false ? '#f43f5e' : '#06b6d4'));
+                ctx.fillRect(x, y - 6, w, 12);
+                if (w >= 18) {
+                    ctx.fillStyle = '#020617';
+                    ctx.fillText(atbMidiToName(ev.midi), x + 3, y + 3);
+                }
+            });
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillText(`Grade ${st.quantGrid} • ${st.bpm} BPM • ${evs.filter((e) => !e.isRest).length} notas`, cssW - 190, 10);
+        }
+    }
+
+    function atbScheduleCountInAndRun(g, st, onReady) {
+        const ts = atbGetTimeSigMeta(st.timeSignature);
+        const beats = st.countIn ? Math.max(2, Math.round(ts.beatsPerBar)) : 0;
+        const beatSec = 60 / Math.max(40, st.bpm);
+        if (beats === 0) { onReady(0); return; }
+        atbRuntime.mode = 'countin';
+        const now = g.ctx.currentTime + 0.04;
+        for (let b = 0; b < beats; b++) {
+            mxlScheduleClick(g.ctx, g.limiter, now + b * beatSec, b === 0);
+            atbRuntime.timers.push(setTimeout(() => {
+                atbRuntime.countInLabel = `Count-in ${b + 1}/${beats}`;
+                const el = document.getElementById('atb-live-readout');
+                if (el) el.textContent = atbRuntime.countInLabel;
+            }, Math.max(0, b * beatSec * 1000)));
+        }
+        atbRuntime.timers.push(setTimeout(() => {
+            atbRuntime.countInLabel = '';
+            onReady(beats * beatSec);
+        }, Math.round(beats * beatSec * 1000)));
+        renderAudioTranscriberSection();
+    }
+
+    async function atbStartMicCapture() {
+        stopAllAudio();
+        const st = atbEnsureState();
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            atbRuntime.liveStatus = 'Microfone indisponível neste navegador. Use "◎ Simular Mic" para testar o pipeline DSP!';
+            renderAudioTranscriberSection();
+            if (window.showToast) window.showToast('Microfone não suportado aqui — use o Simulador DSP.', 'error');
+            return;
+        }
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({
+                audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+            });
+            const g = ensureAtbAudioGraph();
+            if (!g) return;
+            if (g.ctx.state === 'suspended') await g.ctx.resume().catch(() => {});
+            const fp = atbGetFilterPreset(st.filterPresetId);
+            const src = g.ctx.createMediaStreamSource(stream);
+            const hp = g.ctx.createBiquadFilter();
+            hp.type = 'highpass'; hp.frequency.value = fp.hpHz; hp.Q.value = 0.707;
+            const lp = g.ctx.createBiquadFilter();
+            lp.type = 'lowpass'; lp.frequency.value = fp.lpHz; lp.Q.value = 0.707;
+            const an = g.ctx.createAnalyser();
+            an.fftSize = 4096; an.smoothingTimeConstant = 0;
+            src.connect(hp); hp.connect(lp); lp.connect(an);
+
+            atbRuntime.mediaStream = stream;
+            atbRuntime.sourceNode = src;
+            atbRuntime.hpFilter = hp;
+            atbRuntime.lpFilter = lp;
+            atbRuntime.analyser = an;
+            atbRuntime.timeBuf = new Float32Array(an.fftSize);
+            atbRuntime.rawNotes = [];
+            atbRuntime.activeNote = null;
+            atbRuntime.pitchHistory = [];
+            atbRuntime.medianWin = [];
+            atbRuntime.lastRmsDb = -90;
+            atbRuntime.prevRmsDb = -90;
+
+            atbScheduleCountInAndRun(g, st, () => {
+                atbRuntime.mode = 'recording';
+                atbRuntime.sessionStartCtxTime = g.ctx.currentTime;
+                atbRuntime.liveStatus = `Captando ao vivo (${fp.label}) — toque notas isoladas e clique "■ Parar" para quantizar!`;
+                if (st.clickEnabled) {
+                    const beatSec = 60 / Math.max(40, st.bpm);
+                    const ts = atbGetTimeSigMeta(st.timeSignature);
+                    const bpb = Math.max(2, Math.round(ts.beatsPerBar));
+                    for (let b = 0; b < 32; b++) {
+                        mxlScheduleClick(g.ctx, g.limiter, g.ctx.currentTime + 0.03 + b * beatSec, b % bpb === 0);
+                    }
+                }
+                const tick = () => {
+                    if (atbRuntime.mode !== 'recording') return;
+                    atbProcessAudioFrame();
+                    atbRuntime.rafId = requestAnimationFrame(tick);
+                };
+                atbRuntime.rafId = requestAnimationFrame(tick);
+                renderAudioTranscriberSection();
+            });
+        } catch (err) {
+            atbRuntime.liveStatus = 'Permissão de microfone negada. Use "◎ Simular Mic" para testar com áudio sintetizado!';
+            renderAudioTranscriberSection();
+            if (window.showToast) window.showToast('Sem acesso ao microfone — ative a permissão ou use o Simulador.', 'error');
+        }
+    }
+
+    function atbStartSimulation() {
+        stopAllAudio();
+        const st = atbEnsureState();
+        const preset = ATB_SIM_PRESETS.find((p) => p.id === st.activePresetId) || ATB_SIM_PRESETS[0];
+        const g = ensureAtbAudioGraph();
+        if (!g) return;
+        if (g.ctx.state === 'suspended') g.ctx.resume().catch(() => {});
+
+        const fp = atbGetFilterPreset(st.filterPresetId);
+        const hp = g.ctx.createBiquadFilter();
+        hp.type = 'highpass'; hp.frequency.value = fp.hpHz; hp.Q.value = 0.707;
+        const lp = g.ctx.createBiquadFilter();
+        lp.type = 'lowpass'; lp.frequency.value = fp.lpHz; lp.Q.value = 0.707;
+        const an = g.ctx.createAnalyser();
+        an.fftSize = 4096; an.smoothingTimeConstant = 0;
+        const mon = g.ctx.createGain();
+        mon.gain.value = 0.35;
+        hp.connect(lp); lp.connect(an);
+        lp.connect(mon); mon.connect(g.limiter);
+
+        atbRuntime.hpFilter = hp;
+        atbRuntime.lpFilter = lp;
+        atbRuntime.analyser = an;
+        atbRuntime.timeBuf = new Float32Array(an.fftSize);
+        atbRuntime.rawNotes = [];
+        atbRuntime.activeNote = null;
+        atbRuntime.pitchHistory = [];
+        atbRuntime.medianWin = [];
+        atbRuntime.lastRmsDb = -90;
+        atbRuntime.prevRmsDb = -90;
+        atbRuntime.mode = 'simulating';
+        atbRuntime.sessionStartCtxTime = g.ctx.currentTime;
+        st.title = preset.title;
+        st.bpm = preset.bpm;
+        st.timeSignature = preset.timeSignature;
+        st.quantGrid = preset.quantGrid;
+        atbRuntime.liveStatus = `Simulador DSP rodando "${preset.title}" pelo detector YIN real...`;
+
+        const beatSec = 60 / Math.max(40, preset.bpm);
+        const t0 = g.ctx.currentTime + 0.06;
+        let cursorSec = 0;
+        preset.notes.forEach((n) => {
+            const dur = Math.max(0.14, n.beats * beatSec);
+            wavSynthStringNote(g.ctx, hp, n.midi, t0 + cursorSec, dur * 0.92, 'viola_brilhante', 0.85, 0);
+            cursorSec += dur + (n.gapBeats || 0) * beatSec;
+        });
+
+        // Stop gracefully after phrase finishes; if AudioContext clock is blocked (autoplay), load preset cleanly
+        atbRuntime.timers.push(setTimeout(() => {
+            const detectedCount = atbRuntime.rawNotes.length + (atbRuntime.activeNote ? 1 : 0);
+            if (detectedCount === 0) {
+                const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+                st.events = atbBuildPresetEvents(preset, inst);
+                st.selectedEventIdx = 0;
+                atbRuntime.liveStatus = `Simulação "${preset.title}" concluída (fallback rápido: ${st.events.length} notas quantizadas).`;
+                saveViolaState();
+            }
+            stopAudioTranscriber(false);
+            if (window.showToast) window.showToast(`Transcrição simulada de "${preset.title}" pronta!`);
+        }, Math.round((cursorSec + 0.25) * 1000)));
+
+        const tick = () => {
+            if (atbRuntime.mode !== 'simulating') return;
+            atbProcessAudioFrame();
+            atbRuntime.rafId = requestAnimationFrame(tick);
+        };
+        atbRuntime.rafId = requestAnimationFrame(tick);
+        renderAudioTranscriberSection();
+    }
+
+    function atbStartPlayback() {
+        stopAllAudio();
+        const st = atbEnsureState();
+        const evs = atbGetActiveEvents(st);
+        const playable = evs.filter((e) => !e.isRest);
+        if (playable.length === 0) {
+            if (window.showToast) window.showToast('Nenhuma nota para ouvir.', 'error');
+            return;
+        }
+        const g = ensureAtbAudioGraph();
+        if (!g) return;
+        if (g.ctx.state === 'suspended') g.ctx.resume().catch(() => {});
+
+        const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+        const stepBeats = atbGetGridStepBeats(st.quantGrid);
+        const stepSec = (60 / Math.max(40, st.bpm)) * stepBeats;
+        const t0 = g.ctx.currentTime + 0.04;
+        const pan = typeof g.ctx.createStereoPanner === 'function' ? g.ctx.createStereoPanner() : null;
+        const bus = g.ctx.createGain();
+        bus.gain.value = 0.78;
+        if (pan) { pan.pan.value = atbEffectivePan(-0.1, st); bus.connect(pan); pan.connect(g.limiter); }
+        else bus.connect(g.limiter);
+
+        atbRuntime.mode = 'playing';
+        atbRuntime.liveStatus = `Ouvindo ideia quantizada (${st.bpm} BPM • ${st.quantGrid})...`;
+        let maxEnd = 0.5;
+        evs.forEach((ev, idx) => {
+            const stOff = ev.startStep * stepSec;
+            const dSec = Math.max(0.12, Math.max(1, ev.durSteps || 1) * stepSec);
+            if (stOff + dSec > maxEnd) maxEnd = stOff + dSec;
+            if (ev.isRest) return;
+            wavSynthStringNote(g.ctx, bus, ev.midi, t0 + stOff, dSec * 0.94, inst.isPaired ? 'viola_brilhante' : 'violao_nylon', 0.82, 0);
+            atbRuntime.timers.push(setTimeout(() => {
+                if (atbRuntime.mode !== 'playing') return;
+                atbRuntime.activePlayIdx = idx;
+                atbRuntime.nextNotePreviewIdx = idx + 1 < evs.length ? idx + 1 : -1;
+                atbDrawLiveCanvas();
+                if (state.displayMode === 'AUDIO_TRANSCRIBER' && isFretboardVisibleInFocus()) renderFretboardSVG();
+            }, Math.round(stOff * 1000)));
+        });
+        atbRuntime.timers.push(setTimeout(() => stopAudioTranscriber(false), Math.round((maxEnd + 0.16) * 1000)));
+        renderAudioTranscriberSection();
+    }
+
+    function atbBuildTabAscii(st, inst) {
+        const evs = atbGetActiveEvents(st);
+        const stepBeats = atbGetGridStepBeats(st.quantGrid);
+        const ts = atbGetTimeSigMeta(st.timeSignature);
+        const stepsPerBar = Math.max(2, Math.round(ts.beatsPerBar / stepBeats));
+        const maxStep = Math.max(stepsPerBar, evs.reduce((mx, e) => Math.max(mx, e.startStep + Math.max(1, e.durSteps || 1)), 0));
+        const totalCols = Math.ceil(maxStep / stepsPerBar) * stepsPerBar;
+
+        const grid = inst.courses.map((c) => {
+            const lbl = `${c.num}${inst.isPaired ? 'P' : 'C'}:${c.note.split('/')[0].padEnd(3, ' ')}`;
+            return { lbl, cells: Array.from({ length: totalCols }, () => '--') };
+        });
+        evs.forEach((ev) => {
+            if (ev.isRest) return;
+            const pos = atbResolveEventPos(ev, inst);
+            if (!pos || !grid[pos.c]) return;
+            const col = Math.max(0, Math.min(totalCols - 1, ev.startStep));
+            grid[pos.c].cells[col] = String(pos.f).padStart(2, '-');
+        });
+        const order = state.viewPerspective === 'player' ? grid.slice().reverse() : grid;
+        const lines = order.map((row) => {
+            let line = `${row.lbl}|`;
+            for (let i = 0; i < totalCols; i++) {
+                line += row.cells[i] + '-';
+                if ((i + 1) % stepsPerBar === 0) line += '|';
+            }
+            return line;
+        });
+        return lines.join('\n');
+    }
+
+    function atbHandleFretboardClick(cIdx, f) {
+        playCourseAtFret(cIdx, f, 0);
+        flashFretCell(cIdx, f, 0);
+        const st = atbEnsureState();
+        if (!st.armFretEdit) return;
+        const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+        const course = inst.courses[cIdx];
+        if (!course) return;
+        const midi = course.midi[0] + f;
+        const evs = atbGetActiveEvents(st);
+        if (evs.length === 0) {
+            evs.push({ id: 'atb_ev_' + Date.now(), startStep: 0, durSteps: 1, midi, c: cIdx, f, avgCents: 0, inTune: true, confidence: 1, peakDb: -16, isRest: false });
+            st.events = evs;
+            st.selectedEventIdx = 0;
+        } else {
+            const idx = Math.max(0, Math.min(evs.length - 1, st.selectedEventIdx || 0));
+            evs[idx] = Object.assign({}, evs[idx], { midi, c: cIdx, f, avgCents: 0, inTune: true, isRest: false });
+            st.events = evs;
+            st.selectedEventIdx = idx;
+        }
+        atbRuntime.liveStatus = `Nota #${st.selectedEventIdx + 1} atualizada pelo braço: ${atbMidiToName(midi)} (${cIdx + 1}º / casa ${f}).`;
+        saveViolaState();
+        renderAudioTranscriberSection();
+        if (state.displayMode === 'AUDIO_TRANSCRIBER' && isFretboardVisibleInFocus()) renderFretboardSVG();
+    }
+
+    function atbSendToTabEditor() {
+        const st = atbEnsureState();
+        const evs = atbGetActiveEvents(st);
+        if (evs.length === 0) return;
+        const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+        const detKey = atbDetectKey(evs);
+        const stepBeats = atbGetGridStepBeats(st.quantGrid);
+        const ts = atbGetTimeSigMeta(st.timeSignature);
+        const stepsPerBar = Math.max(1, Math.round(ts.beatsPerBar / stepBeats));
+        const tabSteps = evs.slice(0, 96).map((ev) => {
+            const pos = atbResolveEventPos(ev, inst);
+            const notes = (!ev.isRest && pos) ? [{ c: pos.c, f: pos.f }] : [];
+            return {
+                measure: Math.floor(ev.startStep / stepsPerBar) + 1,
+                beat: `${(ev.startStep % stepsPerBar) + 1}`,
+                notes,
+                d: Math.max(0.125, Math.min(1, Math.max(1, ev.durSteps || 1) * stepBeats * 0.5)),
+                rh: notes.length > 0 && pos.c >= 3 ? 'p' : 'i',
+                lh: notes.length > 0 ? String(pos.f) : '—',
+                chord: ev.startStep % stepsPerBar === 0 ? detKey.label : '',
+                ann: ev.isRest ? 'pausa' : atbMidiToName(ev.midi)
+            };
+        });
+        if (!state.tabEditor) state.tabEditor = JSON.parse(JSON.stringify(DEFAULT_TAB_EDITOR_STATE));
+        const proj = {
+            id: 'tab_atb_' + Date.now(),
+            title: `${st.title} [Audio→TAB]`,
+            author: 'Transcritor Fase 38',
+            instrumentId: inst.id,
+            timeSignature: st.timeSignature,
+            bpm: st.bpm,
+            key: detKey.label,
+            updatedAt: new Date().toISOString(),
+            steps: tabSteps
+        };
+        state.tabEditor.projects.unshift(proj);
+        state.tabEditor.activeProjectId = proj.id;
+        state.tabEditor.currentStepIdx = 0;
+        state.displayMode = 'TAB_EDITOR';
+        saveViolaState();
+        setActiveViolaTool('editor-tab');
+        if (window.showToast) window.showToast(`"${st.title}" enviado para o Editor de Tablaturas (F7)!`);
+    }
+
+    function atbSendToMelodyStudio() {
+        const st = atbEnsureState();
+        const evs = atbGetActiveEvents(st);
+        if (evs.length === 0) return;
+        const detKey = atbDetectKey(evs);
+        const ts = atbGetTimeSigMeta(st.timeSignature);
+        const spb = ts.num === 3 || ts.num === 6 ? 3 : 4;
+        const stepBeats = atbGetGridStepBeats(st.quantGrid);
+        const maxStep = evs.reduce((mx, e) => Math.max(mx, e.startStep + Math.max(1, e.durSteps || 1)), 4);
+        const totalBeats = maxStep * stepBeats;
+        const barCount = Math.max(2, Math.min(8, Math.ceil(totalBeats / ts.beatsPerBar)));
+        const totalSlots = barCount * spb;
+        const steps = Array.from({ length: totalSlots }, () => ({ midi: -1, dur: 1, lyric: '', v2Manual: null }));
+        evs.forEach((ev) => {
+            if (ev.isRest) return;
+            const beatPos = ev.startStep * stepBeats;
+            const barIdx = Math.floor(beatPos / ts.beatsPerBar);
+            if (barIdx >= barCount) return;
+            const frac = (beatPos - barIdx * ts.beatsPerBar) / ts.beatsPerBar;
+            const slot = barIdx * spb + Math.max(0, Math.min(spb - 1, Math.round(frac * spb)));
+            if (slot < totalSlots) steps[slot].midi = Math.max(40, Math.min(86, Math.round(ev.midi)));
+        });
+        const barChords = Array.from({ length: barCount }, (_, b) => (b === barCount - 2 ? `${NOTE_NAMES[(detKey.rootPc + 7) % 12]}7` : detKey.label));
+        const melSt = melEnsureState();
+        const nc = melNormalizeComp({
+            id: 'mel_atb_' + Date.now(),
+            title: `${st.title} [Audio→TAB]`,
+            artist: 'Transcrito via Microfone (Fase 38)',
+            keyRootPc: detKey.rootPc,
+            keyMode: detKey.mode,
+            bpm: st.bpm,
+            timeSignature: st.timeSignature,
+            stepsPerBar: spb,
+            chordsText: barChords.join(' | '),
+            harmonyMode: 'thirds_below',
+            notes: `Importado do Gravador/Transcritor Audio-to-TAB (Fase 38 • Grade ${st.quantGrid}).`,
+            steps
+        }, 0);
+        melSt.comps.unshift(nc);
+        melSt.activeCompId = nc.id;
+        melSt.cursorStepIdx = 0;
+        saveViolaState();
+        setActiveViolaTool('composicao-melodica');
+        if (window.showToast) window.showToast(`"${st.title}" enviado para o Studio Melódico (F34)!`);
+    }
+
+    function atbSendToMidiXml() {
+        stopAudioTranscriber(true);
+        const mxSt = mxEnsureState();
+        mxSt.sourceId = 'transcritor';
+        mxSt.mutedTrackIds = {};
+        mxSt.soloTrackId = '';
+        saveViolaState();
+        setActiveViolaTool('midi-musicxml');
+        if (window.showToast) window.showToast('Transcrição aberta no Exportador .MID / .MusicXML (F36)!');
+    }
+
+    function atbSendToScoreReader() {
+        stopAudioTranscriber(true);
+        const mxSt = mxEnsureState();
+        const score = mxBuildScoreFromSource('transcritor');
+        const xmlRes = mxEncodeMusicXML(score, mxSt);
+        openScoreReaderWithMusicXML(xmlRes.xml, `${score.title} [Fase 38]`, 'f36');
+    }
+
+    function renderAudioTranscriberSection() {
+        const container = document.getElementById('viola-transcriber-container');
+        if (!container) return;
+        const st = atbEnsureState();
+        const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+        const evs = atbGetActiveEvents(st);
+        const notesOnly = evs.filter((e) => !e.isRest);
+        const detKey = atbDetectKey(evs);
+        const inTuneCount = notesOnly.filter((e) => e.inTune !== false).length;
+        const selIdx = Math.max(0, Math.min(Math.max(0, evs.length - 1), st.selectedEventIdx || 0));
+        st.selectedEventIdx = selIdx;
+        const selEv = evs[selIdx] || null;
+        const selPos = selEv ? atbResolveEventPos(selEv, inst) : null;
+        const isBusy = atbRuntime.mode === 'recording' || atbRuntime.mode === 'simulating' || atbRuntime.mode === 'countin';
+        const panTag = (st.mirrorPanForLefty && state.isLeftHanded) ? 'Canhoto' : 'Destro';
+
+        const presetBtns = ATB_SIM_PRESETS.map((p) => `
+            <button type="button" data-atb-preset="${p.id}" class="h-6 px-2 rounded border text-[9.5px] font-mono transition ${st.activePresetId === p.id ? 'bg-cyan-500/25 border-cyan-400 text-cyan-100 font-bold' : 'bg-[#090d16] border-slate-800 text-slate-400 hover:text-slate-200'}">${sbEscapeHtml(p.badge)}</button>`).join('');
+        const quantOpts = ATB_QUANT_OPTIONS.map((q) => `<option value="${q.id}" ${st.quantGrid === q.id ? 'selected' : ''}>${sbEscapeHtml(q.label)}</option>`).join('');
+        const filterOpts = ATB_FILTER_PRESETS.map((f) => `<option value="${f.id}" ${st.filterPresetId === f.id ? 'selected' : ''}>${sbEscapeHtml(f.label)}</option>`).join('');
+
+        let tabBody = '';
+        if (st.subTab === 'grade') {
+            const pills = evs.map((ev, idx) => {
+                const pos = atbResolveEventPos(ev, inst);
+                const isSel = idx === selIdx;
+                const isPlay = atbRuntime.activePlayIdx === idx;
+                const cBadge = ev.isRest ? '𝄽' : `${atbMidiToName(ev.midi)}${pos ? ` ${pos.c + 1}P:${pos.f}` : ''}`;
+                const cls = isPlay
+                    ? 'bg-emerald-500 text-slate-950 border-emerald-300 font-bold'
+                    : (isSel ? 'bg-amber-500/25 border-amber-400 text-amber-100 font-bold' : (ev.isRest ? 'bg-slate-900/70 border-slate-800 text-slate-500' : (ev.inTune === false ? 'bg-rose-500/15 border-rose-500/50 text-rose-200' : 'bg-[#090d16] border-slate-800 text-cyan-200 hover:border-cyan-500/50')));
+                return `<button type="button" data-atb-sel="${idx}" class="px-2 py-1 rounded-lg border text-[10px] font-mono leading-tight transition ${cls}">
+                    <div>${sbEscapeHtml(cBadge)}</div>
+                    <div class="text-[8.5px] opacity-75">p.${ev.startStep + 1} • ${ev.durSteps}u${ev.isRest ? '' : ` • ${ev.avgCents >= 0 ? '+' : ''}${Math.round(ev.avgCents || 0)}¢`}</div>
+                </button>`;
+            }).join('');
+
+            tabBody = `
+                <div class="space-y-1.5">
+                    <div class="max-h-[96px] overflow-y-auto flex flex-wrap gap-1 p-1.5 rounded-xl bg-[#090d16] border border-slate-800">
+                        ${pills || '<span class="text-[10.5px] font-mono text-slate-500 p-2">Sem notas captadas. Clique em ● Gravar Mic ou ◎ Simular Mic.</span>'}
+                    </div>
+                    ${selEv ? `
+                    <div class="flex flex-wrap items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#090d16] border border-slate-800/90 text-[10px] font-mono">
+                        <div class="flex flex-wrap items-center gap-1">
+                            <span class="text-amber-300 font-bold mr-1">#${selIdx + 1}: ${selEv.isRest ? 'Pausa' : `${atbMidiToName(selEv.midi)} (${selPos ? `${selPos.c + 1}º:${selPos.f}` : '—'})`}</span>
+                            <button type="button" data-atb-edit="semi_down" class="h-6 px-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200">−1 st</button>
+                            <button type="button" data-atb-edit="semi_up" class="h-6 px-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200">+1 st</button>
+                            <button type="button" data-atb-edit="dur_down" class="h-6 px-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200">Dur−</button>
+                            <button type="button" data-atb-edit="dur_up" class="h-6 px-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200">Dur+</button>
+                            <button type="button" data-atb-edit="toggle_rest" class="h-6 px-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200">${selEv.isRest ? 'Virar Nota' : 'Pausa'}</button>
+                            <button type="button" data-atb-edit="audition" class="h-6 px-1.5 rounded bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-200">♪ Ouvir</button>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <button type="button" data-atb-edit="insert" class="h-6 px-2 rounded bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/50 text-cyan-200">+ Nota</button>
+                            <button type="button" data-atb-edit="delete" class="h-6 px-2 rounded bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/50 text-rose-200">× Apagar</button>
+                        </div>
+                    </div>` : ''}
+                </div>`;
+        } else if (st.subTab === 'tab') {
+            const tabAscii = atbBuildTabAscii(st, inst);
+            const rows = notesOnly.slice(0, 48).map((ev, i) => {
+                const pos = atbResolveEventPos(ev, inst);
+                const hz = atbMidiToFreq(ev.midi + (ev.avgCents || 0) / 100, st.a4Hz);
+                return `<tr class="border-t border-slate-800/70 text-[10px] font-mono">
+                    <td class="py-1 pr-2 text-slate-500">${i + 1}</td>
+                    <td class="py-1 pr-2 font-bold text-slate-100">${atbMidiToName(ev.midi)}</td>
+                    <td class="py-1 pr-2 text-cyan-300">${pos ? `${pos.c + 1}º / casa ${pos.f}` : '—'}</td>
+                    <td class="py-1 pr-2 text-slate-300">${hz.toFixed(1)} Hz</td>
+                    <td class="py-1 pr-2 ${ev.inTune !== false ? 'text-emerald-300' : 'text-rose-300'}">${(ev.avgCents || 0) >= 0 ? '+' : ''}${Math.round(ev.avgCents || 0)}¢ ${ev.inTune !== false ? 'OK' : ((ev.avgCents || 0) > 0 ? '♯' : '♭')}</td>
+                    <td class="py-1 text-right text-amber-300">${Math.round((ev.confidence || 0.9) * 100)}%</td>
+                </tr>`;
+            }).join('');
+            tabBody = `
+                <div class="space-y-1.5 max-h-[160px] overflow-y-auto pr-1">
+                    <pre class="p-2 rounded-xl bg-[#070b13] border border-slate-800 text-[10px] font-mono text-amber-200 overflow-x-auto leading-snug">${sbEscapeHtml(tabAscii)}</pre>
+                    <div class="rounded-xl bg-[#090d16] border border-slate-800 px-2.5 py-1.5">
+                        <table class="w-full text-left border-collapse">
+                            <thead><tr class="text-[9px] font-mono uppercase text-slate-500"><th>#</th><th>Nota</th><th>Braço (${panTag})</th><th>Freq.</th><th>Desvio</th><th class="text-right">Conf.</th></tr></thead>
+                            <tbody>${rows}</tbody>
+                        </table>
+                    </div>
+                </div>`;
+        } else {
+            tabBody = `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-[10px] font-mono">
+                    <div class="p-2.5 rounded-xl bg-[#090d16] border border-slate-800 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-slate-400">Filtro Passa-Banda:</span>
+                            <select id="atb-sel-filter" class="h-6 px-2 rounded bg-slate-900 border border-slate-700 text-slate-200">${filterOpts}</select>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-slate-400">Gate Ruído: <strong class="text-amber-300">${st.gateDb} dB</strong></span>
+                            <input type="range" id="atb-rng-gate" min="-62" max="-24" value="${st.gateDb}" class="w-32 accent-amber-400">
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-slate-400">Sensib. Onset: <strong class="text-cyan-300">+${st.onsetDb} dB</strong></span>
+                            <input type="range" id="atb-rng-onset" min="3" max="16" value="${st.onsetDb}" class="w-32 accent-cyan-400">
+                        </div>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-[#090d16] border border-slate-800 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-slate-400">Limiar YIN: <strong class="text-emerald-300">${st.yinThreshold.toFixed(2)}</strong></span>
+                            <input type="range" id="atb-rng-yin" min="8" max="30" value="${Math.round(st.yinThreshold * 100)}" class="w-32 accent-emerald-400">
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-slate-400">Ref. Lá (A4): <strong class="text-sky-300">${st.a4Hz} Hz</strong></span>
+                            <input type="range" id="atb-rng-a4" min="432" max="448" value="${st.a4Hz}" class="w-32 accent-sky-400">
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-slate-400">Tolerância Afinação: <strong class="text-rose-300">±${st.tuneToleranceCents}¢</strong></span>
+                            <input type="range" id="atb-rng-tol" min="10" max="45" value="${st.tuneToleranceCents}" class="w-32 accent-rose-400">
+                        </div>
+                    </div>
+                </div>`;
+        }
+
+        container.innerHTML = `
+            <div class="bg-[#0f172a] border border-cyan-500/30 rounded-2xl p-2.5 sm:p-3 space-y-1.5 shadow-2xl">
+                <!-- Cabeçalho Compacto & Transporte -->
+                <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2 pb-1.5 border-b border-slate-800">
+                    <div class="min-w-0 flex flex-wrap items-center gap-1.5">
+                        <i data-lucide="audio-lines" class="w-4 h-4 text-cyan-400 shrink-0"></i>
+                        <input type="text" id="atb-input-title" value="${sbEscapeHtml(st.title)}" aria-label="Título da ideia gravada"
+                            class="h-7 px-2 rounded-lg bg-[#090d16] border border-slate-800 focus:border-cyan-400 focus:outline-none font-bold text-xs text-slate-100 w-44 sm:w-52">
+                        <span class="px-2 py-0.5 text-[10px] font-mono rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/35">Fase 38</span>
+                        <span class="px-2 py-0.5 text-[10px] font-mono rounded bg-slate-900 text-amber-300 border border-slate-700">${detKey.label} • ${inTuneCount}/${notesOnly.length} afin.</span>
+                        <span id="atb-live-readout" class="px-2 py-0.5 text-[10px] font-mono rounded border bg-slate-900 border-slate-700 text-slate-400">${atbRuntime.countInLabel || `${panTag} • A4=${st.a4Hz}`}</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                        <button type="button" id="btn-atb-rec" class="h-8 px-2.5 rounded-lg text-[10.5px] font-bold transition ${atbRuntime.mode === 'recording' ? 'bg-rose-600 hover:bg-rose-500 text-white animate-pulse' : 'bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/60 text-rose-200'}">${atbRuntime.mode === 'recording' ? '■ Parar Mic' : '● Gravar Mic'}</button>
+                        <button type="button" id="btn-atb-sim" class="h-8 px-2.5 rounded-lg text-[10.5px] font-mono font-bold transition ${atbRuntime.mode === 'simulating' ? 'bg-sky-500 text-slate-950' : 'bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-sky-200'}">${atbRuntime.mode === 'simulating' ? '■ Parar Sim' : '◎ Simular Mic'}</button>
+                        <button type="button" id="btn-atb-play" class="h-8 px-3 rounded-lg text-xs font-bold transition ${atbRuntime.mode === 'playing' ? 'bg-rose-600 text-white' : 'bg-amber-500 hover:bg-amber-400 text-slate-950'}" ${isBusy ? 'disabled' : ''}>${atbRuntime.mode === 'playing' ? '■ Parar' : '▶ Ouvir'}</button>
+                    </div>
+                </div>
+
+                <!-- Presets, Quantização, BPM & Pontes F7 / F34 / F36 / F37 -->
+                <div class="flex flex-wrap items-center justify-between gap-2 px-2 py-1 rounded-xl bg-[#090d16] border border-slate-800/90">
+                    <div class="flex flex-wrap items-center gap-1">
+                        ${presetBtns}
+                        <span class="text-slate-700">|</span>
+                        <label class="text-[9.5px] font-mono text-slate-400 flex items-center gap-1">BPM
+                            <input type="number" id="atb-input-bpm" min="40" max="200" value="${st.bpm}" class="h-6 w-12 px-1 rounded bg-slate-900 border border-slate-700 text-amber-300 font-bold text-[10px]">
+                        </label>
+                        <select id="atb-sel-ts" aria-label="Compasso" class="h-6 px-1 rounded bg-slate-900 border border-slate-700 text-[9.5px] font-mono text-slate-200">
+                            <option value="2/4" ${st.timeSignature === '2/4' ? 'selected' : ''}>2/4</option>
+                            <option value="3/4" ${st.timeSignature === '3/4' ? 'selected' : ''}>3/4</option>
+                            <option value="4/4" ${st.timeSignature === '4/4' ? 'selected' : ''}>4/4</option>
+                            <option value="6/8" ${st.timeSignature === '6/8' ? 'selected' : ''}>6/8</option>
+                        </select>
+                        <select id="atb-sel-quant" aria-label="Grade de quantização" class="h-6 px-1.5 rounded bg-slate-900 border border-slate-700 text-[9.5px] font-mono text-cyan-200">${quantOpts}</select>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1">
+                        <button type="button" id="btn-atb-to-f7" class="h-6 px-2 rounded bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/50 text-violet-200 text-[9.5px] font-mono font-bold">→ Tab F7</button>
+                        <button type="button" id="btn-atb-to-f34" class="h-6 px-2 rounded bg-teal-500/20 hover:bg-teal-500/30 border border-teal-400/50 text-teal-200 text-[9.5px] font-mono font-bold">→ Melodia F34</button>
+                        <button type="button" id="btn-atb-to-f36" class="h-6 px-2 rounded bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-sky-200 text-[9.5px] font-mono font-bold">→ .MID/XML</button>
+                        <button type="button" id="btn-atb-to-f37" class="h-6 px-2 rounded bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/50 text-indigo-200 text-[9.5px] font-mono font-bold">→ Pauta F37</button>
+                    </div>
+                </div>
+
+                <!-- Canvas Osciloscópio / Pitch-Track & Mini Piano-Roll -->
+                <canvas id="atb-live-canvas" class="w-full h-[100px] rounded-xl border border-slate-800 block"></canvas>
+
+                <!-- Sub-Abas + Checkboxes Rápidas -->
+                <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono">
+                    <div class="inline-flex rounded-lg bg-[#090d16] border border-slate-800 p-0.5">
+                        <button type="button" data-atb-subtab="grade" class="px-2.5 py-1 rounded-md ${st.subTab === 'grade' ? 'bg-cyan-500 text-slate-950 font-bold' : 'text-slate-400 hover:text-slate-200'}">Grade &amp; Edição</button>
+                        <button type="button" data-atb-subtab="tab" class="px-2.5 py-1 rounded-md ${st.subTab === 'tab' ? 'bg-amber-500 text-slate-950 font-bold' : 'text-slate-400 hover:text-slate-200'}">TAB &amp; Afinação</button>
+                        <button type="button" data-atb-subtab="dsp" class="px-2.5 py-1 rounded-md ${st.subTab === 'dsp' ? 'bg-emerald-500 text-slate-950 font-bold' : 'text-slate-400 hover:text-slate-200'}">DSP &amp; Filtro</button>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-slate-300">
+                        <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="atb-chk-arm" ${st.armFretEdit ? 'checked' : ''} class="accent-amber-400">Braço edita nota</label>
+                        <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="atb-chk-click" ${st.clickEnabled ? 'checked' : ''} class="accent-rose-400">Clique</label>
+                        <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="atb-chk-countin" ${st.countIn ? 'checked' : ''} class="accent-sky-400">Count-in</label>
+                    </div>
+                </div>
+
+                ${tabBody}
+
+                <div id="atb-live-status" class="text-[10px] font-mono text-slate-400 truncate">${sbEscapeHtml(atbRuntime.liveStatus)} • Instrumento: <strong class="text-slate-200">${sbEscapeHtml(inst.shortName)}</strong> • ${panTag}</div>
+            </div>`;
+
+        atbDrawLiveCanvas();
+        bindAudioTranscriberEvents();
+        if (global.VaultCore && global.VaultCore.refreshIcons) global.VaultCore.refreshIcons();
+    }
+
+    function bindAudioTranscriberEvents() {
+        const st = atbEnsureState();
+        const inst = INSTRUMENTS[state.instrumentId] || INSTRUMENTS.viola_cebolao_e;
+
+        const titleInp = document.getElementById('atb-input-title');
+        if (titleInp) titleInp.addEventListener('change', (e) => {
+            st.title = String(e.target.value || 'Ideia Captada').slice(0, 60);
+            saveViolaState();
+        });
+
+        const btnRec = document.getElementById('btn-atb-rec');
+        if (btnRec) btnRec.addEventListener('click', () => {
+            if (atbRuntime.mode === 'recording' || atbRuntime.mode === 'countin') stopAudioTranscriber(false);
+            else atbStartMicCapture();
+        });
+
+        const btnSim = document.getElementById('btn-atb-sim');
+        if (btnSim) btnSim.addEventListener('click', () => {
+            if (atbRuntime.mode === 'simulating') stopAudioTranscriber(false);
+            else atbStartSimulation();
+        });
+
+        const btnPlay = document.getElementById('btn-atb-play');
+        if (btnPlay) btnPlay.addEventListener('click', () => {
+            if (atbRuntime.mode === 'playing') stopAudioTranscriber(false);
+            else atbStartPlayback();
+        });
+
+        document.querySelectorAll('[data-atb-preset]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                stopAudioTranscriber(true);
+                const pid = btn.getAttribute('data-atb-preset');
+                const preset = ATB_SIM_PRESETS.find((p) => p.id === pid) || ATB_SIM_PRESETS[0];
+                st.activePresetId = preset.id;
+                st.title = preset.title;
+                st.bpm = preset.bpm;
+                st.timeSignature = preset.timeSignature;
+                st.quantGrid = preset.quantGrid;
+                st.events = atbBuildPresetEvents(preset, inst);
+                st.selectedEventIdx = 0;
+                atbRuntime.liveStatus = `Preset "${preset.title}" carregado (${st.events.length} notas).`;
+                saveViolaState();
+                renderAudioTranscriberSection();
+                if (state.displayMode === 'AUDIO_TRANSCRIBER' && isFretboardVisibleInFocus()) renderFretboardSVG();
+            });
+        });
+
+        const bpmInp = document.getElementById('atb-input-bpm');
+        if (bpmInp) bpmInp.addEventListener('change', (e) => {
+            st.bpm = Math.max(40, Math.min(200, parseInt(e.target.value, 10) || 96));
+            saveViolaState(); renderAudioTranscriberSection();
+        });
+        const tsSel = document.getElementById('atb-sel-ts');
+        if (tsSel) tsSel.addEventListener('change', (e) => {
+            st.timeSignature = e.target.value;
+            saveViolaState(); renderAudioTranscriberSection();
+        });
+        const quantSel = document.getElementById('atb-sel-quant');
+        if (quantSel) quantSel.addEventListener('change', (e) => {
+            st.quantGrid = e.target.value;
+            saveViolaState(); renderAudioTranscriberSection();
+        });
+
+        document.querySelectorAll('[data-atb-subtab]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                st.subTab = btn.getAttribute('data-atb-subtab');
+                saveViolaState(); renderAudioTranscriberSection();
+            });
+        });
+
+        document.querySelectorAll('[data-atb-sel]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const idx = parseInt(btn.getAttribute('data-atb-sel'), 10) || 0;
+                st.selectedEventIdx = idx;
+                const ev = atbGetActiveEvents(st)[idx];
+                if (ev && !ev.isRest) {
+                    const pos = atbResolveEventPos(ev, inst);
+                    if (pos) { playCourseAtFret(pos.c, pos.f, 0); flashFretCell(pos.c, pos.f, 0); }
+                }
+                saveViolaState(); renderAudioTranscriberSection();
+                if (state.displayMode === 'AUDIO_TRANSCRIBER' && isFretboardVisibleInFocus()) renderFretboardSVG();
+            });
+        });
+
+        document.querySelectorAll('[data-atb-edit]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const action = btn.getAttribute('data-atb-edit');
+                const evs = atbGetActiveEvents(st);
+                const idx = Math.max(0, Math.min(Math.max(0, evs.length - 1), st.selectedEventIdx || 0));
+                const ev = evs[idx];
+                if (!ev && action !== 'insert') return;
+                if (action === 'semi_down' || action === 'semi_up') {
+                    const nextMidi = Math.max(36, Math.min(88, ev.midi + (action === 'semi_up' ? 1 : -1)));
+                    const np = melMapSingleMidiToFret(nextMidi, inst, inst.isPaired ? 3 : 4);
+                    evs[idx] = Object.assign({}, ev, { midi: nextMidi, c: np ? np.c : 0, f: np ? np.f : 0, isRest: false });
+                    if (np) playCourseAtFret(np.c, np.f, 0);
+                } else if (action === 'dur_down') {
+                    evs[idx] = Object.assign({}, ev, { durSteps: Math.max(1, (ev.durSteps || 1) - 1) });
+                } else if (action === 'dur_up') {
+                    evs[idx] = Object.assign({}, ev, { durSteps: Math.min(8, (ev.durSteps || 1) + 1) });
+                } else if (action === 'toggle_rest') {
+                    evs[idx] = Object.assign({}, ev, { isRest: !ev.isRest });
+                } else if (action === 'audition') {
+                    const pos = atbResolveEventPos(ev, inst);
+                    if (pos) { playCourseAtFret(pos.c, pos.f, 0); flashFretCell(pos.c, pos.f, 0); }
+                    return;
+                } else if (action === 'insert') {
+                    const startStep = ev ? ev.startStep + Math.max(1, ev.durSteps || 1) : 0;
+                    const baseMidi = ev ? ev.midi : inst.courses[0].midi[0];
+                    const np = melMapSingleMidiToFret(baseMidi, inst, inst.isPaired ? 3 : 4);
+                    evs.splice(idx + 1, 0, { id: 'atb_ev_' + Date.now(), startStep, durSteps: 1, midi: baseMidi, c: np ? np.c : 0, f: np ? np.f : 0, avgCents: 0, inTune: true, confidence: 1, peakDb: -16, isRest: false });
+                    st.selectedEventIdx = Math.min(evs.length - 1, idx + 1);
+                } else if (action === 'delete') {
+                    evs.splice(idx, 1);
+                    st.selectedEventIdx = Math.max(0, Math.min(evs.length - 1, idx));
+                }
+                st.events = evs;
+                saveViolaState(); renderAudioTranscriberSection();
+                if (state.displayMode === 'AUDIO_TRANSCRIBER' && isFretboardVisibleInFocus()) renderFretboardSVG();
+            });
+        });
+
+        const bindChk = (id, key) => {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener('change', (e) => { st[key] = Boolean(e.target.checked); saveViolaState(); });
+        };
+        bindChk('atb-chk-arm', 'armFretEdit');
+        bindChk('atb-chk-click', 'clickEnabled');
+        bindChk('atb-chk-countin', 'countIn');
+
+        const fSel = document.getElementById('atb-sel-filter');
+        if (fSel) fSel.addEventListener('change', (e) => { st.filterPresetId = e.target.value; saveViolaState(); renderAudioTranscriberSection(); });
+        const bindRng = (id, fn) => {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener('input', (e) => { fn(Number(e.target.value)); saveViolaState(); renderAudioTranscriberSection(); });
+        };
+        bindRng('atb-rng-gate', (v) => { st.gateDb = v; });
+        bindRng('atb-rng-onset', (v) => { st.onsetDb = v; });
+        bindRng('atb-rng-yin', (v) => { st.yinThreshold = v / 100; });
+        bindRng('atb-rng-a4', (v) => { st.a4Hz = v; });
+        bindRng('atb-rng-tol', (v) => {
+            st.tuneToleranceCents = v;
+            st.events = (st.events || []).map((ev) => Object.assign({}, ev, { inTune: Math.abs(ev.avgCents || 0) <= v }));
+        });
+
+        const bF7 = document.getElementById('btn-atb-to-f7');
+        if (bF7) bF7.addEventListener('click', () => { stopAudioTranscriber(true); atbSendToTabEditor(); });
+        const bF34 = document.getElementById('btn-atb-to-f34');
+        if (bF34) bF34.addEventListener('click', () => { stopAudioTranscriber(true); atbSendToMelodyStudio(); });
+        const bF36 = document.getElementById('btn-atb-to-f36');
+        if (bF36) bF36.addEventListener('click', atbSendToMidiXml);
+        const bF37 = document.getElementById('btn-atb-to-f37');
+        if (bF37) bF37.addEventListener('click', atbSendToScoreReader);
     }
 
     let tunerOsc = null;
@@ -59476,6 +60987,47 @@ function bindSolfegeEvents() {
                         }
                     });
                 }
+            } else if (state.displayMode === 'AUDIO_TRANSCRIBER') {
+                // FASE 38: Destaca notas captadas (ciano), nota ativa/selecionada (esmeralda/âmbar + desvio em cents) e próxima (violeta →)
+                const atbSt = atbEnsureState();
+                const evs = atbGetActiveEvents(atbSt);
+                const activeIdx = atbRuntime.activePlayIdx >= 0 ? atbRuntime.activePlayIdx : atbSt.selectedEventIdx;
+                const nextIdx = atbRuntime.nextNotePreviewIdx >= 0 ? atbRuntime.nextNotePreviewIdx : (activeIdx + 1);
+                evs.forEach((ev, idx) => {
+                    if (ev.isRest) return;
+                    const pos = atbResolveEventPos(ev, inst);
+                    if (!pos || pos.f > maxFret) return;
+                    if (idx === activeIdx || idx === nextIdx) return;
+                    if (activeMarkers.some((m) => m.courseIdx === pos.c && m.fret === pos.f)) return;
+                    const pc = (inst.courses[pos.c].pitchClass + pos.f) % 12;
+                    activeMarkers.push({ courseIdx: pos.c, fret: pos.f, label: NOTE_NAMES[pc], sub: `${idx + 1}`, color: '#06b6d4', opacity: '0.32' });
+                });
+                const nextEv = evs[nextIdx];
+                if (nextEv && !nextEv.isRest) {
+                    const np = atbResolveEventPos(nextEv, inst);
+                    if (np && np.f <= maxFret) {
+                        const pc = (inst.courses[np.c].pitchClass + np.f) % 12;
+                        activeMarkers.push({ courseIdx: np.c, fret: np.f, label: NOTE_NAMES[pc], sub: '→', color: '#8b5cf6', opacity: '0.62' });
+                    }
+                }
+                const curEv = evs[activeIdx];
+                if (curEv && !curEv.isRest) {
+                    const cp = atbResolveEventPos(curEv, inst);
+                    if (cp && cp.f <= maxFret) {
+                        const pc = (inst.courses[cp.c].pitchClass + cp.f) % 12;
+                        const cVal = Math.round(curEv.avgCents || 0);
+                        activeMarkers.push({
+                            courseIdx: cp.c,
+                            fret: cp.f,
+                            label: NOTE_NAMES[pc],
+                            sub: cVal === 0 ? 'OK' : `${cVal > 0 ? '+' : ''}${cVal}¢`,
+                            color: atbRuntime.activePlayIdx >= 0 ? '#10b981' : (curEv.inTune === false ? '#f43f5e' : '#f59e0b'),
+                            stroke: '#ffffff',
+                            strokeWidth: 3.1,
+                            opacity: '1'
+                        });
+                    }
+                }
             }
 
         // Construção SVG
@@ -59483,7 +61035,7 @@ function bindSolfegeEvents() {
         let capoDeadZoneSvg = '';
         let capoClampSvg = '';
         const capoK = state.capoDuo.capoFret || 0;
-        if (capoK > 0 && capoK <= maxFret && state.displayMode !== 'IMPROVISO' && state.displayMode !== 'EXPRESSIVE' && state.displayMode !== 'RASQUEADO' && state.displayMode !== 'BAIXARIA' && state.displayMode !== 'ARPEJO' && state.displayMode !== 'RHYTHM' && state.displayMode !== 'SONG_BOOK' && state.displayMode !== 'HARMONY_ANALYZER' && state.displayMode !== 'REHARM_LAB' && state.displayMode !== 'ARRANGER' && state.displayMode !== 'MELODY_STUDIO' && state.displayMode !== 'PROSODY_LAB' && state.displayMode !== 'SCORE_READER') {
+        if (capoK > 0 && capoK <= maxFret && state.displayMode !== 'IMPROVISO' && state.displayMode !== 'EXPRESSIVE' && state.displayMode !== 'RASQUEADO' && state.displayMode !== 'BAIXARIA' && state.displayMode !== 'ARPEJO' && state.displayMode !== 'RHYTHM' && state.displayMode !== 'SONG_BOOK' && state.displayMode !== 'HARMONY_ANALYZER' && state.displayMode !== 'REHARM_LAB' && state.displayMode !== 'ARRANGER' && state.displayMode !== 'MELODY_STUDIO' && state.displayMode !== 'PROSODY_LAB' && state.displayMode !== 'SCORE_READER' && state.displayMode !== 'AUDIO_TRANSCRIBER') {
             const fretX = getFretLineX(capoK);
             let deadX, deadW, clampX, knobX;
 
@@ -60056,6 +61608,10 @@ function bindSolfegeEvents() {
                 }
                 if (state.displayMode === 'MELODY_STUDIO') {
                     melHandleFretboardClick(cIdx, f);
+                    return;
+                }
+                if (state.displayMode === 'AUDIO_TRANSCRIBER') {
+                    atbHandleFretboardClick(cIdx, f);
                     return;
                 }
                 if (state.displayMode === 'SONG_BOOK' || state.displayMode === 'HARMONY_ANALYZER' || state.displayMode === 'REHARM_LAB' || state.displayMode === 'ARRANGER' || state.displayMode === 'PROSODY_LAB' || state.displayMode === 'SCORE_READER') {
@@ -60947,6 +62503,17 @@ function bindSolfegeEvents() {
             } else {
                 state.scoreReader = JSON.parse(JSON.stringify(DEFAULT_SCORE_READER_STATE));
             }
+
+            if (saved.audioTranscriber && typeof saved.audioTranscriber === 'object') {
+                const rawEvs = Array.isArray(saved.audioTranscriber.events)
+                    ? saved.audioTranscriber.events.filter((ev) => ev && typeof ev === 'object' && isFinite(ev.startStep)).slice(0, 128)
+                    : [];
+                state.audioTranscriber = Object.assign({}, DEFAULT_AUDIO_TRANSCRIBER_STATE, saved.audioTranscriber, {
+                    events: rawEvs
+                });
+            } else {
+                state.audioTranscriber = JSON.parse(JSON.stringify(DEFAULT_AUDIO_TRANSCRIBER_STATE));
+            }
         }
     }
 
@@ -61176,11 +62743,16 @@ function bindSolfegeEvents() {
                 activePresetId: (pId === 'upload' || pId === 'f36') ? SCORE_READER_PRESETS[0].id : pId
             });
         }
+        if (copy.audioTranscriber) {
+            copy.audioTranscriber = Object.assign({}, copy.audioTranscriber, {
+                events: Array.isArray(copy.audioTranscriber.events) ? copy.audioTranscriber.events.slice(0, 128) : []
+            });
+        }
         C.store.set(C.STORAGE_KEYS.VIOLA, copy);
     }
 
     // =========================================================================
-    // ARQUITETURA DE ESTAÇÕES & MODO FOCO SEM ROLAGEM (39 FERRAMENTAS / 5 ESTAÇÕES)
+    // ARQUITETURA DE ESTAÇÕES & MODO FOCO SEM ROLAGEM (40 FERRAMENTAS / 5 ESTAÇÕES)
     // =========================================================================
     const VIOLA_STUDIO_CATEGORIES = [
         {
@@ -61208,7 +62780,7 @@ function bindSolfegeEvents() {
             shortLabel: 'Afinação & Ouvido',
             icon: 'disc',
             accent: 'cyan',
-            desc: 'Afinador estroboscópico sub-cent (±0.1¢), reconhecedor por microfone, diapasão, pares oitavados e solfejo.'
+            desc: 'Afinador estroboscópico sub-cent (±0.1¢), reconhecedor por microfone, transcritor Audio-to-TAB/Melodia, diapasão, pares oitavados e solfejo.'
         },
         {
             id: 'ritmos',
@@ -61444,7 +63016,18 @@ function bindSolfegeEvents() {
             desc: 'Parser zero-dependências de .musicxml (score-partwise), pauta e TAB SVG sincronizadas com play-along (50%–125%), loop A-B, braço Canhoto/Destro e pontes p/ F7, F27 e F34.'
         },
 
-        // 3. AFINAÇÃO & PERCEPÇÃO AUDITIVA (5)
+        // 3. AFINAÇÃO & PERCEPÇÃO AUDITIVA (6)
+        {
+            id: 'transcritor-audio',
+            categoryId: 'afinacao',
+            title: 'Gravador & Transcritor de Ideias (Audio-to-TAB / Melodia)',
+            shortTitle: 'Transcritor Audio→TAB',
+            badge: 'Fase 38',
+            icon: 'audio-lines',
+            fretboardMode: 'AUDIO_TRANSCRIBER',
+            defaultShowFretboard: true,
+            desc: 'Captação YIN/onset com filtro passa-banda, modo simulador DSP, quantização rítmica (1/4–1/16, tercina), braço Canhoto/Destro e pontes p/ F7, F34, F36 e F37.'
+        },
         {
             id: 'estroboscopico',
             categoryId: 'afinacao',
@@ -61701,7 +63284,8 @@ function bindSolfegeEvents() {
         ARRANGER: 'arranjador-modas',
         MELODY_STUDIO: 'composicao-melodica',
         PROSODY_LAB: 'metrica-poetica',
-        SCORE_READER: 'musicxml-reader'
+        SCORE_READER: 'musicxml-reader',
+        AUDIO_TRANSCRIBER: 'transcritor-audio'
     };
 
     let lastSyncedDisplayMode = null;
@@ -61837,6 +63421,9 @@ function bindSolfegeEvents() {
                 break;
             case 'musicxml-reader':
                 renderScoreReaderSection();
+                break;
+            case 'transcritor-audio':
+                renderAudioTranscriberSection();
                 break;
         }
     }
@@ -62241,6 +63828,7 @@ function bindSolfegeEvents() {
                                     <button type="button" id="btn-viola-mode-melody" class="px-2 py-0.5 text-[11px] font-mono rounded font-semibold transition text-slate-400 hover:text-slate-200">🎙️ Melodia 2V</button>
                                     <button type="button" id="btn-viola-mode-prosody" class="px-2 py-0.5 text-[11px] font-mono rounded font-semibold transition text-slate-400 hover:text-slate-200">✍️ Métrica</button>
                                     <button type="button" id="btn-viola-mode-score-reader" class="px-2 py-0.5 text-[11px] font-mono rounded font-semibold transition text-slate-400 hover:text-slate-200">📄 .MusicXML</button>
+                                    <button type="button" id="btn-viola-mode-transcriber" class="px-2 py-0.5 text-[11px] font-mono rounded font-semibold transition text-slate-400 hover:text-slate-200">🎙️ Audio→TAB</button>
                                 </div>
                             </div>
                             ${isStandalonePage ? `
@@ -62676,6 +64264,11 @@ function bindSolfegeEvents() {
                     <div data-viola-tool-panel="musicxml-reader">
                         <div id="viola-score-reader-container" class="space-y-3"></div>
                     </div>
+
+                    <!-- [40] Gravador & Transcritor de Ideias por Microfone — Audio-to-TAB / Melodia (Fase 38) -->
+                    <div data-viola-tool-panel="transcritor-audio">
+                        <div id="viola-transcriber-container" class="space-y-3"></div>
+                    </div>
                 </div>
 
                 <!-- 3. MODAL DE CATÁLOGO RÁPIDO DAS ${VIOLA_STUDIO_TOOLS.length} FERRAMENTAS (Ctrl+K) -->
@@ -62806,7 +64399,8 @@ function bindSolfegeEvents() {
             { id: 'btn-viola-mode-arranger', mode: 'ARRANGER', activeClass: 'bg-emerald-500 text-slate-950 shadow' },
             { id: 'btn-viola-mode-melody', mode: 'MELODY_STUDIO', activeClass: 'bg-teal-500 text-slate-950 shadow' },
             { id: 'btn-viola-mode-prosody', mode: 'PROSODY_LAB', activeClass: 'bg-amber-500 text-slate-950 shadow' },
-            { id: 'btn-viola-mode-score-reader', mode: 'SCORE_READER', activeClass: 'bg-indigo-500 text-slate-950 shadow' }
+            { id: 'btn-viola-mode-score-reader', mode: 'SCORE_READER', activeClass: 'bg-indigo-500 text-slate-950 shadow' },
+            { id: 'btn-viola-mode-transcriber', mode: 'AUDIO_TRANSCRIBER', activeClass: 'bg-cyan-500 text-slate-950 shadow' }
         ];
 
         modeButtons.forEach((b) => {
@@ -62869,6 +64463,7 @@ function bindSolfegeEvents() {
         stopProsodyLabAudio(true);
         stopMidiXmlAudio(true);
         stopScoreReaderAudio(true);
+        stopAudioTranscriber(true);
     }
 
     function bindEvents() {
@@ -63062,7 +64657,8 @@ function bindSolfegeEvents() {
             { id: 'btn-viola-mode-arranger', mode: 'ARRANGER' },
             { id: 'btn-viola-mode-melody', mode: 'MELODY_STUDIO' },
             { id: 'btn-viola-mode-prosody', mode: 'PROSODY_LAB' },
-            { id: 'btn-viola-mode-score-reader', mode: 'SCORE_READER' }
+            { id: 'btn-viola-mode-score-reader', mode: 'SCORE_READER' },
+            { id: 'btn-viola-mode-transcriber', mode: 'AUDIO_TRANSCRIBER' }
         ];
 
         modeList.forEach((item) => {
@@ -63551,6 +65147,46 @@ function bindSolfegeEvents() {
                     return;
                 }
             }
+            if (state.activeToolId === 'transcritor-audio') {
+                if (k === ' ') {
+                    e.preventDefault();
+                    if (tag === 'button' && e.target && typeof e.target.blur === 'function') e.target.blur();
+                    if (atbRuntime.mode === 'playing') stopAudioTranscriber(false);
+                    else atbStartPlayback();
+                    return;
+                }
+                if (k === 'r') {
+                    e.preventDefault();
+                    if (atbRuntime.mode === 'recording' || atbRuntime.mode === 'countin') stopAudioTranscriber(false);
+                    else atbStartMicCapture();
+                    return;
+                }
+                if (!e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+                    e.preventDefault();
+                    const stAtb = atbEnsureState();
+                    const evs = atbGetActiveEvents(stAtb);
+                    if (evs.length > 0) {
+                        stAtb.selectedEventIdx = Math.max(0, Math.min(evs.length - 1, (stAtb.selectedEventIdx || 0) + (e.key === 'ArrowRight' ? 1 : -1)));
+                        saveViolaState(); renderAudioTranscriberSection();
+                        if (state.displayMode === 'AUDIO_TRANSCRIBER' && isFretboardVisibleInFocus()) renderFretboardSVG();
+                    }
+                    return;
+                }
+                if (e.key === 'Delete' || e.key === 'Backspace') {
+                    e.preventDefault();
+                    const stAtb = atbEnsureState();
+                    const evs = atbGetActiveEvents(stAtb);
+                    if (evs.length > 0) {
+                        const idx = Math.max(0, Math.min(evs.length - 1, stAtb.selectedEventIdx || 0));
+                        evs.splice(idx, 1);
+                        stAtb.events = evs;
+                        stAtb.selectedEventIdx = Math.max(0, Math.min(evs.length - 1, idx));
+                        saveViolaState(); renderAudioTranscriberSection();
+                        if (state.displayMode === 'AUDIO_TRANSCRIBER' && isFretboardVisibleInFocus()) renderFretboardSVG();
+                    }
+                    return;
+                }
+            }
             if (state.activeToolId === 'pratica-espacada') {
                 if (k === ' ') {
                     e.preventDefault();
@@ -63690,6 +65326,7 @@ function bindSolfegeEvents() {
         renderProsodyLabSection();
         renderMidiXmlSection();
         renderScoreReaderSection();
+        renderAudioTranscriberSection();
         renderMetronomeControls();
     }
 

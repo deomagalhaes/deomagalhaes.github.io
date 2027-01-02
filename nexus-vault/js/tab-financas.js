@@ -345,12 +345,13 @@
         }
 
         let accumulated = 0;
-        const calcMonthsToPassive = (targetMonthlyPassive) => {
+        const boostedMonthlyContribution = model.monthlyContribution * 1.2;
+        const calcMonthsToPassive = (targetMonthlyPassive, monthlyContrib = model.monthlyContribution) => {
             if (targetMonthlyPassive <= 0 || passive >= targetMonthlyPassive) return 0;
             if (model.monthlyRate <= 0) return null;
             let simP = model.initPatrimony;
             for (let m = 1; m <= 600; m++) {
-                simP = simP * (1 + model.monthlyRate) + model.monthlyContribution;
+                simP = simP * (1 + model.monthlyRate) + monthlyContrib;
                 if (simP * model.monthlyRate >= targetMonthlyPassive) return m;
             }
             return null;
@@ -385,7 +386,11 @@
             const sessionsNeeded = netPerSession > 0 ? (t.cost / netPerSession) : 0;
             const hoursNeeded = netPerHour > 0 ? (t.cost / netPerHour) : 0;
             const survivalBufferDays = (t.cost > 0 && passive > 0) ? Math.round((passive / t.cost) * 30) : (t.cost <= 0 ? 30 : 0);
-            const monthsToCoverTier = calcMonthsToPassive(endAcc);
+            const monthsToCoverTier = calcMonthsToPassive(endAcc, model.monthlyContribution);
+            const monthsToCoverTierWithBoost = calcMonthsToPassive(endAcc, boostedMonthlyContribution);
+            const monthsSavedByBoost = (monthsToCoverTier !== null && monthsToCoverTierWithBoost !== null)
+                ? Math.max(0, monthsToCoverTier - monthsToCoverTierWithBoost)
+                : 0;
             const remainingMonthlyPassiveToCover = Math.max(0, endAcc - passive);
             const remainingCapitalToCover = monthlyRate > 0 ? (remainingMonthlyPassiveToCover / monthlyRate) : 0;
             const remainingSessionsToCover = netPerSession > 0 ? (remainingMonthlyPassiveToCover / netPerSession) : 0;
@@ -407,6 +412,8 @@
                 hoursNeeded,
                 survivalBufferDays,
                 monthsToCoverTier,
+                monthsToCoverTierWithBoost,
+                monthsSavedByBoost,
                 remainingMonthlyPassiveToCover,
                 remainingCapitalToCover,
                 remainingSessionsToCover
@@ -965,6 +972,33 @@
             ? (baseCascadeForDiff.totalCost * (1 + inflationSurprisePct / 100))
             : baseCascadeForDiff.totalCost;
 
+        // Custo Comportamental do Pânico (vender RV no fundo e travar em RF conservadora) + Choque Duplo (Mercado + Agenda -30%)
+        const rvScaledLossBRL = totalAllocBase > 0
+            ? classBreakdown.filter(c => c.key !== 'RF').reduce((acc, c) => acc + (c.scaledLossVal || 0), 0)
+            : lostCapital;
+        const panicSellDestructionBRL = Math.max(0, rvScaledLossBRL);
+        const panicConservativeRate = baseMonthlyRate > 0 ? baseMonthlyRate * 0.65 : 0;
+        let panicSellFullFireMonth = (baseFullTarget > 0 && (portfolioStressedPatrimony * panicConservativeRate) >= baseFullTarget) ? 0 : null;
+        if (panicSellFullFireMonth === null && baseFullTarget > 0 && panicConservativeRate > 0 && (portfolioStressedPatrimony > 0 || effectiveAporte > 0)) {
+            let pPanic = portfolioStressedPatrimony;
+            for (let m = 1; m <= 600; m++) {
+                pPanic = pPanic * (1 + panicConservativeRate) + effectiveAporte;
+                if (pPanic * panicConservativeRate >= baseFullTarget) {
+                    panicSellFullFireMonth = m;
+                    break;
+                }
+            }
+        }
+        const panicSellDelayMonths = (panicSellFullFireMonth !== null && portfolioStressedFullFireMonth !== null)
+            ? Math.max(0, panicSellFullFireMonth - portfolioStressedFullFireMonth)
+            : null;
+        const dualShockNetClinicMonthly = baseModel.netRevenue * 0.7;
+        const dualShockAvailableMonthly = dualShockNetClinicMonthly + portfolioIncomeShieldedMonthly;
+        const dualShockMonthlyGap = Math.max(0, essentialPlusClinic - dualShockAvailableMonthly);
+        const dualShockRunwayMonths = (portfolioStressedPatrimony + tacticalCashAmount) > 0
+            ? (dualShockMonthlyGap > 0 ? Math.min(600, Math.round((portfolioStressedPatrimony + tacticalCashAmount) / dualShockMonthlyGap)) : 600)
+            : 0;
+
         let scenariosMatrix = [];
         if (!raw._skipMatrix) {
             const presets = [
@@ -1036,6 +1070,13 @@
             crashBreakEvenPriceGainPct,
             drawdownSeverityClass,
             stressedTotalCascadeWithInflation,
+            panicSellDestructionBRL,
+            panicSellFullFireMonth,
+            panicSellDelayMonths,
+            dualShockNetClinicMonthly,
+            dualShockAvailableMonthly,
+            dualShockMonthlyGap,
+            dualShockRunwayMonths,
             tacticalImmediateYieldOnCostPct,
             tacticalCashAmount,
             tacticalYieldOnCostBoostPct,
@@ -1630,11 +1671,14 @@
         let bazinEligibleCount = 0;
         let bazinTotalEvaluated = 0;
         let bazinMarginSum = 0;
+        let bazinBelowCeilingSpent = 0;
         let topIncomeDriver = null;
         let effectiveTickerCount = 0;
         let maxTickerSpent = 0;
         result.forEach((clsRes) => {
             (clsRes.tickers || []).forEach((tk) => {
+                tk.allocationSharePct = totalSpentAll > 0 ? (tk.totalSpent / totalSpentAll) * 100 : 0;
+                tk.dividendContributionPct = estimatedMonthlyDividendAdded > 0 ? (tk.estimatedMonthlyDiv / estimatedMonthlyDividendAdded) * 100 : 0;
                 if (tk.shares > 0) {
                     effectiveTickerCount++;
                     if (tk.totalSpent > maxTickerSpent) maxTickerSpent = tk.totalSpent;
@@ -1642,7 +1686,10 @@
                 if (tk.bazinMarginPct !== null && tk.bazinMarginPct !== undefined && Number.isFinite(tk.bazinMarginPct)) {
                     bazinTotalEvaluated++;
                     bazinMarginSum += tk.bazinMarginPct;
-                    if (tk.bazinMarginPct >= 0) bazinEligibleCount++;
+                    if (tk.bazinMarginPct >= 0) {
+                        bazinEligibleCount++;
+                        bazinBelowCeilingSpent += tk.totalSpent;
+                    }
                 }
                 if (tk.shares > 0 && tk.estimatedMonthlyDiv > 0) {
                     if (!topIncomeDriver || tk.estimatedMonthlyDiv > topIncomeDriver.estimatedMonthlyDiv) {
@@ -1681,6 +1728,7 @@
             bazinTargetYieldPct,
             bazinEligibleCount,
             bazinTotalEvaluated,
+            bazinBelowCeilingSpent,
             avgBazinMarginPct,
             topIncomeDriver,
             crisisDiscountPct,
@@ -4659,6 +4707,53 @@
             formula: 'ΣFração_Coberta_i ≡ min(100%, Cobertura_Global) ∧ Sessões_Cascata × Sessão_Líq ≡ Custo_Total',
             passed: Boolean(testCasc166),
             detail: `Soma frações: ${sumTierFractions.toFixed(2)}% | Equilíbrio pleno: ${casc162.breakEvenNetSessionsCascade.toFixed(1)} sessões/mês.`
+        });
+
+        // 167. Monotonicidade do Acelerador +20% de Aporte na Cascata de Despesas
+        const testCasc167 = casc162.tiers.every((t) => {
+            if (t.monthsToCoverTier === null) return true;
+            return t.monthsToCoverTierWithBoost !== null && t.monthsToCoverTierWithBoost <= t.monthsToCoverTier;
+        });
+        tests.push({
+            name: 'Monotonicidade do Acelerador +20% de Aporte em Todos os Degraus da Cascata',
+            formula: '∀i: ETA_Boost(+20%) ≤ ETA_Base',
+            passed: Boolean(testCasc167),
+            detail: `Degraus validados: ${casc162.tiers.map(t => `N${t.level}:${t.monthsToCoverTier}m→${t.monthsToCoverTierWithBoost}m`).join(' | ')}.`
+        });
+
+        // 168. Auditoria do Custo Comportamental de Pânico & Choque Duplo (−30% Mercado + −30% Agenda)
+        const testSt168 = st164.panicSellDestructionBRL > 0 &&
+            (st164.panicSellDelayMonths === null || st164.panicSellDelayMonths >= 0) &&
+            st164.dualShockRunwayMonths >= 0 &&
+            st164.dualShockNetClinicMonthly > 0;
+        tests.push({
+            name: 'Custo de Venda em Pânico no Fundo (−30%) & Choque Duplo Clínico-Financeiro',
+            formula: 'Perda_Pânico_RV > 0 ∧ Runway_Choque_Duplo ≥ 0',
+            passed: Boolean(testSt168),
+            detail: `Destruição pânico RV: R$ ${st164.panicSellDestructionBRL.toFixed(0)} | Runway duplo choque: ${st164.dualShockRunwayMonths >= 600 ? 'Perpétuo' : `${st164.dualShockRunwayMonths}m`}.`
+        });
+
+        // 169. Conservação das Contribuições Percentuais por Ativo no Alocador Inteligente
+        const sumAllocShare169 = allTk161.reduce((acc, tk) => acc + (tk.allocationSharePct || 0), 0);
+        const sumDivShare169 = allTk161.reduce((acc, tk) => acc + (tk.dividendContributionPct || 0), 0);
+        const testAlloc169 = normalAlloc160.totalSpent > 0 &&
+            Math.abs(sumAllocShare169 - 100) < 1e-3 &&
+            Math.abs(sumDivShare169 - 100) < 1e-3;
+        tests.push({
+            name: 'Conservação das Frações de Aporte e de Nova Renda Passiva por Ativo',
+            formula: 'ΣParticipação_Aporte_i ≡ 100% ∧ ΣParticipação_Renda_i ≡ 100%',
+            passed: Boolean(testAlloc169),
+            detail: `ΣAporte: ${sumAllocShare169.toFixed(2)}% | ΣNova Renda: ${sumDivShare169.toFixed(2)}%.`
+        });
+
+        // 170. Consistência Orçamentária do Capital Alocado Abaixo do Preço-Teto Bazin
+        const testAlloc170 = normalAlloc160.bazinBelowCeilingSpent >= 0 &&
+            normalAlloc160.bazinBelowCeilingSpent <= normalAlloc160.totalSpent + 1e-4;
+        tests.push({
+            name: 'Consistência Orçamentária do Capital Alocado Abaixo do Teto Bazin',
+            formula: '0 ≤ Capital_Abaixo_Teto_Bazin ≤ Total_Executado',
+            passed: Boolean(testAlloc170),
+            detail: `Abaixo do Teto Bazin: R$ ${normalAlloc160.bazinBelowCeilingSpent.toFixed(2)} de R$ ${normalAlloc160.totalSpent.toFixed(2)}.`
         });
 
         const allPassed = tests.every(t => t.passed);
